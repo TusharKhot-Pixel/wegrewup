@@ -25,7 +25,16 @@ export function BootReveal({
 }) {
   const [stage, setStage] = useState(1);
   const [leaving, setLeaving] = useState(false);
-  const [skipped, setSkipped] = useState(false);
+  const [skipped, setSkipped] = useState(() => {
+    if (typeof window === "undefined") return true;
+    try {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const seen = window.sessionStorage.getItem("site-booted") === "1";
+      return Boolean(reduce || seen);
+    } catch {
+      return false;
+    }
+  });
   const timers = useRef<number[]>([]);
 
   useEffect(() => {

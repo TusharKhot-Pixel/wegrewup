@@ -48,7 +48,6 @@
   background-color: var(--ab-ground);
   color: var(--ab-ink);
   font-family: var(--ab-body);
-  transition: background-color 320ms ease, color 320ms ease;
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
 }
@@ -70,6 +69,7 @@ body:has(.about)::-webkit-scrollbar,
 :root[data-theme="dark"],
 html[data-theme="dark"],
 html[data-theme="dark"] body,
+html[data-theme="dark"] .about,
 .about[data-theme="dark"] {
   --ab-ground: #141414;
   /* Recessed, not lifted: in dark the panel steps DOWN from the #141414 ground,

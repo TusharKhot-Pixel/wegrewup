@@ -616,6 +616,10 @@ function StageContainer({
   children: React.ReactNode;
 }) {
   const isReduced = useReducedMotion();
+  const isFirstMount = useRef(true);
+  useEffect(() => {
+    isFirstMount.current = false;
+  }, []);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const [contentHeight, setContentHeight] = useState<number>(0);
   const [stageDimensions, setStageDimensions] = useState<{ width: number; height: number }>({
@@ -707,7 +711,7 @@ function StageContainer({
         height: targetHeight,
         opacity: 1,
       }}
-      transition={isReduced ? { duration: 0 } : stageWidthTransition}
+      transition={isReduced || isFirstMount.current ? { duration: 0 } : stageWidthTransition}
       className="about-cell"
     >
       <div aria-hidden="true" className="about-cell-surface" />
@@ -911,8 +915,21 @@ export function App() {
   const [returningSlug, setReturningSlug] = useState<string | null>(null);
   const lastWorkSlugRef = useRef<string | null>(null);
   const isInternalBack = useRef(false);
-  const [booted, setBooted] = useState(false);
+  const [booted, setBooted] = useState(() => {
+    if (typeof window === "undefined") return true;
+    try {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const seen = window.sessionStorage.getItem("site-booted") === "1";
+      return Boolean(reduce || seen);
+    } catch {
+      return false;
+    }
+  });
   const handleBooted = useCallback(() => setBooted(true), []);
+  const isInitialMount = useRef(true);
+  useEffect(() => {
+    isInitialMount.current = false;
+  }, []);
 
   useEffect(() => {
     if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
@@ -1679,8 +1696,20 @@ export function App() {
                         {phase === "intro" ? (
                           <motion.div
                             key="intro"
-                            initial={isReduced ? stageContentReducedInitial : stageContentInitial}
-                            animate={isReduced ? stageContentReducedAnimate : stageContentAnimate}
+                            initial={
+                              isInitialMount.current
+                                ? false
+                                : isReduced
+                                  ? stageContentReducedInitial
+                                  : stageContentInitial
+                            }
+                            animate={
+                              isInitialMount.current
+                                ? { opacity: 1, filter: "blur(0px)", y: 0, transition: { duration: 0 } }
+                                : isReduced
+                                  ? stageContentReducedAnimate
+                                  : stageContentAnimate
+                            }
                             exit={isReduced ? stageContentReducedExit : stageContentExit}
                             className="w-full min-w-0"
                           >
