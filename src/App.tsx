@@ -5,6 +5,10 @@ import { motion, AnimatePresence, useReducedMotion, useMotionValue, useSpring } 
 import { BootReveal } from "./components/boot-reveal";
 import { ABOUT, ABOUT_PROJECTS, findAboutProject, type AboutProject } from "./content/about";
 import { RetroTv } from "./components/retro-tv";
+import { WritingView } from "./components/writing-view";
+import { NoteView } from "./components/note-view";
+import { PlaygroundView } from "./components/playground-view";
+import { ContactView } from "./components/contact-view";
 
 function playClick() {
   if (typeof window === "undefined") return;
@@ -757,7 +761,13 @@ function ScrollHint({
 
 /* --------------------------------------------------------------- the page */
 
-type Route = { name: "home" } | { name: "work"; slug: string };
+type Route =
+  | { name: "home" }
+  | { name: "work"; slug: string }
+  | { name: "writing" }
+  | { name: "note"; slug: string }
+  | { name: "playground" }
+  | { name: "contact" };
 
 export function App() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
@@ -883,8 +893,29 @@ export function App() {
   useEffect(() => {
     const sync = () => {
       const hash = window.location.hash || "#/";
-      const match = /^#\/work\/(.+)$/.exec(hash);
-      setRoute(match ? { name: "work", slug: match[1] } : { name: "home" });
+      const workMatch = /^#\/work\/(.+)$/.exec(hash);
+      if (workMatch) {
+        setRoute({ name: "work", slug: workMatch[1] });
+        return;
+      }
+      const noteMatch = /^#\/writing\/(.+)$/.exec(hash);
+      if (noteMatch) {
+        setRoute({ name: "note", slug: noteMatch[1] });
+        return;
+      }
+      if (hash === "#/writing" || hash.startsWith("#/writing")) {
+        setRoute({ name: "writing" });
+        return;
+      }
+      if (hash === "#/playground" || hash.startsWith("#/playground")) {
+        setRoute({ name: "playground" });
+        return;
+      }
+      if (hash === "#/contact" || hash.startsWith("#/contact")) {
+        setRoute({ name: "contact" });
+        return;
+      }
+      setRoute({ name: "home" });
     };
     sync();
     window.addEventListener("hashchange", sync);
@@ -1006,13 +1037,19 @@ export function App() {
     };
   }, []);
 
-  const open = useCallback(
-    (slug: string) => {
+  const navigateTo = useCallback(
+    (target: Route) => {
       playClick();
-      const hash = `#/work/${slug}`;
+      let hash = "#/";
+      if (target.name === "work") hash = `#/work/${target.slug}`;
+      else if (target.name === "note") hash = `#/writing/${target.slug}`;
+      else if (target.name === "writing") hash = "#/writing";
+      else if (target.name === "playground") hash = "#/playground";
+      else if (target.name === "contact") hash = "#/contact";
+
       const apply = () => {
         if (window.location.hash !== hash) window.history.pushState(null, "", hash);
-        setRoute({ name: "work", slug });
+        setRoute(target);
         window.scrollTo({ top: 0, behavior: "instant" });
       };
 
@@ -1031,12 +1068,10 @@ export function App() {
         return;
       }
 
-      if (route.name === "work") {
+      if (target.name === "work" && route.name === "work") {
         document.documentElement.setAttribute("data-vt-lateral", "true");
       } else {
         document.documentElement.removeAttribute("data-vt-lateral");
-        document.documentElement.removeAttribute("data-vt-back");
-        document.documentElement.removeAttribute("data-vt-back-scrolled");
       }
 
       try {
@@ -1047,6 +1082,8 @@ export function App() {
         });
         transition.finished.finally(() => {
           document.documentElement.removeAttribute("data-vt-lateral");
+          document.documentElement.removeAttribute("data-vt-back");
+          document.documentElement.removeAttribute("data-vt-back-scrolled");
         });
       } catch {
         apply();
@@ -1056,52 +1093,12 @@ export function App() {
     [route.name],
   );
 
-  const goHome = useCallback(() => {
-    playClick();
-    const apply = () => {
-      window.history.pushState(null, "", "#/");
-      setRoute({ name: "home" });
-      window.scrollTo({ top: 0, behavior: "instant" });
-    };
-
-    const start = (
-      document as Document & {
-        startViewTransition?: (cb: () => void) => { finished: Promise<void> };
-      }
-    ).startViewTransition;
-
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (!start || reduced) {
-      apply();
-      return;
-    }
-
-    const isScrolled = window.scrollY > 100;
-    if (isScrolled) {
-      document.documentElement.setAttribute("data-vt-back-scrolled", "true");
-    } else {
-      document.documentElement.setAttribute("data-vt-back", "true");
-    }
-
-    try {
-      const transition = start.call(document, () => {
-        flushSync(() => {
-          apply();
-        });
-      });
-      transition.finished.finally(() => {
-        document.documentElement.removeAttribute("data-vt-back");
-        document.documentElement.removeAttribute("data-vt-back-scrolled");
-      });
-    } catch {
-      apply();
-      document.documentElement.removeAttribute("data-vt-back");
-      document.documentElement.removeAttribute("data-vt-back-scrolled");
-    }
-  }, []);
+  const open = useCallback((slug: string) => navigateTo({ name: "work", slug }), [navigateTo]);
+  const openNote = useCallback((slug: string) => navigateTo({ name: "note", slug }), [navigateTo]);
+  const goHome = useCallback(() => navigateTo({ name: "home" }), [navigateTo]);
+  const goWriting = useCallback(() => navigateTo({ name: "writing" }), [navigateTo]);
+  const goPlayground = useCallback(() => navigateTo({ name: "playground" }), [navigateTo]);
+  const goContact = useCallback(() => navigateTo({ name: "contact" }), [navigateTo]);
 
   const copyEmail = async () => {
     try {
@@ -1138,6 +1135,55 @@ export function App() {
           </button>
 
           <div className="about-actions">
+            <nav className="about-nav-tabs" aria-label="Sections">
+              <a
+                href="#/"
+                className={`about-nav-link ${route.name === "home" || route.name === "work" ? "is-active" : ""}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  goHome();
+                }}
+                data-cursor="Work"
+              >
+                Work
+              </a>
+              <a
+                href="#/writing"
+                className={`about-nav-link ${route.name === "writing" || route.name === "note" ? "is-active" : ""}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  goWriting();
+                }}
+                data-cursor="Writing"
+              >
+                Writing
+              </a>
+              <a
+                href="#/playground"
+                className={`about-nav-link ${route.name === "playground" ? "is-active" : ""}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  goPlayground();
+                }}
+                data-cursor="Playground"
+              >
+                Playground
+              </a>
+              <a
+                href="#/contact"
+                className={`about-nav-link ${route.name === "contact" ? "is-active" : ""}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  goContact();
+                }}
+                data-cursor="Contact"
+              >
+                Contact
+              </a>
+            </nav>
+
+            <span className="about-divider" aria-hidden="true" />
+
             <div className="about-socials" ref={socialRef}>
               {pill ? (
                 <span
@@ -1223,9 +1269,8 @@ export function App() {
           </div>
         </div>
       </header>
-
       <main>
-        {project ? (
+        {route.name === "work" && project ? (
           <article className="about-article" style={{ viewTransitionName: "article-content" }}>
             <div className="about-article-container">
               <header className="about-article-head">
@@ -1323,6 +1368,18 @@ export function App() {
               </section>
             </div>
           </article>
+        ) : route.name === "writing" ? (
+          <WritingView onSelectNote={openNote} />
+        ) : route.name === "note" ? (
+          <NoteView
+            slug={(route as { name: "note"; slug: string }).slug}
+            onBack={goWriting}
+            onSelectNote={openNote}
+          />
+        ) : route.name === "playground" ? (
+          <PlaygroundView />
+        ) : route.name === "contact" ? (
+          <ContactView />
         ) : (
           <>
             <section

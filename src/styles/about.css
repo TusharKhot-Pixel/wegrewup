@@ -1657,4 +1657,396 @@ html[data-vt-theme="true"]::view-transition-new(root) {
   }
 }
 
+/* ==========================================================================
+   Sections: Nav Tabs, Page Head, Writing, Playground, Contact
+   ========================================================================== */
+
+/* --- Navigation tabs in header -------------------------------------------- */
+.about-nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.about-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 2rem;
+  padding: 0 0.85rem;
+  border: 0;
+  border-radius: 2.5rem;
+  background: transparent;
+  font-family: var(--ab-body);
+  font-size: 0.9375rem;
+  line-height: 1.625rem;
+  color: var(--ab-muted);
+  cursor: pointer;
+  text-decoration: none;
+  transition: color var(--ab-motion-medium) var(--ab-ease), background-color var(--ab-motion-medium) var(--ab-ease);
+}
+
+.about-nav-link:hover {
+  color: var(--ab-ink);
+}
+
+.about-nav-link.is-active {
+  color: var(--ab-ink);
+  font-weight: 500;
+}
+
+.about-nav-link.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0.85rem;
+  right: 0.85rem;
+  bottom: 0.25rem;
+  height: 1.5px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+@media (max-width: 768px) {
+  .about-nav-tabs {
+    display: none;
+  }
+}
+
+/* --- Page head (interior pages) ------------------------------------------- */
+.page-head {
+  padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(1.5rem, 3.5vw, 2.5rem);
+}
+
+.page-eyebrow {
+  margin: 0 0 1.25rem;
+  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ab-muted);
+}
+
+.page-title {
+  margin: 0;
+  max-width: 24ch;
+  font-family: var(--ab-display);
+  font-size: clamp(2rem, 5.5vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--ab-ink);
+}
+
+.page-lede {
+  margin: 1.5rem 0 0;
+  max-width: 52ch;
+  font-family: var(--ab-body);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--ab-muted);
+}
+
+.page-body {
+  padding-bottom: clamp(4rem, 8vw, 7rem);
+}
+
+/* --- Notes list & detail --------------------------------------------------- */
+.notes-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 0.5px solid var(--ab-hair);
+}
+
+.note-row {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) auto;
+  gap: 1.5rem;
+  align-items: baseline;
+  padding: 1.5rem 0;
+  border-bottom: 0.5px solid var(--ab-hair);
+  color: var(--ab-ink);
+  text-decoration: none;
+  transition: color var(--ab-motion-medium) var(--ab-ease);
+}
+
+@media (max-width: 700px) {
+  .note-row {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+}
+
+.note-date,
+.note-reading {
+  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ab-muted);
+}
+
+.note-title {
+  font-family: var(--ab-display);
+  font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+  font-weight: 500;
+  line-height: 1.25;
+  transition: color var(--ab-motion-medium) var(--ab-ease);
+}
+
+.note-excerpt {
+  margin: 0.4rem 0 0;
+  max-width: 54ch;
+  font-family: var(--ab-body);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ab-muted);
+}
+
+.note-row:hover .note-title {
+  color: var(--ab-muted);
+}
+
+.reading-progress {
+  position: fixed;
+  left: 0;
+  top: 64px;
+  height: 2px;
+  z-index: 55;
+  background: var(--ab-ink);
+  width: 0;
+  opacity: 0.65;
+  transition: width 0.05s linear;
+}
+
+.prose {
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
+.prose p {
+  margin: 0 0 1.6rem;
+  font-family: var(--ab-body);
+  font-size: 1.125rem;
+  line-height: 1.72;
+  color: var(--ab-ink);
+}
+
+.prose p:first-of-type::first-letter {
+  float: left;
+  padding-right: 0.1em;
+  font-family: var(--ab-display);
+  font-size: 3.4em;
+  line-height: 0.82;
+  color: var(--ab-ink);
+}
+
+/* --- Playground ------------------------------------------------------------ */
+.exp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  border-top: 0.5px solid var(--ab-hair);
+  border-left: 0.5px solid var(--ab-hair);
+}
+
+.exp-card {
+  position: relative;
+  padding: 1.5rem;
+  border-right: 0.5px solid var(--ab-hair);
+  border-bottom: 0.5px solid var(--ab-hair);
+  overflow: hidden;
+  background-color: var(--ab-ground);
+  transition: background-color var(--ab-motion-medium) var(--ab-ease);
+}
+
+.exp-card:hover {
+  background-color: var(--ab-plate);
+}
+
+.exp-art {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 1.25rem;
+  border: 0.5px solid var(--ab-hair);
+  border-radius: 0.4rem;
+  overflow: hidden;
+  background:
+    radial-gradient(circle, hsl(var(--cover-hue, 200) 30% 62% / 0.5) 1px, transparent 1.5px),
+    var(--ab-plate);
+  background-size: 6px 6px, auto;
+}
+
+.exp-bar {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: hsl(var(--cover-hue, 200) 70% 45%);
+  transform-origin: 0 50%;
+  transform: scaleX(0.15);
+  transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.exp-card:hover .exp-bar {
+  transform: scaleX(1);
+}
+
+.exp-dial {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 62%;
+  aspect-ratio: 1;
+  border: 1px dashed hsl(var(--cover-hue, 200) 40% 42% / 0.7);
+  border-radius: 999px;
+  transform: translate(-50%, -50%) rotate(0deg);
+  transition: transform 0.9s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.exp-card:hover .exp-dial {
+  transform: translate(-50%, -50%) rotate(140deg);
+}
+
+.exp-kind {
+  margin: 0;
+  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ab-muted);
+}
+
+.exp-title {
+  margin: 0.5rem 0 0.5rem;
+  font-family: var(--ab-display);
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--ab-ink);
+}
+
+.exp-body {
+  margin: 0;
+  font-family: var(--ab-body);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--ab-muted);
+}
+
+/* --- Marquee --------------------------------------------------------------- */
+.marquee {
+  overflow: hidden;
+  border-block: 0.5px solid var(--ab-hair);
+  margin-top: 1rem;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--mq-dur, 34s) linear infinite;
+}
+
+.marquee-run {
+  padding: 0.85rem 0;
+  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ab-muted);
+  white-space: nowrap;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* --- Contact --------------------------------------------------------------- */
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  border-top: 0.5px solid var(--ab-hair);
+  border-left: 0.5px solid var(--ab-hair);
+}
+
+.contact-card {
+  padding: 2.25rem 1.75rem;
+  border-right: 0.5px solid var(--ab-hair);
+  border-bottom: 0.5px solid var(--ab-hair);
+  background-color: var(--ab-ground);
+  transition: background-color var(--ab-motion-medium) var(--ab-ease);
+}
+
+.contact-card:hover {
+  background-color: var(--ab-plate);
+}
+
+.contact-label {
+  margin: 0 0 0.75rem;
+  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ab-muted);
+}
+
+.contact-value {
+  margin: 0;
+  font-family: var(--ab-display);
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: var(--ab-ink);
+  word-break: break-word;
+}
+
+.contact-note {
+  margin: 0.6rem 0 0;
+  font-family: var(--ab-body);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--ab-muted);
+}
+
+.contact-copy {
+  margin-top: 1.1rem;
+  padding: 0.5rem 0.9rem;
+  border: 0.5px solid var(--ab-hair);
+  border-radius: 2rem;
+  background: none;
+  color: var(--ab-ink);
+  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color var(--ab-motion-medium) var(--ab-ease), transform 0.16s var(--ab-ease);
+}
+
+.contact-copy:hover {
+  background-color: var(--ab-plate);
+}
+
+.contact-copy:active {
+  transform: scale(0.97);
+}
+
+.contact-link {
+  color: var(--ab-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--ab-hair);
+  transition: text-decoration-color var(--ab-motion-medium) var(--ab-ease);
+}
+
+.contact-link:hover {
+  text-decoration-color: var(--ab-ink);
+}
+
+
 
