@@ -1,0 +1,1424 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { createPortal, flushSync } from "react-dom";
+import { motion, AnimatePresence, useReducedMotion, useMotionValue, useSpring } from "framer-motion";
+
+import { BootReveal } from "./components/boot-reveal";
+import { ABOUT, ABOUT_PROJECTS, findAboutProject, type AboutProject } from "./content/about";
+import { RetroTv } from "./components/retro-tv";
+
+function playClick() {
+  if (typeof window === "undefined") return;
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(800, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(200, ctx.currentTime + 0.03);
+    gain.gain.setValueAtTime(0.06, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.03);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.03);
+  } catch {
+    // AudioContext blocked or unsupported
+  }
+}
+
+/**
+ * The About page: the owner's own portfolio, carried into this site's design.
+ *
+ * Everything from his page is here — the pinned stage that swaps between the
+ * intro and the project list as you scroll, the case studies behind hash routes,
+ * the Mumbai clock with its digit reels, the theme switch with its circular
+ * wipe, the decoding monogram, the email copy button, the grain. What changed is
+ * the skin: his hues and system fonts are replaced by this site's ink, bone and
+ * ultramarine, its hairlines and its type, so it reads as part of the index.
+ */
+
+const COVER_FILLS = ["#14161A", "#1B1F2C", "#232A4C", "#2A2FD9", "#3B407E"];
+
+const coverFill = (project: AboutProject) => COVER_FILLS[project.tone - 384] ?? COVER_FILLS[0];
+
+/* ------------------------------------------------------------------ clock */
+
+function PixelClockIcon() {
+  const cells: { x: number; y: number }[] = [];
+  for (let y = 0; y < 7; y += 1) {
+    for (let x = 0; x < 7; x += 1) {
+      const dx = x - 3;
+      const dy = y - 3;
+      const ring = Math.max(Math.abs(dx), Math.abs(dy)) === 3;
+      const handUp = dx === 0 && (dy === -1 || dy === -2);
+      const handRight = dy === 0 && (dx === 1 || dx === 2);
+      if (ring || handUp || handRight) cells.push({ x, y });
+    }
+  }
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 11.2 11.2"
+      aria-hidden="true"
+      className="about-clock-icon"
+    >
+      {cells.map((cell) => (
+        <rect
+          key={`${cell.x}-${cell.y}`}
+          x={cell.x * 1.6}
+          y={cell.y * 1.6}
+          width="1.6"
+          height="1.6"
+          fill="currentColor"
+        />
+      ))}
+    </svg>
+  );
+}
+
+function Reel({ char }: { char: string }) {
+  const index = /[0-9]/.test(char) ? Number(char) : 0;
+  return (
+    <span className="about-reel-clip" aria-hidden="true">
+      <span className="about-reel" style={{ transform: `translateY(-${index}em)` }}>
+        {Array.from({ length: 10 }, (_, digit) => (
+          <span key={digit} className="about-reel-digit">
+            {digit}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+function Clock() {
+  const [time, setTime] = useState<{ h: string; m: string; offset: string } | null>(null);
+
+  useEffect(() => {
+    const zone = ABOUT.cityTimeZone;
+    const tick = () => {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: zone,
+        hourCycle: "h23",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+        .formatToParts(now)
+        .reduce<Record<string, string>>((acc, part) => {
+          acc[part.type] = part.value;
+          return acc;
+        }, {});
+      const zoneMinutes = (() => {
+        const local = new Intl.DateTimeFormat("en-US", {
+          timeZone: zone,
+          hourCycle: "h23",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        })
+          .formatToParts(now)
+          .reduce<Record<string, string>>((acc, part) => {
+            acc[part.type] = part.value;
+            return acc;
+          }, {});
+        const asUTC = Date.UTC(
+          Number(local.year),
+          Number(local.month) - 1,
+          Number(local.day),
+          Number(local.hour),
+          Number(local.minute),
+          Number(local.second),
+        );
+        return Math.round((asUTC - now.getTime()) / 60000);
+      })();
+      const diff = zoneMinutes + now.getTimezoneOffset();
+      let offset = "same time";
+      if (diff !== 0) {
+        const abs = Math.abs(diff);
+        const bits: string[] = [];
+        if (Math.floor(abs / 60)) bits.push(`${Math.floor(abs / 60)}hr`);
+        if (abs % 60) bits.push(`${abs % 60}min`);
+        offset = `${bits.join(" ")}${diff > 0 ? " ahead" : " behind"}`;
+      }
+      setTime({
+        h: (parts.hour || "00").slice(-2),
+        m: (parts.minute || "00").slice(-2),
+        offset,
+      });
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="about-timebar">
+      <span className="about-timebar-inner">
+        <PixelClockIcon />
+        <span className="about-clock">
+          <Reel char={time?.h[0] ?? "0"} />
+          <Reel char={time?.h[1] ?? "0"} />
+          <span className="about-clock-colon">:</span>
+          <Reel char={time?.m[0] ?? "0"} />
+          <Reel char={time?.m[1] ?? "0"} />
+        </span>
+        <span className="about-clock-label">
+          {" "}
+          in {ABOUT.city} | {time?.offset ?? "same time"}
+        </span>
+      </span>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ cover */
+
+/* The hover preview the reference shows: a dot-matrix plate, drawn in code as a
+   field of dots forming a four-point star that breathes. It only animates for the
+   row actually being hovered, so the other four cost nothing. */
+function DotPlate({ active, variant = 0 }: { active: boolean; variant?: number }) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const still =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const cols = 15;
+    const rows = 8;
+    let frame = 0;
+    let t = 0;
+
+    const draw = () => {
+      const cssW = canvas.clientWidth || 168;
+      const cssH = canvas.clientHeight || 94;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
+      ctx.fillStyle = getComputedStyle(canvas).color || "#111111";
+
+      const pad = Math.max(8, cssW * 0.07);
+      const stepX = (cssW - pad * 2) / (cols - 1);
+      const stepY = (cssH - pad * 2) / (rows - 1);
+      const cx = (cols - 1) / 2;
+      const cy = (rows - 1) / 2;
+
+      for (let r = 0; r < rows; r += 1) {
+        for (let c = 0; c < cols; c += 1) {
+          const dx = c - cx;
+          const dy = r - cy;
+          const d = Math.hypot(dx, dy);
+          /* One motif per project, so five previews never look the same: a four-point
+             star, concentric rings, a diagonal sweep, a bloom, or a crosshatch. */
+          let arm: number;
+          switch (variant % 5) {
+            case 1:
+              arm = Math.exp(-Math.pow((d % 2.2) - 1.1, 2) * 3.4);
+              break;
+            case 2:
+              arm = Math.exp(-Math.pow(dx + dy, 2) * 0.2);
+              break;
+            case 3:
+              arm = Math.exp(-d * 0.72);
+              break;
+            case 4:
+              arm = Math.exp(-Math.pow(Math.abs(dx) - Math.abs(dy), 2) * 0.3);
+              break;
+            default:
+              arm =
+                Math.exp(-Math.abs(dx) * 1.25 - Math.abs(dy) * 0.55) +
+                Math.exp(-Math.abs(dy) * 1.25 - Math.abs(dx) * 0.55);
+          }
+          const breathe = 0.5 + 0.5 * Math.sin(t * 0.0018 - d * 1.05);
+          const alpha = Math.min(0.95, arm * (0.4 + 0.6 * breathe));
+          if (alpha < 0.04) continue;
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          ctx.arc(pad + c * stepX, pad + r * stepY, 0.9 + alpha * 1.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+      t += 16;
+      if (active && !still) frame = window.requestAnimationFrame(draw);
+    };
+
+    draw();
+    return () => window.cancelAnimationFrame(frame);
+  }, [active, variant]);
+
+  return <canvas ref={canvasRef} className="about-dotplate" aria-hidden="true" />;
+}
+
+function Cover({
+  project,
+  hero = false,
+  active = false,
+}: {
+  project: AboutProject;
+  hero?: boolean;
+  active?: boolean;
+}) {
+  return (
+    <div
+      className={`about-cover${hero ? " about-cover-hero" : " about-cover-plate"}`}
+      style={hero ? { backgroundColor: coverFill(project) } : undefined}
+    >
+      {hero ? (
+        <>
+          <span className="about-cover-word">{project.company}</span>
+          <span className="about-cover-glare" aria-hidden="true" />
+        </>
+      ) : (
+        /* The project's own index picks the motif, so each preview differs. */
+        <DotPlate active={active} variant={project.tone - 384} />
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------- rows */
+
+/* ------------------------------------------------------------------- rows */
+
+function FloatingProjectPreview({
+  projects,
+  activeIndex,
+  anchor,
+}: {
+  projects: AboutProject[];
+  activeIndex: number | null;
+  anchor: { x: number; y: number } | null;
+}) {
+  const isReduced = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  const motionY = useMotionValue(anchor?.y ?? 0);
+  const springY = useSpring(motionY, { stiffness: 300, damping: 30, mass: 0.7 });
+  const lastIndex = useRef(0);
+  const isFirst = useRef(true);
+
+  if (activeIndex !== null) {
+    lastIndex.current = activeIndex;
+  }
+
+  const isHidden = activeIndex === null;
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (anchor && !isHidden) {
+      if (isFirst.current) {
+        motionY.jump(anchor.y);
+        springY.jump(anchor.y);
+        isFirst.current = false;
+      } else {
+        motionY.set(anchor.y);
+      }
+    } else if (isHidden) {
+      isFirst.current = true;
+    }
+  }, [anchor, isHidden, motionY, springY]);
+
+  if (!mounted || typeof document === "undefined") return null;
+
+  const currentProject = projects[activeIndex ?? lastIndex.current] ?? projects[0];
+
+  const content = (
+    <div
+      aria-hidden="true"
+      data-layer="Work / Preview"
+      className="pointer-events-none fixed inset-0 z-[40] hidden sm:block"
+    >
+      <motion.div
+        className="absolute"
+        style={{
+          left: anchor?.x ?? 0,
+          top: 0,
+          y: isReduced ? motionY : springY,
+          marginLeft: -102.5,
+          marginTop: -60,
+          width: 205,
+          willChange: isReduced ? undefined : "transform",
+        }}
+      >
+        <motion.div
+          data-vt-thumb=""
+          style={{
+            viewTransitionName: isReduced ? undefined : "project-thumb",
+            willChange: isReduced ? undefined : "transform, filter, opacity",
+          }}
+          initial={false}
+          animate={
+            isReduced
+              ? { opacity: isHidden ? 0 : 1 }
+              : {
+                  opacity: isHidden ? 0 : 1,
+                  scale: isHidden ? 1.08 : 1,
+                  filter: isHidden ? "blur(8px)" : "blur(0px)",
+                }
+          }
+          transition={
+            isReduced
+              ? { duration: 0.12 }
+              : {
+                  duration: isHidden ? 0.15 : 0.22,
+                  ease: [0.23, 1, 0.32, 1],
+                }
+          }
+        >
+          <RetroTv
+            mode="scan"
+            bezel="compact"
+            revealKey={currentProject.slug}
+            config={{
+              shape: currentProject.slug,
+              revealMs: 400,
+              skin: "crt",
+            }}
+            label={currentProject.title}
+          />
+        </motion.div>
+      </motion.div>
+    </div>
+  );
+
+  return createPortal(content, document.body);
+}
+
+function ProjectsList({ onOpen }: { onOpen: (slug: string) => void }) {
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
+  const ulRef = useRef<HTMLUListElement | null>(null);
+  const liRefs = useRef<(HTMLLIElement | null)[]>([]);
+
+  const updateAnchor = useCallback((index: number | null) => {
+    const ulEl = ulRef.current;
+    if (!ulEl) return;
+    const activeLi = index !== null ? liRefs.current[index] : null;
+    if (!activeLi) return;
+
+    const stageContainer =
+      ulEl.closest('[data-layer="Stage / Container"]') || ulEl.closest(".about-cell");
+    const containerRect = stageContainer?.getBoundingClientRect();
+    const x = containerRect
+      ? containerRect.left + containerRect.width / 2
+      : ulEl.getBoundingClientRect().left + ulEl.offsetWidth / 2;
+    const liRect = activeLi.getBoundingClientRect();
+    let y = liRect.top + liRect.height / 2;
+    if (containerRect) {
+      y = Math.min(Math.max(y, containerRect.top + 70), containerRect.bottom - 70);
+    }
+    setAnchor({ x, y });
+  }, []);
+
+  useEffect(() => {
+    if (activeIndex !== null) {
+      updateAnchor(activeIndex);
+    }
+  }, [activeIndex, updateAnchor]);
+
+  useEffect(() => {
+    const handleScrollOrResize = () => {
+      if (activeIndex !== null) {
+        updateAnchor(activeIndex);
+      }
+    };
+    window.addEventListener("scroll", handleScrollOrResize, { passive: true });
+    window.addEventListener("resize", handleScrollOrResize);
+    return () => {
+      window.removeEventListener("scroll", handleScrollOrResize);
+      window.removeEventListener("resize", handleScrollOrResize);
+    };
+  }, [activeIndex, updateAnchor]);
+
+  return (
+    <div className="about-column">
+      <h2 className="about-projects-title">Projects</h2>
+      <ul
+        ref={ulRef}
+        className="about-project-list"
+        onPointerLeave={() => setActiveIndex(null)}
+      >
+        {ABOUT_PROJECTS.map((item, idx) => {
+          const isActive = activeIndex === idx;
+          const isDimmed = activeIndex !== null && !isActive;
+
+          return (
+            <li
+              key={item.slug}
+              ref={(el) => {
+                liRefs.current[idx] = el;
+              }}
+              className="about-project-item"
+            >
+              <a
+                href={`#/work/${item.slug}`}
+                className={`about-row ${isActive ? "is-active" : isDimmed ? "is-dimmed" : ""}`}
+                data-cursor="Open"
+                onPointerEnter={() => {
+                  setActiveIndex(idx);
+                  updateAnchor(idx);
+                }}
+                onClick={(event) => {
+                  event.preventDefault();
+                  setActiveIndex(idx);
+                  updateAnchor(idx);
+                  onOpen(item.slug);
+                }}
+              >
+                <span className="about-row-name">{item.title}</span>
+                <span className="about-row-meta">
+                  <span className="about-row-company">{item.company}</span>
+                  <span className="about-row-dot" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="about-row-year">{item.year}</span>
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+
+      <FloatingProjectPreview
+        projects={ABOUT_PROJECTS}
+        activeIndex={activeIndex}
+        anchor={anchor}
+      />
+    </div>
+  );
+}
+
+/* ----------------------------------------------------------- motion tokens */
+
+const stageWidthTransition = {
+  duration: 0.44,
+  ease: [0.645, 0.045, 0.355, 1] as const,
+};
+
+const stageContentInitial = {
+  opacity: 0,
+  filter: "blur(8px)",
+  y: 14,
+};
+
+const stageContentAnimate = {
+  opacity: 1,
+  filter: "blur(0px)",
+  y: 0,
+  transition: {
+    duration: 0.3,
+    ease: [0.23, 1, 0.32, 1] as const,
+    delay: 0.3784,
+  },
+};
+
+const stageContentExit = {
+  opacity: 0,
+  filter: "blur(6px)",
+  y: -8,
+  transition: {
+    duration: 0.2,
+    ease: [0.23, 1, 0.32, 1] as const,
+  },
+};
+
+const stageContentReducedInitial = {
+  opacity: 0,
+};
+
+const stageContentReducedAnimate = {
+  opacity: 1,
+  transition: {
+    duration: 0.12,
+  },
+};
+
+const stageContentReducedExit = {
+  opacity: 0,
+  transition: {
+    duration: 0.12,
+  },
+};
+
+function Stage({ children }: { children: React.ReactNode }) {
+  return (
+    <div data-layer="Stage" className="about-stage">
+      <div className="about-stage-cell-tl" aria-hidden="true" />
+      <div className="about-stage-cell-tc" aria-hidden="true" />
+      <div className="about-stage-cell-tr" aria-hidden="true" />
+      <div className="about-stage-cell-ml" aria-hidden="true" />
+      <div className="about-stage-cell-center">{children}</div>
+      <div className="about-stage-cell-mr" aria-hidden="true" />
+      <div className="about-stage-cell-bl" aria-hidden="true" />
+      <div className="about-stage-cell-bc" aria-hidden="true" />
+      <div className="about-stage-cell-br" aria-hidden="true" />
+    </div>
+  );
+}
+
+function StageContainer({
+  state,
+  children,
+}: {
+  state: "intro" | "projects";
+  children: React.ReactNode;
+}) {
+  const isReduced = useReducedMotion();
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const [contentHeight, setContentHeight] = useState<number>(0);
+  const [stageDimensions, setStageDimensions] = useState<{ width: number; height: number }>({
+    width: 0,
+    height: 0,
+  });
+  const [stagePad, setStagePad] = useState(64);
+  const isProjects = state === "projects";
+
+  // Measure content natural height
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+    let frame = 0;
+    const sync = () => {
+      frame = 0;
+      const child = el.firstElementChild as HTMLElement | null;
+      const childH = child ? child.scrollHeight || child.offsetHeight : el.scrollHeight;
+      const computedStyle = window.getComputedStyle(el);
+      const padY =
+        (parseFloat(computedStyle.paddingTop) || 0) +
+        (parseFloat(computedStyle.paddingBottom) || 0);
+      setContentHeight(childH + (child ? padY : 0));
+    };
+    sync();
+    const ro = new ResizeObserver(() => {
+      if (!frame) frame = requestAnimationFrame(sync);
+    });
+    ro.observe(el);
+    if (el.firstElementChild) {
+      ro.observe(el.firstElementChild);
+    }
+    return () => {
+      ro.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [state, children]);
+
+  // Track parent stage dimensions & padding
+  useEffect(() => {
+    const stage = contentRef.current?.closest('[data-layer="Stage"]');
+    if (!stage) return;
+    const sync = () => {
+      setStageDimensions({
+        width: stage.clientWidth,
+        height: stage.clientHeight,
+      });
+      const computedPad = parseInt(
+        getComputedStyle(document.documentElement).getPropertyValue("--stage-pad-projects"),
+        10,
+      );
+      if (!Number.isNaN(computedPad)) setStagePad(computedPad);
+    };
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(stage);
+    return () => ro.disconnect();
+  }, []);
+
+  const { width: stageWidth, height: stageHeight } = stageDimensions;
+  const isMobile = stageWidth > 0 && stageWidth <= 768;
+
+  // On mobile, card takes 100% of stage. On desktop, smoothly morph between intro (700px) and projects (960px).
+  const targetWidth: string | number | undefined = isMobile
+    ? "100%"
+    : stageWidth > 0
+      ? isProjects
+        ? Math.min(960, stageWidth - 48)
+        : Math.min(700, stageWidth - 48)
+      : isProjects
+        ? 960
+        : 700;
+
+  const maxAllowedH = stageHeight > 0 ? Math.max(160, stageHeight - 16) : undefined;
+  const rawHeight =
+    contentHeight > 0
+      ? isProjects && !isMobile
+        ? Math.max(contentHeight, stageHeight - 2 * stagePad)
+        : contentHeight
+      : undefined;
+  const targetHeight = rawHeight && maxAllowedH ? Math.min(rawHeight, maxAllowedH) : rawHeight;
+
+  return (
+    <motion.div
+      data-layer="Stage / Container"
+      initial={false}
+      animate={{
+        width: targetWidth,
+        height: targetHeight,
+        opacity: 1,
+      }}
+      transition={isReduced ? { duration: 0 } : stageWidthTransition}
+      className="about-cell"
+    >
+      <div aria-hidden="true" className="about-cell-surface" />
+      <div
+        ref={contentRef}
+        className={`about-cell-content ${isProjects ? "about-pad-projects" : "about-pad-intro"}`}
+      >
+        {children}
+      </div>
+    </motion.div>
+  );
+}
+
+function ScrollHint({
+  phase,
+  onScrollDown,
+}: {
+  phase: "intro" | "projects";
+  onScrollDown: () => void;
+}) {
+  const isReduced = useReducedMotion();
+  const [scrollY, setScrollY] = useState(0);
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setScrollY(window.scrollY);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  if (phase !== "intro") return null;
+
+  const progress = Math.min(1, Math.max(0, scrollY / 200));
+  const opacity = 1 - progress;
+  const blur = progress * 6;
+
+  return (
+    <div aria-hidden="true" className="about-scroll-hint-wrapper">
+      <div style={{ opacity, filter: `blur(${blur}px)` }} className="about-scroll-hint-inner">
+        <button
+          type="button"
+          onClick={onScrollDown}
+          aria-label="Scroll to projects"
+          className="about-scroll-hint-btn"
+          data-cursor="Projects"
+        >
+          <motion.svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            animate={isReduced ? undefined : { y: [0, 4, 0] }}
+            transition={
+              isReduced ? undefined : { duration: 1.6, ease: "easeInOut", repeat: Infinity }
+            }
+          >
+            <path d="m7 6 5 5 5-5" />
+            <path d="m7 13 5 5 5-5" />
+          </motion.svg>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* --------------------------------------------------------------- the page */
+
+type Route = { name: "home" } | { name: "work"; slug: string };
+
+export function App() {
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [route, setRoute] = useState<Route>({ name: "home" });
+  const [booted, setBooted] = useState(false);
+  const handleBooted = useCallback(() => setBooted(true), []);
+
+  /* Coming back from an article, reset to the top of the page. Otherwise the scroll
+     is wherever you left it, which can be far enough down that the about state never
+     returns and the rectangle keeps the shape you left behind. */
+  const prevRouteName = useRef<string | null>(null);
+  useEffect(() => {
+    const name = route.name;
+    if (prevRouteName.current && prevRouteName.current !== name && name === "home") {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+    prevRouteName.current = name;
+  }, [route.name]);
+  const [phase, setPhase] = useState<"intro" | "projects">("intro");
+  const isReduced = useReducedMotion();
+  const [ready, setReady] = useState(false);
+  const [monogram, setMonogram] = useState(ABOUT.intro.avatar);
+  const [curious, setCurious] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
+
+  const socialRef = useRef<HTMLDivElement | null>(null);
+  const heroRef = useRef<HTMLElement | null>(null);
+  const dotRef = useRef<HTMLSpanElement | null>(null);
+  const ringRef = useRef<HTMLSpanElement | null>(null);
+
+  const project = route.name === "work" ? findAboutProject(route.slug) : null;
+
+  /* theme: stored choice, otherwise the OS, exactly as his page did */
+  useEffect(() => {
+    let next: "light" | "dark" = "light";
+    try {
+      const stored = window.localStorage.getItem("tk-theme");
+      if (stored === "dark" || stored === "light") next = stored;
+      else next = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    } catch {
+      /* storage blocked */
+    }
+    setTheme(next);
+  }, []);
+
+  const applyTheme = useCallback((next: "light" | "dark") => {
+    setTheme(next);
+    try {
+      window.localStorage.setItem("tk-theme", next);
+    } catch {
+      /* storage blocked */
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    const start = (
+      document as Document & {
+        startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+      }
+    ).startViewTransition;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!start || reduced) {
+      applyTheme(next);
+      return;
+    }
+    const box = (document.activeElement as HTMLElement | null)?.getBoundingClientRect();
+    const cx = box ? box.left + box.width / 2 : window.innerWidth / 2;
+    const cy = box ? box.top + box.height / 2 : window.innerHeight / 2;
+    const radius = Math.hypot(
+      Math.max(cx, window.innerWidth - cx),
+      Math.max(cy, window.innerHeight - cy),
+    );
+    const root = document.documentElement;
+    root.style.setProperty("--wipe-x", `${cx}px`);
+    root.style.setProperty("--wipe-y", `${cy}px`);
+    root.style.setProperty("--wipe-r", `${radius}px`);
+    root.setAttribute("data-vt-theme", "true");
+    const transition = start.call(document, () => applyTheme(next));
+    transition.finished.finally(() => root.removeAttribute("data-vt-theme"));
+  };
+
+  /* the monogram decodes itself on arrival */
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const el = document.documentElement;
+    const previous = el.style.overscrollBehavior;
+    /* No elastic overscroll on this page: the rubber-band at the end of a scroll is
+       what reads as the bar bouncing. */
+    el.style.overscrollBehavior = "none";
+    return () => {
+      el.style.overscrollBehavior = previous;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#*";
+    const target = ABOUT.intro.avatar;
+    let frame = 0;
+    const total = 20;
+    const timer = window.setInterval(() => {
+      frame += 1;
+      let out = "";
+      for (let i = 0; i < target.length; i += 1) {
+        out +=
+          frame / total > i / target.length
+            ? target.charAt(i)
+            : glyphs.charAt(Math.floor(Math.random() * glyphs.length));
+      }
+      setMonogram(out);
+      if (frame >= total) {
+        window.clearInterval(timer);
+        setMonogram(target);
+      }
+    }, 45);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  /* routing on the hash, as his page had it */
+  useEffect(() => {
+    const sync = () => {
+      const hash = window.location.hash || "#/";
+      const match = /^#\/work\/(.+)$/.exec(hash);
+      setRoute(match ? { name: "work", slug: match[1] } : { name: "home" });
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+
+  /* scroll-driven phase swap: scrolling past threshold shifts from intro to projects */
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const threshold = 60;
+      setPhase(window.scrollY > threshold ? "projects" : "intro");
+    };
+
+    const onScroll = () => {
+      if (route.name === "home") {
+        // Prevent scrolling down so far that the sticky stage un-pins and slides up
+        const maxScroll = Math.max(140, 0.25 * window.innerHeight);
+        if (window.scrollY > maxScroll) {
+          window.scrollTo({ top: maxScroll, behavior: "auto" });
+        }
+      }
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [route.name]);
+
+  /* Direct wheel gesture listener to smoothly transition without requiring manual scrollbar dragging */
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (route.name !== "home") return;
+
+    let isThrottled = false;
+    const onWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaY) < 10) return;
+      if (isThrottled) return;
+
+      const threshold = 60;
+      if (event.deltaY > 0 && phase === "intro") {
+        isThrottled = true;
+        window.scrollTo({ top: threshold + 60, behavior: "smooth" });
+        setTimeout(() => {
+          isThrottled = false;
+        }, 400);
+      } else if (event.deltaY < 0 && phase === "projects") {
+        isThrottled = true;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        setTimeout(() => {
+          isThrottled = false;
+        }, 400);
+      }
+    };
+
+    window.addEventListener("wheel", onWheel, { passive: true });
+    return () => window.removeEventListener("wheel", onWheel);
+  }, [route.name, phase]);
+
+  const togglePhase = useCallback(() => {
+    const target = phase === "intro" ? 120 : 0;
+    window.scrollTo({ top: target, behavior: "smooth" });
+  }, [phase]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setReady(true), 90);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  /* the cursor: a dot that tracks and a ring that trails it */
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    let mx = window.innerWidth / 2;
+    let my = window.innerHeight / 2;
+    let rx = mx;
+    let ry = my;
+    let live = false;
+    const onMove = (event: PointerEvent) => {
+      mx = event.clientX;
+      my = event.clientY;
+      live = true;
+    };
+    const onOver = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      const hot = target?.closest?.("a[href], button, .about-row") ?? null;
+      ringRef.current?.classList.toggle("is-hot", Boolean(hot));
+    };
+    const loop = () => {
+      frame = window.requestAnimationFrame(loop);
+      rx += (mx - rx) * 0.18;
+      ry += (my - ry) * 0.18;
+      const dot = dotRef.current;
+      const ring = ringRef.current;
+      if (!dot || !ring) return;
+      dot.style.opacity = live ? "1" : "0";
+      ring.style.opacity = live ? "1" : "0";
+      dot.style.transform = `translate(${mx}px, ${my}px)`;
+      ring.style.transform = `translate(${rx}px, ${ry}px)`;
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerover", onOver);
+    frame = window.requestAnimationFrame(loop);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerover", onOver);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  const open = useCallback(
+    (slug: string) => {
+      playClick();
+      const hash = `#/work/${slug}`;
+      const apply = () => {
+        if (window.location.hash !== hash) window.history.pushState(null, "", hash);
+        setRoute({ name: "work", slug });
+        window.scrollTo({ top: 0, behavior: "instant" });
+      };
+
+      const start = (
+        document as Document & {
+          startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+        }
+      ).startViewTransition;
+
+      const reduced =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (!start || reduced) {
+        apply();
+        return;
+      }
+
+      if (route.name === "work") {
+        document.documentElement.setAttribute("data-vt-lateral", "true");
+      } else {
+        document.documentElement.removeAttribute("data-vt-lateral");
+        document.documentElement.removeAttribute("data-vt-back");
+        document.documentElement.removeAttribute("data-vt-back-scrolled");
+      }
+
+      try {
+        const transition = start.call(document, () => {
+          flushSync(() => {
+            apply();
+          });
+        });
+        transition.finished.finally(() => {
+          document.documentElement.removeAttribute("data-vt-lateral");
+        });
+      } catch {
+        apply();
+        document.documentElement.removeAttribute("data-vt-lateral");
+      }
+    },
+    [route.name],
+  );
+
+  const goHome = useCallback(() => {
+    playClick();
+    const apply = () => {
+      window.history.pushState(null, "", "#/");
+      setRoute({ name: "home" });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    };
+
+    const start = (
+      document as Document & {
+        startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+      }
+    ).startViewTransition;
+
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!start || reduced) {
+      apply();
+      return;
+    }
+
+    const isScrolled = window.scrollY > 100;
+    if (isScrolled) {
+      document.documentElement.setAttribute("data-vt-back-scrolled", "true");
+    } else {
+      document.documentElement.setAttribute("data-vt-back", "true");
+    }
+
+    try {
+      const transition = start.call(document, () => {
+        flushSync(() => {
+          apply();
+        });
+      });
+      transition.finished.finally(() => {
+        document.documentElement.removeAttribute("data-vt-back");
+        document.documentElement.removeAttribute("data-vt-back-scrolled");
+      });
+    } catch {
+      apply();
+      document.documentElement.removeAttribute("data-vt-back");
+      document.documentElement.removeAttribute("data-vt-back-scrolled");
+    }
+  }, []);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(ABOUT.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.location.href = `mailto:${ABOUT.email}`;
+    }
+  };
+
+  const others = useMemo(
+    () => ABOUT_PROJECTS.filter((item) => item.slug !== project?.slug).slice(0, 3),
+    [project],
+  );
+
+  return (
+    <div
+      className="about"
+      data-theme={theme}
+      data-view={route.name}
+      data-boot={booted ? "in" : undefined}
+    >
+      {route.name === "home" ? <BootReveal onDone={handleBooted} /> : null}
+
+      <span ref={dotRef} className="about-cursor-dot" aria-hidden="true" />
+      <span ref={ringRef} className="about-cursor-ring" aria-hidden="true" />
+      <div className="about-grain" aria-hidden="true" />
+
+      <header className="about-header" style={{ viewTransitionName: "nav" }}>
+        <div className="about-shell about-header-row">
+          <button type="button" className="about-monogram" onClick={goHome} data-cursor="Home">
+            {monogram}
+          </button>
+
+          <div className="about-actions">
+            <div className="about-socials" ref={socialRef}>
+              {pill ? (
+                <span
+                  className="about-pill"
+                  aria-hidden="true"
+                  style={{ width: `${pill.w}px`, transform: `translateX(${pill.x}px)` }}
+                />
+              ) : null}
+              {ABOUT.socials.map((social) => (
+                <a
+                  key={social.label}
+                  className="about-social"
+                  href={social.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  onPointerEnter={(event) => {
+                    const box = event.currentTarget.getBoundingClientRect();
+                    const nav = socialRef.current?.getBoundingClientRect();
+                    if (nav) setPill({ x: box.left - nav.left, w: box.width });
+                  }}
+                  onPointerLeave={() => setPill(null)}
+                >
+                  {social.label}
+                </a>
+              ))}
+              <button
+                type="button"
+                className="about-email"
+                onClick={copyEmail}
+                aria-label={copied ? "Email address copied" : `Copy email address ${ABOUT.email}`}
+                data-cursor="Copy"
+                onPointerEnter={(event) => {
+                  const box = event.currentTarget.getBoundingClientRect();
+                  const nav = socialRef.current?.getBoundingClientRect();
+                  if (nav) setPill({ x: box.left - nav.left, w: box.width });
+                }}
+                onPointerLeave={() => setPill(null)}
+              >
+                {copied ? "Copied" : "Email"}
+              </button>
+            </div>
+
+            <span className="about-divider" aria-hidden="true" />
+
+            <button
+              type="button"
+              className="about-theme"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              data-cursor="Theme"
+            >
+              {theme === "dark" ? (
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+              ) : (
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                </svg>
+              )}
+            </button>
+
+            <a
+              href="http://localhost:5173"
+              className="about-back"
+              data-cursor="Index"
+            >
+              wegrewup
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        {project ? (
+          <article className="about-article" style={{ viewTransitionName: "article-content" }}>
+            <div className="about-article-container">
+              <header className="about-article-head">
+                <button
+                  type="button"
+                  className="about-article-back-pill"
+                  onClick={goHome}
+                  data-cursor="Back"
+                >
+                  <span aria-hidden="true">←</span> BACK TO PROJECTS
+                </button>
+                <div className="about-eyebrow">
+                  <span className="about-category">{project.company}</span>
+                  <span className="about-meta-divider" aria-hidden="true" />
+                  <span className="about-date">{project.period || project.year}</span>
+                </div>
+                <h1 className="about-article-title">{project.title}</h1>
+              </header>
+
+              <div
+                className="about-article-tv-hero"
+                data-vt-thumb=""
+                style={{ viewTransitionName: "project-thumb" }}
+              >
+                <RetroTv
+                  mode="scan"
+                  bezel="full"
+                  revealKey={project.slug}
+                  config={{
+                    shape: project.slug,
+                    revealMs: 1200,
+                    skin: "crt",
+                  }}
+                  label={project.title}
+                />
+              </div>
+
+              <div className="about-article-body">
+                {project.intro.map((paragraph, idx) => (
+                  <p key={paragraph}>
+                    {idx === 0 && paragraph.startsWith(project.company) ? (
+                      <>
+                        <span className="about-company-link">{project.company}</span>
+                        {paragraph.slice(project.company.length)}
+                      </>
+                    ) : (
+                      paragraph
+                    )}
+                  </p>
+                ))}
+
+                <div className="about-article-divider" aria-hidden="true" />
+
+                {project.sections.map((section, index) => (
+                  <section key={section.heading} className="about-article-section">
+                    <h2 className="about-subhead">{section.heading}</h2>
+                    {section.body.map((paragraph) => (
+                      <p key={paragraph}>{paragraph}</p>
+                    ))}
+                    {section.figure && index < project.figures ? (
+                      <figure className="about-figure">
+                        <div
+                          className="about-figure-frame"
+                          style={{ backgroundColor: coverFill(project) }}
+                        >
+                          <span className="about-figure-word">{project.company}</span>
+                        </div>
+                        <figcaption className="about-figure-caption">{section.figure}</figcaption>
+                      </figure>
+                    ) : null}
+                  </section>
+                ))}
+              </div>
+
+              <section className="about-others">
+                <h2 className="about-others-title">Other projects</h2>
+                <ul className="about-others-list">
+                  {others.map((item) => (
+                    <li key={item.slug}>
+                      <a
+                        href={`#/work/${item.slug}`}
+                        className="about-other-row"
+                        data-cursor="Open"
+                        onClick={(event) => {
+                          event.preventDefault();
+                          open(item.slug);
+                        }}
+                      >
+                        <span className="about-other-name">{item.title}</span>
+                        <span className="about-other-company">{item.company}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </div>
+          </article>
+        ) : (
+          <>
+            <section
+              className="about-hero"
+              ref={heroRef}
+              style={{ viewTransitionName: "home-content" }}
+            >
+              <div className="about-hero-sticky">
+                <div className="relative h-full w-full">
+                  <Stage>
+                    <StageContainer state={phase}>
+                      <AnimatePresence mode="popLayout" initial={false}>
+                        {phase === "intro" ? (
+                          <motion.div
+                            key="intro"
+                            initial={isReduced ? stageContentReducedInitial : stageContentInitial}
+                            animate={isReduced ? stageContentReducedAnimate : stageContentAnimate}
+                            exit={isReduced ? stageContentReducedExit : stageContentExit}
+                            className="w-full min-w-0"
+                          >
+                            <div className="about-intro">
+                              <span className="about-avatar" aria-hidden="true">
+                                {ABOUT.intro.avatar}
+                              </span>
+                              <h2 className="about-stage-heading">{ABOUT.intro.heading}</h2>
+                              {ABOUT.intro.paragraphs.map((paragraph, index) => (
+                                <p key={paragraph}>
+                                  {paragraph}
+                                  {index === ABOUT.intro.paragraphs.length - 1 ? (
+                                    <>
+                                      {" "}
+                                      <button
+                                        type="button"
+                                        className="about-curious"
+                                        aria-expanded={curious}
+                                        onClick={() => setCurious((value) => !value)}
+                                      >
+                                        {ABOUT.intro.curious}
+                                      </button>
+                                    </>
+                                  ) : null}
+                                </p>
+                              ))}
+                              {curious ? (
+                                <span className="about-curious-note">
+                                  {ABOUT.intro.curiousNote}
+                                </span>
+                              ) : null}
+
+                              <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-hair/60 pt-3 md:hidden">
+                                {ABOUT.socials.map((social) => (
+                                  <a
+                                    key={social.label}
+                                    href={social.href}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="font-mono text-[11px] uppercase tracking-wider text-muted hover:text-ink underline underline-offset-4"
+                                  >
+                                    {social.label}
+                                  </a>
+                                ))}
+                              </div>
+                            </div>
+                          </motion.div>
+                        ) : (
+                          <motion.div
+                            key="projects"
+                            initial={isReduced ? stageContentReducedInitial : stageContentInitial}
+                            animate={isReduced ? stageContentReducedAnimate : stageContentAnimate}
+                            exit={isReduced ? stageContentReducedExit : stageContentExit}
+                            className="w-full min-w-0"
+                          >
+                            <ProjectsList onOpen={open} />
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </StageContainer>
+                  </Stage>
+
+                  <ScrollHint phase={phase} onScrollDown={togglePhase} />
+                </div>
+              </div>
+            </section>
+          </>
+        )}
+      </main>
+
+      <Clock />
+    </div>
+  );
+}
