@@ -108,8 +108,11 @@
 }
 
 :root[data-theme="default-dark"],
+:root[data-theme="dark"],
+html[data-theme="dark"],
 html.dark,
-[data-theme="default-dark"] {
+[data-theme="default-dark"],
+[data-theme="dark"] {
   --c-paper: #121316;
   --c-surface: #191b20;
   --c-ink: #f0f1ed;
@@ -209,6 +212,12 @@ html.dark,
     overflow-x: clip;
     width: 100%;
     max-width: 100vw;
+  }
+
+  html[data-theme="dark"],
+  html[data-theme="dark"] body {
+    background-color: #141414;
+    color: #eeeeee;
   }
 
   body {

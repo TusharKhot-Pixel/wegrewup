@@ -67,6 +67,9 @@ body:has(.about)::-webkit-scrollbar,
   height: 0 !important;
 }
 
+:root[data-theme="dark"],
+html[data-theme="dark"],
+html[data-theme="dark"] body,
 .about[data-theme="dark"] {
   --ab-ground: #141414;
   /* Recessed, not lifted: in dark the panel steps DOWN from the #141414 ground,
@@ -77,6 +80,22 @@ body:has(.about)::-webkit-scrollbar,
   --ab-faint: #606060;
   --ab-hair: #292929;
   --crt-frame: radial-gradient(178.16% 100% at 50% 0%, #707070 0%, #222222 100%);
+  color-scheme: dark;
+}
+
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+  background-color: #141414 !important;
+  color: #eeeeee !important;
+}
+
+::view-transition {
+  background-color: var(--ab-ground, #f9f9f9);
+}
+
+:root[data-theme="dark"]::view-transition,
+html[data-theme="dark"]::view-transition {
+  background-color: #141414 !important;
 }
 
 .about-header {
@@ -1225,11 +1244,11 @@ html[data-vt-theme="true"]::view-transition-new(root) {
 }
 
 ::view-transition-old(root) {
-  animation: 0.35s forwards vt-fade-out;
+  animation: 0.26s cubic-bezier(0.23, 1, 0.32, 1) forwards vt-fade-out;
 }
 
 ::view-transition-new(root) {
-  animation: 0.3s 0.18s both vt-fade-in;
+  animation: 0.26s cubic-bezier(0.23, 1, 0.32, 1) both vt-fade-in;
 }
 
 :root[data-vt-back] ::view-transition-old(article-content),

@@ -770,7 +770,16 @@ type Route =
   | { name: "contact" };
 
 export function App() {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    if (typeof window === "undefined") return "light";
+    try {
+      const stored = window.localStorage.getItem("tk-theme") || window.localStorage.getItem("about-theme");
+      if (stored === "dark" || stored === "light") return stored;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    } catch {
+      return "light";
+    }
+  });
   const [route, setRoute] = useState<Route>({ name: "home" });
   const [booted, setBooted] = useState(false);
   const handleBooted = useCallback(() => setBooted(true), []);
@@ -808,23 +817,33 @@ export function App() {
 
   const project = route.name === "work" ? findAboutProject(route.slug) : null;
 
-  /* theme: stored choice, otherwise the OS, exactly as his page did */
+  /* theme: keep documentElement and localStorage in sync */
   useEffect(() => {
-    let next: "light" | "dark" = "light";
-    try {
-      const stored = window.localStorage.getItem("tk-theme");
-      if (stored === "dark" || stored === "light") next = stored;
-      else next = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    } catch {
-      /* storage blocked */
+    if (typeof document !== "undefined") {
+      document.documentElement.setAttribute("data-theme", theme);
+      document.documentElement.style.colorScheme = theme;
+      if (theme === "dark") {
+        document.documentElement.style.backgroundColor = "#141414";
+      } else {
+        document.documentElement.style.backgroundColor = "#f9f9f9";
+      }
     }
-    setTheme(next);
-  }, []);
+  }, [theme]);
 
   const applyTheme = useCallback((next: "light" | "dark") => {
     setTheme(next);
+    if (typeof document !== "undefined") {
+      document.documentElement.setAttribute("data-theme", next);
+      document.documentElement.style.colorScheme = next;
+      if (next === "dark") {
+        document.documentElement.style.backgroundColor = "#141414";
+      } else {
+        document.documentElement.style.backgroundColor = "#f9f9f9";
+      }
+    }
     try {
       window.localStorage.setItem("tk-theme", next);
+      window.localStorage.setItem("about-theme", next);
     } catch {
       /* storage blocked */
     }

@@ -27,11 +27,17 @@
     <script>
       (function () {
         try {
-          var t = localStorage.getItem("about-theme");
+          var t = localStorage.getItem("tk-theme") || localStorage.getItem("about-theme");
           if (!t) {
             t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
           }
           document.documentElement.setAttribute("data-theme", t);
+          document.documentElement.style.colorScheme = t;
+          if (t === "dark") {
+            document.documentElement.style.backgroundColor = "#141414";
+          } else {
+            document.documentElement.style.backgroundColor = "#f9f9f9";
+          }
         } catch (e) {}
       })();
     </script>
