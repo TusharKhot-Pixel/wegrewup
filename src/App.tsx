@@ -323,6 +323,12 @@ function FloatingProjectPreview({
 
   const isHidden = activeIndex === null;
 
+  if (anchor && !isHidden && isFirst.current) {
+    motionY.jump(anchor.y);
+    springY.jump(anchor.y);
+    isFirst.current = false;
+  }
+
   useLayoutEffect(() => {
     if (anchor && !isHidden) {
       if (isFirst.current) {
@@ -894,8 +900,15 @@ export function App() {
   }, [route]);
   const [returningSlug, setReturningSlug] = useState<string | null>(null);
   const lastWorkSlugRef = useRef<string | null>(null);
+  const isInternalBack = useRef(false);
   const [booted, setBooted] = useState(false);
   const handleBooted = useCallback(() => setBooted(true), []);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+  }, []);
 
   /* Coming back from an article, reset to the top of the page. Otherwise the scroll
      is wherever you left it, which can be far enough down that the about state never
@@ -1038,6 +1051,10 @@ export function App() {
     }
 
     const onPopState = (event: PopStateEvent) => {
+      if (isInternalBack.current) {
+        isInternalBack.current = false;
+        return;
+      }
       const current = currentRouteRef.current;
       const target = parseHash(window.location.hash);
 
@@ -1210,46 +1227,51 @@ export function App() {
     if (slug) {
       setReturningSlug(slug);
     }
-    const state = window.history.state;
-    if (state && typeof state.idx === "number" && state.idx > 0) {
-      historyIndexRef.current = Math.max(0, historyIndexRef.current - 1);
-      window.history.back();
-      return;
-    }
+    const isScrolled = window.scrollY > 80;
 
-    // Direct entry fallback
-    window.history.replaceState({ idx: 0, fromApp: true }, "", "#/");
-    historyIndexRef.current = 0;
     runViewTransition({
       isBack: true,
-      isScrolled: window.scrollY > 80,
+      isScrolled,
       apply: () => {
         setRoute({ name: "home" });
         currentRouteRef.current = { name: "home" };
         setPhase("projects");
         window.scrollTo({ top: 120, behavior: "instant" });
+
+        const state = window.history.state;
+        if (state && typeof state.idx === "number" && state.idx > 0) {
+          historyIndexRef.current = Math.max(0, historyIndexRef.current - 1);
+          isInternalBack.current = true;
+          window.history.back();
+        } else {
+          window.history.replaceState({ idx: 0, fromApp: true }, "", "#/");
+          historyIndexRef.current = 0;
+        }
       },
     });
   }, []);
 
   const goBackToWriting = useCallback(() => {
     playClick();
-    const state = window.history.state;
-    if (state && typeof state.idx === "number" && state.idx > 0) {
-      historyIndexRef.current = Math.max(0, historyIndexRef.current - 1);
-      window.history.back();
-      return;
-    }
+    const isScrolled = window.scrollY > 80;
 
-    window.history.replaceState({ idx: 0, fromApp: true }, "", "#/writing");
-    historyIndexRef.current = 0;
     runViewTransition({
       isBack: true,
-      isScrolled: window.scrollY > 80,
+      isScrolled,
       apply: () => {
         setRoute({ name: "writing" });
         currentRouteRef.current = { name: "writing" };
         window.scrollTo({ top: 0, behavior: "instant" });
+
+        const state = window.history.state;
+        if (state && typeof state.idx === "number" && state.idx > 0) {
+          historyIndexRef.current = Math.max(0, historyIndexRef.current - 1);
+          isInternalBack.current = true;
+          window.history.back();
+        } else {
+          window.history.replaceState({ idx: 0, fromApp: true }, "", "#/writing");
+          historyIndexRef.current = 0;
+        }
       },
     });
   }, []);
