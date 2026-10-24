@@ -1220,14 +1220,6 @@ export function App() {
                 </svg>
               )}
             </button>
-
-            <a
-              href="http://localhost:5173"
-              className="about-back"
-              data-cursor="Index"
-            >
-              wegrewup
-            </a>
           </div>
         </div>
       </header>
