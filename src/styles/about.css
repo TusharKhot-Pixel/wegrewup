@@ -1155,6 +1155,32 @@ html[data-vt-theme="true"]::view-transition-new(root) {
   }
 }
 
+@keyframes vt-content-back-out {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+    filter: blur(6px);
+  }
+}
+
+@keyframes vt-content-back-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.985);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
 @keyframes vt-thumb-open-new {
   0% {
     opacity: 0;
@@ -1206,43 +1232,31 @@ html[data-vt-theme="true"]::view-transition-new(root) {
   animation: 0.3s 0.18s both vt-fade-in;
 }
 
-:root[data-vt-back] ::view-transition-old(article-content) {
-  animation: vt-content-collapse 0.42s cubic-bezier(0.23, 1, 0.32, 1) forwards;
-  transform-origin: 50% 0;
+:root[data-vt-back] ::view-transition-old(article-content),
+:root[data-vt-back-scrolled] ::view-transition-old(article-content) {
+  animation: vt-content-back-out 0.32s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  transform-origin: 50% 10%;
 }
 
-:root[data-vt-back] [data-vt-thumb] {
-  view-transition-name: none !important;
-}
-
-:root[data-vt-back] ::view-transition-new(home-content) {
-  animation: 0.26s 0.42s both vt-fade-in;
-}
-
-:root[data-vt-back] ::view-transition-new(root) {
-  animation: 0.26s 0.42s both vt-fade-in;
-}
-
-:root[data-vt-back] ::view-transition-old(root) {
-  animation: 0.42s forwards vt-fade-out;
-}
-
-:root[data-vt-back-scrolled] [data-vt-morph],
+:root[data-vt-back] [data-vt-thumb],
 :root[data-vt-back-scrolled] [data-vt-thumb] {
   view-transition-name: none !important;
 }
 
-:root[data-vt-back-scrolled] ::view-transition-old(article-content) {
-  animation: vt-content-fade 0.36s cubic-bezier(0.23, 1, 0.32, 1) forwards;
-  transform-origin: 50% 0;
+:root[data-vt-back] ::view-transition-new(home-content),
+:root[data-vt-back-scrolled] ::view-transition-new(home-content) {
+  animation: vt-content-back-in 0.35s cubic-bezier(0.23, 1, 0.32, 1) 0.05s both;
+  transform-origin: 50% 20%;
 }
 
-:root[data-vt-back-scrolled] ::view-transition-old(root) {
-  animation: 0.34s forwards vt-fade-out;
-}
-
+:root[data-vt-back] ::view-transition-new(root),
 :root[data-vt-back-scrolled] ::view-transition-new(root) {
-  animation: 0.3s 0.14s both vt-fade-in;
+  animation: 0.32s 0.05s both vt-fade-in;
+}
+
+:root[data-vt-back] ::view-transition-old(root),
+:root[data-vt-back-scrolled] ::view-transition-old(root) {
+  animation: 0.32s forwards vt-fade-out;
 }
 
 :root[data-vt-lateral] [data-vt-thumb],

@@ -781,8 +781,15 @@ export function App() {
   const prevRouteName = useRef<string | null>(null);
   useEffect(() => {
     const name = route.name;
-    if (prevRouteName.current && prevRouteName.current !== name && name === "home") {
-      window.scrollTo({ top: 0, behavior: "auto" });
+    const prev = prevRouteName.current;
+    if (prev && prev !== name && name === "home") {
+      if (prev === "work") {
+        setPhase("projects");
+        window.scrollTo({ top: 120, behavior: "instant" });
+      } else {
+        setPhase("intro");
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
     }
     prevRouteName.current = name;
   }, [route.name]);
@@ -915,7 +922,13 @@ export function App() {
         setRoute({ name: "contact" });
         return;
       }
-      setRoute({ name: "home" });
+      setRoute((curr) => {
+        if (curr.name === "work") {
+          setPhase("projects");
+          window.scrollTo({ top: 120, behavior: "instant" });
+        }
+        return { name: "home" };
+      });
     };
     sync();
     window.addEventListener("hashchange", sync);
@@ -1037,8 +1050,61 @@ export function App() {
     };
   }, []);
 
+  const goBackToProjects = useCallback(() => {
+    playClick();
+    const apply = () => {
+      window.history.pushState(null, "", "#/");
+      setRoute({ name: "home" });
+      setPhase("projects");
+      window.scrollTo({ top: 120, behavior: "instant" });
+    };
+
+    const start = (
+      document as Document & {
+        startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+      }
+    ).startViewTransition;
+
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!start || reduced) {
+      apply();
+      return;
+    }
+
+    const isScrolled = window.scrollY > 80;
+    if (isScrolled) {
+      document.documentElement.setAttribute("data-vt-back-scrolled", "true");
+    } else {
+      document.documentElement.setAttribute("data-vt-back", "true");
+    }
+
+    try {
+      const transition = start.call(document, () => {
+        flushSync(() => {
+          apply();
+        });
+      });
+      transition.finished.finally(() => {
+        document.documentElement.removeAttribute("data-vt-back");
+        document.documentElement.removeAttribute("data-vt-back-scrolled");
+      });
+    } catch {
+      apply();
+      document.documentElement.removeAttribute("data-vt-back");
+      document.documentElement.removeAttribute("data-vt-back-scrolled");
+    }
+  }, []);
+
   const navigateTo = useCallback(
     (target: Route) => {
+      if (target.name === "home" && route.name === "work") {
+        goBackToProjects();
+        return;
+      }
+
       playClick();
       let hash = "#/";
       if (target.name === "work") hash = `#/work/${target.slug}`;
@@ -1090,12 +1156,48 @@ export function App() {
         document.documentElement.removeAttribute("data-vt-lateral");
       }
     },
-    [route.name],
+    [route.name, goBackToProjects],
   );
 
   const open = useCallback((slug: string) => navigateTo({ name: "work", slug }), [navigateTo]);
   const openNote = useCallback((slug: string) => navigateTo({ name: "note", slug }), [navigateTo]);
-  const goHome = useCallback(() => navigateTo({ name: "home" }), [navigateTo]);
+  const goHome = useCallback(() => {
+    playClick();
+    const apply = () => {
+      window.history.pushState(null, "", "#/");
+      setRoute({ name: "home" });
+      setPhase("intro");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    };
+
+    const start = (
+      document as Document & {
+        startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+      }
+    ).startViewTransition;
+
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!start || reduced) {
+      apply();
+      return;
+    }
+
+    try {
+      const transition = start.call(document, () => {
+        flushSync(() => {
+          apply();
+        });
+      });
+      transition.finished.finally(() => {
+        document.documentElement.removeAttribute("data-vt-lateral");
+      });
+    } catch {
+      apply();
+    }
+  }, []);
   const goWriting = useCallback(() => navigateTo({ name: "writing" }), [navigateTo]);
   const goPlayground = useCallback(() => navigateTo({ name: "playground" }), [navigateTo]);
   const goContact = useCallback(() => navigateTo({ name: "contact" }), [navigateTo]);
@@ -1141,7 +1243,11 @@ export function App() {
                 className={`about-nav-link ${route.name === "home" || route.name === "work" ? "is-active" : ""}`}
                 onClick={(e) => {
                   e.preventDefault();
-                  goHome();
+                  if (route.name === "work") {
+                    goBackToProjects();
+                  } else {
+                    goHome();
+                  }
                 }}
                 data-cursor="Work"
               >
@@ -1277,7 +1383,7 @@ export function App() {
                 <button
                   type="button"
                   className="about-article-back-pill"
-                  onClick={goHome}
+                  onClick={goBackToProjects}
                   data-cursor="Back"
                 >
                   <span aria-hidden="true">←</span> BACK TO PROJECTS
