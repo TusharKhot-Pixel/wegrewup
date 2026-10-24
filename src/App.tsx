@@ -825,6 +825,16 @@ function isSameRoute(a: Route, b: Route): boolean {
   return true;
 }
 
+function checkIsScrolled(): boolean {
+  if (typeof window === "undefined") return false;
+  const tvHero = document.querySelector(".about-article-tv-hero");
+  if (tvHero) {
+    const rect = tvHero.getBoundingClientRect();
+    if (rect.bottom < 200) return true;
+  }
+  return window.scrollY > 100;
+}
+
 function runViewTransition(options: {
   isBack?: boolean;
   isLateral?: boolean;
@@ -1070,7 +1080,7 @@ export function App() {
       }
       const isBackFromNote = current.name === "note" && target.name === "writing";
       const isBack = isBackFromWork || isBackFromNote;
-      const isScrolled = window.scrollY > 80;
+      const isScrolled = isBackFromWork ? checkIsScrolled() : window.scrollY > 100;
 
       const apply = () => {
         setRoute(target);
@@ -1227,7 +1237,7 @@ export function App() {
     if (slug) {
       setReturningSlug(slug);
     }
-    const isScrolled = window.scrollY > 80;
+    const isScrolled = checkIsScrolled();
 
     runViewTransition({
       isBack: true,
@@ -1253,7 +1263,7 @@ export function App() {
 
   const goBackToWriting = useCallback(() => {
     playClick();
-    const isScrolled = window.scrollY > 80;
+    const isScrolled = window.scrollY > 100;
 
     runViewTransition({
       isBack: true,

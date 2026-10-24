@@ -1251,10 +1251,14 @@ html[data-vt-theme="true"]::view-transition-new(root) {
   animation: 0.26s cubic-bezier(0.23, 1, 0.32, 1) both vt-fade-in;
 }
 
-:root[data-vt-back] ::view-transition-old(article-content),
-:root[data-vt-back-scrolled] ::view-transition-old(article-content) {
+:root[data-vt-back] ::view-transition-old(article-content) {
   animation: vt-content-back-out 0.32s cubic-bezier(0.23, 1, 0.32, 1) forwards;
   transform-origin: 50% 10%;
+}
+
+:root[data-vt-back-scrolled] ::view-transition-old(article-content) {
+  animation: vt-content-fade 0.32s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  transform-origin: 50% 0;
 }
 
 @keyframes vt-thumb-close-old {
@@ -1282,10 +1286,13 @@ html[data-vt-theme="true"]::view-transition-new(root) {
   }
 }
 
-:root[data-vt-back] ::view-transition-new(home-content),
-:root[data-vt-back-scrolled] ::view-transition-new(home-content) {
+:root[data-vt-back] ::view-transition-new(home-content) {
   animation: vt-content-back-in 0.35s cubic-bezier(0.23, 1, 0.32, 1) 0.05s both;
   transform-origin: 50% 20%;
+}
+
+:root[data-vt-back-scrolled] ::view-transition-new(home-content) {
+  animation: 0.32s 0.06s both vt-fade-in;
 }
 
 :root[data-vt-back] ::view-transition-new(root),
@@ -1298,6 +1305,9 @@ html[data-vt-theme="true"]::view-transition-new(root) {
   animation: 0.32s forwards vt-fade-out;
 }
 
+:root[data-vt-back-scrolled] [data-vt-thumb],
+:root[data-vt-back-scrolled] [data-vt-morph],
+:root[data-vt-back-scrolled] [data-vt-stage],
 :root[data-vt-lateral] [data-vt-thumb],
 :root[data-vt-lateral] [data-vt-morph],
 :root[data-vt-lateral] [data-vt-stage] {
@@ -1368,14 +1378,12 @@ html[data-vt-theme="true"]::view-transition-new(root) {
   animation-name: vt-thumb-open-old;
 }
 
-:root[data-vt-back] ::view-transition-new(project-thumb),
-:root[data-vt-back-scrolled] ::view-transition-new(project-thumb) {
+:root[data-vt-back] ::view-transition-new(project-thumb) {
   transform-origin: 50% 50%;
   animation-name: vt-thumb-close-new;
 }
 
-:root[data-vt-back] ::view-transition-old(project-thumb),
-:root[data-vt-back-scrolled] ::view-transition-old(project-thumb) {
+:root[data-vt-back] ::view-transition-old(project-thumb) {
   transform-origin: 50% 50%;
   animation-name: vt-thumb-close-old;
 }
