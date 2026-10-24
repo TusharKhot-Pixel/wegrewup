@@ -312,7 +312,6 @@ function FloatingProjectPreview({
   anchor: { x: number; y: number } | null;
 }) {
   const isReduced = useReducedMotion();
-  const [mounted, setMounted] = useState(false);
   const motionY = useMotionValue(anchor?.y ?? 0);
   const springY = useSpring(motionY, { stiffness: 300, damping: 30, mass: 0.7 });
   const lastIndex = useRef(0);
@@ -323,10 +322,6 @@ function FloatingProjectPreview({
   }
 
   const isHidden = activeIndex === null;
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useLayoutEffect(() => {
     if (anchor && !isHidden) {
@@ -342,8 +337,8 @@ function FloatingProjectPreview({
     }
   }, [anchor, isHidden, motionY, springY]);
 
-  // Prevent rendering and canvas booting if unmounted or before any anchor exists
-  if (!mounted || typeof document === "undefined" || !anchor) return null;
+  // Synchronous guard: only render once anchor exists
+  if (typeof document === "undefined" || !anchor) return null;
 
   const currentProject = projects[activeIndex ?? lastIndex.current] ?? projects[0];
 
@@ -373,11 +368,11 @@ function FloatingProjectPreview({
           }}
           initial={
             isReduced
-              ? { opacity: 0 }
+              ? { opacity: isHidden ? 0 : 1 }
               : {
-                  opacity: 0,
-                  scale: 1.08,
-                  filter: "blur(8px)",
+                  opacity: isHidden ? 0 : 1,
+                  scale: isHidden ? 1.08 : 1,
+                  filter: isHidden ? "blur(8px)" : "blur(0px)",
                 }
           }
           animate={
@@ -417,8 +412,20 @@ function FloatingProjectPreview({
   return createPortal(content, document.body);
 }
 
-function ProjectsList({ onOpen }: { onOpen: (slug: string) => void }) {
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+function ProjectsList({
+  onOpen,
+  initialSlug,
+}: {
+  onOpen: (slug: string) => void;
+  initialSlug?: string | null;
+}) {
+  const initialIndex = useMemo(() => {
+    if (!initialSlug) return null;
+    const idx = ABOUT_PROJECTS.findIndex((p) => p.slug === initialSlug);
+    return idx >= 0 ? idx : null;
+  }, [initialSlug]);
+
+  const [activeIndex, setActiveIndex] = useState<number | null>(initialIndex);
   const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
   const ulRef = useRef<HTMLUListElement | null>(null);
   const liRefs = useRef<(HTMLLIElement | null)[]>([]);
@@ -442,6 +449,12 @@ function ProjectsList({ onOpen }: { onOpen: (slug: string) => void }) {
     }
     setAnchor({ x, y });
   }, []);
+
+  useLayoutEffect(() => {
+    if (initialIndex !== null) {
+      updateAnchor(initialIndex);
+    }
+  }, [initialIndex, updateAnchor]);
 
   useEffect(() => {
     if (activeIndex !== null) {
@@ -875,7 +888,12 @@ export function App() {
   );
   useEffect(() => {
     currentRouteRef.current = route;
+    if (route.name === "work") {
+      lastWorkSlugRef.current = route.slug;
+    }
   }, [route]);
+  const [returningSlug, setReturningSlug] = useState<string | null>(null);
+  const lastWorkSlugRef = useRef<string | null>(null);
   const [booted, setBooted] = useState(false);
   const handleBooted = useCallback(() => setBooted(true), []);
 
@@ -1030,6 +1048,9 @@ export function App() {
       }
 
       const isBackFromWork = current.name === "work" && target.name === "home";
+      if (isBackFromWork) {
+        setReturningSlug(current.slug);
+      }
       const isBackFromNote = current.name === "note" && target.name === "writing";
       const isBack = isBackFromWork || isBackFromNote;
       const isScrolled = window.scrollY > 80;
@@ -1041,9 +1062,11 @@ export function App() {
           setPhase("projects");
           window.scrollTo({ top: 120, behavior: "instant" });
         } else if (target.name === "home") {
+          setReturningSlug(null);
           setPhase("intro");
           window.scrollTo({ top: 0, behavior: "instant" });
         } else {
+          setReturningSlug(null);
           window.scrollTo({ top: 0, behavior: "instant" });
         }
       };
@@ -1182,6 +1205,11 @@ export function App() {
 
   const goBackToProjects = useCallback(() => {
     playClick();
+    const current = currentRouteRef.current;
+    const slug = current.name === "work" ? current.slug : lastWorkSlugRef.current;
+    if (slug) {
+      setReturningSlug(slug);
+    }
     const state = window.history.state;
     if (state && typeof state.idx === "number" && state.idx > 0) {
       historyIndexRef.current = Math.max(0, historyIndexRef.current - 1);
@@ -1254,6 +1282,9 @@ export function App() {
 
       const isLateral = target.name === "work" && current.name === "work";
       const apply = () => {
+        if (target.name === "work") {
+          setReturningSlug(null);
+        }
         setRoute(target);
         currentRouteRef.current = target;
         if (target.name === "home") {
@@ -1673,7 +1704,7 @@ export function App() {
                             exit={isReduced ? stageContentReducedExit : stageContentExit}
                             className="w-full min-w-0"
                           >
-                            <ProjectsList onOpen={open} />
+                            <ProjectsList onOpen={open} initialSlug={returningSlug} />
                           </motion.div>
                         )}
                       </AnimatePresence>

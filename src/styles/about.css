@@ -1257,9 +1257,29 @@ html[data-vt-theme="true"]::view-transition-new(root) {
   transform-origin: 50% 10%;
 }
 
-:root[data-vt-back] [data-vt-thumb],
-:root[data-vt-back-scrolled] [data-vt-thumb] {
-  view-transition-name: none !important;
+@keyframes vt-thumb-close-old {
+  0% {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0) scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: perspective(900px) rotateX(18deg) scale(1.14) translateY(5%);
+  }
+}
+
+@keyframes vt-thumb-close-new {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) rotateX(-11deg) scale(0.93) translateY(-5%);
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0) scale(1) translateY(0);
+  }
 }
 
 :root[data-vt-back] ::view-transition-new(home-content),
@@ -1338,14 +1358,26 @@ html[data-vt-theme="true"]::view-transition-new(root) {
   animation-timing-function: cubic-bezier(0.645, 0.045, 0.355, 1);
 }
 
-:root:not([data-vt-back]) ::view-transition-new(project-thumb) {
+:root:not([data-vt-back]):not([data-vt-back-scrolled]) ::view-transition-new(project-thumb) {
   transform-origin: 50% 35%;
   animation-name: vt-thumb-open-new;
 }
 
-:root:not([data-vt-back]) ::view-transition-old(project-thumb) {
+:root:not([data-vt-back]):not([data-vt-back-scrolled]) ::view-transition-old(project-thumb) {
   transform-origin: 50% 35%;
   animation-name: vt-thumb-open-old;
+}
+
+:root[data-vt-back] ::view-transition-new(project-thumb),
+:root[data-vt-back-scrolled] ::view-transition-new(project-thumb) {
+  transform-origin: 50% 35%;
+  animation-name: vt-thumb-close-new;
+}
+
+:root[data-vt-back] ::view-transition-old(project-thumb),
+:root[data-vt-back-scrolled] ::view-transition-old(project-thumb) {
+  transform-origin: 50% 35%;
+  animation-name: vt-thumb-close-old;
 }
 
 ::view-transition-group(page-bg) {
