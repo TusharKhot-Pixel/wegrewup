@@ -1264,25 +1264,18 @@ html[data-vt-theme="true"]::view-transition-new(root) {
 @keyframes vt-thumb-close-old {
   0% {
     opacity: 1;
-    transform: scale(1);
   }
   to {
     opacity: 0;
-    transform: scale(0.96);
   }
 }
 
 @keyframes vt-thumb-close-new {
   0% {
     opacity: 0;
-    transform: scale(1.04);
-  }
-  50% {
-    opacity: 1;
   }
   to {
     opacity: 1;
-    transform: scale(1);
   }
 }
 
@@ -1292,17 +1285,17 @@ html[data-vt-theme="true"]::view-transition-new(root) {
 }
 
 :root[data-vt-back-scrolled] ::view-transition-new(home-content) {
-  animation: 0.32s 0.06s both vt-fade-in;
+  animation: 0.28s both vt-fade-in;
 }
 
 :root[data-vt-back] ::view-transition-new(root),
 :root[data-vt-back-scrolled] ::view-transition-new(root) {
-  animation: 0.32s 0.05s both vt-fade-in;
+  animation: 0.28s both vt-fade-in;
 }
 
 :root[data-vt-back] ::view-transition-old(root),
 :root[data-vt-back-scrolled] ::view-transition-old(root) {
-  animation: 0.32s forwards vt-fade-out;
+  animation: 0.28s forwards vt-fade-out;
 }
 
 :root[data-vt-back-scrolled] [data-vt-thumb],

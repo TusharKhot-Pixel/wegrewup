@@ -468,6 +468,18 @@ function ProjectsList({
   }, [initialIndex, updateAnchor]);
 
   useEffect(() => {
+    if (initialIndex !== null) {
+      const timer = window.setTimeout(() => {
+        const isHovered = ulRef.current?.matches(":hover");
+        if (!isHovered) {
+          setActiveIndex(null);
+        }
+      }, 550);
+      return () => window.clearTimeout(timer);
+    }
+  }, [initialIndex]);
+
+  useEffect(() => {
     if (activeIndex !== null) {
       updateAnchor(activeIndex);
     }
@@ -837,14 +849,15 @@ function isSameRoute(a: Route, b: Route): boolean {
   return true;
 }
 
-function checkIsScrolled(): boolean {
+function checkIsScrolled(workScrollY?: number): boolean {
   if (typeof window === "undefined") return false;
+  if (typeof workScrollY === "number" && workScrollY > 60) return true;
   const tvHero = document.querySelector(".about-article-tv-hero");
   if (tvHero) {
     const rect = tvHero.getBoundingClientRect();
-    if (rect.bottom < 200) return true;
+    if (rect.top < 60 || rect.bottom < 300) return true;
   }
-  return window.scrollY > 100;
+  return window.scrollY > 60;
 }
 
 function runViewTransition(options: {
@@ -922,6 +935,7 @@ export function App() {
   }, [route]);
   const [returningSlug, setReturningSlug] = useState<string | null>(null);
   const lastWorkSlugRef = useRef<string | null>(null);
+  const workScrollYRef = useRef(0);
   const isInternalBack = useRef(false);
   const [booted, setBooted] = useState(() => {
     if (typeof window === "undefined") return true;
@@ -955,6 +969,13 @@ export function App() {
     if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
     }
+    const onScroll = () => {
+      if (currentRouteRef.current.name === "work") {
+        workScrollYRef.current = window.scrollY;
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   /* Coming back from an article, reset to the top of the page. Otherwise the scroll
@@ -1115,12 +1136,18 @@ export function App() {
       }
 
       const isBackFromWork = current.name === "work" && target.name === "home";
-      if (isBackFromWork) {
+      const isScrolled = isBackFromWork
+        ? checkIsScrolled(workScrollYRef.current)
+        : window.scrollY > 60;
+
+      if (isBackFromWork && !isScrolled) {
         setReturningSlug(current.slug);
+      } else {
+        setReturningSlug(null);
       }
+
       const isBackFromNote = current.name === "note" && target.name === "writing";
       const isBack = isBackFromWork || isBackFromNote;
-      const isScrolled = isBackFromWork ? checkIsScrolled() : window.scrollY > 100;
 
       const apply = () => {
         setRoute(target);
@@ -1128,13 +1155,16 @@ export function App() {
         if (isBackFromWork) {
           setPhase("projects");
           window.scrollTo({ top: 120, behavior: "instant" });
+          workScrollYRef.current = 0;
         } else if (target.name === "home") {
           setReturningSlug(null);
           setPhase("intro");
           window.scrollTo({ top: 0, behavior: "instant" });
+          workScrollYRef.current = 0;
         } else {
           setReturningSlug(null);
           window.scrollTo({ top: 0, behavior: "instant" });
+          workScrollYRef.current = 0;
         }
       };
 
@@ -1274,10 +1304,13 @@ export function App() {
     playClick();
     const current = currentRouteRef.current;
     const slug = current.name === "work" ? current.slug : lastWorkSlugRef.current;
-    if (slug) {
+    const isScrolled = checkIsScrolled(workScrollYRef.current);
+
+    if (slug && !isScrolled) {
       setReturningSlug(slug);
+    } else {
+      setReturningSlug(null);
     }
-    const isScrolled = checkIsScrolled();
 
     runViewTransition({
       isBack: true,
@@ -1287,6 +1320,7 @@ export function App() {
         currentRouteRef.current = { name: "home" };
         setPhase("projects");
         window.scrollTo({ top: 120, behavior: "instant" });
+        workScrollYRef.current = 0;
 
         const state = window.history.state;
         if (state && typeof state.idx === "number" && state.idx > 0) {
@@ -1354,6 +1388,7 @@ export function App() {
 
       const isLateral = target.name === "work" && current.name === "work";
       const apply = () => {
+        workScrollYRef.current = 0;
         if (target.name === "work") {
           setReturningSlug(null);
         }
