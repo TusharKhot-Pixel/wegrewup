@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion, useMotionValue, useSpring } from "framer-motion";
 
@@ -328,7 +328,7 @@ function FloatingProjectPreview({
     setMounted(true);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (anchor && !isHidden) {
       if (isFirst.current) {
         motionY.jump(anchor.y);
@@ -342,7 +342,8 @@ function FloatingProjectPreview({
     }
   }, [anchor, isHidden, motionY, springY]);
 
-  if (!mounted || typeof document === "undefined") return null;
+  // Prevent rendering and canvas booting if unmounted or before any anchor exists
+  if (!mounted || typeof document === "undefined" || !anchor) return null;
 
   const currentProject = projects[activeIndex ?? lastIndex.current] ?? projects[0];
 
@@ -355,7 +356,7 @@ function FloatingProjectPreview({
       <motion.div
         className="absolute"
         style={{
-          left: anchor?.x ?? 0,
+          left: anchor.x,
           top: 0,
           y: isReduced ? motionY : springY,
           marginLeft: -102.5,
@@ -367,10 +368,18 @@ function FloatingProjectPreview({
         <motion.div
           data-vt-thumb=""
           style={{
-            viewTransitionName: isReduced ? undefined : "project-thumb",
+            viewTransitionName: isReduced || isHidden ? undefined : "project-thumb",
             willChange: isReduced ? undefined : "transform, filter, opacity",
           }}
-          initial={false}
+          initial={
+            isReduced
+              ? { opacity: 0 }
+              : {
+                  opacity: 0,
+                  scale: 1.08,
+                  filter: "blur(8px)",
+                }
+          }
           animate={
             isReduced
               ? { opacity: isHidden ? 0 : 1 }
