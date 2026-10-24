@@ -3,6 +3,46 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("tk-theme") || localStorage.getItem("about-theme");
+          if (!t) {
+            t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
+          document.documentElement.setAttribute("data-theme", t);
+          document.documentElement.style.colorScheme = t;
+          var bg = t === "dark" ? "#141414" : "#f9f9f9";
+          var fg = t === "dark" ? "#eeeeee" : "#202020";
+          document.documentElement.style.backgroundColor = bg;
+          document.documentElement.style.color = fg;
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        min-height: 100dvh;
+      }
+      html[data-theme="dark"], html[data-theme="dark"] body {
+        background-color: #141414 !important;
+        color: #eeeeee !important;
+      }
+      html[data-theme="light"], html[data-theme="light"] body {
+        background-color: #f9f9f9 !important;
+        color: #202020 !important;
+      }
+      #root {
+        min-height: 100dvh;
+      }
+      html[data-theme="dark"] #root {
+        background-color: #141414;
+      }
+      html[data-theme="light"] #root {
+        background-color: #f9f9f9;
+      }
+    </style>
     <title>Tushar Khot &mdash; Portfolio</title>
     <meta
       name="description"
@@ -24,37 +64,6 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
     />
-    <style>
-      html, body {
-        margin: 0;
-        padding: 0;
-      }
-      html[data-theme="dark"], html[data-theme="dark"] body {
-        background-color: #141414 !important;
-        color: #eeeeee !important;
-      }
-      html[data-theme="light"], html[data-theme="light"] body {
-        background-color: #f9f9f9 !important;
-        color: #202020 !important;
-      }
-    </style>
-    <script>
-      (function () {
-        try {
-          var t = localStorage.getItem("tk-theme") || localStorage.getItem("about-theme");
-          if (!t) {
-            t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-          }
-          document.documentElement.setAttribute("data-theme", t);
-          document.documentElement.style.colorScheme = t;
-          if (t === "dark") {
-            document.documentElement.style.backgroundColor = "#141414";
-          } else {
-            document.documentElement.style.backgroundColor = "#f9f9f9";
-          }
-        } catch (e) {}
-      })();
-    </script>
   </head>
   <body>
     <div id="root"></div>

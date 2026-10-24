@@ -100,66 +100,71 @@ function Reel({ char }: { char: string }) {
   );
 }
 
+function getCityTime() {
+  const zone = ABOUT.cityTimeZone;
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: zone,
+    hourCycle: "h23",
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+    .formatToParts(now)
+    .reduce<Record<string, string>>((acc, part) => {
+      acc[part.type] = part.value;
+      return acc;
+    }, {});
+  const zoneMinutes = (() => {
+    const local = new Intl.DateTimeFormat("en-US", {
+      timeZone: zone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    })
+      .formatToParts(now)
+      .reduce<Record<string, string>>((acc, part) => {
+        acc[part.type] = part.value;
+        return acc;
+      }, {});
+    const asUTC = Date.UTC(
+      Number(local.year),
+      Number(local.month) - 1,
+      Number(local.day),
+      Number(local.hour),
+      Number(local.minute),
+      Number(local.second),
+    );
+    return Math.round((asUTC - now.getTime()) / 60000);
+  })();
+  const diff = zoneMinutes + now.getTimezoneOffset();
+  let offset = "same time";
+  if (diff !== 0) {
+    const abs = Math.abs(diff);
+    const bits: string[] = [];
+    if (Math.floor(abs / 60)) bits.push(`${Math.floor(abs / 60)}hr`);
+    if (abs % 60) bits.push(`${abs % 60}min`);
+    offset = `${bits.join(" ")}${diff > 0 ? " ahead" : " behind"}`;
+  }
+  return {
+    h: (parts.hour || "00").slice(-2),
+    m: (parts.minute || "00").slice(-2),
+    offset,
+  };
+}
+
 function Clock() {
-  const [time, setTime] = useState<{ h: string; m: string; offset: string } | null>(null);
+  const [time, setTime] = useState<{ h: string; m: string; offset: string } | null>(() =>
+    typeof window !== "undefined" ? getCityTime() : null
+  );
 
   useEffect(() => {
-    const zone = ABOUT.cityTimeZone;
     const tick = () => {
-      const now = new Date();
-      const parts = new Intl.DateTimeFormat("en-GB", {
-        timeZone: zone,
-        hourCycle: "h23",
-        hour: "2-digit",
-        minute: "2-digit",
-      })
-        .formatToParts(now)
-        .reduce<Record<string, string>>((acc, part) => {
-          acc[part.type] = part.value;
-          return acc;
-        }, {});
-      const zoneMinutes = (() => {
-        const local = new Intl.DateTimeFormat("en-US", {
-          timeZone: zone,
-          hourCycle: "h23",
-          year: "numeric",
-          month: "2-digit",
-          day: "2-digit",
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-        })
-          .formatToParts(now)
-          .reduce<Record<string, string>>((acc, part) => {
-            acc[part.type] = part.value;
-            return acc;
-          }, {});
-        const asUTC = Date.UTC(
-          Number(local.year),
-          Number(local.month) - 1,
-          Number(local.day),
-          Number(local.hour),
-          Number(local.minute),
-          Number(local.second),
-        );
-        return Math.round((asUTC - now.getTime()) / 60000);
-      })();
-      const diff = zoneMinutes + now.getTimezoneOffset();
-      let offset = "same time";
-      if (diff !== 0) {
-        const abs = Math.abs(diff);
-        const bits: string[] = [];
-        if (Math.floor(abs / 60)) bits.push(`${Math.floor(abs / 60)}hr`);
-        if (abs % 60) bits.push(`${abs % 60}min`);
-        offset = `${bits.join(" ")}${diff > 0 ? " ahead" : " behind"}`;
-      }
-      setTime({
-        h: (parts.hour || "00").slice(-2),
-        m: (parts.minute || "00").slice(-2),
-        offset,
-      });
+      setTime(getCityTime());
     };
-    tick();
     const timer = window.setInterval(tick, 1000);
     return () => window.clearInterval(timer);
   }, []);
@@ -616,9 +621,12 @@ function StageContainer({
   children: React.ReactNode;
 }) {
   const isReduced = useReducedMotion();
-  const isFirstMount = useRef(true);
+  const [mounted, setMounted] = useState(false);
   useEffect(() => {
-    isFirstMount.current = false;
+    const timer = setTimeout(() => {
+      setMounted(true);
+    }, 150);
+    return () => clearTimeout(timer);
   }, []);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const [contentHeight, setContentHeight] = useState<number>(0);
@@ -711,7 +719,7 @@ function StageContainer({
         height: targetHeight,
         opacity: 1,
       }}
-      transition={isReduced || isFirstMount.current ? { duration: 0 } : stageWidthTransition}
+      transition={isReduced || !mounted ? { duration: 0 } : stageWidthTransition}
       className="about-cell"
     >
       <div aria-hidden="true" className="about-cell-surface" />
@@ -919,13 +927,25 @@ export function App() {
     if (typeof window === "undefined") return true;
     try {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const seen = window.sessionStorage.getItem("site-booted") === "1";
+      const seen =
+        window.sessionStorage.getItem("site-booted") === "1" ||
+        window.localStorage.getItem("site-booted") === "1";
       return Boolean(reduce || seen);
     } catch {
       return false;
     }
   });
-  const handleBooted = useCallback(() => setBooted(true), []);
+  const [bootRevealing, setBootRevealing] = useState(false);
+  const handleBooted = useCallback(() => {
+    setBooted(true);
+    setBootRevealing(true);
+    try {
+      window.sessionStorage.setItem("site-booted", "1");
+      window.localStorage.setItem("site-booted", "1");
+    } catch {}
+    const t = window.setTimeout(() => setBootRevealing(false), 800);
+    return () => window.clearTimeout(t);
+  }, []);
   const isInitialMount = useRef(true);
   useEffect(() => {
     isInitialMount.current = false;
@@ -955,7 +975,10 @@ export function App() {
     }
     prevRouteName.current = name;
   }, [route.name]);
-  const [phase, setPhase] = useState<"intro" | "projects">("intro");
+  const [phase, setPhase] = useState<"intro" | "projects">(() => {
+    if (typeof window === "undefined") return "intro";
+    return window.scrollY > 60 ? "projects" : "intro";
+  });
   const isReduced = useReducedMotion();
   const [ready, setReady] = useState(false);
   const [monogram, setMonogram] = useState(ABOUT.intro.avatar);
@@ -1413,9 +1436,9 @@ export function App() {
       className="about"
       data-theme={theme}
       data-view={route.name}
-      data-boot={booted ? "in" : undefined}
+      data-boot={bootRevealing ? "in" : undefined}
     >
-      {route.name === "home" ? <BootReveal onDone={handleBooted} /> : null}
+      {!booted && route.name === "home" ? <BootReveal onDone={handleBooted} /> : null}
 
       <span ref={dotRef} className="about-cursor-dot" aria-hidden="true" />
       <span ref={ringRef} className="about-cursor-ring" aria-hidden="true" />
@@ -1760,8 +1783,20 @@ export function App() {
                         ) : (
                           <motion.div
                             key="projects"
-                            initial={isReduced ? stageContentReducedInitial : stageContentInitial}
-                            animate={isReduced ? stageContentReducedAnimate : stageContentAnimate}
+                            initial={
+                              isInitialMount.current
+                                ? false
+                                : isReduced
+                                  ? stageContentReducedInitial
+                                  : stageContentInitial
+                            }
+                            animate={
+                              isInitialMount.current
+                                ? { opacity: 1, filter: "blur(0px)", y: 0, transition: { duration: 0 } }
+                                : isReduced
+                                  ? stageContentReducedAnimate
+                                  : stageContentAnimate
+                            }
                             exit={isReduced ? stageContentReducedExit : stageContentExit}
                             className="w-full min-w-0"
                           >

@@ -29,7 +29,9 @@ export function BootReveal({
     if (typeof window === "undefined") return true;
     try {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const seen = window.sessionStorage.getItem("site-booted") === "1";
+      const seen =
+        window.sessionStorage.getItem("site-booted") === "1" ||
+        window.localStorage.getItem("site-booted") === "1";
       return Boolean(reduce || seen);
     } catch {
       return false;
@@ -45,8 +47,11 @@ export function BootReveal({
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let seen = false;
     try {
-      seen = window.sessionStorage.getItem("site-booted") === "1";
+      seen =
+        window.sessionStorage.getItem("site-booted") === "1" ||
+        window.localStorage.getItem("site-booted") === "1";
       window.sessionStorage.setItem("site-booted", "1");
+      window.localStorage.setItem("site-booted", "1");
     } catch {
       seen = false;
     }

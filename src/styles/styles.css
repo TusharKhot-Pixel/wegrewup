@@ -220,6 +220,12 @@ html.dark,
     color: #eeeeee;
   }
 
+  html[data-theme="light"],
+  html[data-theme="light"] body {
+    background-color: #f9f9f9;
+    color: #202020;
+  }
+
   body {
     min-height: 100dvh;
     background-color: var(--c-paper);
