@@ -778,6 +778,85 @@ type Route =
   | { name: "playground" }
   | { name: "contact" };
 
+function parseHash(hash?: string): Route {
+  const h = hash || (typeof window !== "undefined" ? window.location.hash : "") || "#/";
+  const workMatch = /^#\/work\/(.+)$/.exec(h);
+  if (workMatch) return { name: "work", slug: workMatch[1] };
+  const noteMatch = /^#\/writing\/(.+)$/.exec(h);
+  if (noteMatch) return { name: "note", slug: noteMatch[1] };
+  if (h === "#/writing" || h.startsWith("#/writing")) return { name: "writing" };
+  if (h === "#/playground" || h.startsWith("#/playground")) return { name: "playground" };
+  if (h === "#/contact" || h.startsWith("#/contact")) return { name: "contact" };
+  return { name: "home" };
+}
+
+function getRouteHash(route: Route): string {
+  if (route.name === "work") return `#/work/${route.slug}`;
+  if (route.name === "note") return `#/writing/${route.slug}`;
+  if (route.name === "writing") return "#/writing";
+  if (route.name === "playground") return "#/playground";
+  if (route.name === "contact") return "#/contact";
+  return "#/";
+}
+
+function isSameRoute(a: Route, b: Route): boolean {
+  if (a.name !== b.name) return false;
+  if (a.name === "work" && b.name === "work") return a.slug === b.slug;
+  if (a.name === "note" && b.name === "note") return a.slug === b.slug;
+  return true;
+}
+
+function runViewTransition(options: {
+  isBack?: boolean;
+  isLateral?: boolean;
+  isScrolled?: boolean;
+  apply: () => void;
+}) {
+  const { isBack, isLateral, isScrolled, apply } = options;
+  const start = (
+    document as Document & {
+      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+    }
+  ).startViewTransition;
+
+  const reduced =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (!start || reduced) {
+    apply();
+    return;
+  }
+
+  if (isBack) {
+    if (isScrolled) {
+      document.documentElement.setAttribute("data-vt-back-scrolled", "true");
+    } else {
+      document.documentElement.setAttribute("data-vt-back", "true");
+    }
+  } else if (isLateral) {
+    document.documentElement.setAttribute("data-vt-lateral", "true");
+  }
+
+  try {
+    const transition = start.call(document, () => {
+      flushSync(() => {
+        apply();
+      });
+    });
+    transition.finished.finally(() => {
+      document.documentElement.removeAttribute("data-vt-back");
+      document.documentElement.removeAttribute("data-vt-back-scrolled");
+      document.documentElement.removeAttribute("data-vt-lateral");
+    });
+  } catch {
+    apply();
+    document.documentElement.removeAttribute("data-vt-back");
+    document.documentElement.removeAttribute("data-vt-back-scrolled");
+    document.documentElement.removeAttribute("data-vt-lateral");
+  }
+}
+
 export function App() {
   const [theme, setTheme] = useState<"light" | "dark">(() => {
     if (typeof window === "undefined") return "light";
@@ -789,7 +868,14 @@ export function App() {
       return "light";
     }
   });
-  const [route, setRoute] = useState<Route>({ name: "home" });
+  const [route, setRoute] = useState<Route>(() => parseHash());
+  const currentRouteRef = useRef<Route>(route);
+  const historyIndexRef = useRef<number>(
+    typeof window !== "undefined" && window.history.state?.idx ? window.history.state.idx : 0
+  );
+  useEffect(() => {
+    currentRouteRef.current = route;
+  }, [route]);
   const [booted, setBooted] = useState(false);
   const handleBooted = useCallback(() => setBooted(true), []);
 
@@ -924,43 +1010,59 @@ export function App() {
     return () => window.clearInterval(timer);
   }, []);
 
-  /* routing on the hash, as his page had it */
+  /* Routing: handle browser back/forward (popstate) with proper section transitions */
   useEffect(() => {
-    const sync = () => {
-      const hash = window.location.hash || "#/";
-      const workMatch = /^#\/work\/(.+)$/.exec(hash);
-      if (workMatch) {
-        setRoute({ name: "work", slug: workMatch[1] });
-        return;
+    if (typeof window === "undefined") return;
+
+    const state = window.history.state;
+    if (!state || typeof state.idx !== "number") {
+      window.history.replaceState({ idx: 0, fromApp: true }, "", window.location.hash || "#/");
+    }
+
+    const onPopState = (event: PopStateEvent) => {
+      const current = currentRouteRef.current;
+      const target = parseHash(window.location.hash);
+
+      if (isSameRoute(current, target)) return;
+
+      if (event.state && typeof event.state.idx === "number") {
+        historyIndexRef.current = event.state.idx;
       }
-      const noteMatch = /^#\/writing\/(.+)$/.exec(hash);
-      if (noteMatch) {
-        setRoute({ name: "note", slug: noteMatch[1] });
-        return;
-      }
-      if (hash === "#/writing" || hash.startsWith("#/writing")) {
-        setRoute({ name: "writing" });
-        return;
-      }
-      if (hash === "#/playground" || hash.startsWith("#/playground")) {
-        setRoute({ name: "playground" });
-        return;
-      }
-      if (hash === "#/contact" || hash.startsWith("#/contact")) {
-        setRoute({ name: "contact" });
-        return;
-      }
-      setRoute((curr) => {
-        if (curr.name === "work") {
+
+      const isBackFromWork = current.name === "work" && target.name === "home";
+      const isBackFromNote = current.name === "note" && target.name === "writing";
+      const isBack = isBackFromWork || isBackFromNote;
+      const isScrolled = window.scrollY > 80;
+
+      const apply = () => {
+        setRoute(target);
+        currentRouteRef.current = target;
+        if (isBackFromWork) {
           setPhase("projects");
           window.scrollTo({ top: 120, behavior: "instant" });
+        } else if (target.name === "home") {
+          setPhase("intro");
+          window.scrollTo({ top: 0, behavior: "instant" });
+        } else {
+          window.scrollTo({ top: 0, behavior: "instant" });
         }
-        return { name: "home" };
-      });
+      };
+
+      if (isBack) {
+        runViewTransition({
+          isBack: true,
+          isScrolled,
+          apply,
+        });
+      } else {
+        runViewTransition({
+          apply,
+        });
+      }
     };
-    sync();
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
+
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
   /* scroll-driven phase swap: scrolling past threshold shifts from intro to projects */
@@ -1080,153 +1182,134 @@ export function App() {
 
   const goBackToProjects = useCallback(() => {
     playClick();
-    const apply = () => {
-      window.history.pushState(null, "", "#/");
-      setRoute({ name: "home" });
-      setPhase("projects");
-      window.scrollTo({ top: 120, behavior: "instant" });
-    };
-
-    const start = (
-      document as Document & {
-        startViewTransition?: (cb: () => void) => { finished: Promise<void> };
-      }
-    ).startViewTransition;
-
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (!start || reduced) {
-      apply();
+    const state = window.history.state;
+    if (state && typeof state.idx === "number" && state.idx > 0) {
+      historyIndexRef.current = Math.max(0, historyIndexRef.current - 1);
+      window.history.back();
       return;
     }
 
-    const isScrolled = window.scrollY > 80;
-    if (isScrolled) {
-      document.documentElement.setAttribute("data-vt-back-scrolled", "true");
-    } else {
-      document.documentElement.setAttribute("data-vt-back", "true");
+    // Direct entry fallback
+    window.history.replaceState({ idx: 0, fromApp: true }, "", "#/");
+    historyIndexRef.current = 0;
+    runViewTransition({
+      isBack: true,
+      isScrolled: window.scrollY > 80,
+      apply: () => {
+        setRoute({ name: "home" });
+        currentRouteRef.current = { name: "home" };
+        setPhase("projects");
+        window.scrollTo({ top: 120, behavior: "instant" });
+      },
+    });
+  }, []);
+
+  const goBackToWriting = useCallback(() => {
+    playClick();
+    const state = window.history.state;
+    if (state && typeof state.idx === "number" && state.idx > 0) {
+      historyIndexRef.current = Math.max(0, historyIndexRef.current - 1);
+      window.history.back();
+      return;
     }
 
-    try {
-      const transition = start.call(document, () => {
-        flushSync(() => {
-          apply();
-        });
-      });
-      transition.finished.finally(() => {
-        document.documentElement.removeAttribute("data-vt-back");
-        document.documentElement.removeAttribute("data-vt-back-scrolled");
-      });
-    } catch {
-      apply();
-      document.documentElement.removeAttribute("data-vt-back");
-      document.documentElement.removeAttribute("data-vt-back-scrolled");
-    }
+    window.history.replaceState({ idx: 0, fromApp: true }, "", "#/writing");
+    historyIndexRef.current = 0;
+    runViewTransition({
+      isBack: true,
+      isScrolled: window.scrollY > 80,
+      apply: () => {
+        setRoute({ name: "writing" });
+        currentRouteRef.current = { name: "writing" };
+        window.scrollTo({ top: 0, behavior: "instant" });
+      },
+    });
   }, []);
 
   const navigateTo = useCallback(
-    (target: Route) => {
-      if (target.name === "home" && route.name === "work") {
-        goBackToProjects();
+    (target: Route, options?: { replace?: boolean }) => {
+      const current = currentRouteRef.current;
+      if (isSameRoute(current, target)) {
+        if (target.name === "home") {
+          setPhase("intro");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
         return;
       }
 
       playClick();
-      let hash = "#/";
-      if (target.name === "work") hash = `#/work/${target.slug}`;
-      else if (target.name === "note") hash = `#/writing/${target.slug}`;
-      else if (target.name === "writing") hash = "#/writing";
-      else if (target.name === "playground") hash = "#/playground";
-      else if (target.name === "contact") hash = "#/contact";
+      const hash = getRouteHash(target);
+      const replace = options?.replace ?? false;
 
+      const nextIdx = replace ? historyIndexRef.current : historyIndexRef.current + 1;
+      historyIndexRef.current = nextIdx;
+
+      if (replace) {
+        window.history.replaceState({ idx: nextIdx, fromApp: true }, "", hash);
+      } else {
+        window.history.pushState({ idx: nextIdx, fromApp: true }, "", hash);
+      }
+
+      const isLateral = target.name === "work" && current.name === "work";
       const apply = () => {
-        if (window.location.hash !== hash) window.history.pushState(null, "", hash);
         setRoute(target);
+        currentRouteRef.current = target;
+        if (target.name === "home") {
+          setPhase("intro");
+        }
         window.scrollTo({ top: 0, behavior: "instant" });
       };
 
-      const start = (
-        document as Document & {
-          startViewTransition?: (cb: () => void) => { finished: Promise<void> };
-        }
-      ).startViewTransition;
-
-      const reduced =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      if (!start || reduced) {
-        apply();
-        return;
-      }
-
-      if (target.name === "work" && route.name === "work") {
-        document.documentElement.setAttribute("data-vt-lateral", "true");
-      } else {
-        document.documentElement.removeAttribute("data-vt-lateral");
-      }
-
-      try {
-        const transition = start.call(document, () => {
-          flushSync(() => {
-            apply();
-          });
-        });
-        transition.finished.finally(() => {
-          document.documentElement.removeAttribute("data-vt-lateral");
-          document.documentElement.removeAttribute("data-vt-back");
-          document.documentElement.removeAttribute("data-vt-back-scrolled");
-        });
-      } catch {
-        apply();
-        document.documentElement.removeAttribute("data-vt-lateral");
-      }
+      runViewTransition({
+        isLateral,
+        apply,
+      });
     },
-    [route.name, goBackToProjects],
+    [],
   );
 
-  const open = useCallback((slug: string) => navigateTo({ name: "work", slug }), [navigateTo]);
-  const openNote = useCallback((slug: string) => navigateTo({ name: "note", slug }), [navigateTo]);
+  const open = useCallback(
+    (slug: string, options?: { replace?: boolean }) =>
+      navigateTo({ name: "work", slug }, options),
+    [navigateTo],
+  );
+  const openNote = useCallback(
+    (slug: string, options?: { replace?: boolean }) =>
+      navigateTo({ name: "note", slug }, options),
+    [navigateTo],
+  );
+
   const goHome = useCallback(() => {
-    playClick();
-    const apply = () => {
-      window.history.pushState(null, "", "#/");
-      setRoute({ name: "home" });
+    const current = currentRouteRef.current;
+    if (current.name === "home") {
+      playClick();
       setPhase("intro");
-      window.scrollTo({ top: 0, behavior: "instant" });
-    };
-
-    const start = (
-      document as Document & {
-        startViewTransition?: (cb: () => void) => { finished: Promise<void> };
-      }
-    ).startViewTransition;
-
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (!start || reduced) {
-      apply();
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
-
-    try {
-      const transition = start.call(document, () => {
-        flushSync(() => {
-          apply();
-        });
-      });
-      transition.finished.finally(() => {
-        document.documentElement.removeAttribute("data-vt-lateral");
-      });
-    } catch {
-      apply();
+    if (current.name === "work") {
+      goBackToProjects();
+      return;
     }
-  }, []);
-  const goWriting = useCallback(() => navigateTo({ name: "writing" }), [navigateTo]);
+    navigateTo({ name: "home" });
+  }, [goBackToProjects, navigateTo]);
+
+  const goWriting = useCallback(() => {
+    const current = currentRouteRef.current;
+    if (current.name === "writing") {
+      playClick();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (current.name === "note") {
+      goBackToWriting();
+      return;
+    }
+    navigateTo({ name: "writing" });
+  }, [goBackToWriting, navigateTo]);
+
   const goPlayground = useCallback(() => navigateTo({ name: "playground" }), [navigateTo]);
   const goContact = useCallback(() => navigateTo({ name: "contact" }), [navigateTo]);
 
@@ -1286,7 +1369,11 @@ export function App() {
                 className={`about-nav-link ${route.name === "writing" || route.name === "note" ? "is-active" : ""}`}
                 onClick={(e) => {
                   e.preventDefault();
-                  goWriting();
+                  if (route.name === "note") {
+                    goBackToWriting();
+                  } else {
+                    goWriting();
+                  }
                 }}
                 data-cursor="Writing"
               >
@@ -1490,7 +1577,7 @@ export function App() {
                         data-cursor="Open"
                         onClick={(event) => {
                           event.preventDefault();
-                          open(item.slug);
+                          open(item.slug, { replace: true });
                         }}
                       >
                         <span className="about-other-name">{item.title}</span>
@@ -1507,8 +1594,8 @@ export function App() {
         ) : route.name === "note" ? (
           <NoteView
             slug={(route as { name: "note"; slug: string }).slug}
-            onBack={goWriting}
-            onSelectNote={openNote}
+            onBack={goBackToWriting}
+            onSelectNote={(slug) => openNote(slug, { replace: true })}
           />
         ) : route.name === "playground" ? (
           <PlaygroundView />
