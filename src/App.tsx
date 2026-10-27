@@ -1069,8 +1069,9 @@ export function App() {
     }
   }, []);
 
-  const toggleTheme = () => {
+  const toggleTheme = (e?: React.MouseEvent) => {
     const next = theme === "dark" ? "light" : "dark";
+    playClick();
     const start = (
       document as Document & {
         startViewTransition?: (cb: () => void) => { finished: Promise<void> };
@@ -1081,9 +1082,12 @@ export function App() {
       applyTheme(next);
       return;
     }
-    const box = (document.activeElement as HTMLElement | null)?.getBoundingClientRect();
-    const cx = box ? box.left + box.width / 2 : window.innerWidth / 2;
-    const cy = box ? box.top + box.height / 2 : window.innerHeight / 2;
+    const button =
+      (e?.currentTarget as HTMLElement | null) ||
+      (document.querySelector(".about-theme") as HTMLElement | null);
+    const box = button?.getBoundingClientRect();
+    const cx = box ? box.left + box.width / 2 : window.innerWidth - 40;
+    const cy = box ? box.top + box.height / 2 : 36;
     const radius = Math.hypot(
       Math.max(cx, window.innerWidth - cx),
       Math.max(cy, window.innerHeight - cy),
@@ -1093,8 +1097,24 @@ export function App() {
     root.style.setProperty("--wipe-y", `${cy}px`);
     root.style.setProperty("--wipe-r", `${radius}px`);
     root.setAttribute("data-vt-theme", "true");
-    const transition = start.call(document, () => applyTheme(next));
-    transition.finished.finally(() => root.removeAttribute("data-vt-theme"));
+    root.setAttribute("data-theme-switching", "true");
+
+    const cleanup = () => {
+      root.removeAttribute("data-vt-theme");
+      root.removeAttribute("data-theme-switching");
+    };
+
+    try {
+      const transition = start.call(document, () => {
+        flushSync(() => {
+          applyTheme(next);
+        });
+      });
+      transition.finished.finally(cleanup);
+    } catch {
+      cleanup();
+      applyTheme(next);
+    }
   };
 
   /* the monogram decodes itself on arrival */
