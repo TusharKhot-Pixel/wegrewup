@@ -9,6 +9,7 @@ import { WritingView } from "./components/writing-view";
 import { NoteView } from "./components/note-view";
 import { PlaygroundView } from "./components/playground-view";
 import { ContactView } from "./components/contact-view";
+import { ScrollSectionNav, type SectionItem } from "./components/scroll-section-nav";
 
 function playClick() {
   if (typeof window === "undefined") return;
@@ -1014,6 +1015,19 @@ export function App() {
 
   const project = route.name === "work" ? findAboutProject(route.slug) : null;
 
+  const sectionItems = useMemo<SectionItem[]>(() => {
+    if (!project) return [];
+    const items: SectionItem[] = [{ id: "section-tldr", label: "TLDR" }];
+    project.sections.forEach((section, index) => {
+      const id = `section-${index}-${section.heading
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "")}`;
+      items.push({ id, label: section.heading });
+    });
+    return items;
+  }, [project]);
+
   /* theme: keep documentElement and localStorage in sync */
   useEffect(() => {
     if (typeof document !== "undefined") {
@@ -1631,6 +1645,7 @@ export function App() {
       <main>
         {route.name === "work" && project ? (
           <article className="about-article" style={{ viewTransitionName: "article-content" }}>
+            <ScrollSectionNav sections={sectionItems} />
             <div className="about-article-container">
               <header className="about-article-head">
                 <div className="about-eyebrow">
@@ -1660,40 +1675,48 @@ export function App() {
               </div>
 
               <div className="about-article-body">
-                {project.intro.map((paragraph, idx) => (
-                  <p key={paragraph}>
-                    {idx === 0 && paragraph.startsWith(project.company) ? (
-                      <>
-                        <span className="about-company-link">{project.company}</span>
-                        {paragraph.slice(project.company.length)}
-                      </>
-                    ) : (
-                      paragraph
-                    )}
-                  </p>
-                ))}
+                <div id="section-tldr" className="about-article-tldr">
+                  {project.intro.map((paragraph, idx) => (
+                    <p key={paragraph}>
+                      {idx === 0 && paragraph.startsWith(project.company) ? (
+                        <>
+                          <span className="about-company-link">{project.company}</span>
+                          {paragraph.slice(project.company.length)}
+                        </>
+                      ) : (
+                        paragraph
+                      )}
+                    </p>
+                  ))}
+                </div>
 
                 <div className="about-article-divider" aria-hidden="true" />
 
-                {project.sections.map((section, index) => (
-                  <section key={section.heading} className="about-article-section">
-                    <h2 className="about-subhead">{section.heading}</h2>
-                    {section.body.map((paragraph) => (
-                      <p key={paragraph}>{paragraph}</p>
-                    ))}
-                    {section.figure && index < project.figures ? (
-                      <figure className="about-figure">
-                        <div
-                          className="about-figure-frame"
-                          style={{ backgroundColor: coverFill(project) }}
-                        >
-                          <span className="about-figure-word">{project.company}</span>
-                        </div>
-                        <figcaption className="about-figure-caption">{section.figure}</figcaption>
-                      </figure>
-                    ) : null}
-                  </section>
-                ))}
+                {project.sections.map((section, index) => {
+                  const sectionId = `section-${index}-${section.heading
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, "-")
+                    .replace(/(^-|-$)/g, "")}`;
+                  return (
+                    <section key={section.heading} id={sectionId} className="about-article-section">
+                      <h2 className="about-subhead">{section.heading}</h2>
+                      {section.body.map((paragraph) => (
+                        <p key={paragraph}>{paragraph}</p>
+                      ))}
+                      {section.figure && index < project.figures ? (
+                        <figure className="about-figure">
+                          <div
+                            className="about-figure-frame"
+                            style={{ backgroundColor: coverFill(project) }}
+                          >
+                            <span className="about-figure-word">{project.company}</span>
+                          </div>
+                          <figcaption className="about-figure-caption">{section.figure}</figcaption>
+                        </figure>
+                      ) : null}
+                    </section>
+                  );
+                })}
               </div>
 
               <section className="about-others">

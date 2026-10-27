@@ -879,6 +879,12 @@ html[data-theme="dark"]::view-transition {
   text-align: left;
 }
 
+.about-article-tldr {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
 .about-article-body p {
   margin: 0;
   font-family: var(--ab-body);
@@ -2116,5 +2122,162 @@ html[data-vt-theme="true"]::view-transition-new(root) {
   text-decoration-color: var(--ab-ink);
 }
 
+/* ==========================================================================
+   Scroll Section Selector (Article side outline indicator)
+   ========================================================================== */
 
+.scroll-section-nav {
+  position: fixed;
+  top: 48%;
+  transform: translateY(-50%) translateX(-8px);
+  left: clamp(2rem, calc(50vw - 35rem), calc(50vw - 26rem));
+  z-index: 40;
+  padding: 1.5rem 2rem 1.5rem 1rem;
+  margin-left: -1rem;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  transition:
+    opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
 
+.scroll-section-nav.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%) translateX(0);
+}
+
+.scroll-section-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem; /* compact ticks */
+  transition: gap 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* When hovered, expand the gap between items */
+.scroll-section-nav:hover .scroll-section-list,
+.scroll-section-nav.is-hovered .scroll-section-list {
+  gap: 0.95rem; /* expanded section titles */
+}
+
+.scroll-section-wrapper {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+
+.scroll-section-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+  margin: 0;
+  cursor: pointer;
+  text-align: left;
+  outline: none;
+  color: inherit;
+  font: inherit;
+}
+
+/* Tick line / dash */
+.scroll-section-line {
+  display: block;
+  height: 1.5px;
+  width: 10px;
+  background-color: var(--ab-muted);
+  opacity: 0.32;
+  border-radius: 1px;
+  flex-shrink: 0;
+  transition:
+    width 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+/* Active unhovered tick is longer and bright */
+.scroll-section-item.is-active .scroll-section-line {
+  width: 18px;
+  background-color: var(--ab-ink);
+  opacity: 0.95;
+}
+
+/* When the nav is hovered */
+.scroll-section-nav:hover .scroll-section-item .scroll-section-line,
+.scroll-section-nav.is-hovered .scroll-section-item .scroll-section-line {
+  width: 11px;
+  opacity: 0.45;
+}
+
+.scroll-section-nav:hover .scroll-section-item.is-active .scroll-section-line,
+.scroll-section-nav.is-hovered .scroll-section-item.is-active .scroll-section-line {
+  width: 22px;
+  background-color: var(--ab-ink);
+  opacity: 1;
+}
+
+.scroll-section-nav:hover .scroll-section-item:hover .scroll-section-line,
+.scroll-section-nav.is-hovered .scroll-section-item:hover .scroll-section-line {
+  opacity: 0.85;
+  background-color: var(--ab-ink);
+}
+
+/* Section label */
+.scroll-section-label {
+  font-family: var(--ab-body);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--ab-muted);
+  white-space: nowrap;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateX(-6px);
+  transition:
+    opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    max-width 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.15s ease;
+}
+
+.scroll-section-nav:hover .scroll-section-label,
+.scroll-section-nav.is-hovered .scroll-section-label {
+  max-width: 280px;
+  opacity: 0.45;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+.scroll-section-nav:hover .scroll-section-item:hover .scroll-section-label,
+.scroll-section-nav.is-hovered .scroll-section-item:hover .scroll-section-label {
+  opacity: 0.88;
+  color: var(--ab-ink);
+}
+
+.scroll-section-nav:hover .scroll-section-item.is-active .scroll-section-label,
+.scroll-section-nav.is-hovered .scroll-section-item.is-active .scroll-section-label {
+  opacity: 1;
+  color: var(--ab-ink);
+  font-weight: 500;
+}
+
+/* Smooth scroll margin for section targets */
+#section-tldr,
+.about-article-section {
+  scroll-margin-top: 5.5rem;
+}
+
+@media (max-width: 1040px) {
+  .scroll-section-nav {
+    display: none !important;
+  }
+}

@@ -97,14 +97,14 @@ export const ABOUT_PROJECTS: AboutProject[] = [
         figure: "Identity system, typography scale, and card surfaces",
       },
       {
-        heading: "A design system built for velocity",
+        heading: "Unifying through interactions",
         body: [
           "To support rapid product development across iOS, Android, and web, we crafted an atomic token system. Typography, color hierarchies, and motion primitives were codified into shared libraries, cutting design-to-production turnaround in half.",
         ],
         figure: "Component library and token architecture",
       },
       {
-        heading: "Delight in financial micro-interactions",
+        heading: "Tightening the details",
         body: [
           "Financial applications often feel transactional and cold. We injected subtle tactile feedback into balance reveals, transfer swipes, and card freezing toggles, turning mundane tasks into moments of quiet satisfaction.",
         ],
