@@ -1633,17 +1633,9 @@ export function App() {
           <article className="about-article" style={{ viewTransitionName: "article-content" }}>
             <div className="about-article-container">
               <header className="about-article-head">
-                <button
-                  type="button"
-                  className="about-article-back-pill"
-                  onClick={goBackToProjects}
-                  data-cursor="Back"
-                >
-                  <span aria-hidden="true">←</span> BACK TO PROJECTS
-                </button>
                 <div className="about-eyebrow">
                   <span className="about-category">{project.company}</span>
-                  <span className="about-meta-divider" aria-hidden="true" />
+                  <span className="about-meta-divider" aria-hidden="true">|</span>
                   <span className="about-date">{project.period || project.year}</span>
                 </div>
                 <h1 className="about-article-title">{project.title}</h1>
