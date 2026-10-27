@@ -815,7 +815,7 @@ function ScrollHint({
 /* --------------------------------------------------------------- the page */
 
 type Route =
-  | { name: "home" }
+  | { name: "home"; initialPhase?: "intro" | "projects" }
   | { name: "work"; slug: string }
   | { name: "writing" }
   | { name: "note"; slug: string }
@@ -828,6 +828,7 @@ function parseHash(hash?: string): Route {
   if (workMatch) return { name: "work", slug: workMatch[1] };
   const noteMatch = /^#\/writing\/(.+)$/.exec(h);
   if (noteMatch) return { name: "note", slug: noteMatch[1] };
+  if (h === "#/work" || h === "#/projects") return { name: "home", initialPhase: "projects" };
   if (h === "#/writing" || h.startsWith("#/writing")) return { name: "writing" };
   if (h === "#/playground" || h.startsWith("#/playground")) return { name: "playground" };
   if (h === "#/contact" || h.startsWith("#/contact")) return { name: "contact" };
@@ -840,11 +841,15 @@ function getRouteHash(route: Route): string {
   if (route.name === "writing") return "#/writing";
   if (route.name === "playground") return "#/playground";
   if (route.name === "contact") return "#/contact";
+  if (route.name === "home" && route.initialPhase === "projects") return "#/work";
   return "#/";
 }
 
 function isSameRoute(a: Route, b: Route): boolean {
   if (a.name !== b.name) return false;
+  if (a.name === "home" && b.name === "home") {
+    return a.initialPhase === b.initialPhase;
+  }
   if (a.name === "work" && b.name === "work") return a.slug === b.slug;
   if (a.name === "note" && b.name === "note") return a.slug === b.slug;
   return true;
@@ -865,9 +870,10 @@ function runViewTransition(options: {
   isBack?: boolean;
   isLateral?: boolean;
   isScrolled?: boolean;
+  isTab?: boolean;
   apply: () => void;
 }) {
-  const { isBack, isLateral, isScrolled, apply } = options;
+  const { isBack, isLateral, isScrolled, isTab, apply } = options;
   const start = (
     document as Document & {
       startViewTransition?: (cb: () => void) => { finished: Promise<void> };
@@ -891,7 +897,16 @@ function runViewTransition(options: {
     }
   } else if (isLateral) {
     document.documentElement.setAttribute("data-vt-lateral", "true");
+  } else if (isTab) {
+    document.documentElement.setAttribute("data-vt-tab", "true");
   }
+
+  const cleanup = () => {
+    document.documentElement.removeAttribute("data-vt-back");
+    document.documentElement.removeAttribute("data-vt-back-scrolled");
+    document.documentElement.removeAttribute("data-vt-lateral");
+    document.documentElement.removeAttribute("data-vt-tab");
+  };
 
   try {
     const transition = start.call(document, () => {
@@ -899,16 +914,10 @@ function runViewTransition(options: {
         apply();
       });
     });
-    transition.finished.finally(() => {
-      document.documentElement.removeAttribute("data-vt-back");
-      document.documentElement.removeAttribute("data-vt-back-scrolled");
-      document.documentElement.removeAttribute("data-vt-lateral");
-    });
+    transition.finished.finally(cleanup);
   } catch {
     apply();
-    document.documentElement.removeAttribute("data-vt-back");
-    document.documentElement.removeAttribute("data-vt-back-scrolled");
-    document.documentElement.removeAttribute("data-vt-lateral");
+    cleanup();
   }
 }
 
@@ -987,7 +996,7 @@ export function App() {
     const name = route.name;
     const prev = prevRouteName.current;
     if (prev && prev !== name && name === "home") {
-      if (prev === "work") {
+      if ((route as { initialPhase?: "intro" | "projects" }).initialPhase === "projects" || prev === "work") {
         setPhase("projects");
         window.scrollTo({ top: 120, behavior: "instant" });
       } else {
@@ -996,7 +1005,7 @@ export function App() {
       }
     }
     prevRouteName.current = name;
-  }, [route.name]);
+  }, [route]);
   const [phase, setPhase] = useState<"intro" | "projects">(() => {
     if (typeof window === "undefined") return "intro";
     return window.scrollY > 60 ? "projects" : "intro";
@@ -1162,6 +1171,7 @@ export function App() {
 
       const isBackFromNote = current.name === "note" && target.name === "writing";
       const isBack = isBackFromWork || isBackFromNote;
+      const isTab = !isBack && (current.name !== "work" && target.name !== "work");
 
       const apply = () => {
         setRoute(target);
@@ -1172,8 +1182,13 @@ export function App() {
           workScrollYRef.current = 0;
         } else if (target.name === "home") {
           setReturningSlug(null);
-          setPhase("intro");
-          window.scrollTo({ top: 0, behavior: "instant" });
+          if (target.initialPhase === "projects") {
+            setPhase("projects");
+            window.scrollTo({ top: 120, behavior: "instant" });
+          } else {
+            setPhase("intro");
+            window.scrollTo({ top: 0, behavior: "instant" });
+          }
           workScrollYRef.current = 0;
         } else {
           setReturningSlug(null);
@@ -1190,6 +1205,7 @@ export function App() {
         });
       } else {
         runViewTransition({
+          isTab,
           apply,
         });
       }
@@ -1375,12 +1391,21 @@ export function App() {
   }, []);
 
   const navigateTo = useCallback(
-    (target: Route, options?: { replace?: boolean }) => {
+    (target: Route, options?: { replace?: boolean; targetPhase?: "intro" | "projects" }) => {
       const current = currentRouteRef.current;
+      const targetPhase =
+        options?.targetPhase ??
+        (target.name === "home" ? target.initialPhase ?? "intro" : undefined);
+
       if (isSameRoute(current, target)) {
         if (target.name === "home") {
-          setPhase("intro");
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          if (targetPhase === "projects") {
+            setPhase("projects");
+            window.scrollTo({ top: 120, behavior: "smooth" });
+          } else {
+            setPhase("intro");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
         } else {
           window.scrollTo({ top: 0, behavior: "smooth" });
         }
@@ -1401,6 +1426,10 @@ export function App() {
       }
 
       const isLateral = target.name === "work" && current.name === "work";
+      const isTab =
+        (current.name !== "work" && target.name !== "work") ||
+        (current.name === "work" && target.name !== "home");
+
       const apply = () => {
         workScrollYRef.current = 0;
         if (target.name === "work") {
@@ -1409,13 +1438,21 @@ export function App() {
         setRoute(target);
         currentRouteRef.current = target;
         if (target.name === "home") {
-          setPhase("intro");
+          if (targetPhase === "projects") {
+            setPhase("projects");
+            window.scrollTo({ top: 120, behavior: "instant" });
+          } else {
+            setPhase("intro");
+            window.scrollTo({ top: 0, behavior: "instant" });
+          }
+        } else {
+          window.scrollTo({ top: 0, behavior: "instant" });
         }
-        window.scrollTo({ top: 0, behavior: "instant" });
       };
 
       runViewTransition({
         isLateral,
+        isTab,
         apply,
       });
     },
@@ -1441,11 +1478,22 @@ export function App() {
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
+    navigateTo({ name: "home", initialPhase: "intro" }, { targetPhase: "intro" });
+  }, [navigateTo]);
+
+  const goWork = useCallback(() => {
+    const current = currentRouteRef.current;
+    playClick();
     if (current.name === "work") {
       goBackToProjects();
       return;
     }
-    navigateTo({ name: "home" });
+    if (current.name === "home") {
+      setPhase("projects");
+      window.scrollTo({ top: 120, behavior: "smooth" });
+      return;
+    }
+    navigateTo({ name: "home", initialPhase: "projects" }, { targetPhase: "projects" });
   }, [goBackToProjects, navigateTo]);
 
   const goWriting = useCallback(() => {
@@ -1462,8 +1510,25 @@ export function App() {
     navigateTo({ name: "writing" });
   }, [goBackToWriting, navigateTo]);
 
-  const goPlayground = useCallback(() => navigateTo({ name: "playground" }), [navigateTo]);
-  const goContact = useCallback(() => navigateTo({ name: "contact" }), [navigateTo]);
+  const goPlayground = useCallback(() => {
+    const current = currentRouteRef.current;
+    if (current.name === "playground") {
+      playClick();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    navigateTo({ name: "playground" });
+  }, [navigateTo]);
+
+  const goContact = useCallback(() => {
+    const current = currentRouteRef.current;
+    if (current.name === "contact") {
+      playClick();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    navigateTo({ name: "contact" });
+  }, [navigateTo]);
 
   const copyEmail = async () => {
     try {
@@ -1502,15 +1567,15 @@ export function App() {
           <div className="about-actions">
             <nav className="about-nav-tabs" aria-label="Sections">
               <a
-                href="#/"
-                className={`about-nav-link ${route.name === "home" || route.name === "work" ? "is-active" : ""}`}
+                href="#/work"
+                className={`about-nav-link ${
+                  route.name === "work" || (route.name === "home" && phase === "projects")
+                    ? "is-active"
+                    : ""
+                }`}
                 onClick={(e) => {
                   e.preventDefault();
-                  if (route.name === "work") {
-                    goBackToProjects();
-                  } else {
-                    goHome();
-                  }
+                  goWork();
                 }}
                 data-cursor="Work"
               >
@@ -1521,11 +1586,7 @@ export function App() {
                 className={`about-nav-link ${route.name === "writing" || route.name === "note" ? "is-active" : ""}`}
                 onClick={(e) => {
                   e.preventDefault();
-                  if (route.name === "note") {
-                    goBackToWriting();
-                  } else {
-                    goWriting();
-                  }
+                  goWriting();
                 }}
                 data-cursor="Writing"
               >
