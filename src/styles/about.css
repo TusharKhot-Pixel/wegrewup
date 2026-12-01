@@ -135,10 +135,9 @@ html[data-theme="dark"]::view-transition {
 }
 
 .about-monogram {
-  font-family: var(--ab-display);
-  font-size: 1.25rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--ab-ink);
   cursor: pointer;
   background: transparent;

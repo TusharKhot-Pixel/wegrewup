@@ -10,6 +10,7 @@ import { NoteView } from "./components/note-view";
 import { PlaygroundView } from "./components/playground-view";
 import { ContactView } from "./components/contact-view";
 import { ScrollSectionNav, type SectionItem } from "./components/scroll-section-nav";
+import { BrandIcon } from "./components/brand-icon";
 
 function playClick() {
   if (typeof window === "undefined") return;
@@ -1077,7 +1078,6 @@ export function App() {
   }, [phase]);
   const isReduced = useReducedMotion();
   const [ready, setReady] = useState(false);
-  const [monogram, setMonogram] = useState(ABOUT.intro.avatar);
   const [curious, setCurious] = useState(false);
   const [copied, setCopied] = useState(false);
   const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
@@ -1182,7 +1182,7 @@ export function App() {
     }
   };
 
-  /* the monogram decodes itself on arrival */
+  /* No elastic overscroll on this page */
   useEffect(() => {
     if (typeof document === "undefined") return;
     const el = document.documentElement;
@@ -1193,31 +1193,6 @@ export function App() {
     return () => {
       el.style.overscrollBehavior = previous;
     };
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#*";
-    const target = ABOUT.intro.avatar;
-    let frame = 0;
-    const total = 20;
-    const timer = window.setInterval(() => {
-      frame += 1;
-      let out = "";
-      for (let i = 0; i < target.length; i += 1) {
-        out +=
-          frame / total > i / target.length
-            ? target.charAt(i)
-            : glyphs.charAt(Math.floor(Math.random() * glyphs.length));
-      }
-      setMonogram(out);
-      if (frame >= total) {
-        window.clearInterval(timer);
-        setMonogram(target);
-      }
-    }, 45);
-    return () => window.clearInterval(timer);
   }, []);
 
   /* Routing: handle browser back/forward (popstate) with proper section transitions */
@@ -1663,8 +1638,14 @@ export function App() {
 
       <header className="about-header" style={{ viewTransitionName: "nav" }}>
         <div className="about-shell about-header-row">
-          <button type="button" className="about-monogram" onClick={goHome} data-cursor="Home">
-            {monogram}
+          <button
+            type="button"
+            className="about-monogram"
+            onClick={goHome}
+            data-cursor="Home"
+            aria-label="Home"
+          >
+            <BrandIcon size={28} />
           </button>
 
           <div className="about-actions">
