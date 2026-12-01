@@ -1644,23 +1644,23 @@ html[data-vt-theme] ::view-transition-group(*) {
   overflow: hidden;
   isolation: isolate;
   transform: translateZ(0);
+  background-color: #050505;
+  transition: background-color 0.85s ease;
 }
 
 .about-boot-backdrop {
   position: absolute;
-  inset: -30px;
-  background:
-    radial-gradient(125% 115% at 28% 22%, #c9d7df 0%, #8fa5b2 38%, #6d818e 74%, #4f5f6b 100%);
-  filter: blur(6px);
+  left: 50%;
+  top: 50%;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  display: block;
+  transform: translate(-50%, -50%);
+  filter: blur(4px);
   transition:
     filter var(--boot-dur) ease,
     opacity 0.9s ease;
-}
-
-:root[data-theme="dark"] .about-boot-backdrop,
-html[data-theme="dark"] .about-boot-backdrop {
-  background:
-    radial-gradient(125% 115% at 28% 22%, #4a5a66 0%, #2a343d 42%, #1b2127 76%, #111417 100%);
 }
 
 .about-boot[data-stage="2"] .about-boot-box,
@@ -1700,15 +1700,19 @@ html[data-theme="dark"] .about-boot-backdrop {
 }
 
 .about-boot[data-stage="2"] .about-boot-backdrop {
-  filter: blur(4px);
+  filter: blur(2.5px);
 }
 
 .about-boot[data-stage="3"] .about-boot-backdrop {
-  filter: blur(3px);
+  filter: blur(1.5px);
 }
 
 .about-boot[data-stage="4"] .about-boot-backdrop {
-  filter: blur(18px);
+  filter: blur(12px);
+}
+
+.about-boot[data-stage="5"] .about-boot-clip {
+  background-color: var(--ab-ground, #f9f9f9);
 }
 
 .about-boot[data-stage="5"] .about-boot-backdrop {
