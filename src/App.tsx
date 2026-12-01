@@ -12,6 +12,44 @@ import { ContactView } from "./components/contact-view";
 import { ScrollSectionNav, type SectionItem } from "./components/scroll-section-nav";
 import { BrandIcon } from "./components/brand-icon";
 
+function buildFlowerPath(
+  cx = 32,
+  cy = 32,
+  petals = 8,
+  meanR = 25.4,
+  amp = 4.3,
+  samples = 32,
+): string {
+  const pts: Array<{ x: number; y: number; dx: number; dy: number }> = [];
+  for (let i = 0; i < samples; i++) {
+    const t = (i / samples) * Math.PI * 2;
+    const r = meanR + amp * Math.cos(petals * t);
+    const dr = -petals * amp * Math.sin(petals * t);
+    const cos = Math.cos(t);
+    const sin = Math.sin(t);
+    pts.push({
+      x: cx + r * cos,
+      y: cy + r * sin,
+      dx: dr * cos - r * sin,
+      dy: dr * sin + r * cos,
+    });
+  }
+  const dt = (Math.PI * 2) / samples;
+  let d = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+  for (let i = 0; i < samples; i++) {
+    const p0 = pts[i];
+    const p1 = pts[(i + 1) % samples];
+    const c1x = p0.x + (p0.dx * dt) / 3;
+    const c1y = p0.y + (p0.dy * dt) / 3;
+    const c2x = p1.x - (p1.dx * dt) / 3;
+    const c2y = p1.y - (p1.dy * dt) / 3;
+    d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`;
+  }
+  return `${d} Z`;
+}
+
+const FLOWER_AVATAR_PATH = buildFlowerPath();
+
 function playClick() {
   if (typeof window === "undefined") return;
   try {
@@ -1930,7 +1968,18 @@ export function App() {
                           >
                             <div className="about-intro">
                               <span className="about-avatar" aria-hidden="true">
-                                {ABOUT.intro.avatar}
+                                <svg
+                                  className="about-avatar-shape"
+                                  viewBox="0 0 64 64"
+                                  fill="none"
+                                  aria-hidden="true"
+                                >
+                                  <path
+                                    d={FLOWER_AVATAR_PATH}
+                                    vectorEffect="non-scaling-stroke"
+                                  />
+                                </svg>
+                                <span className="about-avatar-label">{ABOUT.intro.avatar}</span>
                               </span>
                               <h2 className="about-stage-heading">{ABOUT.intro.heading}</h2>
                               {ABOUT.intro.paragraphs.map((paragraph, index) => (
