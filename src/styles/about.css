@@ -353,9 +353,10 @@ html[data-theme="dark"]::view-transition {
 .about-stage-cell-br::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: clamp(4px, 0.55vw, 8px);
+  border-radius: clamp(10px, 1.4vw, 16px);
   opacity: 0;
-  transform: scale(0.94);
+  transform: scale(0.92);
   pointer-events: none;
   will-change: opacity, transform;
   transition:
