@@ -1,12 +1,59 @@
 import { useEffect, useRef, useState } from "react";
 import { BrandIcon } from "./brand-icon";
 
-const NUM_BINS = 12;
-const BIN_STYLES = Array.from({ length: NUM_BINS }, (_, i) => {
-  const t = (i + 1) / NUM_BINS;
-  const v = Math.round(38 + Math.pow(t, 1.15) * 217);
-  return `rgb(${v}, ${v}, ${v})`;
-});
+const NUM_BINS = 14;
+
+/**
+ * Pre-renders a soft-feathered vertical phosphor glow sprite per brightness tier.
+ * Using pre-blurred offscreen sprites gives velvety optical softness and luminous
+ * halo bleed at 60fps without expensive per-frame Gaussian blur filters.
+ */
+function createGlowSprites(): HTMLCanvasElement[] {
+  const sprites: HTMLCanvasElement[] = [];
+  for (let i = 0; i < NUM_BINS; i++) {
+    const t = (i + 1) / NUM_BINS;
+    const w = 22;
+    const h = 28;
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const sctx = c.getContext("2d");
+    if (sctx) {
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+
+      // Wide atmospheric halo so bright regions softly illuminate surrounding dark space
+      const haloR = 5.0 + t * 6.5;
+      const haloAlpha = 0.015 + Math.pow(t, 1.8) * 0.36;
+      const halo = sctx.createRadialGradient(cx, cy, 0, cx, cy, haloR);
+      halo.addColorStop(0, `rgba(255, 255, 255, ${haloAlpha.toFixed(3)})`);
+      halo.addColorStop(0.5, `rgba(235, 238, 244, ${(haloAlpha * 0.42).toFixed(3)})`);
+      halo.addColorStop(1, "rgba(255, 255, 255, 0)");
+      sctx.fillStyle = halo;
+      sctx.fillRect(0, 0, w, h);
+
+      // Soft feathered vertical capsule core (vertical stretch on brighter tiers)
+      const stretchY = 1.08 + t * 0.42;
+      const coreR = 1.8 + t * 2.4;
+      const coreAlpha = 0.05 + Math.pow(t, 1.25) * 0.95;
+      sctx.save();
+      sctx.translate(cx, cy);
+      sctx.scale(1, stretchY);
+      const core = sctx.createRadialGradient(0, 0, 0, 0, 0, coreR);
+      core.addColorStop(0, `rgba(255, 255, 255, ${coreAlpha.toFixed(3)})`);
+      core.addColorStop(0.45, `rgba(242, 244, 248, ${(coreAlpha * 0.68).toFixed(3)})`);
+      core.addColorStop(0.82, `rgba(215, 220, 228, ${(coreAlpha * 0.18).toFixed(3)})`);
+      core.addColorStop(1, "rgba(255, 255, 255, 0)");
+      sctx.fillStyle = core;
+      sctx.beginPath();
+      sctx.arc(0, 0, coreR, 0, Math.PI * 2);
+      sctx.fill();
+      sctx.restore();
+    }
+    sprites.push(c);
+  }
+  return sprites;
+}
 
 function hash2d(ix: number, iy: number, seed: number): number {
   const n = Math.sin(ix * 127.1 + iy * 311.7 + seed * 74.7) * 43758.5453123;
@@ -33,9 +80,8 @@ function smoothNoise(x: number, y: number, seed: number): number {
 }
 
 /**
- * Crisp 60fps procedural monochrome halftone matrix canvas.
- * Draws razor-sharp circular-to-vertical-capsule dots on pitch-black #000000
- * driven by multi-octave drifting FBM noise, column pulses, and luminous focal peaks.
+ * Soft-focus 60fps procedural monochrome glowing halftone matrix canvas.
+ * Draws feathered circular-to-vertical phosphor dots + soft atmospheric blooms on #000000.
  */
 function BootTextureCanvas() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -50,16 +96,22 @@ function BootTextureCanvas() {
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    const sprites = createGlowSprites();
+    const spriteW = 22;
+    const spriteH = 28;
+    const halfSw = spriteW * 0.5;
+    const halfSh = spriteH * 0.5;
+
     const seed = Math.random() * 1000;
-    const driftAx = (Math.random() - 0.5) * 0.45;
-    const driftAy = (Math.random() - 0.5) * 0.45;
+    const driftAx = (Math.random() - 0.5) * 0.36;
+    const driftAy = (Math.random() - 0.5) * 0.36;
     const bloomAngleA = Math.random() * Math.PI * 2;
     const bloomAngleB = Math.random() * Math.PI * 2;
     const voidAngle = Math.random() * Math.PI * 2;
 
     const stepX = 7;
     const stepY = 7;
-    const coarseStride = 3; // evaluate heavy noise on 3x coarser field, then bilinearly interpolate
+    const coarseStride = 3;
 
     let width = 0;
     let height = 0;
@@ -80,7 +132,6 @@ function BootTextureCanvas() {
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.lineCap = "round";
 
       cols = Math.ceil(width / stepX) + 1;
       rows = Math.ceil(height / stepY) + 1;
@@ -92,10 +143,9 @@ function BootTextureCanvas() {
       colSpeed = new Float32Array(cols);
       colPhase = new Float32Array(cols);
       for (let x = 0; x < cols; x++) {
-        // Horizontally coherent smooth modulation prevents sharp barcode-like striping
         const nCol = smoothNoise(x * 0.42, 1.5, seed);
-        colJitter[x] = 0.72 + nCol * 0.46;
-        colSpeed[x] = 0.65 + smoothNoise(x * 0.35, 7.2, seed) * 0.85;
+        colJitter[x] = 0.72 + nCol * 0.44;
+        colSpeed[x] = 0.55 + smoothNoise(x * 0.35, 7.2, seed) * 0.75;
         colPhase[x] = smoothNoise(x * 0.3, 13.8, seed) * Math.PI * 2;
       }
 
@@ -110,39 +160,31 @@ function BootTextureCanvas() {
     resize();
     window.addEventListener("resize", resize);
 
-    const binX: number[][] = Array.from({ length: NUM_BINS }, () => []);
-    const binY: number[][] = Array.from({ length: NUM_BINS }, () => []);
-
     const startTime = performance.now();
     let rafId = 0;
 
     const drawFrame = (now: number) => {
       const t = prefersReduced ? 0 : (now - startTime) * 0.001;
 
+      ctx.globalCompositeOperation = "source-over";
       ctx.fillStyle = "#000000";
       ctx.fillRect(0, 0, width, height);
 
-      for (let b = 0; b < NUM_BINS; b++) {
-        binX[b].length = 0;
-        binY[b].length = 0;
-      }
+      // Gentle wandering focal light clusters + soft dark void trough
+      const bx1 = width * (0.45 + Math.sin(t * 0.38 + bloomAngleA) * 0.085);
+      const by1 = height * (0.53 + Math.cos(t * 0.32 + bloomAngleA) * 0.075);
+      const bx2 = width * (0.56 + Math.cos(t * 0.28 + bloomAngleB) * 0.14);
+      const by2 = height * (0.43 + Math.sin(t * 0.34 + bloomAngleB) * 0.12);
+      const vx1 = width * (0.54 + Math.sin(t * 0.24 + voidAngle) * 0.17);
+      const vy1 = height * (0.59 + Math.cos(t * 0.21 + voidAngle) * 0.13);
 
-      // Wandering luminous focal clusters & a moving dark void pocket
-      const bx1 = width * (0.46 + Math.sin(t * 0.48 + bloomAngleA) * 0.085);
-      const by1 = height * (0.52 + Math.cos(t * 0.39 + bloomAngleA) * 0.075);
-      const bx2 = width * (0.55 + Math.cos(t * 0.33 + bloomAngleB) * 0.14);
-      const by2 = height * (0.44 + Math.sin(t * 0.44 + bloomAngleB) * 0.12);
-      const vx1 = width * (0.52 + Math.sin(t * 0.31 + voidAngle) * 0.18);
-      const vy1 = height * (0.58 + Math.cos(t * 0.27 + voidAngle) * 0.14);
+      const invR1 = 1 / Math.max(width * 0.13, 105);
+      const invR2 = 1 / Math.max(width * 0.21, 165);
+      const invVr = 1 / Math.max(width * 0.22, 175);
 
-      const invR1 = 1 / Math.max(width * 0.12, 95);
-      const invR2 = 1 / Math.max(width * 0.18, 145);
-      const invVr = 1 / Math.max(width * 0.22, 170);
-
-      // Compute smooth multi-octave drifting FBM + bloom/void field on coarse grid
-      const ox = t * (0.38 + driftAx);
-      const oy = t * (0.26 + driftAy);
-      const invScale = coarseStride / 16;
+      const ox = t * (0.3 + driftAx);
+      const oy = t * (0.22 + driftAy);
+      const invScale = coarseStride / 17;
 
       for (let cy = 0; cy < cRows; cy++) {
         const py = cy * coarseStride * stepY;
@@ -151,33 +193,50 @@ function BootTextureCanvas() {
           const px = cx * coarseStride * stepX;
           const sx = cx * invScale;
 
-          const n1 = smoothNoise(sx * 0.9 + ox, sy * 0.9 - oy, seed);
-          const n2 = smoothNoise(sx * 1.9 - ox * 1.4, sy * 1.9 + oy * 1.2, seed + 17.3);
-          const n3 = smoothNoise(sx * 3.8 + t * 0.55, sy * 3.8 - t * 0.42, seed + 53.1);
-          const fbm = n1 * 0.54 + n2 * 0.31 + n3 * 0.15;
+          const n1 = smoothNoise(sx * 0.85 + ox, sy * 0.85 - oy, seed);
+          const n2 = smoothNoise(sx * 1.75 - ox * 1.3, sy * 1.75 + oy * 1.1, seed + 17.3);
+          const n3 = smoothNoise(sx * 3.4 + t * 0.42, sy * 3.4 - t * 0.32, seed + 53.1);
+          const fbm = n1 * 0.56 + n2 * 0.3 + n3 * 0.14;
 
           const dx1 = (px - bx1) * invR1;
           const dy1 = (py - by1) * invR1;
           const d1 = dx1 * dx1 + dy1 * dy1;
-          const bloom1 = d1 < 4.5 ? Math.exp(-d1 * 1.35) * 0.78 : 0;
+          const bloom1 = d1 < 4.5 ? Math.exp(-d1 * 1.25) * 0.82 : 0;
 
           const dx2 = (px - bx2) * invR2;
           const dy2 = (py - by2) * invR2;
           const d2 = dx2 * dx2 + dy2 * dy2;
-          const bloom2 = d2 < 4.0 ? Math.exp(-d2 * 1.25) * 0.42 : 0;
+          const bloom2 = d2 < 4.0 ? Math.exp(-d2 * 1.15) * 0.46 : 0;
 
           const vdx = (px - vx1) * invVr;
           const vdy = (py - vy1) * invVr;
           const vd = vdx * vdx + vdy * vdy;
-          const voidDip = vd < 3.2 ? Math.exp(-vd * 1.2) * 0.42 : 0;
+          const voidDip = vd < 3.4 ? Math.exp(-vd * 1.1) * 0.44 : 0;
 
-          // S-curve contrast push so dark areas cleanly drop into #000 gaps
-          const shaped = Math.max(0, (fbm - 0.24) * 1.22);
-          field[cy * cCols + cx] = Math.min(1.15, Math.max(0, shaped + bloom1 + bloom2 - voidDip));
+          const shaped = Math.max(0, (fbm - 0.2) * 1.15);
+          field[cy * cCols + cx] = Math.min(1.18, Math.max(0, shaped + bloom1 + bloom2 - voidDip));
         }
       }
 
-      // Bilinearly sample smooth field per dot + add crisp vertical column motion & twinkle
+      // Additive volumetric white mist behind glowing clusters
+      const glowRadius = Math.max(width * 0.16, 125);
+      const mist1 = ctx.createRadialGradient(bx1, by1, 0, bx1, by1, glowRadius);
+      mist1.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+      mist1.addColorStop(0.42, "rgba(235, 238, 245, 0.08)");
+      mist1.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = mist1;
+      ctx.fillRect(bx1 - glowRadius, by1 - glowRadius, glowRadius * 2, glowRadius * 2);
+
+      const glowRadius2 = Math.max(width * 0.2, 160);
+      const mist2 = ctx.createRadialGradient(bx2, by2, 0, bx2, by2, glowRadius2);
+      mist2.addColorStop(0, "rgba(245, 247, 252, 0.12)");
+      mist2.addColorStop(0.5, "rgba(225, 228, 235, 0.04)");
+      mist2.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = mist2;
+      ctx.fillRect(bx2 - glowRadius2, by2 - glowRadius2, glowRadius2 * 2, glowRadius2 * 2);
+
+      // Stamp pre-blurred phosphor glow sprites with screen blend so adjacent haloes merge softly
+      ctx.globalCompositeOperation = "screen";
       for (let iy = 0; iy < rows; iy++) {
         const py = iy * stepY;
         const gy = iy / coarseStride;
@@ -200,56 +259,23 @@ function BootTextureCanvas() {
           const base =
             f00 + (f10 - f00) * fx + (f01 - f00) * fy + (f00 - f10 - f01 + f11) * fx * fy;
 
-          if (base < 0.06) continue;
+          if (base < 0.025) continue;
 
           const rnd = dotRand[rowOffset + ix];
           const colWave =
-            0.5 + 0.5 * Math.sin(ny * 10.0 - t * colSpeed[ix] * 1.45 + colPhase[ix]);
-          const colMod = colJitter[ix] * (0.68 + 0.36 * colWave);
-          const twinkle = 0.86 + 0.14 * Math.sin(t * (1.4 + rnd * 2.2) + rnd * 6.2831);
+            0.5 + 0.5 * Math.sin(ny * 8.5 - t * colSpeed[ix] * 1.2 + colPhase[ix]);
+          const colMod = colJitter[ix] * (0.72 + 0.3 * colWave);
+          const twinkle = 0.88 + 0.12 * Math.sin(t * (1.1 + rnd * 1.8) + rnd * 6.2831);
 
-          let intensity = base * colMod * twinkle * (0.82 + rnd * 0.28);
-          if (intensity < 0.09) continue;
+          let intensity = base * colMod * twinkle * (0.84 + rnd * 0.24);
+          if (intensity < 0.025) continue;
 
           if (intensity > 1) intensity = 1;
           const bin = Math.min(NUM_BINS - 1, Math.floor(intensity * NUM_BINS));
-          binX[bin].push(ix * stepX);
-          binY[bin].push(py);
+          ctx.drawImage(sprites[bin], ix * stepX - halfSw, py - halfSh);
         }
       }
-
-      // Render crisp rounded dots/vertical capsules per brightness tier
-      for (let b = 0; b < NUM_BINS; b++) {
-        const xs = binX[b];
-        const ys = binY[b];
-        const count = xs.length;
-        if (count === 0) continue;
-
-        const norm = (b + 1) / NUM_BINS;
-        const dotWidth = 1.65 + norm * 2.05;
-        // Faint dots remain circular (~0.05px span); bright clusters swell gently vertically
-        const halfLen = norm > 0.52 ? (norm - 0.52) * 1.85 : 0.05;
-
-        ctx.lineWidth = dotWidth;
-        ctx.strokeStyle = BIN_STYLES[b];
-
-        if (b >= NUM_BINS - 2) {
-          ctx.shadowBlur = b === NUM_BINS - 1 ? 8 : 4;
-          ctx.shadowColor = "rgba(255, 255, 255, 0.72)";
-        } else if (ctx.shadowBlur !== 0) {
-          ctx.shadowBlur = 0;
-        }
-
-        ctx.beginPath();
-        for (let i = 0; i < count; i++) {
-          const x = xs[i];
-          const y = ys[i];
-          ctx.moveTo(x, y - halfLen);
-          ctx.lineTo(x, y + halfLen);
-        }
-        ctx.stroke();
-      }
-      ctx.shadowBlur = 0;
+      ctx.globalCompositeOperation = "source-over";
 
       if (!prefersReduced) {
         rafId = window.requestAnimationFrame(drawFrame);

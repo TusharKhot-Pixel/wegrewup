@@ -1662,7 +1662,10 @@ html[data-vt-theme] ::view-transition-group(*) {
   max-width: none;
   display: block;
   transform: translate(-50%, -50%) translateZ(0);
-  transition: opacity 0.9s ease;
+  filter: blur(1.2px);
+  transition:
+    filter var(--boot-dur) ease,
+    opacity 0.9s ease;
 }
 
 .about-boot[data-stage="2"] .about-boot-box,
