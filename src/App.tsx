@@ -563,34 +563,31 @@ function ProjectsList({
 /* ----------------------------------------------------------- motion tokens */
 
 const stageWidthTransition = {
-  duration: 0.44,
-  ease: [0.645, 0.045, 0.355, 1] as const,
+  duration: 0.38,
+  ease: [0.22, 1, 0.36, 1] as const,
 };
 
 const stageContentInitial = {
   opacity: 0,
-  filter: "blur(8px)",
-  y: 14,
+  y: 10,
 };
 
 const stageContentAnimate = {
   opacity: 1,
-  filter: "blur(0px)",
   y: 0,
   transition: {
-    duration: 0.3,
-    ease: [0.23, 1, 0.32, 1] as const,
-    delay: 0.3784,
+    duration: 0.24,
+    ease: [0.22, 1, 0.36, 1] as const,
+    delay: 0.04,
   },
 };
 
 const stageContentExit = {
   opacity: 0,
-  filter: "blur(6px)",
-  y: -8,
+  y: -6,
   transition: {
-    duration: 0.2,
-    ease: [0.23, 1, 0.32, 1] as const,
+    duration: 0.14,
+    ease: [0.4, 0, 1, 1] as const,
   },
 };
 
@@ -697,7 +694,7 @@ function StageContainer({
   const [stagePad, setStagePad] = useState(64);
   const isProjects = state === "projects";
 
-  // Measure content natural height synchronously before paint/VT snapshot
+  // Measure active child panel height cleanly without collapsing during mode="wait" exits
   useLayoutEffect(() => {
     const el = contentRef.current;
     if (!el) return;
@@ -705,12 +702,14 @@ function StageContainer({
     const sync = () => {
       frame = 0;
       const child = el.firstElementChild as HTMLElement | null;
-      const childH = child ? child.scrollHeight || child.offsetHeight : el.scrollHeight;
+      if (!child) return;
+      const childH = child.scrollHeight || child.offsetHeight;
+      if (!childH) return;
       const computedStyle = window.getComputedStyle(el);
       const padY =
         (parseFloat(computedStyle.paddingTop) || 0) +
         (parseFloat(computedStyle.paddingBottom) || 0);
-      setContentHeight(childH + (child ? padY : 0));
+      setContentHeight(childH + padY);
     };
     sync();
     const ro = new ResizeObserver(() => {
@@ -724,7 +723,7 @@ function StageContainer({
       ro.disconnect();
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [state, children]);
+  }, [state]);
 
   // Track parent stage dimensions & viewport height reactively across browser zoom
   useLayoutEffect(() => {
@@ -828,18 +827,25 @@ function ScrollHint({
     };
   }, []);
 
-  if (phase !== "intro") return null;
-
-  const progress = Math.min(1, Math.max(0, scrollY / 200));
-  const opacity = 1 - progress;
-  const blur = progress * 6;
+  const isIntro = phase === "intro";
+  const progress = Math.min(1, Math.max(0, scrollY / 140));
+  const opacity = isIntro ? 1 - progress : 0;
 
   return (
-    <div aria-hidden="true" className="about-scroll-hint-wrapper">
-      <div style={{ opacity, filter: `blur(${blur}px)` }} className="about-scroll-hint-inner">
+    <div
+      aria-hidden={!isIntro}
+      className="about-scroll-hint-wrapper"
+      style={{
+        opacity: isIntro ? 1 : 0,
+        pointerEvents: isIntro ? "auto" : "none",
+        transition: "opacity 220ms ease",
+      }}
+    >
+      <div style={{ opacity }} className="about-scroll-hint-inner">
         <button
           type="button"
           onClick={onScrollDown}
+          tabIndex={isIntro ? 0 : -1}
           aria-label="Scroll to projects"
           className="about-scroll-hint-btn"
           data-cursor="Projects"
@@ -1266,7 +1272,7 @@ export function App() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
-  /* scroll-driven phase swap: scrolling past threshold shifts from intro to projects */
+  /* scroll-driven phase swap with clean hysteresis and zero synchronous scroll fighting */
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (route.name !== "home") return;
@@ -1274,63 +1280,59 @@ export function App() {
 
     const update = () => {
       frame = 0;
-      const threshold = 60;
-      setPhase(window.scrollY > threshold ? "projects" : "intro");
+      const y = window.scrollY;
+      setPhase((curr) => {
+        if (curr === "intro" && y > 52) return "projects";
+        if (curr === "projects" && y < 32) return "intro";
+        return curr;
+      });
     };
 
     const onScroll = () => {
-      // Prevent scrolling down so far that the sticky stage un-pins and slides up
-      const maxScroll = Math.max(140, 0.25 * window.innerHeight);
-      if (window.scrollY > maxScroll) {
-        window.scrollTo({ top: maxScroll, behavior: "auto" });
-      }
       if (!frame) frame = window.requestAnimationFrame(update);
     };
 
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, [route.name]);
 
-  /* Direct wheel gesture listener to smoothly transition without requiring manual scrollbar dragging */
+  /* Smooth wheel intent trigger with persistent cooldown ref across phase switches */
+  const wheelCooldownRef = useRef(0);
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (route.name !== "home") return;
 
-    let isThrottled = false;
     const onWheel = (event: WheelEvent) => {
-      if (Math.abs(event.deltaY) < 10) return;
-      if (isThrottled) return;
+      if (Math.abs(event.deltaY) < 12) return;
+      const now = performance.now();
+      if (now < wheelCooldownRef.current) return;
 
-      const threshold = 60;
-      if (event.deltaY > 0 && phase === "intro") {
-        isThrottled = true;
-        window.scrollTo({ top: threshold + 60, behavior: "smooth" });
-        setTimeout(() => {
-          isThrottled = false;
-        }, 400);
-      } else if (event.deltaY < 0 && phase === "projects") {
-        isThrottled = true;
+      const curr = phaseRef.current;
+      if (event.deltaY > 0 && curr === "intro") {
+        wheelCooldownRef.current = now + 620;
+        setPhase("projects");
+        window.scrollTo({ top: 140, behavior: "smooth" });
+      } else if (event.deltaY < 0 && curr === "projects" && window.scrollY <= 165) {
+        wheelCooldownRef.current = now + 620;
+        setPhase("intro");
         window.scrollTo({ top: 0, behavior: "smooth" });
-        setTimeout(() => {
-          isThrottled = false;
-        }, 400);
       }
     };
 
     window.addEventListener("wheel", onWheel, { passive: true });
     return () => window.removeEventListener("wheel", onWheel);
-  }, [route.name, phase]);
+  }, [route.name]);
 
   const togglePhase = useCallback(() => {
-    const target = phase === "intro" ? 120 : 0;
-    window.scrollTo({ top: target, behavior: "smooth" });
-  }, [phase]);
+    const next = phaseRef.current === "intro" ? "projects" : "intro";
+    wheelCooldownRef.current = performance.now() + 620;
+    setPhase(next);
+    window.scrollTo({ top: next === "projects" ? 140 : 0, behavior: "smooth" });
+  }, []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setReady(true), 90);
@@ -1991,7 +1993,7 @@ export function App() {
                     bottomSlot={<ScrollHint phase={phase} onScrollDown={togglePhase} />}
                   >
                     <StageContainer state={phase}>
-                      <AnimatePresence mode="popLayout" initial={false}>
+                      <AnimatePresence mode="wait" initial={false}>
                         {phase === "intro" ? (
                           <motion.div
                             key="intro"
@@ -2004,7 +2006,7 @@ export function App() {
                             }
                             animate={
                               isInitialMount.current
-                                ? { opacity: 1, filter: "blur(0px)", y: 0, transition: { duration: 0 } }
+                                ? { opacity: 1, y: 0, transition: { duration: 0 } }
                                 : isReduced
                                   ? stageContentReducedAnimate
                                   : stageContentAnimate
@@ -2250,7 +2252,7 @@ export function App() {
                             }
                             animate={
                               isInitialMount.current
-                                ? { opacity: 1, filter: "blur(0px)", y: 0, transition: { duration: 0 } }
+                                ? { opacity: 1, y: 0, transition: { duration: 0 } }
                                 : isReduced
                                   ? stageContentReducedAnimate
                                   : stageContentAnimate

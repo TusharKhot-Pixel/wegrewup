@@ -285,7 +285,8 @@ html[data-theme="dark"]::view-transition {
 }
 
 .about-hero {
-  height: 180vh;
+  height: calc(100dvh + 160px);
+  min-height: calc(100dvh + 160px);
 }
 
 .about-hero-sticky {
@@ -1224,7 +1225,8 @@ html[data-theme="dark"]::view-transition {
 
 @media (max-width: 768px) {
   .about-hero {
-    height: 180vh;
+    height: calc(100dvh + 160px);
+    min-height: calc(100dvh + 160px);
   }
 
   .about-hero-sticky {
