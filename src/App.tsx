@@ -2011,9 +2011,8 @@ export function App() {
             </section>
           </>
         )}
+        <Clock />
       </main>
-
-      <Clock />
     </div>
   );
 }
