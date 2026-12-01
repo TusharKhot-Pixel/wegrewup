@@ -702,22 +702,15 @@ export function CardDeck() {
           width: 900,
           height: 560,
         }}
-        initial={{
-          filter: "blur(8px)",
-          scale: 0.8 * clusterScale,
-          opacity: 0,
-          y: 60,
-        }}
+        initial={false}
         animate={{
-          filter: "blur(0px)",
           scale: clusterScale,
           opacity: 1,
           y: 0,
         }}
         transition={{
-          duration: 0.4,
-          ease: "easeOut",
-          delay: 0.3,
+          duration: 0.35,
+          ease: [0.22, 1, 0.36, 1],
         }}
       >
         {PLAYGROUND_CARDS.map((card, idx) => {
@@ -766,7 +759,7 @@ export function CardDeck() {
             ? dim.padding + dim.graphicH + 16
             : dim.cardH - dim.padding - titleH;
 
-          const staggerDelay = hasEntered ? 0 : 0.4 + 0.05 * idx;
+          const staggerDelay = hasEntered ? 0 : 0.025 * idx;
 
           return (
             <motion.div
@@ -780,10 +773,10 @@ export function CardDeck() {
                 zIndex,
               }}
               initial={{
-                x: targetX - dim.cardW / 2 + (2 - idx) * 30,
-                y: targetY - dim.cardH / 2 + 60,
+                x: targetX - dim.cardW / 2 + (2 - idx) * 14,
+                y: targetY - dim.cardH / 2 + 16,
                 scale: targetScale,
-                rotate: targetRotate,
+                rotate: targetRotate * 0.7,
               }}
               animate={{
                 x: targetX - dim.cardW / 2,

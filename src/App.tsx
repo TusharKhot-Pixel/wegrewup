@@ -650,8 +650,8 @@ function StageContainer({
   const [stagePad, setStagePad] = useState(64);
   const isProjects = state === "projects";
 
-  // Measure content natural height
-  useEffect(() => {
+  // Measure content natural height synchronously before paint/VT snapshot
+  useLayoutEffect(() => {
     const el = contentRef.current;
     if (!el) return;
     let frame = 0;
@@ -679,8 +679,8 @@ function StageContainer({
     };
   }, [state, children]);
 
-  // Track parent stage dimensions & padding
-  useEffect(() => {
+  // Track parent stage dimensions & padding synchronously before paint/VT snapshot
+  useLayoutEffect(() => {
     const stage = contentRef.current?.closest('[data-layer="Stage"]');
     if (!stage) return;
     const sync = () => {
@@ -866,14 +866,26 @@ function checkIsScrolled(workScrollY?: number): boolean {
   return window.scrollY > 60;
 }
 
+function getTabOrder(route: Route, phaseState?: "intro" | "projects"): number {
+  if (route.name === "home") {
+    return phaseState === "projects" || route.initialPhase === "projects" ? 0 : -1;
+  }
+  if (route.name === "work") return 0;
+  if (route.name === "writing" || route.name === "note") return 1;
+  if (route.name === "playground") return 2;
+  if (route.name === "contact") return 3;
+  return 0;
+}
+
 function runViewTransition(options: {
   isBack?: boolean;
   isLateral?: boolean;
   isScrolled?: boolean;
   isTab?: boolean;
+  tabDir?: "forward" | "backward";
   apply: () => void;
 }) {
-  const { isBack, isLateral, isScrolled, isTab, apply } = options;
+  const { isBack, isLateral, isScrolled, isTab, tabDir = "forward", apply } = options;
   const start = (
     document as Document & {
       startViewTransition?: (cb: () => void) => { finished: Promise<void> };
@@ -899,6 +911,7 @@ function runViewTransition(options: {
     document.documentElement.setAttribute("data-vt-lateral", "true");
   } else if (isTab) {
     document.documentElement.setAttribute("data-vt-tab", "true");
+    document.documentElement.setAttribute("data-vt-dir", tabDir);
   }
 
   const cleanup = () => {
@@ -906,6 +919,7 @@ function runViewTransition(options: {
     document.documentElement.removeAttribute("data-vt-back-scrolled");
     document.documentElement.removeAttribute("data-vt-lateral");
     document.documentElement.removeAttribute("data-vt-tab");
+    document.documentElement.removeAttribute("data-vt-dir");
   };
 
   try {
@@ -1010,6 +1024,10 @@ export function App() {
     if (typeof window === "undefined") return "intro";
     return window.scrollY > 60 ? "projects" : "intro";
   });
+  const phaseRef = useRef(phase);
+  useEffect(() => {
+    phaseRef.current = phase;
+  }, [phase]);
   const isReduced = useReducedMotion();
   const [ready, setReady] = useState(false);
   const [monogram, setMonogram] = useState(ABOUT.intro.avatar);
@@ -1217,6 +1235,12 @@ export function App() {
         }
       };
 
+      const tabDir =
+        getTabOrder(target, target.name === "home" ? target.initialPhase : undefined) >=
+        getTabOrder(current, phaseRef.current)
+          ? "forward"
+          : "backward";
+
       if (isBack) {
         runViewTransition({
           isBack: true,
@@ -1226,6 +1250,7 @@ export function App() {
       } else {
         runViewTransition({
           isTab,
+          tabDir,
           apply,
         });
       }
@@ -1449,6 +1474,10 @@ export function App() {
       const isTab =
         (current.name !== "work" && target.name !== "work") ||
         (current.name === "work" && target.name !== "home");
+      const tabDir =
+        getTabOrder(target, targetPhase) >= getTabOrder(current, phaseRef.current)
+          ? "forward"
+          : "backward";
 
       const apply = () => {
         workScrollYRef.current = 0;
@@ -1473,6 +1502,7 @@ export function App() {
       runViewTransition({
         isLateral,
         isTab,
+        tabDir,
         apply,
       });
     },
@@ -1503,12 +1533,13 @@ export function App() {
 
   const goWork = useCallback(() => {
     const current = currentRouteRef.current;
-    playClick();
     if (current.name === "work") {
+      playClick();
       goBackToProjects();
       return;
     }
     if (current.name === "home") {
+      playClick();
       setPhase("projects");
       window.scrollTo({ top: 120, behavior: "smooth" });
       return;
@@ -1586,54 +1617,90 @@ export function App() {
 
           <div className="about-actions">
             <nav className="about-nav-tabs" aria-label="Sections">
-              <a
-                href="#/work"
-                className={`about-nav-link ${
-                  route.name === "work" || (route.name === "home" && phase === "projects")
-                    ? "is-active"
-                    : ""
-                }`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  goWork();
-                }}
-                data-cursor="Work"
-              >
-                Work
-              </a>
-              <a
-                href="#/writing"
-                className={`about-nav-link ${route.name === "writing" || route.name === "note" ? "is-active" : ""}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  goWriting();
-                }}
-                data-cursor="Writing"
-              >
-                Writing
-              </a>
-              <a
-                href="#/playground"
-                className={`about-nav-link ${route.name === "playground" ? "is-active" : ""}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  goPlayground();
-                }}
-                data-cursor="Playground"
-              >
-                Playground
-              </a>
-              <a
-                href="#/contact"
-                className={`about-nav-link ${route.name === "contact" ? "is-active" : ""}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  goContact();
-                }}
-                data-cursor="Contact"
-              >
-                Contact
-              </a>
+              {(() => {
+                const workActive =
+                  route.name === "work" || (route.name === "home" && phase === "projects");
+                const writingActive = route.name === "writing" || route.name === "note";
+                const playgroundActive = route.name === "playground";
+                const contactActive = route.name === "contact";
+
+                return (
+                  <>
+                    <a
+                      href="#/work"
+                      className={`about-nav-link ${workActive ? "is-active" : ""}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        goWork();
+                      }}
+                      data-cursor="Work"
+                    >
+                      Work
+                      {workActive ? (
+                        <span
+                          className="about-nav-indicator"
+                          style={{ viewTransitionName: "nav-indicator" }}
+                          aria-hidden="true"
+                        />
+                      ) : null}
+                    </a>
+                    <a
+                      href="#/writing"
+                      className={`about-nav-link ${writingActive ? "is-active" : ""}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        goWriting();
+                      }}
+                      data-cursor="Writing"
+                    >
+                      Writing
+                      {writingActive ? (
+                        <span
+                          className="about-nav-indicator"
+                          style={{ viewTransitionName: "nav-indicator" }}
+                          aria-hidden="true"
+                        />
+                      ) : null}
+                    </a>
+                    <a
+                      href="#/playground"
+                      className={`about-nav-link ${playgroundActive ? "is-active" : ""}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        goPlayground();
+                      }}
+                      data-cursor="Playground"
+                    >
+                      Playground
+                      {playgroundActive ? (
+                        <span
+                          className="about-nav-indicator"
+                          style={{ viewTransitionName: "nav-indicator" }}
+                          aria-hidden="true"
+                        />
+                      ) : null}
+                    </a>
+                    <a
+                      href="#/contact"
+                      className={`about-nav-link ${contactActive ? "is-active" : ""}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        goContact();
+                      }}
+                      data-cursor="Contact"
+                    >
+                      Contact
+                      {contactActive ? (
+                        <span
+                          className="about-nav-indicator"
+                          style={{ viewTransitionName: "nav-indicator" }}
+                          aria-hidden="true"
+                        />
+                      ) : null}
+                    </a>
+                  </>
+                );
+              })()}
             </nav>
 
             <span className="about-divider" aria-hidden="true" />

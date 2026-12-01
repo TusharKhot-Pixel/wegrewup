@@ -1179,13 +1179,19 @@ html[data-vt-theme] ::view-transition-group(*) {
 :root[data-vt-theme] ::view-transition-group(article-content),
 :root[data-vt-theme] ::view-transition-group(project-thumb),
 :root[data-vt-theme] ::view-transition-group(nav),
+:root[data-vt-theme] ::view-transition-group(nav-indicator),
+:root[data-vt-theme] ::view-transition-group(tab-content),
 :root[data-vt-theme] ::view-transition-group(stage-surface),
 :root[data-vt-theme] ::view-transition-old(home-content),
 :root[data-vt-theme] ::view-transition-new(home-content),
 :root[data-vt-theme] ::view-transition-old(article-content),
 :root[data-vt-theme] ::view-transition-new(article-content),
 :root[data-vt-theme] ::view-transition-old(project-thumb),
-:root[data-vt-theme] ::view-transition-new(project-thumb) {
+:root[data-vt-theme] ::view-transition-new(project-thumb),
+:root[data-vt-theme] ::view-transition-old(tab-content),
+:root[data-vt-theme] ::view-transition-new(tab-content),
+:root[data-vt-theme] ::view-transition-old(nav-indicator),
+:root[data-vt-theme] ::view-transition-new(nav-indicator) {
   animation: none !important;
   view-transition-name: none !important;
 }
@@ -1394,12 +1400,77 @@ html[data-vt-theme] ::view-transition-group(*) {
   view-transition-name: none !important;
 }
 
-:root[data-vt-tab] ::view-transition-old(root) {
-  animation: 0.16s cubic-bezier(0.23, 1, 0.32, 1) forwards vt-fade-out;
+:root[data-vt-tab] main {
+  view-transition-name: tab-content;
 }
 
+:root[data-vt-tab] ::view-transition-old(root),
 :root[data-vt-tab] ::view-transition-new(root) {
-  animation: 0.2s cubic-bezier(0.23, 1, 0.32, 1) both vt-fade-in;
+  animation: none !important;
+}
+
+:root[data-vt-tab] ::view-transition-group(tab-content) {
+  overflow-x: clip;
+}
+
+@keyframes vt-tab-forward-out {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateX(-28px) scale(0.988);
+  }
+}
+
+@keyframes vt-tab-forward-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateX(28px) scale(0.992);
+  }
+}
+
+@keyframes vt-tab-backward-out {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateX(28px) scale(0.988);
+  }
+}
+
+@keyframes vt-tab-backward-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateX(-28px) scale(0.992);
+  }
+}
+
+:root[data-vt-tab][data-vt-dir="forward"] ::view-transition-old(tab-content) {
+  animation: vt-tab-forward-out 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+:root[data-vt-tab][data-vt-dir="forward"] ::view-transition-new(tab-content) {
+  animation: vt-tab-forward-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+}
+
+:root[data-vt-tab][data-vt-dir="backward"] ::view-transition-old(tab-content) {
+  animation: vt-tab-backward-out 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+:root[data-vt-tab][data-vt-dir="backward"] ::view-transition-new(tab-content) {
+  animation: vt-tab-backward-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+}
+
+::view-transition-group(nav-indicator) {
+  animation-duration: 0.36s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 35;
+}
+
+::view-transition-old(nav-indicator),
+::view-transition-new(nav-indicator) {
+  height: 100%;
+  animation-duration: 0.24s;
 }
 
 :root[data-vt-lateral] ::view-transition-old(article-content) {
@@ -1493,6 +1564,10 @@ html[data-vt-theme] ::view-transition-group(*) {
 }
 
 ::view-transition-group(article-content) {
+  z-index: 20;
+}
+
+::view-transition-group(tab-content) {
   z-index: 20;
 }
 
@@ -1856,15 +1931,15 @@ html[data-vt-theme] ::view-transition-group(*) {
   font-weight: 500;
 }
 
-.about-nav-link.is-active::after {
-  content: "";
+.about-nav-indicator {
   position: absolute;
   left: 0.85rem;
   right: 0.85rem;
   bottom: 0.25rem;
   height: 1.5px;
   background: currentColor;
-  opacity: 0.6;
+  opacity: 0.65;
+  pointer-events: none;
 }
 
 @media (max-width: 768px) {
