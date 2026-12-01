@@ -1630,6 +1630,7 @@ html[data-vt-theme] ::view-transition-group(*) {
   width: calc(var(--boot-w) / 5.6);
   height: calc(var(--boot-w) / 5.6);
   border-radius: calc(var(--boot-w) / 11.2);
+  will-change: width, height, border-radius;
   transition:
     width var(--boot-dur) var(--boot-ease),
     height var(--boot-dur) var(--boot-ease),
@@ -1643,9 +1644,13 @@ html[data-vt-theme] ::view-transition-group(*) {
   border-radius: inherit;
   overflow: hidden;
   isolation: isolate;
+  contain: strict;
   transform: translateZ(0);
-  background-color: #050505;
-  transition: background-color 0.85s ease;
+  background-color: #000000;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  transition:
+    background-color 0.85s ease,
+    box-shadow 0.85s ease;
 }
 
 .about-boot-backdrop {
@@ -1656,11 +1661,8 @@ html[data-vt-theme] ::view-transition-group(*) {
   height: 100dvh;
   max-width: none;
   display: block;
-  transform: translate(-50%, -50%);
-  filter: blur(4px);
-  transition:
-    filter var(--boot-dur) ease,
-    opacity 0.9s ease;
+  transform: translate(-50%, -50%) translateZ(0);
+  transition: opacity 0.9s ease;
 }
 
 .about-boot[data-stage="2"] .about-boot-box,
@@ -1699,26 +1701,14 @@ html[data-vt-theme] ::view-transition-group(*) {
   }
 }
 
-.about-boot[data-stage="2"] .about-boot-backdrop {
-  filter: blur(2.5px);
-}
-
-.about-boot[data-stage="3"] .about-boot-backdrop {
-  filter: blur(1.5px);
-}
-
-.about-boot[data-stage="4"] .about-boot-backdrop {
-  filter: blur(12px);
-}
-
 .about-boot[data-stage="5"] .about-boot-clip {
   background-color: var(--ab-ground, #f9f9f9);
+  box-shadow: inset 0 0 0 0 transparent;
 }
 
 .about-boot[data-stage="5"] .about-boot-backdrop {
-  filter: blur(0px);
   opacity: 0;
-  transition-duration: 1.25s;
+  transition-duration: 1.2s;
   transition-timing-function: cubic-bezier(0.3, 0.6, 0.2, 1);
 }
 
