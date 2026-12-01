@@ -657,11 +657,34 @@ export function CardDeck() {
     setSelectedId((prev) => (prev === id ? null : id));
   }, []);
 
-  const handleDeselect = useCallback(() => {
-    if (selectedId) {
+  useEffect(() => {
+    if (!selectedId) return;
+
+    const onDocumentClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest?.('[data-card-item="true"]')) {
+        return;
+      }
+      if (target?.closest?.(".about-header a, .about-header button")) {
+        return;
+      }
       playCardClick();
       setSelectedId(null);
-    }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        playCardClick();
+        setSelectedId(null);
+      }
+    };
+
+    document.addEventListener("click", onDocumentClick);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("click", onDocumentClick);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [selectedId]);
 
   return (
@@ -669,10 +692,9 @@ export function CardDeck() {
       className="relative w-full flex items-center justify-center select-none"
       style={{
         minHeight: 640,
-        paddingTop: "2rem",
+        paddingTop: "1rem",
         paddingBottom: "4rem",
       }}
-      onClick={handleDeselect}
     >
       <motion.div
         className="relative"
@@ -749,6 +771,7 @@ export function CardDeck() {
           return (
             <motion.div
               key={card.id}
+              data-card-item="true"
               onClick={(e) => handleCardClick(card.id, e)}
               className="absolute cursor-pointer origin-center"
               style={{
