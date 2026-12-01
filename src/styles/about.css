@@ -224,9 +224,8 @@ html[data-theme="dark"]::view-transition {
 }
 
 .about-theme {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-grid;
+  place-items: center;
   width: 32px;
   height: 32px;
   border-radius: 9999px;
@@ -234,7 +233,17 @@ html[data-theme="dark"]::view-transition {
   border: 0.5px solid var(--ab-hair);
   color: var(--ab-muted);
   cursor: pointer;
-  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+  transition:
+    color var(--ab-motion-medium) ease,
+    background-color var(--ab-motion-medium) ease,
+    border-color var(--ab-motion-medium) ease;
+}
+
+.about-theme-icon {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .about-theme:hover {
@@ -1144,66 +1153,40 @@ html[data-theme="dark"] .about-retro-tv-outer {
    Sayan Sengupta's exact circular radial theme wipe originating from toggle button
    --------------------------------------------------------------------------- */
 
-/* A theme swap suppresses individual element transitions for instantaneous color switch */
-[data-theme-switching="true"] *,
-[data-theme-switching="true"] *::before,
-[data-theme-switching="true"] *::after {
-  transition: none !important;
-  animation: none !important;
+/* ----------------------------------------------------------- theme transition
+   Global simultaneous color cross-fade across surfaces, typography, borders,
+   shadows, and SVGs (matching sayansengupta.com without viewport wipes).
+   --------------------------------------------------------------------------- */
+
+:where(*, *::before, *::after) {
+  transition:
+    background-color 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-:root[data-vt-theme]::view-transition-old(root),
-html[data-vt-theme]::view-transition-old(root) {
-  animation: none !important;
-  z-index: 1;
+:where(svg path, svg circle, svg rect, svg line, svg polyline, svg polygon) {
+  transition:
+    fill 0.2s ease,
+    stroke 0.2s ease;
 }
 
-:root[data-vt-theme]::view-transition-new(root),
-html[data-vt-theme]::view-transition-new(root) {
-  clip-path: circle(0px at var(--wipe-x, 50%) var(--wipe-y, 50%));
-  animation: vt-theme-wipe 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  z-index: 2;
+html,
+body,
+.about {
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
-@keyframes vt-theme-wipe {
-  to {
-    clip-path: circle(var(--wipe-r, 150vmax) at var(--wipe-x, 50%) var(--wipe-y, 50%));
-  }
-}
-
-:root[data-vt-theme] *,
-:root[data-vt-theme] *::before,
-:root[data-vt-theme] *::after,
-html[data-vt-theme] *,
-html[data-vt-theme] *::before,
-html[data-vt-theme] *::after {
-  view-transition-name: none !important;
-}
-
-:root[data-vt-theme] ::view-transition-group(*),
-html[data-vt-theme] ::view-transition-group(*) {
-  animation: none !important;
-}
-
-:root[data-vt-theme] ::view-transition-group(home-content),
-:root[data-vt-theme] ::view-transition-group(article-content),
-:root[data-vt-theme] ::view-transition-group(project-thumb),
-:root[data-vt-theme] ::view-transition-group(nav),
-:root[data-vt-theme] ::view-transition-group(nav-indicator),
-:root[data-vt-theme] ::view-transition-group(tab-content),
-:root[data-vt-theme] ::view-transition-group(stage-surface),
-:root[data-vt-theme] ::view-transition-old(home-content),
-:root[data-vt-theme] ::view-transition-new(home-content),
-:root[data-vt-theme] ::view-transition-old(article-content),
-:root[data-vt-theme] ::view-transition-new(article-content),
-:root[data-vt-theme] ::view-transition-old(project-thumb),
-:root[data-vt-theme] ::view-transition-new(project-thumb),
-:root[data-vt-theme] ::view-transition-old(tab-content),
-:root[data-vt-theme] ::view-transition-new(tab-content),
-:root[data-vt-theme] ::view-transition-old(nav-indicator),
-:root[data-vt-theme] ::view-transition-new(nav-indicator) {
-  animation: none !important;
-  view-transition-name: none !important;
+:where(a, button) {
+  transition:
+    color var(--ab-motion-medium, 0.22s) ease,
+    background-color var(--ab-motion-medium, 0.22s) ease,
+    border-color var(--ab-motion-medium, 0.22s) ease,
+    box-shadow var(--ab-motion-medium, 0.22s) ease;
 }
 
 /* ----------------------------------------------------------- view transitions
@@ -1646,8 +1629,8 @@ html[data-vt-theme] ::view-transition-group(*) {
   isolation: isolate;
   contain: strict;
   transform: translateZ(0);
-  background-color: #0b0b0f;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  background-color: var(--ab-plate, #fcfcfc);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ab-ink, #202020) 10%, transparent);
   transition:
     background-color 0.85s ease,
     box-shadow 0.85s ease;
@@ -1663,11 +1646,25 @@ html[data-vt-theme] ::view-transition-group(*) {
   overflow: hidden;
   background: radial-gradient(
     ellipse 95% 85% at 50% 50%,
-    #1c1822 0%,
-    #121017 52%,
-    #08080b 100%
+    #f9f9f9 0%,
+    #ededf0 56%,
+    #e2e5ea 100%
   );
   transition: opacity 0.9s ease;
+}
+
+[data-theme="dark"] .about-boot-clip {
+  background-color: #0d0d0d;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .about-boot-backdrop {
+  background: radial-gradient(
+    ellipse 95% 85% at 50% 50%,
+    #1c1e22 0%,
+    #131417 56%,
+    #0b0b0d 100%
+  );
 }
 
 .about-boot-grad {
@@ -1680,7 +1677,7 @@ html[data-vt-theme] ::view-transition-group(*) {
   border-radius: 50%;
   pointer-events: none;
   will-change: transform;
-  mix-blend-mode: screen;
+  mix-blend-mode: multiply;
 }
 
 .about-boot-grad.is-a {
@@ -1689,9 +1686,8 @@ html[data-vt-theme] ::view-transition-group(*) {
   --grad-size: clamp(440px, 66vw, 960px);
   background: radial-gradient(
     circle,
-    rgba(228, 132, 92, 0.72) 0%,
-    rgba(196, 94, 114, 0.36) 40%,
-    rgba(130, 56, 86, 0.08) 60%,
+    rgba(63, 142, 247, 0.24) 0%,
+    rgba(63, 142, 247, 0.1) 42%,
     transparent 70%
   );
   animation: about-boot-drift-a 6.5s ease-in-out infinite alternate;
@@ -1703,9 +1699,8 @@ html[data-vt-theme] ::view-transition-group(*) {
   --grad-size: clamp(480px, 74vw, 1080px);
   background: radial-gradient(
     circle,
-    rgba(148, 118, 224, 0.64) 0%,
-    rgba(114, 96, 186, 0.3) 40%,
-    rgba(74, 62, 136, 0.07) 58%,
+    rgba(141, 148, 162, 0.28) 0%,
+    rgba(187, 190, 198, 0.14) 44%,
     transparent 70%
   );
   animation: about-boot-drift-b 7.8s ease-in-out infinite alternate;
@@ -1717,11 +1712,43 @@ html[data-vt-theme] ::view-transition-group(*) {
   --grad-size: clamp(420px, 64vw, 920px);
   background: radial-gradient(
     circle,
-    rgba(92, 178, 166, 0.48) 0%,
-    rgba(74, 132, 152, 0.2) 42%,
+    rgba(32, 32, 32, 0.12) 0%,
+    rgba(96, 114, 142, 0.08) 46%,
     transparent 68%
   );
   animation: about-boot-drift-c 5.8s ease-in-out infinite alternate;
+}
+
+[data-theme="dark"] .about-boot-grad {
+  mix-blend-mode: screen;
+}
+
+[data-theme="dark"] .about-boot-grad.is-a {
+  background: radial-gradient(
+    circle,
+    rgba(63, 142, 247, 0.34) 0%,
+    rgba(63, 142, 247, 0.14) 42%,
+    rgba(36, 78, 142, 0.04) 62%,
+    transparent 70%
+  );
+}
+
+[data-theme="dark"] .about-boot-grad.is-b {
+  background: radial-gradient(
+    circle,
+    rgba(238, 238, 238, 0.22) 0%,
+    rgba(180, 180, 180, 0.1) 44%,
+    transparent 70%
+  );
+}
+
+[data-theme="dark"] .about-boot-grad.is-c {
+  background: radial-gradient(
+    circle,
+    rgba(142, 164, 196, 0.18) 0%,
+    rgba(92, 106, 128, 0.08) 46%,
+    transparent 68%
+  );
 }
 
 @keyframes about-boot-drift-a {

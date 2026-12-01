@@ -1127,52 +1127,10 @@ export function App() {
     }
   }, []);
 
-  const toggleTheme = (e?: React.MouseEvent) => {
+  const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
     playClick();
-    const start = (
-      document as Document & {
-        startViewTransition?: (cb: () => void) => { finished: Promise<void> };
-      }
-    ).startViewTransition;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!start || reduced) {
-      applyTheme(next);
-      return;
-    }
-    const button =
-      (e?.currentTarget as HTMLElement | null) ||
-      (document.querySelector(".about-theme") as HTMLElement | null);
-    const box = button?.getBoundingClientRect();
-    const cx = box ? box.left + box.width / 2 : window.innerWidth - 40;
-    const cy = box ? box.top + box.height / 2 : 36;
-    const radius = Math.hypot(
-      Math.max(cx, window.innerWidth - cx),
-      Math.max(cy, window.innerHeight - cy),
-    );
-    const root = document.documentElement;
-    root.style.setProperty("--wipe-x", `${cx}px`);
-    root.style.setProperty("--wipe-y", `${cy}px`);
-    root.style.setProperty("--wipe-r", `${radius}px`);
-    root.setAttribute("data-vt-theme", "true");
-    root.setAttribute("data-theme-switching", "true");
-
-    const cleanup = () => {
-      root.removeAttribute("data-vt-theme");
-      root.removeAttribute("data-theme-switching");
-    };
-
-    try {
-      const transition = start.call(document, () => {
-        flushSync(() => {
-          applyTheme(next);
-        });
-      });
-      transition.finished.finally(cleanup);
-    } catch {
-      cleanup();
-      applyTheme(next);
-    }
+    applyTheme(next);
   };
 
   /* No elastic overscroll on this page */
@@ -1746,44 +1704,73 @@ export function App() {
 
             <span className="about-divider" aria-hidden="true" />
 
-            <button
+            <motion.button
               type="button"
               className="about-theme"
               onClick={toggleTheme}
+              whileTap={isReduced ? undefined : { scale: 0.96 }}
               aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
               data-cursor="Theme"
             >
-              {theme === "dark" ? (
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="4" />
-                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-                </svg>
-              ) : (
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-                </svg>
-              )}
-            </button>
+              <AnimatePresence mode="sync" initial={false}>
+                {theme === "dark" ? (
+                  <motion.span
+                    key="sun"
+                    className="about-theme-icon"
+                    initial={isReduced ? { opacity: 0.95 } : { opacity: 0, scale: 0.86, y: 1.5, rotate: -10 }}
+                    animate={isReduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0, rotate: 0 }}
+                    exit={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.86, y: -1.5, rotate: 10 }}
+                    transition={
+                      isReduced
+                        ? { duration: 0.01 }
+                        : { duration: 0.15, ease: [0.215, 0.61, 0.355, 1] }
+                    }
+                  >
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="4" />
+                      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                    </svg>
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="moon"
+                    className="about-theme-icon"
+                    initial={isReduced ? { opacity: 0.95 } : { opacity: 0, scale: 0.86, y: 1.5, rotate: -10 }}
+                    animate={isReduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0, rotate: 0 }}
+                    exit={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.86, y: -1.5, rotate: 10 }}
+                    transition={
+                      isReduced
+                        ? { duration: 0.01 }
+                        : { duration: 0.15, ease: [0.215, 0.61, 0.355, 1] }
+                    }
+                  >
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                    </svg>
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </motion.button>
           </div>
         </div>
       </header>
