@@ -644,9 +644,11 @@ const tabReducedVariants = {
 function Stage({
   children,
   cornerColors = false,
+  bottomSlot,
 }: {
   children: React.ReactNode;
   cornerColors?: boolean;
+  bottomSlot?: React.ReactNode;
 }) {
   return (
     <div
@@ -660,7 +662,7 @@ function Stage({
       <div className="about-stage-cell-center">{children}</div>
       <div className="about-stage-cell-mr" aria-hidden="true" />
       <div className="about-stage-cell-bl" aria-hidden="true" />
-      <div className="about-stage-cell-bc" aria-hidden="true" />
+      <div className="about-stage-cell-bc">{bottomSlot}</div>
       <div className="about-stage-cell-br" aria-hidden="true" />
     </div>
   );
@@ -683,9 +685,14 @@ function StageContainer({
   }, []);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const [contentHeight, setContentHeight] = useState<number>(0);
-  const [stageDimensions, setStageDimensions] = useState<{ width: number; height: number }>({
+  const [stageDimensions, setStageDimensions] = useState<{
+    width: number;
+    height: number;
+    winH: number;
+  }>({
     width: 0,
     height: 0,
+    winH: typeof window !== "undefined" ? window.innerHeight : 900,
   });
   const [stagePad, setStagePad] = useState(64);
   const isProjects = state === "projects";
@@ -719,7 +726,7 @@ function StageContainer({
     };
   }, [state, children]);
 
-  // Track parent stage dimensions & padding synchronously before paint/VT snapshot
+  // Track parent stage dimensions & viewport height reactively across browser zoom
   useLayoutEffect(() => {
     const stage = contentRef.current?.closest('[data-layer="Stage"]');
     if (!stage) return;
@@ -727,6 +734,7 @@ function StageContainer({
       setStageDimensions({
         width: stage.clientWidth,
         height: stage.clientHeight,
+        winH: window.innerHeight,
       });
       const computedPad = parseInt(
         getComputedStyle(document.documentElement).getPropertyValue("--stage-pad-projects"),
@@ -737,27 +745,35 @@ function StageContainer({
     sync();
     const ro = new ResizeObserver(sync);
     ro.observe(stage);
-    return () => ro.disconnect();
+    window.addEventListener("resize", sync);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", sync);
+    };
   }, []);
 
-  const { width: stageWidth, height: stageHeight } = stageDimensions;
+  const { width: stageWidth, height: stageHeight, winH } = stageDimensions;
   const isMobile = stageWidth > 0 && stageWidth <= 768;
+  const isUnpinnedShort = winH > 0 && winH <= 580;
 
-  // On mobile, card takes 100% of stage. On desktop, smoothly morph between intro (700px) and projects (960px).
+  // Fluid proportional center card width that scales gracefully across zoom levels.
   const targetWidth: string | number | undefined = isMobile
     ? "100%"
     : stageWidth > 0
       ? isProjects
-        ? Math.min(960, stageWidth - 48)
-        : Math.min(700, stageWidth - 48)
+        ? Math.min(stageWidth - 48, Math.min(1120, Math.max(720, Math.round(stageWidth * 0.68))))
+        : Math.min(stageWidth - 48, Math.min(720, Math.max(540, Math.round(stageWidth * 0.44))))
       : isProjects
         ? 960
-        : 700;
+        : 620;
 
-  const maxAllowedH = stageHeight > 0 ? Math.max(160, stageHeight - 16) : undefined;
+  // When zoomed in deeply (winH <= 580), CSS unpins the sticky stage so the full card flows uncropped.
+  const reservedChromeH = isProjects ? 28 : 84;
+  const maxAllowedH =
+    !isUnpinnedShort && stageHeight > 0 ? Math.max(220, stageHeight - reservedChromeH) : undefined;
   const rawHeight =
     contentHeight > 0
-      ? isProjects && !isMobile
+      ? isProjects && !isMobile && !isUnpinnedShort
         ? Math.max(contentHeight, stageHeight - 2 * stagePad)
         : contentHeight
       : undefined;
@@ -1970,7 +1986,10 @@ export function App() {
             >
               <div className="about-hero-sticky">
                 <div className="relative h-full w-full">
-                  <Stage cornerColors={cornerColors}>
+                  <Stage
+                    cornerColors={cornerColors}
+                    bottomSlot={<ScrollHint phase={phase} onScrollDown={togglePhase} />}
+                  >
                     <StageContainer state={phase}>
                       <AnimatePresence mode="popLayout" initial={false}>
                         {phase === "intro" ? (
@@ -2245,8 +2264,6 @@ export function App() {
                       </AnimatePresence>
                     </StageContainer>
                   </Stage>
-
-                  <ScrollHint phase={phase} onScrollDown={togglePhase} />
                 </div>
               </div>
             </section>

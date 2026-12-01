@@ -66,6 +66,7 @@
 
 html:has(.about),
 body:has(.about) {
+  touch-action: pan-x pan-y;
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
 }
@@ -147,6 +148,16 @@ html[data-theme="dark"]::view-transition {
   -webkit-touch-callout: none;
   touch-action: manipulation;
   transition: opacity 150ms ease;
+}
+
+.about-monogram:focus {
+  outline: none;
+}
+
+.about-monogram:focus-visible {
+  outline: 1.5px solid var(--ab-accent);
+  outline-offset: 4px;
+  border-radius: 6px;
 }
 
 .about-monogram:hover {
@@ -286,14 +297,14 @@ html[data-theme="dark"]::view-transition {
 
 /* ------------------------------------------------------------------- stage
    3x3 drafting grid with hairline borders on the 8 surrounding cells that track
-   the center container seamlessly without manual line offset calculation. */
+   the center container seamlessly across browser zoom-in and zoom-out levels. */
 
 .about-stage {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
-  width: min(1440px, calc(100% - (var(--ab-unit) * 2)));
+  grid-template-rows: minmax(22px, 1fr) minmax(0, auto) minmax(44px, 1fr);
+  width: clamp(320px, calc(100% - (clamp(0.75rem, 2.5vw, 3.25rem) * 2)), 1760px);
   height: 100%;
   max-height: 100%;
   margin: 0 auto;
@@ -332,6 +343,10 @@ html[data-theme="dark"]::view-transition {
   border-right: 0.5px solid var(--ab-hair);
 }
 .about-stage-cell-bc {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-top: 0.5px solid var(--ab-hair);
 }
 .about-stage-cell-br {
@@ -496,17 +511,17 @@ html[data-theme="dark"]::view-transition {
 
 .about-scroll-hint-wrapper {
   pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: 15;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
 }
 
 .about-scroll-hint-inner {
-  padding-bottom: clamp(1rem, 2.5vh, 1.75rem);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--ab-muted);
 }
 
@@ -515,7 +530,7 @@ html[data-theme="dark"]::view-transition {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.5rem;
+  padding: 0.35rem;
   color: var(--ab-muted);
   cursor: pointer;
   background: transparent;
@@ -528,7 +543,69 @@ html[data-theme="dark"]::view-transition {
 }
 
 .about-cell:has(.about-intro) {
-  overflow: visible;
+  overflow-x: visible;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none !important;
+}
+
+.about-cell:has(.about-intro)::-webkit-scrollbar {
+  display: none !important;
+}
+
+@media (min-height: 760px) {
+  .about-cell:has(.about-intro) {
+    overflow: visible;
+  }
+}
+
+@media (max-height: 760px) {
+  .about-pad-intro {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  .about-signature-heading {
+    margin-top: 0.65rem;
+    line-height: 1.9rem;
+  }
+
+  .about-intro p {
+    margin-top: 0.55rem;
+    font-size: 0.94rem;
+    line-height: 1.54;
+  }
+
+  .about-intro-social-row {
+    margin-top: 0.85rem;
+  }
+}
+
+@media (max-height: 580px) {
+  .about-hero {
+    height: auto;
+    min-height: auto;
+  }
+
+  .about-hero-sticky {
+    position: relative;
+    top: 0;
+    height: auto;
+    max-height: none;
+    padding-block: 0.75rem 2rem;
+  }
+
+  .about-stage {
+    height: auto;
+    min-height: calc(100dvh - 64px - 4.25rem);
+    max-height: none;
+    overflow: visible;
+  }
+
+  .about-cell:has(.about-intro) {
+    max-height: none !important;
+    overflow: visible;
+  }
 }
 
 .about-cell:has(.about-intro) .about-cell-surface {
@@ -539,15 +616,22 @@ html[data-theme="dark"]::view-transition {
   position: relative;
   width: 100%;
   max-width: 28rem;
+  margin-inline: auto;
+}
+
+@media (min-width: 1680px) {
+  .about-intro {
+    max-width: 31rem;
+  }
 }
 
 .about-signature-heading {
-  margin-top: 1.15rem;
+  margin-top: 1.05rem;
   font-family: var(--ab-display);
   font-style: italic;
   font-size: clamp(1.38rem, 1.9vw, 1.65rem);
   font-weight: 500;
-  line-height: 2.15rem;
+  line-height: 2.1rem;
   letter-spacing: -0.012em;
   color: var(--ab-ink);
 }
@@ -562,9 +646,9 @@ html[data-theme="dark"]::view-transition {
 }
 
 .about-intro p {
-  margin-top: 0.9rem;
+  margin-top: 0.85rem;
   font-size: 0.98rem;
-  line-height: 1.66;
+  line-height: 1.64;
   color: color-mix(in srgb, var(--ab-ink) 86%, var(--ab-ground));
 }
 
@@ -1129,6 +1213,12 @@ html[data-theme="dark"]::view-transition {
   /* The full width line above the time, and the outer rectangle's bottom edge. */
   border-top: 0.5px solid var(--ab-hair);
   background-color: var(--ab-ground);
+}
+
+@media (max-height: 580px) {
+  .about[data-view="home"] .about-timebar {
+    position: relative;
+  }
 }
 
 
