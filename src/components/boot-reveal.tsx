@@ -9,64 +9,55 @@ import { BrandIcon } from "./brand-icon";
    --------------------------------------------------------------------------- */
 
 function RollingLabel({ text }: { text: string }) {
-  const [current, setCurrent] = useState(text);
-  const [prev, setPrev] = useState<string | null>(null);
-  const [rolling, setRolling] = useState(false);
+  const prevTextRef = useRef(text);
+  const [pair, setPair] = useState<{ prev: string | null; curr: string; key: number }>({
+    prev: null,
+    curr: text,
+    key: 0,
+  });
 
   useEffect(() => {
-    if (text === current) return;
-    setPrev(current);
-    setCurrent(text);
-    setRolling(false);
-    const raf = requestAnimationFrame(() => {
-      requestAnimationFrame(() => setRolling(true));
-    });
-    const maxLen = Math.max(current.length, text.length);
-    const doneTimer = window.setTimeout(() => {
-      setPrev(null);
-      setRolling(false);
-    }, 950 + maxLen * 20);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.clearTimeout(doneTimer);
-    };
-  }, [text, current]);
+    if (text === prevTextRef.current) return;
+    const prev = prevTextRef.current;
+    prevTextRef.current = text;
+    setPair((p) => ({ prev, curr: text, key: p.key + 1 }));
+  }, [text]);
 
-  if (prev === null) {
+  if (pair.prev === null) {
     return (
-      <span className="about-boot-label is-right" aria-label={current}>
-        {current}
+      <span className="about-boot-label is-right" aria-label={pair.curr}>
+        {pair.curr}
       </span>
     );
   }
 
-  const maxLen = Math.max(prev.length, current.length);
+  const maxLen = Math.max(pair.prev.length, pair.curr.length);
   let prefixOk = true;
   const sameMask = Array.from({ length: maxLen }, (_, idx) => {
-    prefixOk = prefixOk && prev[idx] !== undefined && prev[idx] === current[idx];
+    prefixOk = prefixOk && pair.prev![idx] !== undefined && pair.prev![idx] === pair.curr[idx];
     return prefixOk;
   });
 
   return (
-    <span className="about-boot-label is-right" aria-label={current}>
-      <span className={`about-boot-roll${rolling ? " is-go" : ""}`} aria-hidden="true">
+    <span className="about-boot-label is-right" aria-label={pair.curr}>
+      <span key={pair.key} className="about-boot-roll is-anim" aria-hidden="true">
         <span className="about-boot-roll-a">
-          {[...prev].map((ch, idx) => (
+          {[...pair.prev].map((ch, idx) => (
             <i
               key={`a-${idx}`}
               className={sameMask[idx] ? "is-same" : undefined}
-              style={{ "--d": `${idx * 20}ms` } as React.CSSProperties}
+              style={{ "--d": `${idx * 22}ms` } as React.CSSProperties}
             >
               {ch}
             </i>
           ))}
         </span>
         <span className="about-boot-roll-b">
-          {[...current].map((ch, idx) => (
+          {[...pair.curr].map((ch, idx) => (
             <i
               key={`b-${idx}`}
               className={sameMask[idx] ? "is-same" : undefined}
-              style={{ "--d": `${idx * 20}ms` } as React.CSSProperties}
+              style={{ "--d": `${idx * 22}ms` } as React.CSSProperties}
             >
               {ch}
             </i>
@@ -137,7 +128,7 @@ export function BootReveal({ onDone }: { onDone: () => void }) {
 
         <span className="about-boot-label is-left">
           <span className="about-boot-logo-3d">
-            <BrandIcon size={28} />
+            <BrandIcon size={32} />
           </span>
         </span>
 

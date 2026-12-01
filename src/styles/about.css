@@ -1778,32 +1778,44 @@ html[data-theme="dark"] .about-boot-backdrop {
 .about-boot-roll i {
   display: inline-block;
   font-style: normal;
-  transition:
-    transform 0.75s cubic-bezier(0.76, 0, 0.24, 1) var(--d, 0ms),
-    opacity 0.6s ease var(--d, 0ms),
-    filter 0.6s ease var(--d, 0ms);
 }
 
-.about-boot-roll-b i {
-  transform: translateY(115%);
-  opacity: 0;
-  filter: blur(5px);
+@keyframes about-roll-out {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0px);
+  }
+  100% {
+    transform: translateY(-115%);
+    opacity: 0;
+    filter: blur(5px);
+  }
 }
 
-.about-boot-roll.is-go .about-boot-roll-a i {
-  transform: translateY(-115%);
-  opacity: 0;
-  filter: blur(5px);
+@keyframes about-roll-in {
+  0% {
+    transform: translateY(115%);
+    opacity: 0;
+    filter: blur(5px);
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0px);
+  }
 }
 
-.about-boot-roll.is-go .about-boot-roll-b i {
-  transform: none;
-  opacity: 1;
-  filter: none;
+.about-boot-roll.is-anim .about-boot-roll-a i {
+  animation: about-roll-out 0.72s cubic-bezier(0.76, 0, 0.24, 1) var(--d, 0ms) both;
+}
+
+.about-boot-roll.is-anim .about-boot-roll-b i {
+  animation: about-roll-in 0.72s cubic-bezier(0.76, 0, 0.24, 1) var(--d, 0ms) both;
 }
 
 .about-boot-roll i.is-same {
-  transition: none !important;
+  animation: none !important;
   transform: none !important;
   opacity: 1 !important;
   filter: none !important;
