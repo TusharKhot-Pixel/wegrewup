@@ -3,6 +3,7 @@ import { createPortal, flushSync } from "react-dom";
 import { motion, AnimatePresence, LayoutGroup, useReducedMotion, useMotionValue, useSpring } from "framer-motion";
 
 import { BootReveal } from "./components/boot-reveal";
+import { MiniMac } from "./components/mini-mac";
 import { ABOUT, ABOUT_PROJECTS, findAboutProject, type AboutProject } from "./content/about";
 import { RetroTv } from "./components/retro-tv";
 import { WritingView } from "./components/writing-view";
@@ -11,44 +12,6 @@ import { PlaygroundView } from "./components/playground-view";
 import { ContactView } from "./components/contact-view";
 import { ScrollSectionNav, type SectionItem } from "./components/scroll-section-nav";
 import { BrandIcon } from "./components/brand-icon";
-
-function buildFlowerPath(
-  cx = 32,
-  cy = 32,
-  petals = 8,
-  meanR = 25.4,
-  amp = 4.3,
-  samples = 32,
-): string {
-  const pts: Array<{ x: number; y: number; dx: number; dy: number }> = [];
-  for (let i = 0; i < samples; i++) {
-    const t = (i / samples) * Math.PI * 2;
-    const r = meanR + amp * Math.cos(petals * t);
-    const dr = -petals * amp * Math.sin(petals * t);
-    const cos = Math.cos(t);
-    const sin = Math.sin(t);
-    pts.push({
-      x: cx + r * cos,
-      y: cy + r * sin,
-      dx: dr * cos - r * sin,
-      dy: dr * sin + r * cos,
-    });
-  }
-  const dt = (Math.PI * 2) / samples;
-  let d = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
-  for (let i = 0; i < samples; i++) {
-    const p0 = pts[i];
-    const p1 = pts[(i + 1) % samples];
-    const c1x = p0.x + (p0.dx * dt) / 3;
-    const c1y = p0.y + (p0.dy * dt) / 3;
-    const c2x = p1.x - (p1.dx * dt) / 3;
-    const c2y = p1.y - (p1.dy * dt) / 3;
-    d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`;
-  }
-  return `${d} Z`;
-}
-
-const FLOWER_AVATAR_PATH = buildFlowerPath();
 
 function playClick() {
   if (typeof window === "undefined") return;
@@ -1082,6 +1045,8 @@ export function App() {
   const pendingScrollTopRef = useRef<number | null>(null);
   const [tabDirNum, setTabDirNum] = useState<number>(1);
   const [cornerColors, setCornerColors] = useState(false);
+  const [hoverCard, setHoverCard] = useState<"products" | "interfaces" | null>(null);
+  const [emailTooltipOpen, setEmailTooltipOpen] = useState(false);
 
   useLayoutEffect(() => {
     if (pendingScrollTopRef.current !== null) {
@@ -1628,11 +1593,29 @@ export function App() {
   }, [navigateTo]);
 
   const copyEmail = async () => {
+    let didCopy = false;
     try {
       await navigator.clipboard.writeText(ABOUT.email);
+      didCopy = true;
+    } catch {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = ABOUT.email;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        didCopy = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch {
+        didCopy = false;
+      }
+    }
+    if (didCopy) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
-    } catch {
+    } else {
       window.location.href = `mailto:${ABOUT.email}`;
     }
   };
@@ -2011,57 +1994,228 @@ export function App() {
                             className="w-full min-w-0"
                           >
                             <div className="about-intro">
-                              <span className="about-avatar" aria-hidden="true">
-                                <svg
-                                  className="about-avatar-shape"
-                                  viewBox="0 0 64 64"
-                                  fill="none"
-                                  aria-hidden="true"
+                              <MiniMac />
+
+                              <h2 className="about-stage-heading about-signature-heading">
+                                {ABOUT.intro.heading}
+                              </h2>
+
+                              <p>
+                                I&apos;m an independent designer. I build{" "}
+                                <span
+                                  className="about-keyword-wrap"
+                                  onMouseEnter={() => setHoverCard("products")}
+                                  onMouseLeave={() => setHoverCard(null)}
+                                  onPointerEnter={() => setHoverCard("products")}
+                                  onPointerLeave={() => setHoverCard(null)}
                                 >
-                                  <path
-                                    d={FLOWER_AVATAR_PATH}
-                                    vectorEffect="non-scaling-stroke"
-                                  />
-                                </svg>
-                                <span className="about-avatar-label">{ABOUT.intro.avatar}</span>
-                              </span>
-                              <h2 className="about-stage-heading">{ABOUT.intro.heading}</h2>
-                              {ABOUT.intro.paragraphs.map((paragraph, index) => (
-                                <p key={paragraph}>
-                                  {paragraph}
-                                  {index === ABOUT.intro.paragraphs.length - 1 ? (
-                                    <>
-                                      {" "}
-                                      <button
-                                        type="button"
-                                        className="about-curious"
-                                        aria-expanded={curious}
-                                        onClick={() => setCurious((value) => !value)}
+                                  <button
+                                    type="button"
+                                    className="about-curious"
+                                    onFocus={() => setHoverCard("products")}
+                                    onBlur={() => setHoverCard(null)}
+                                    onClick={() => open("aspora")}
+                                    data-cursor="Preview"
+                                  >
+                                    products
+                                  </button>
+                                  <AnimatePresence>
+                                    {hoverCard === "products" ? (
+                                      <motion.span
+                                        className="about-hover-card is-products"
+                                        initial={
+                                          isReduced
+                                            ? { opacity: 0 }
+                                            : { opacity: 0, y: 10, scale: 0.92, rotate: -7 }
+                                        }
+                                        animate={
+                                          isReduced
+                                            ? { opacity: 1 }
+                                            : { opacity: 1, y: 0, scale: 1, rotate: -4 }
+                                        }
+                                        exit={
+                                          isReduced
+                                            ? { opacity: 0 }
+                                            : { opacity: 0, y: 8, scale: 0.94, rotate: -6 }
+                                        }
+                                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                                        aria-hidden="true"
                                       >
-                                        {ABOUT.intro.curious}
-                                      </button>
-                                    </>
-                                  ) : null}
-                                </p>
-                              ))}
+                                        <span className="about-hover-card-top">
+                                          <span className="about-hover-dot" />
+                                          <span>Aspora · Product Systems</span>
+                                        </span>
+                                        <span className="about-hover-card-chart">
+                                          <i style={{ height: "42%" }} />
+                                          <i style={{ height: "68%" }} />
+                                          <i style={{ height: "54%" }} />
+                                          <i style={{ height: "88%" }} />
+                                          <i style={{ height: "72%" }} />
+                                        </span>
+                                        <span className="about-hover-card-foot">
+                                          Cross-border transfers · 1M+ users
+                                        </span>
+                                      </motion.span>
+                                    ) : null}
+                                  </AnimatePresence>
+                                </span>{" "}
+                                and{" "}
+                                <span
+                                  className="about-keyword-wrap"
+                                  onMouseEnter={() => setHoverCard("interfaces")}
+                                  onMouseLeave={() => setHoverCard(null)}
+                                  onPointerEnter={() => setHoverCard("interfaces")}
+                                  onPointerLeave={() => setHoverCard(null)}
+                                >
+                                  <button
+                                    type="button"
+                                    className="about-curious"
+                                    onFocus={() => setHoverCard("interfaces")}
+                                    onBlur={() => setHoverCard(null)}
+                                    onClick={() => open("wegrewup")}
+                                    data-cursor="Preview"
+                                  >
+                                    interfaces
+                                  </button>
+                                  <AnimatePresence>
+                                    {hoverCard === "interfaces" ? (
+                                      <motion.span
+                                        className="about-hover-card is-interfaces"
+                                        initial={
+                                          isReduced
+                                            ? { opacity: 0 }
+                                            : { opacity: 0, y: 10, scale: 0.92, rotate: 7 }
+                                        }
+                                        animate={
+                                          isReduced
+                                            ? { opacity: 1 }
+                                            : { opacity: 1, y: 0, scale: 1, rotate: 4 }
+                                        }
+                                        exit={
+                                          isReduced
+                                            ? { opacity: 0 }
+                                            : { opacity: 0, y: 8, scale: 0.94, rotate: 6 }
+                                        }
+                                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                                        aria-hidden="true"
+                                      >
+                                        <span className="about-hover-card-hero">
+                                          <strong>wegrewup.design</strong>
+                                          <span>48 tactile software artifacts</span>
+                                        </span>
+                                        <span className="about-hover-card-pills">
+                                          <span>Spring</span>
+                                          <span>WebGL</span>
+                                          <span>Audio</span>
+                                        </span>
+                                      </motion.span>
+                                    ) : null}
+                                  </AnimatePresence>
+                                </span>{" "}
+                                with curiosity and a healthy obsession.
+                              </p>
+
+                              <p>{ABOUT.intro.paragraphs[1]}</p>
+
+                              <p>
+                                {ABOUT.intro.paragraphs[2]}{" "}
+                                <button
+                                  type="button"
+                                  className="about-curious"
+                                  aria-expanded={curious}
+                                  onClick={() => setCurious((value) => !value)}
+                                >
+                                  {ABOUT.intro.curious}
+                                </button>
+                              </p>
+
                               {curious ? (
                                 <span className="about-curious-note">
                                   {ABOUT.intro.curiousNote}
                                 </span>
                               ) : null}
 
-                              <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-hair/60 pt-3 md:hidden">
-                                {ABOUT.socials.map((social) => (
-                                  <a
-                                    key={social.label}
-                                    href={social.href}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="font-mono text-[11px] uppercase tracking-wider text-muted hover:text-ink underline underline-offset-4"
+                              <div className="about-intro-social-row" aria-label="Connect">
+                                <a
+                                  href="https://www.linkedin.com/in/tusharkhot/"
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="about-intro-icon-btn"
+                                  aria-label="LinkedIn"
+                                  data-cursor="Open"
+                                >
+                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <rect x="2" y="2" width="20" height="20" rx="4" />
+                                    <path d="M8 11v5M8 8v.01M12 16v-5M16 16v-3a2 2 0 0 0-4 0" />
+                                  </svg>
+                                </a>
+                                <span className="about-intro-sep" aria-hidden="true">·</span>
+                                <a
+                                  href="https://x.com/tusharkhot"
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="about-intro-icon-btn"
+                                  aria-label="Twitter / X"
+                                  data-cursor="Open"
+                                >
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                                  </svg>
+                                </a>
+                                <span className="about-intro-sep" aria-hidden="true">·</span>
+                                <button
+                                  type="button"
+                                  onClick={goPlayground}
+                                  className="about-intro-icon-btn"
+                                  aria-label="Playground"
+                                  data-cursor="Open"
+                                >
+                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+                                  </svg>
+                                </button>
+                                <span className="about-intro-sep" aria-hidden="true">·</span>
+                                <span
+                                  className="about-intro-email-wrap"
+                                  onMouseEnter={() => setEmailTooltipOpen(true)}
+                                  onMouseLeave={() => setEmailTooltipOpen(false)}
+                                  onPointerEnter={() => setEmailTooltipOpen(true)}
+                                  onPointerLeave={() => setEmailTooltipOpen(false)}
+                                >
+                                  <AnimatePresence>
+                                    {emailTooltipOpen || copied ? (
+                                      <motion.span
+                                        key={copied ? "copied" : "copy"}
+                                        className="about-intro-tooltip"
+                                        initial={{ opacity: 0, y: 4, scale: 0.92 }}
+                                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                                        exit={{ opacity: 0, y: 3, scale: 0.94 }}
+                                        transition={{ duration: 0.14 }}
+                                        role="status"
+                                      >
+                                        {copied ? "Copied" : "Click to copy"}
+                                      </motion.span>
+                                    ) : null}
+                                  </AnimatePresence>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      playClick();
+                                      copyEmail();
+                                    }}
+                                    onFocus={() => setEmailTooltipOpen(true)}
+                                    onBlur={() => setEmailTooltipOpen(false)}
+                                    className="about-intro-icon-btn"
+                                    aria-label={`Copy email (${ABOUT.email})`}
+                                    data-cursor="Copy"
                                   >
-                                    {social.label}
-                                  </a>
-                                ))}
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                      <rect x="2" y="4" width="20" height="16" rx="2.5" />
+                                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                                    </svg>
+                                  </button>
+                                </span>
                               </div>
                             </div>
                           </motion.div>
