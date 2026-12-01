@@ -1549,19 +1549,33 @@ export function App() {
   const goHome = useCallback(() => {
     const current = currentRouteRef.current;
     if (current.name === "home") {
-      playClick();
-      if (phase !== "intro") {
-        setPhase("intro");
-        setCornerColors(true);
-      } else {
-        setCornerColors((prev) => !prev);
-      }
+      setPhase("intro");
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
-    setCornerColors(true);
     navigateTo({ name: "home", initialPhase: "intro" }, { targetPhase: "intro" });
-  }, [navigateTo, phase]);
+  }, [navigateTo]);
+
+  const startCornerHold = useCallback(() => {
+    playClick();
+    setCornerColors(true);
+  }, []);
+
+  const endCornerHold = useCallback(() => {
+    setCornerColors(false);
+  }, []);
+
+  useEffect(() => {
+    if (!cornerColors) return;
+    window.addEventListener("pointerup", endCornerHold);
+    window.addEventListener("pointercancel", endCornerHold);
+    window.addEventListener("blur", endCornerHold);
+    return () => {
+      window.removeEventListener("pointerup", endCornerHold);
+      window.removeEventListener("pointercancel", endCornerHold);
+      window.removeEventListener("blur", endCornerHold);
+    };
+  }, [cornerColors, endCornerHold]);
 
   const goWork = useCallback(() => {
     const current = currentRouteRef.current;
@@ -1647,10 +1661,22 @@ export function App() {
             type="button"
             className="about-monogram"
             onClick={goHome}
-            whileTap={isReduced ? undefined : { scale: 0.94 }}
+            onPointerDown={startCornerHold}
+            onKeyDown={(event) => {
+              if (!event.repeat && (event.key === " " || event.key === "Enter")) {
+                startCornerHold();
+              }
+            }}
+            onKeyUp={(event) => {
+              if (event.key === " " || event.key === "Enter") {
+                endCornerHold();
+              }
+            }}
+            onBlur={endCornerHold}
+            whileTap={isReduced ? undefined : { scale: 0.92 }}
             aria-pressed={cornerColors}
-            data-cursor="Home"
-            aria-label="Home"
+            data-cursor="Hold"
+            aria-label="Home (hold to reveal corner colors)"
           >
             <BrandIcon size={28} />
           </motion.button>

@@ -143,6 +143,9 @@ html[data-theme="dark"]::view-transition {
   background: transparent;
   border: none;
   padding: 0;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
   transition: opacity 150ms ease;
 }
 
@@ -352,48 +355,34 @@ html[data-theme="dark"]::view-transition {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transform: scale(0.95);
+  transform: scale(0.94);
   pointer-events: none;
+  will-change: opacity, transform;
   transition:
-    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    background 0.25s ease;
+    opacity 0.36s cubic-bezier(0.4, 0, 0.2, 1) 0ms,
+    transform 0.42s cubic-bezier(0.4, 0, 0.2, 1) 0ms,
+    background-color 0.25s ease;
 }
 
+/* Exact saturated colors from PLAYGROUND_CARDS */
 .about-stage-cell-tl::after {
-  background: radial-gradient(circle at 85% 85%, #e8d6be 0%, #f3e9db 100%);
-  transition-delay: 0ms;
+  background-color: #e54f10;
 }
 
 .about-stage-cell-tr::after {
-  background: radial-gradient(circle at 15% 85%, #cfe0fa 0%, #e5eefb 100%);
-  transition-delay: 55ms;
+  background-color: #0a90d2;
 }
 
 .about-stage-cell-br::after {
-  background: radial-gradient(circle at 15% 15%, #f0d4cf 0%, #f7e6e3 100%);
-  transition-delay: 110ms;
+  background-color: #211f1e;
 }
 
 .about-stage-cell-bl::after {
-  background: radial-gradient(circle at 85% 15%, #cfe3d8 0%, #e4f0e9 100%);
-  transition-delay: 165ms;
-}
-
-[data-theme="dark"] .about-stage-cell-tl::after {
-  background: radial-gradient(circle at 85% 85%, #342919 0%, #221b11 100%);
-}
-
-[data-theme="dark"] .about-stage-cell-tr::after {
-  background: radial-gradient(circle at 15% 85%, #182b4a 0%, #111d31 100%);
+  background-color: #53f399;
 }
 
 [data-theme="dark"] .about-stage-cell-br::after {
-  background: radial-gradient(circle at 15% 15%, #361e23 0%, #241418 100%);
-}
-
-[data-theme="dark"] .about-stage-cell-bl::after {
-  background: radial-gradient(circle at 85% 15%, #162e21 0%, #0f1f16 100%);
+  background-color: #f6ebd9;
 }
 
 .about-stage.is-corners .about-stage-cell-tl::after,
@@ -402,6 +391,26 @@ html[data-theme="dark"]::view-transition {
 .about-stage.is-corners .about-stage-cell-br::after {
   opacity: 1;
   transform: scale(1);
+  transition:
+    opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease;
+}
+
+.about-stage.is-corners .about-stage-cell-tl::after {
+  transition-delay: 0ms;
+}
+
+.about-stage.is-corners .about-stage-cell-tr::after {
+  transition-delay: 45ms;
+}
+
+.about-stage.is-corners .about-stage-cell-br::after {
+  transition-delay: 90ms;
+}
+
+.about-stage.is-corners .about-stage-cell-bl::after {
+  transition-delay: 135ms;
 }
 
 .about-cell {
