@@ -336,6 +336,74 @@ html[data-theme="dark"]::view-transition {
   border-left: 0.5px solid var(--ab-hair);
 }
 
+.about-stage-cell-tl,
+.about-stage-cell-tr,
+.about-stage-cell-bl,
+.about-stage-cell-br {
+  position: relative;
+  overflow: hidden;
+}
+
+.about-stage-cell-tl::after,
+.about-stage-cell-tr::after,
+.about-stage-cell-bl::after,
+.about-stage-cell-br::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(0.95);
+  pointer-events: none;
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.25s ease;
+}
+
+.about-stage-cell-tl::after {
+  background: radial-gradient(circle at 85% 85%, #e8d6be 0%, #f3e9db 100%);
+  transition-delay: 0ms;
+}
+
+.about-stage-cell-tr::after {
+  background: radial-gradient(circle at 15% 85%, #cfe0fa 0%, #e5eefb 100%);
+  transition-delay: 55ms;
+}
+
+.about-stage-cell-br::after {
+  background: radial-gradient(circle at 15% 15%, #f0d4cf 0%, #f7e6e3 100%);
+  transition-delay: 110ms;
+}
+
+.about-stage-cell-bl::after {
+  background: radial-gradient(circle at 85% 15%, #cfe3d8 0%, #e4f0e9 100%);
+  transition-delay: 165ms;
+}
+
+[data-theme="dark"] .about-stage-cell-tl::after {
+  background: radial-gradient(circle at 85% 85%, #342919 0%, #221b11 100%);
+}
+
+[data-theme="dark"] .about-stage-cell-tr::after {
+  background: radial-gradient(circle at 15% 85%, #182b4a 0%, #111d31 100%);
+}
+
+[data-theme="dark"] .about-stage-cell-br::after {
+  background: radial-gradient(circle at 15% 15%, #361e23 0%, #241418 100%);
+}
+
+[data-theme="dark"] .about-stage-cell-bl::after {
+  background: radial-gradient(circle at 85% 15%, #162e21 0%, #0f1f16 100%);
+}
+
+.about-stage.is-corners .about-stage-cell-tl::after,
+.about-stage.is-corners .about-stage-cell-tr::after,
+.about-stage.is-corners .about-stage-cell-bl::after,
+.about-stage.is-corners .about-stage-cell-br::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
 .about-cell {
   position: relative;
   display: flex;

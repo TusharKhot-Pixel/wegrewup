@@ -678,9 +678,18 @@ const tabReducedVariants = {
   exit: { opacity: 0, transition: { duration: 0.08 } },
 };
 
-function Stage({ children }: { children: React.ReactNode }) {
+function Stage({
+  children,
+  cornerColors = false,
+}: {
+  children: React.ReactNode;
+  cornerColors?: boolean;
+}) {
   return (
-    <div data-layer="Stage" className="about-stage">
+    <div
+      data-layer="Stage"
+      className={`about-stage${cornerColors ? " is-corners" : ""}`}
+    >
       <div className="about-stage-cell-tl" aria-hidden="true" />
       <div className="about-stage-cell-tc" aria-hidden="true" />
       <div className="about-stage-cell-tr" aria-hidden="true" />
@@ -1072,6 +1081,7 @@ export function App() {
 
   const pendingScrollTopRef = useRef<number | null>(null);
   const [tabDirNum, setTabDirNum] = useState<number>(1);
+  const [cornerColors, setCornerColors] = useState(false);
 
   useLayoutEffect(() => {
     if (pendingScrollTopRef.current !== null) {
@@ -1540,12 +1550,18 @@ export function App() {
     const current = currentRouteRef.current;
     if (current.name === "home") {
       playClick();
-      setPhase("intro");
+      if (phase !== "intro") {
+        setPhase("intro");
+        setCornerColors(true);
+      } else {
+        setCornerColors((prev) => !prev);
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
+    setCornerColors(true);
     navigateTo({ name: "home", initialPhase: "intro" }, { targetPhase: "intro" });
-  }, [navigateTo]);
+  }, [navigateTo, phase]);
 
   const goWork = useCallback(() => {
     const current = currentRouteRef.current;
@@ -1627,15 +1643,17 @@ export function App() {
 
       <header className="about-header" style={{ viewTransitionName: "nav" }}>
         <div className="about-shell about-header-row">
-          <button
+          <motion.button
             type="button"
             className="about-monogram"
             onClick={goHome}
+            whileTap={isReduced ? undefined : { scale: 0.94 }}
+            aria-pressed={cornerColors}
             data-cursor="Home"
             aria-label="Home"
           >
             <BrandIcon size={28} />
-          </button>
+          </motion.button>
 
           <div className="about-actions">
             <LayoutGroup id="navbar-tabs">
@@ -1943,7 +1961,7 @@ export function App() {
             >
               <div className="about-hero-sticky">
                 <div className="relative h-full w-full">
-                  <Stage>
+                  <Stage cornerColors={cornerColors}>
                     <StageContainer state={phase}>
                       <AnimatePresence mode="popLayout" initial={false}>
                         {phase === "intro" ? (
