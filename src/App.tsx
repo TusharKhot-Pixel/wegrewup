@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal, flushSync } from "react-dom";
-import { motion, AnimatePresence, useReducedMotion, useMotionValue, useSpring } from "framer-motion";
+import { motion, AnimatePresence, LayoutGroup, useReducedMotion, useMotionValue, useSpring } from "framer-motion";
 
 import { BootReveal } from "./components/boot-reveal";
 import { ABOUT, ABOUT_PROJECTS, findAboutProject, type AboutProject } from "./content/about";
@@ -610,6 +610,35 @@ const stageContentReducedExit = {
   },
 };
 
+const tabVariants = {
+  enter: (dir: number) => ({
+    opacity: 0,
+    x: dir > 0 ? 24 : -24,
+  }),
+  center: {
+    opacity: 1,
+    x: 0,
+    transition: {
+      x: { duration: 0.34, ease: [0.22, 1, 0.36, 1] as const },
+      opacity: { duration: 0.24, ease: [0.22, 1, 0.36, 1] as const },
+    },
+  },
+  exit: (dir: number) => ({
+    opacity: 0,
+    x: dir > 0 ? -24 : 24,
+    transition: {
+      x: { duration: 0.2, ease: [0.32, 0, 0.67, 0] as const },
+      opacity: { duration: 0.15, ease: [0.32, 0, 0.67, 0] as const },
+    },
+  }),
+};
+
+const tabReducedVariants = {
+  enter: { opacity: 0 },
+  center: { opacity: 1, transition: { duration: 0.1 } },
+  exit: { opacity: 0, transition: { duration: 0.08 } },
+};
+
 function Stage({ children }: { children: React.ReactNode }) {
   return (
     <div data-layer="Stage" className="about-stage">
@@ -866,6 +895,13 @@ function checkIsScrolled(workScrollY?: number): boolean {
   return window.scrollY > 60;
 }
 
+function getTabKey(route: Route): "work" | "writing" | "playground" | "contact" {
+  if (route.name === "home" || route.name === "work") return "work";
+  if (route.name === "writing" || route.name === "note") return "writing";
+  if (route.name === "playground") return "playground";
+  return "contact";
+}
+
 function getTabOrder(route: Route, phaseState?: "intro" | "projects"): number {
   if (route.name === "home") {
     return phaseState === "projects" || route.initialPhase === "projects" ? 0 : -1;
@@ -1001,6 +1037,17 @@ export function App() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const pendingScrollTopRef = useRef<number | null>(null);
+  const [tabDirNum, setTabDirNum] = useState<number>(1);
+
+  useLayoutEffect(() => {
+    if (pendingScrollTopRef.current !== null) {
+      const top = pendingScrollTopRef.current;
+      pendingScrollTopRef.current = null;
+      window.scrollTo({ top, behavior: "instant" });
+    }
+  }, [route]);
 
   /* Coming back from an article, reset to the top of the page. Otherwise the scroll
      is wherever you left it, which can be far enough down that the about state never
@@ -1209,37 +1256,39 @@ export function App() {
 
       const isBackFromNote = current.name === "note" && target.name === "writing";
       const isBack = isBackFromWork || isBackFromNote;
-      const isTab = !isBack && (current.name !== "work" && target.name !== "work");
+      const isTab = !isBack && getTabKey(current) !== getTabKey(target);
 
       const apply = () => {
         setRoute(target);
         currentRouteRef.current = target;
         if (isBackFromWork) {
           setPhase("projects");
+          pendingScrollTopRef.current = 120;
           window.scrollTo({ top: 120, behavior: "instant" });
           workScrollYRef.current = 0;
         } else if (target.name === "home") {
           setReturningSlug(null);
           if (target.initialPhase === "projects") {
             setPhase("projects");
+            pendingScrollTopRef.current = 120;
             window.scrollTo({ top: 120, behavior: "instant" });
           } else {
             setPhase("intro");
+            pendingScrollTopRef.current = 0;
             window.scrollTo({ top: 0, behavior: "instant" });
           }
           workScrollYRef.current = 0;
         } else {
           setReturningSlug(null);
+          pendingScrollTopRef.current = 0;
           window.scrollTo({ top: 0, behavior: "instant" });
           workScrollYRef.current = 0;
         }
       };
 
-      const tabDir =
-        getTabOrder(target, target.name === "home" ? target.initialPhase : undefined) >=
-        getTabOrder(current, phaseRef.current)
-          ? "forward"
-          : "backward";
+      const nextOrder = getTabOrder(target, target.name === "home" ? target.initialPhase : undefined);
+      const prevOrder = getTabOrder(current, phaseRef.current);
+      const dirNum = nextOrder >= prevOrder ? 1 : -1;
 
       if (isBack) {
         runViewTransition({
@@ -1247,10 +1296,12 @@ export function App() {
           isScrolled,
           apply,
         });
+      } else if (isTab) {
+        setTabDirNum(dirNum);
+        apply();
       } else {
         runViewTransition({
-          isTab,
-          tabDir,
+          isLateral: current.name === "work" && target.name === "work",
           apply,
         });
       }
@@ -1263,6 +1314,7 @@ export function App() {
   /* scroll-driven phase swap: scrolling past threshold shifts from intro to projects */
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (route.name !== "home") return;
     let frame = 0;
 
     const update = () => {
@@ -1272,12 +1324,10 @@ export function App() {
     };
 
     const onScroll = () => {
-      if (route.name === "home") {
-        // Prevent scrolling down so far that the sticky stage un-pins and slides up
-        const maxScroll = Math.max(140, 0.25 * window.innerHeight);
-        if (window.scrollY > maxScroll) {
-          window.scrollTo({ top: maxScroll, behavior: "auto" });
-        }
+      // Prevent scrolling down so far that the sticky stage un-pins and slides up
+      const maxScroll = Math.max(140, 0.25 * window.innerHeight);
+      if (window.scrollY > maxScroll) {
+        window.scrollTo({ top: maxScroll, behavior: "auto" });
       }
       if (!frame) frame = window.requestAnimationFrame(update);
     };
@@ -1471,13 +1521,9 @@ export function App() {
       }
 
       const isLateral = target.name === "work" && current.name === "work";
-      const isTab =
-        (current.name !== "work" && target.name !== "work") ||
-        (current.name === "work" && target.name !== "home");
-      const tabDir =
-        getTabOrder(target, targetPhase) >= getTabOrder(current, phaseRef.current)
-          ? "forward"
-          : "backward";
+      const isTab = getTabKey(current) !== getTabKey(target);
+      const dirNum =
+        getTabOrder(target, targetPhase) >= getTabOrder(current, phaseRef.current) ? 1 : -1;
 
       const apply = () => {
         workScrollYRef.current = 0;
@@ -1489,22 +1535,28 @@ export function App() {
         if (target.name === "home") {
           if (targetPhase === "projects") {
             setPhase("projects");
+            pendingScrollTopRef.current = 120;
             window.scrollTo({ top: 120, behavior: "instant" });
           } else {
             setPhase("intro");
+            pendingScrollTopRef.current = 0;
             window.scrollTo({ top: 0, behavior: "instant" });
           }
         } else {
+          pendingScrollTopRef.current = 0;
           window.scrollTo({ top: 0, behavior: "instant" });
         }
       };
 
-      runViewTransition({
-        isLateral,
-        isTab,
-        tabDir,
-        apply,
-      });
+      if (isTab) {
+        setTabDirNum(dirNum);
+        apply();
+      } else {
+        runViewTransition({
+          isLateral,
+          apply,
+        });
+      }
     },
     [],
   );
@@ -1616,92 +1668,63 @@ export function App() {
           </button>
 
           <div className="about-actions">
-            <nav className="about-nav-tabs" aria-label="Sections">
-              {(() => {
-                const workActive =
-                  route.name === "work" || (route.name === "home" && phase === "projects");
-                const writingActive = route.name === "writing" || route.name === "note";
-                const playgroundActive = route.name === "playground";
-                const contactActive = route.name === "contact";
-
-                return (
-                  <>
-                    <a
-                      href="#/work"
-                      className={`about-nav-link ${workActive ? "is-active" : ""}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        goWork();
-                      }}
-                      data-cursor="Work"
-                    >
-                      Work
-                      {workActive ? (
-                        <span
-                          className="about-nav-indicator"
-                          style={{ viewTransitionName: "nav-indicator" }}
-                          aria-hidden="true"
-                        />
-                      ) : null}
-                    </a>
-                    <a
-                      href="#/writing"
-                      className={`about-nav-link ${writingActive ? "is-active" : ""}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        goWriting();
-                      }}
-                      data-cursor="Writing"
-                    >
-                      Writing
-                      {writingActive ? (
-                        <span
-                          className="about-nav-indicator"
-                          style={{ viewTransitionName: "nav-indicator" }}
-                          aria-hidden="true"
-                        />
-                      ) : null}
-                    </a>
-                    <a
-                      href="#/playground"
-                      className={`about-nav-link ${playgroundActive ? "is-active" : ""}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        goPlayground();
-                      }}
-                      data-cursor="Playground"
-                    >
-                      Playground
-                      {playgroundActive ? (
-                        <span
-                          className="about-nav-indicator"
-                          style={{ viewTransitionName: "nav-indicator" }}
-                          aria-hidden="true"
-                        />
-                      ) : null}
-                    </a>
-                    <a
-                      href="#/contact"
-                      className={`about-nav-link ${contactActive ? "is-active" : ""}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        goContact();
-                      }}
-                      data-cursor="Contact"
-                    >
-                      Contact
-                      {contactActive ? (
-                        <span
-                          className="about-nav-indicator"
-                          style={{ viewTransitionName: "nav-indicator" }}
-                          aria-hidden="true"
-                        />
-                      ) : null}
-                    </a>
-                  </>
-                );
-              })()}
-            </nav>
+            <LayoutGroup id="navbar-tabs">
+              <nav className="about-nav-tabs" aria-label="Sections">
+                {(
+                  [
+                    {
+                      label: "Work",
+                      href: "#/work",
+                      active: route.name === "work" || (route.name === "home" && phase === "projects"),
+                      onClick: goWork,
+                    },
+                    {
+                      label: "Writing",
+                      href: "#/writing",
+                      active: route.name === "writing" || route.name === "note",
+                      onClick: goWriting,
+                    },
+                    {
+                      label: "Playground",
+                      href: "#/playground",
+                      active: route.name === "playground",
+                      onClick: goPlayground,
+                    },
+                    {
+                      label: "Contact",
+                      href: "#/contact",
+                      active: route.name === "contact",
+                      onClick: goContact,
+                    },
+                  ] as const
+                ).map((tab) => (
+                  <a
+                    key={tab.label}
+                    href={tab.href}
+                    className={`about-nav-link ${tab.active ? "is-active" : ""}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      tab.onClick();
+                    }}
+                    data-cursor={tab.label}
+                  >
+                    {tab.active ? (
+                      <motion.span
+                        layoutId="nav-active-pill"
+                        className="about-nav-pill"
+                        transition={
+                          isReduced
+                            ? { duration: 0 }
+                            : { type: "spring", stiffness: 460, damping: 36, mass: 0.85 }
+                        }
+                        aria-hidden="true"
+                      />
+                    ) : null}
+                    <span className="relative z-10">{tab.label}</span>
+                  </a>
+                ))}
+              </nav>
+            </LayoutGroup>
 
             <span className="about-divider" aria-hidden="true" />
 
@@ -1790,8 +1813,18 @@ export function App() {
           </div>
         </div>
       </header>
-      <main>
-        {route.name === "work" && project ? (
+      <main className="about-main">
+        <AnimatePresence mode="popLayout" initial={false} custom={tabDirNum}>
+          <motion.div
+            key={getTabKey(route)}
+            custom={tabDirNum}
+            variants={isReduced ? tabReducedVariants : tabVariants}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            style={{ width: "100%" }}
+          >
+            {route.name === "work" && project ? (
           <article className="about-article" style={{ viewTransitionName: "article-content" }}>
             <ScrollSectionNav sections={sectionItems} />
             <div className="about-article-container">
@@ -2011,8 +2044,10 @@ export function App() {
             </section>
           </>
         )}
-        <Clock />
+          </motion.div>
+        </AnimatePresence>
       </main>
+      <Clock />
     </div>
   );
 }

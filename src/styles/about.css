@@ -53,6 +53,17 @@
   -ms-overflow-style: none !important;
 }
 
+.about {
+  display: flex;
+  flex-direction: column;
+}
+
+.about-main {
+  flex: 1 0 auto;
+  position: relative;
+  overflow-x: clip;
+}
+
 html:has(.about),
 body:has(.about) {
   scrollbar-width: none !important;
@@ -1377,94 +1388,8 @@ html[data-vt-theme] ::view-transition-group(*) {
 :root[data-vt-back-scrolled] [data-vt-stage],
 :root[data-vt-lateral] [data-vt-thumb],
 :root[data-vt-lateral] [data-vt-morph],
-:root[data-vt-lateral] [data-vt-stage],
-:root[data-vt-tab] [data-vt-thumb],
-:root[data-vt-tab] [data-vt-morph],
-:root[data-vt-tab] [data-vt-stage],
-:root[data-vt-tab] .about-hero,
-:root[data-vt-tab] .about-article,
-:root[data-vt-tab] .about-article-tv-hero {
+:root[data-vt-lateral] [data-vt-stage] {
   view-transition-name: none !important;
-}
-
-:root[data-vt-tab]::view-transition-old(home-content),
-:root[data-vt-tab]::view-transition-new(home-content),
-:root[data-vt-tab]::view-transition-old(article-content),
-:root[data-vt-tab]::view-transition-new(article-content),
-:root[data-vt-tab]::view-transition-old(project-thumb),
-:root[data-vt-tab]::view-transition-new(project-thumb),
-:root[data-vt-tab]::view-transition-group(home-content),
-:root[data-vt-tab]::view-transition-group(article-content),
-:root[data-vt-tab]::view-transition-group(project-thumb) {
-  animation: none !important;
-}
-
-:root[data-vt-tab] main {
-  view-transition-name: tab-content;
-}
-
-:root[data-vt-tab]::view-transition-old(root),
-:root[data-vt-tab]::view-transition-new(root) {
-  animation: none !important;
-}
-
-:root[data-vt-tab]::view-transition-group(tab-content) {
-  animation: none;
-  overflow: visible;
-}
-
-@keyframes vt-fade-through-out {
-  from {
-    opacity: 1;
-    filter: blur(0px);
-    transform: translateY(0) scale(1);
-  }
-  to {
-    opacity: 0;
-    filter: blur(5px);
-    transform: translateY(-4px) scale(0.988);
-  }
-}
-
-@keyframes vt-fade-through-in {
-  from {
-    opacity: 0;
-    filter: blur(6px);
-    transform: translateY(10px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    filter: blur(0px);
-    transform: translateY(0) scale(1);
-  }
-}
-
-:root[data-vt-tab]::view-transition-old(tab-content),
-:root[data-vt-tab]::view-transition-new(tab-content) {
-  height: auto;
-  block-size: auto;
-  mix-blend-mode: normal;
-  transform-origin: 50% 240px;
-}
-
-:root[data-vt-tab]::view-transition-old(tab-content) {
-  animation: vt-fade-through-out 0.2s cubic-bezier(0.32, 0, 0.67, 0) forwards;
-}
-
-:root[data-vt-tab]::view-transition-new(tab-content) {
-  animation: vt-fade-through-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.07s both;
-}
-
-::view-transition-group(nav-indicator) {
-  animation-duration: 0.42s;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-  z-index: 35;
-}
-
-::view-transition-old(nav-indicator),
-::view-transition-new(nav-indicator) {
-  height: 100%;
-  animation-duration: 0.28s;
 }
 
 :root[data-vt-lateral] ::view-transition-old(article-content) {
@@ -1900,12 +1825,13 @@ html[data-vt-theme] ::view-transition-group(*) {
 
 .about-nav-link {
   position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   height: 2rem;
   padding: 0 0.85rem;
   border: 0;
-  border-radius: 2.5rem;
+  border-radius: 9999px;
   background: transparent;
   font-family: var(--ab-body);
   font-size: 0.9375rem;
@@ -1913,7 +1839,7 @@ html[data-vt-theme] ::view-transition-group(*) {
   color: var(--ab-muted);
   cursor: pointer;
   text-decoration: none;
-  transition: color var(--ab-motion-medium) var(--ab-ease), background-color var(--ab-motion-medium) var(--ab-ease);
+  transition: color var(--ab-motion-medium) var(--ab-ease);
 }
 
 .about-nav-link:hover {
@@ -1925,14 +1851,13 @@ html[data-vt-theme] ::view-transition-group(*) {
   font-weight: 500;
 }
 
-.about-nav-indicator {
+.about-nav-pill {
   position: absolute;
-  left: 0.85rem;
-  right: 0.85rem;
-  bottom: 0.25rem;
-  height: 1.5px;
-  background: currentColor;
-  opacity: 0.65;
+  inset: 0;
+  z-index: 0;
+  border-radius: 9999px;
+  background-color: color-mix(in srgb, var(--ab-ink) 7.5%, transparent);
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--ab-ink) 12%, transparent);
   pointer-events: none;
 }
 
