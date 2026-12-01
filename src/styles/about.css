@@ -779,7 +779,7 @@ html[data-theme="dark"]::view-transition {
 .mini-mac-cord-svg {
   position: absolute;
   inset: 0;
-  width: 230px;
+  width: 232px;
   height: 148px;
   overflow: visible;
   pointer-events: none;
@@ -787,66 +787,147 @@ html[data-theme="dark"]::view-transition {
 }
 
 .mini-mac-cord-line {
-  stroke: color-mix(in srgb, var(--ab-muted) 68%, transparent);
-  stroke-width: 1.4px;
+  stroke: #b5b5b8;
+  stroke-width: 1.25px;
   stroke-linecap: round;
   transition: stroke 180ms ease;
 }
 
+[data-theme="dark"] .mini-mac-cord-line {
+  stroke: #6e7075;
+}
+
 .mini-mac-cord-line.is-snapped {
-  stroke: color-mix(in srgb, var(--ab-muted) 52%, transparent);
+  stroke: color-mix(in srgb, var(--ab-muted) 56%, transparent);
 }
 
 .mini-mac-outlet {
   position: absolute;
-  left: 184px;
-  top: 48px;
+  left: 190px;
+  top: 44px;
   z-index: 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 28px;
-  border-radius: 6px;
-  background: var(--ab-plate);
-  border: 0.5px solid var(--ab-hair);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  width: 20px;
+  height: 22px;
+  background: transparent;
+  border: none;
   cursor: pointer;
   padding: 0;
-  transition:
-    transform 150ms ease,
-    border-color 180ms ease;
 }
 
-.mini-mac-outlet:hover {
+.mini-mac-outlet-plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 22px;
+  border-radius: 5px;
+  background: linear-gradient(155deg, #ffffff 0%, #eaeaea 100%);
+  border: 0.5px solid rgba(0, 0, 0, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 2px 5px rgba(0, 0, 0, 0.1);
+  transition: transform 160ms ease;
+}
+
+[data-theme="dark"] .mini-mac-outlet-plate {
+  background: linear-gradient(155deg, #27272b 0%, #1b1b1e 100%);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.mini-mac-outlet:hover .mini-mac-outlet-plate {
   transform: scale(1.06);
-  border-color: var(--ab-muted);
 }
 
 .mini-mac-outlet-well {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--ab-ink) 8%, transparent);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.16);
+  background: rgba(0, 0, 0, 0.06);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
 }
 
-.mini-mac-outlet-plug {
+[data-theme="dark"] .mini-mac-outlet-well {
+  background: rgba(0, 0, 0, 0.42);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.mini-mac-outlet-holes {
+  position: relative;
   width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--ab-muted);
-  transition:
-    background-color 180ms ease,
-    transform 180ms ease;
+  height: 4px;
 }
 
-.mini-mac-outlet.is-live .mini-mac-outlet-plug {
-  background: var(--ab-ink);
-  transform: scale(1.05);
+.mini-mac-outlet-holes::before,
+.mini-mac-outlet-holes::after {
+  content: "";
+  position: absolute;
+  top: 0.5px;
+  width: 1.5px;
+  height: 3px;
+  border-radius: 1px;
+  background: rgba(0, 0, 0, 0.36);
+}
+
+.mini-mac-outlet-holes::before {
+  left: 0.5px;
+}
+
+.mini-mac-outlet-holes::after {
+  right: 0.5px;
+}
+
+[data-theme="dark"] .mini-mac-outlet-holes::before,
+[data-theme="dark"] .mini-mac-outlet-holes::after {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.mini-mac-plug-hook {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 13px;
+  margin-left: -4.5px;
+  margin-top: -4.5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.mini-mac-plug-cap {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: linear-gradient(155deg, #f3f3f4 0%, #c8c8cc 100%);
+  border: 0.5px solid rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.22);
+}
+
+.mini-mac-plug-neck {
+  width: 3.5px;
+  height: 5px;
+  margin-top: -1px;
+  border-radius: 0 0 1.5px 1.5px;
+  background: linear-gradient(180deg, #b8b8bd 0%, #98989e 100%);
+}
+
+[data-theme="dark"] .mini-mac-plug-cap {
+  background: linear-gradient(155deg, #4b4b52 0%, #2a2a2f 100%);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+[data-theme="dark"] .mini-mac-plug-neck {
+  background: linear-gradient(180deg, #3a3a40 0%, #26262a 100%);
 }
 
 .mini-mac-body {

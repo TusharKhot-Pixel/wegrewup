@@ -345,22 +345,30 @@ export function MiniMac() {
     setPowered((p) => !p);
   }, [handleReconnect, snapped]);
 
-  // SVG cord coordinates inside the 260x160 rig canvas
-  // Mac rests cleanly at left (x: 0..108, y: 10..136). Cord anchors at Mac right side (105, 114).
-  // Wall outlet sits at (194, 62).
-  const macAnchorX = 104 + dragOffset.x;
-  const macAnchorY = 112 + dragOffset.y;
-  const outletX = 194;
-  const outletY = 62;
-  const cordDist = Math.hypot(outletX - macAnchorX, outletY - macAnchorY);
-  const cordSag = Math.max(0, 32 - Math.max(0, cordDist - 95) * 0.38);
-  const midX = (macAnchorX + outletX) * 0.5;
-  const midY = Math.max(macAnchorY, outletY) + cordSag;
-  const cordPath = `M ${macAnchorX} ${macAnchorY} Q ${midX} ${midY} ${outletX} ${outletY}`;
+  // Outlet rests on the right wall at (200, 62). Unplugged shifts plug down-left slightly from socket well.
+  const plugDetached = !powered || snapped;
+  const macAnchorX = 110 + dragOffset.x;
+  const macAnchorY = 102 + dragOffset.y;
+  const socketX = 200;
+  const socketY = 58;
+  const outletX = plugDetached && !snapped ? socketX - 5 : socketX;
+  const outletY = plugDetached && !snapped ? socketY + 11 : socketY + 2;
 
-  // Dangling separated cord stubs when snapped
-  const macStubPath = `M ${macAnchorX} ${macAnchorY} Q ${macAnchorX + 14} ${macAnchorY + 12} ${macAnchorX + 20} ${macAnchorY + 24}`;
-  const outletStubPath = `M ${outletX} ${outletY} Q ${outletX - 6} ${outletY + 18} ${outletX - 14} ${outletY + 28}`;
+  const restDist = Math.hypot(socketX - 110, socketY + 2 - 102);
+  const cordDist = Math.hypot(outletX - macAnchorX, outletY - macAnchorY);
+  const tension = Math.max(0, Math.min(1, (cordDist - restDist) / 70));
+
+  // Smooth horizontal-tangent cubic Bezier matching the gentle hanging wire in the reference
+  const sag = (1 - tension) * 14;
+  const cp1X = macAnchorX + 34 * (1 - tension * 0.45);
+  const cp1Y = macAnchorY + sag * 0.4;
+  const cp2X = outletX - 6;
+  const cp2Y = Math.max(macAnchorY + sag * 0.85, outletY + 20 * (1 - tension * 0.55));
+  const cordPath = `M ${macAnchorX} ${macAnchorY} C ${cp1X} ${cp1Y}, ${cp2X} ${cp2Y}, ${outletX} ${outletY}`;
+
+  // Dangling separated cord ends when snapped
+  const macStubPath = `M ${macAnchorX} ${macAnchorY} Q ${macAnchorX + 16} ${macAnchorY + 8} ${macAnchorX + 20} ${macAnchorY + 22}`;
+  const outletStubPath = `M ${socketX} ${socketY + 3} Q ${socketX - 3} ${socketY + 18} ${socketX - 10} ${socketY + 28}`;
 
   return (
     <div className="mini-mac-stage" data-snapped={snapped ? "true" : undefined}>
@@ -383,10 +391,10 @@ export function MiniMac() {
       </AnimatePresence>
 
       <div className="mini-mac-rig">
-        {/* Continuous stretchy cord OR dangling snapped stubs */}
+        {/* Continuous stretchy cubic wire OR dangling snapped stubs */}
         <svg
           className="mini-mac-cord-svg"
-          viewBox="0 0 230 148"
+          viewBox="0 0 232 148"
           fill="none"
           aria-hidden="true"
         >
@@ -400,29 +408,44 @@ export function MiniMac() {
           )}
         </svg>
 
-        {/* Interactive Wall Outlet */}
+        {/* Interactive Wall Socket Faceplate + Physical Detachable Plug Hook */}
         <button
           type="button"
           className={`mini-mac-outlet${powered && !snapped ? " is-live" : ""}`}
           onClick={handleOutletClick}
           aria-label={snapped ? "Reconnect power cord" : powered ? "Unplug Macintosh" : "Plug in Macintosh"}
-          title={snapped ? "Reconnect cord" : powered ? "Click to toggle power" : "Click to power on"}
-          data-cursor={snapped ? "Plug in" : powered ? "Power" : "Power"}
+          title={snapped ? "Reconnect cord" : powered ? "Click to unplug" : "Click to plug in"}
+          data-cursor={snapped ? "Plug in" : powered ? "Unplug" : "Plug in"}
         >
-          <span className="mini-mac-outlet-well" aria-hidden="true">
-            <span className="mini-mac-outlet-plug" />
+          <span className="mini-mac-outlet-plate" aria-hidden="true">
+            <span className="mini-mac-outlet-well">
+              <span className="mini-mac-outlet-holes" />
+            </span>
           </span>
+          <motion.span
+            className="mini-mac-plug-hook"
+            animate={
+              plugDetached && !snapped
+                ? { x: -5, y: 9, rotate: -14 }
+                : { x: 0, y: 0, rotate: 0 }
+            }
+            transition={
+              isReduced
+                ? { duration: 0.05 }
+                : { type: "spring", stiffness: 420, damping: 26 }
+            }
+            aria-hidden="true"
+          >
+            <span className="mini-mac-plug-cap" />
+            <span className="mini-mac-plug-neck" />
+          </motion.span>
         </button>
 
         {/* Draggable Vintage Macintosh 128K Hardware */}
         <motion.div
           className={`mini-mac-body${isDragging ? " is-dragging" : ""}`}
           onPointerDown={handleMacPointerDown}
-          animate={
-            isDragging
-              ? { x: dragOffset.x, y: dragOffset.y }
-              : { x: dragOffset.x, y: dragOffset.y }
-          }
+          animate={{ x: dragOffset.x, y: dragOffset.y }}
           transition={
             isDragging || isReduced
               ? { duration: 0 }
@@ -444,17 +467,35 @@ export function MiniMac() {
               >
                 <motion.div
                   className="mini-mac-crt-beam"
+                  initial={false}
                   animate={
-                    powered
-                      ? { scaleY: 1, scaleX: 1, opacity: 1 }
-                      : { scaleY: 0.02, scaleX: 0.12, opacity: 0 }
+                    isReduced
+                      ? { opacity: powered ? 1 : 0 }
+                      : powered
+                        ? {
+                            scaleY: [0.025, 0.025, 1],
+                            scaleX: [0.04, 1.03, 1],
+                            opacity: [0.9, 1, 1],
+                            filter: ["brightness(2.4)", "brightness(1.8)", "brightness(1)"],
+                          }
+                        : {
+                            scaleY: [1, 0.025, 0.025, 0],
+                            scaleX: [1, 1.04, 0.03, 0],
+                            opacity: [1, 1, 1, 0],
+                            filter: [
+                              "brightness(1)",
+                              "brightness(2.6)",
+                              "brightness(3)",
+                              "brightness(1)",
+                            ],
+                          }
                   }
                   transition={
                     isReduced
-                      ? { duration: 0.05 }
+                      ? { duration: 0.06 }
                       : powered
-                        ? { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
-                        : { duration: 0.22, ease: [0.4, 0, 1, 1] }
+                        ? { duration: 0.34, times: [0, 0.4, 1], ease: [0.22, 1, 0.36, 1] }
+                        : { duration: 0.36, times: [0, 0.38, 0.78, 1], ease: [0.4, 0, 0.2, 1] }
                   }
                 >
                   <canvas ref={canvasRef} className="mini-mac-canvas" />
