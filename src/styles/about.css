@@ -3111,6 +3111,170 @@ body,
   text-decoration-color: var(--ab-ink);
 }
 
+/* --- Home brand tagline & About studio/developer flower reveal ------------ */
+.about-home-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ab-ink);
+}
+
+.about-home-tagline {
+  font-family: var(--ab-display);
+  font-size: clamp(1.06rem, 1.35vw, 1.18rem) !important;
+  line-height: 1.55 !important;
+  color: var(--ab-ink) !important;
+}
+
+.about-dev-section {
+  margin-top: 2.25rem;
+}
+
+.about-dev-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 1.15rem 1.35rem;
+  border: 0.5px solid var(--ab-hair);
+  background-color: var(--ab-ground);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--ab-motion-medium) var(--ab-ease),
+    border-color var(--ab-motion-medium) var(--ab-ease);
+}
+
+.about-dev-trigger:hover,
+.about-dev-trigger.is-open {
+  background-color: var(--ab-plate);
+  border-color: var(--ab-muted);
+}
+
+.about-avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  flex-shrink: 0;
+  font-family: var(--stack-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--ab-accent);
+}
+
+.about-avatar-shape {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 50%;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: about-avatar-spin 28s linear infinite;
+}
+
+.about-avatar-shape path {
+  fill: var(--ab-plate);
+  stroke: var(--ab-hair);
+  stroke-width: 1px;
+  transition:
+    fill 0.2s ease,
+    stroke 0.25s ease;
+}
+
+.about-dev-trigger:hover .about-avatar-shape,
+.about-dev-trigger.is-open .about-avatar-shape {
+  animation-play-state: paused;
+  transform: scale(1.06) rotate(22.5deg);
+}
+
+.about-dev-trigger:hover .about-avatar-shape path,
+.about-dev-trigger.is-open .about-avatar-shape path {
+  stroke: color-mix(in srgb, var(--ab-accent) 60%, var(--ab-hair));
+}
+
+.about-avatar-label {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes about-avatar-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.about-dev-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.about-dev-eyebrow {
+  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ab-muted);
+}
+
+.about-dev-name {
+  font-family: var(--ab-display);
+  font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+  font-weight: 500;
+  color: var(--ab-ink);
+}
+
+.about-dev-sub {
+  font-family: var(--ab-body);
+  font-size: 0.875rem;
+  color: var(--ab-muted);
+}
+
+.about-dev-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.85rem;
+  border: 0.5px solid var(--ab-hair);
+  border-radius: 999px;
+  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ab-ink);
+  flex-shrink: 0;
+}
+
+.about-dev-expand {
+  overflow: visible;
+}
+
+.about-dev-panel {
+  border: 0.5px solid var(--ab-hair);
+  border-top: none;
+  background-color: var(--ab-plate);
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.about-dev-card {
+  margin-inline: 0;
+}
+
+@media (max-width: 600px) {
+  .about-dev-trigger {
+    flex-wrap: wrap;
+  }
+
+  .about-dev-pill {
+    margin-left: auto;
+  }
+}
+
 /* ==========================================================================
    Scroll Section Selector (Article side outline indicator)
    ========================================================================== */
