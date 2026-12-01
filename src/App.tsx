@@ -1000,12 +1000,9 @@ export function App() {
   const isInternalBack = useRef(false);
   const [booted, setBooted] = useState(() => {
     if (typeof window === "undefined") return true;
+    if (route.name !== "home") return true;
     try {
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const seen =
-        window.sessionStorage.getItem("site-booted") === "1" ||
-        window.localStorage.getItem("site-booted") === "1";
-      return Boolean(reduce || seen);
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     } catch {
       return false;
     }
@@ -1014,10 +1011,6 @@ export function App() {
   const handleBooted = useCallback(() => {
     setBooted(true);
     setBootRevealing(true);
-    try {
-      window.sessionStorage.setItem("site-booted", "1");
-      window.localStorage.setItem("site-booted", "1");
-    } catch {}
     const t = window.setTimeout(() => setBootRevealing(false), 800);
     return () => window.clearTimeout(t);
   }, []);

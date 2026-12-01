@@ -1598,27 +1598,23 @@ html[data-vt-theme] ::view-transition-group(*) {
 
 
 /* ----------------------------------------------------------------- startup reveal
-   An original reveal in the same motion language as the reference I was shown: a
-   small mark in the centre that grows through stages until it covers the viewport,
-   with two labels flanking it that step aside as it opens, then the page content
-   rising in behind it. Code-drawn, and its own copy: this page's monogram and city.
+   5-stage VoidwareLabs-style boot reveal: center orb morphs step-by-step from
+   compact pill -> card -> wide frame -> full viewport, flanked by a 3D spinning
+   brand mark on the left and a character-by-character blurred roll on the right.
    ------------------------------------------------------------------------------- */
 
 .about-boot {
-  /* The morph's own duration and curve, in one place. */
   --boot-dur: 0.8s;
   --boot-ease: cubic-bezier(0.65, 0, 0.35, 1);
   position: fixed;
   inset: 0;
-  z-index: 70;
+  z-index: 90;
   display: grid;
   place-items: center;
-  /* Falls back through the home page's tokens, so the same reveal works on pages
-     that never define the about palette. */
-  background-color: var(--ab-ground, var(--c-paper, #111111));
+  background-color: var(--ab-ground, #f9f9f9);
   transition:
-    opacity 520ms var(--ab-ease-strong),
-    visibility 0s linear 520ms;
+    opacity 0.7s ease,
+    visibility 0.7s;
 }
 
 .about-boot.is-leaving {
@@ -1634,17 +1630,45 @@ html[data-vt-theme] ::view-transition-group(*) {
   width: calc(var(--boot-w) / 5.6);
   height: calc(var(--boot-w) / 5.6);
   border-radius: calc(var(--boot-w) / 11.2);
-  background-color: var(--ab-plate, var(--c-surface, #1a1a1a));
-  border: 0.5px solid var(--ab-hair, var(--c-hair, #333333));
   transition:
     width var(--boot-dur) var(--boot-ease),
     height var(--boot-dur) var(--boot-ease),
-    border-radius var(--boot-dur) var(--boot-ease),
-    background-color 460ms linear;
+    border-radius var(--boot-dur) var(--boot-ease);
+  animation: about-boot-orb 0.8s var(--boot-ease) backwards;
+}
+
+.about-boot-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  isolation: isolate;
+  transform: translateZ(0);
+}
+
+.about-boot-backdrop {
+  position: absolute;
+  inset: -30px;
+  background:
+    radial-gradient(125% 115% at 28% 22%, #c9d7df 0%, #8fa5b2 38%, #6d818e 74%, #4f5f6b 100%);
+  filter: blur(6px);
+  transition:
+    filter var(--boot-dur) ease,
+    opacity 0.9s ease;
+}
+
+:root[data-theme="dark"] .about-boot-backdrop,
+html[data-theme="dark"] .about-boot-backdrop {
+  background:
+    radial-gradient(125% 115% at 28% 22%, #4a5a66 0%, #2a343d 42%, #1b2127 76%, #111417 100%);
+}
+
+.about-boot[data-stage="2"] .about-boot-box,
+.about-boot[data-stage="3"] .about-boot-box {
+  --boot-gap: calc(var(--boot-w) * 0.05);
 }
 
 .about-boot[data-stage="2"] .about-boot-box {
-  --boot-gap: calc(var(--boot-w) * 0.05);
   width: var(--boot-w);
   height: calc(var(--boot-w) / 4.87);
   border-radius: calc(var(--boot-w) / 9.74);
@@ -1666,39 +1690,54 @@ html[data-vt-theme] ::view-transition-group(*) {
   width: 100%;
   height: 100dvh;
   border-radius: 0;
-  background-color: var(--ab-ground, var(--c-paper, #111111));
 }
 
-.about-boot-mark {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 0.5rem;
-  height: 0.5rem;
-  margin: -0.25rem 0 0 -0.25rem;
-  border-radius: 50%;
-  background-color: var(--ab-accent, var(--c-accent, #3f8ef7));
-  animation: about-boot-mark 420ms var(--ab-ease-strong) both;
+@media (max-aspect-ratio: 1/1) {
+  .about-boot[data-stage="4"] .about-boot-box {
+    width: 88%;
+    height: 36dvh;
+  }
 }
 
-@keyframes about-boot-mark {
+.about-boot[data-stage="2"] .about-boot-backdrop {
+  filter: blur(4px);
+}
+
+.about-boot[data-stage="3"] .about-boot-backdrop {
+  filter: blur(3px);
+}
+
+.about-boot[data-stage="4"] .about-boot-backdrop {
+  filter: blur(18px);
+}
+
+.about-boot[data-stage="5"] .about-boot-backdrop {
+  filter: blur(0px);
+  opacity: 0;
+  transition-duration: 1.25s;
+  transition-timing-function: cubic-bezier(0.3, 0.6, 0.2, 1);
+}
+
+@keyframes about-boot-orb {
   from {
     opacity: 0;
-    scale: 0.4;
+    scale: 0.5;
   }
 }
 
 .about-boot-label {
   position: absolute;
   top: 50%;
-  margin-top: -0.5em;
+  translate: 0 -50%;
   white-space: nowrap;
-  font-family: var(--stack-mono);
-  font-size: clamp(0.75rem, 1.1vw, 0.9375rem);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ab-muted, var(--c-muted, #8d8d8d));
-  animation: about-fade-in 420ms var(--ab-ease-strong) both;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--ab-body);
+  font-size: clamp(16px, 1.5vw, 22px);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--ab-muted, #8d8d8d);
+  animation: about-fade-in 0.7s 0.2s backwards;
   transition:
     right var(--boot-dur) var(--boot-ease),
     left var(--boot-dur) var(--boot-ease),
@@ -1707,15 +1746,76 @@ html[data-vt-theme] ::view-transition-group(*) {
 
 .about-boot-label.is-left {
   right: calc(100% + var(--boot-gap));
+  color: var(--ab-ink, #202020);
 }
 
 .about-boot-label.is-right {
   left: calc(100% + var(--boot-gap));
 }
 
+.about-boot-logo-3d {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  transform: perspective(520px) rotateY(calc((var(--boot-step, 1) - 1) * 180deg));
+  transition: transform var(--boot-dur) var(--boot-ease);
+}
+
+.about-boot-roll {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: top;
+  padding-block: 0.12em 0.34em;
+  margin-block: -0.12em -0.34em;
+}
+
+.about-boot-roll > span {
+  grid-area: 1 / 1;
+  white-space: pre;
+}
+
+.about-boot-roll i {
+  display: inline-block;
+  font-style: normal;
+  transition:
+    transform 0.75s cubic-bezier(0.76, 0, 0.24, 1) var(--d, 0ms),
+    opacity 0.6s ease var(--d, 0ms),
+    filter 0.6s ease var(--d, 0ms);
+}
+
+.about-boot-roll-b i {
+  transform: translateY(115%);
+  opacity: 0;
+  filter: blur(5px);
+}
+
+.about-boot-roll.is-go .about-boot-roll-a i {
+  transform: translateY(-115%);
+  opacity: 0;
+  filter: blur(5px);
+}
+
+.about-boot-roll.is-go .about-boot-roll-b i {
+  transform: none;
+  opacity: 1;
+  filter: none;
+}
+
+.about-boot-roll i.is-same {
+  transition: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+.about-boot-roll-b i.is-same {
+  opacity: 0 !important;
+}
+
 .about-boot[data-stage="4"] .about-boot-label,
 .about-boot[data-stage="5"] .about-boot-label {
-  opacity: 0;
+  opacity: 0 !important;
 }
 
 @keyframes about-fade-in {
