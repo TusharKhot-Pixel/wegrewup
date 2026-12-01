@@ -10,9 +10,9 @@
   /* One clear step off the #f9f9f9 page ground, so the middle column reads as its
      own surface the way the reference's does. */
   --ab-plate: #fcfcfc;
-  --ab-ink: #202020;
-  --ab-muted: #8d8d8d;
-  --ab-faint: #bbbbbb;
+  --ab-ink: #161618;
+  --ab-muted: #55555d;
+  --ab-faint: #9e9ea7;
   --ab-hair: #d9d9d9;
   --ab-accent: #3f8ef7;
   --crt-frame: radial-gradient(178.16% 100% at 50% 0%, #a3a3a3 0%, #545454 100%);
@@ -87,9 +87,9 @@ html[data-theme="dark"] .about,
   /* Recessed, not lifted: in dark the panel steps DOWN from the #141414 ground,
      which is what the reference does. Both themes now recess. */
   --ab-plate: #0d0d0d;
-  --ab-ink: #eeeeee;
-  --ab-muted: #b4b4b4;
-  --ab-faint: #606060;
+  --ab-ink: #f4f4f6;
+  --ab-muted: #c4c4cc;
+  --ab-faint: #6c6c75;
   --ab-hair: #292929;
   --crt-frame: radial-gradient(178.16% 100% at 50% 0%, #707070 0%, #222222 100%);
   color-scheme: dark;
@@ -565,7 +565,7 @@ html[data-theme="dark"]::view-transition {
   margin-top: 0.9rem;
   font-size: 0.98rem;
   line-height: 1.66;
-  color: var(--ab-muted);
+  color: color-mix(in srgb, var(--ab-ink) 86%, var(--ab-ground));
 }
 
 .about-keyword-wrap {
