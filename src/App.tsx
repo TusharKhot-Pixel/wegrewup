@@ -2150,7 +2150,7 @@ export function App() {
         </AnimatePresence>
         {route.name !== "home" ? <StudioFooter onNavigate={handleFooterNavigate} /> : null}
       </main>
-      <Clock />
+      {route.name === "home" ? <Clock /> : null}
     </div>
   );
 }
