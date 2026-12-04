@@ -445,45 +445,6 @@ export const STUDIO_PROCESS: ProcessStep[] = [
   },
 ];
 
-export type ProofMetric = {
-  value: string;
-  label: string;
-  detail: string;
-};
-
-export const STUDIO_METRICS: ProofMetric[] = [
-  {
-    value: "17M+",
-    label: "CRED members",
-    detail: "Bill-pay, rewards, and wealth surfaces crafted at consumer scale.",
-  },
-  {
-    value: "1M+",
-    label: "Aspora users",
-    detail: "Cross-border transfers and atomic design tokens across iOS, Android, and Web.",
-  },
-  {
-    value: "48",
-    label: "Curated entries",
-    detail: "Indexed tactile interaction specimens inside the wegrewup digital archive.",
-  },
-  {
-    value: "0",
-    label: "Ad trackers",
-    detail: "Zero intrusive ads or hidden telemetry in wegrewup studio releases.",
-  },
-];
-
-export const STUDIO_MARQUEE = [
-  "Tactile Interfaces",
-  "Private By Default",
-  "Local First",
-  "Mobile & Web",
-  "No Ads",
-  "Design Engineering",
-  "Built In Mumbai",
-];
-
 export type FaqCategory = "Studio" | "Platforms & AI" | "Working Together";
 
 export type FaqItem = {

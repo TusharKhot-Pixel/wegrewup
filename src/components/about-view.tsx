@@ -3,15 +3,12 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   STUDIO_CAPABILITIES,
   STUDIO_FAQS,
-  STUDIO_MARQUEE,
-  STUDIO_METRICS,
   STUDIO_PROCESS,
   type FaqCategory,
 } from "../content/about";
 import { PageHead } from "./page-head";
 import { DeveloperProfileCard } from "./developer-profile-card";
 import { BrandIcon } from "./brand-icon";
-import { Marquee } from "./marquee";
 
 function buildFlowerPath(
   cx = 32,
@@ -286,32 +283,6 @@ export function AboutView({
                 <p className="studio-cell-body">{item.body}</p>
               </div>
             ))}
-          </div>
-        </section>
-
-        {/* Proof points & tenets */}
-        <section className="studio-section" aria-labelledby="studio-proof-heading">
-          <div className="studio-section-head">
-            <div>
-              <p className="page-eyebrow">What we stand on</p>
-              <h2 id="studio-proof-heading" className="studio-section-title">
-                Real scale and quiet craft from shipped products.
-              </h2>
-            </div>
-          </div>
-
-          <div className="studio-grid-4">
-            {STUDIO_METRICS.map((metric) => (
-              <div key={metric.label} className="studio-cell">
-                <p className="studio-metric-value">{metric.value}</p>
-                <p className="studio-metric-label">{metric.label}</p>
-                <p className="studio-cell-body">{metric.detail}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="studio-marquee-wrap">
-            <Marquee items={STUDIO_MARQUEE} speed={32} />
           </div>
         </section>
 
