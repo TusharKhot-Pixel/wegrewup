@@ -374,8 +374,24 @@ html[data-theme="dark"]::view-transition {
   background-color: var(--ab-plate);
 }
 
+.about-prism-clip {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.about-prism-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .about-cell-content {
   position: relative;
+  z-index: 1;
   display: flex;
   width: 100%;
   max-width: 100%;
@@ -417,7 +433,7 @@ html[data-theme="dark"]::view-transition {
 .about-pad-intro {
   padding-left: var(--stage-pad-intro);
   padding-right: var(--stage-pad-intro);
-  padding-top: var(--stage-pad-intro-y);
+  padding-top: clamp(72px, 12vh, 118px);
   padding-bottom: var(--stage-pad-intro-y);
 }
 
@@ -3039,12 +3055,26 @@ body,
   text-decoration-color: var(--ab-ink);
 }
 
-/* --- Home brand tagline & About studio/developer flower reveal ------------ */
+/* --- Home brand mark medallion & tagline --------------------------------- */
 .about-home-mark {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 9999px;
   color: var(--ab-ink);
+  border: 0.5px solid color-mix(in srgb, var(--ab-ink) 16%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ab-ink) 9%, var(--ab-plate)) 0%,
+    color-mix(in srgb, var(--ab-ink) 3%, var(--ab-plate)) 100%
+  );
+  box-shadow:
+    inset 0 0.5px 0 color-mix(in srgb, #ffffff 22%, transparent),
+    0 0 0 6px color-mix(in srgb, var(--ab-plate) 78%, transparent),
+    0 0 26px 8px color-mix(in srgb, var(--ab-plate) 88%, transparent);
 }
 
 .about-home-tagline {
