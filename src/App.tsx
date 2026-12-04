@@ -14,7 +14,6 @@ import { LegalView } from "./components/legal-view";
 import { StudioFooter } from "./components/studio-footer";
 import { ScrollSectionNav, type SectionItem } from "./components/scroll-section-nav";
 import { BrandIcon } from "./components/brand-icon";
-import { PrismCanvas } from "./components/prism-canvas";
 
 function playClick() {
   if (typeof window === "undefined") return;
@@ -668,11 +667,9 @@ function Stage({
 
 function StageContainer({
   state,
-  theme,
   children,
 }: {
   state: "intro" | "projects";
-  theme: "light" | "dark";
   children: React.ReactNode;
 }) {
   const isReduced = useReducedMotion();
@@ -683,10 +680,8 @@ function StageContainer({
     }, 150);
     return () => clearTimeout(timer);
   }, []);
-  const cellRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const [contentHeight, setContentHeight] = useState<number>(0);
-  const [focal, setFocal] = useState<{ x: number; y: number }>({ x: 0.25, y: 0.24 });
   const [stageDimensions, setStageDimensions] = useState<{
     width: number;
     height: number;
@@ -783,43 +778,8 @@ function StageContainer({
       : undefined;
   const targetHeight = rawHeight && maxAllowedH ? Math.min(rawHeight, maxAllowedH) : rawHeight;
 
-  // Keep prism focal coordinates locked directly onto the BrandIcon center inside the card
-  useLayoutEffect(() => {
-    if (isProjects) return;
-    const cell = cellRef.current;
-    if (!cell) return;
-    let frame = 0;
-    const measureFocal = () => {
-      frame = 0;
-      const mark = cell.querySelector(".about-home-mark") as HTMLElement | null;
-      if (!mark) return;
-      const cellRect = cell.getBoundingClientRect();
-      const markRect = mark.getBoundingClientRect();
-      if (cellRect.width > 0 && cellRect.height > 0 && markRect.width > 0) {
-        setFocal({
-          x: (markRect.left + markRect.width * 0.5 - cellRect.left) / cellRect.width,
-          y: (markRect.top + markRect.height * 0.5 - cellRect.top) / cellRect.height,
-        });
-      }
-    };
-    measureFocal();
-    const ro = new ResizeObserver(() => {
-      if (!frame) frame = requestAnimationFrame(measureFocal);
-    });
-    ro.observe(cell);
-    const markEl = cell.querySelector(".about-home-mark");
-    if (markEl) ro.observe(markEl);
-    window.addEventListener("resize", measureFocal);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", measureFocal);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, [isProjects, contentHeight, stageDimensions]);
-
   return (
     <motion.div
-      ref={cellRef}
       data-layer="Stage / Container"
       initial={false}
       animate={{
@@ -831,11 +791,6 @@ function StageContainer({
       className="about-cell"
     >
       <div aria-hidden="true" className="about-cell-surface" />
-      {!isProjects ? (
-        <div className="about-prism-clip" aria-hidden="true">
-          <PrismCanvas theme={theme} focal={focal} />
-        </div>
-      ) : null}
       <div
         ref={contentRef}
         className={`about-cell-content ${isProjects ? "about-pad-projects" : "about-pad-intro"}`}
@@ -2102,7 +2057,7 @@ export function App() {
                   <Stage
                     bottomSlot={<ScrollHint phase={phase} onScrollDown={togglePhase} />}
                   >
-                    <StageContainer state={phase} theme={theme}>
+                    <StageContainer state={phase}>
                       <AnimatePresence mode="wait" initial={false}>
                         {phase === "intro" ? (
                           <motion.div
@@ -2126,7 +2081,7 @@ export function App() {
                           >
                             <div className="about-intro about-home-tagline-wrap">
                               <span className="about-home-mark" aria-hidden="true">
-                                <BrandIcon size={22} />
+                                <BrandIcon size={34} />
                               </span>
 
                               <h2 className="about-stage-heading about-signature-heading">
