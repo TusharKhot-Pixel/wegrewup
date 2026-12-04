@@ -1,10 +1,12 @@
+import type { ReactNode } from "react";
+
 export function PageHead({
   eyebrow,
   title,
   lede,
 }: {
   eyebrow: string;
-  title: string;
+  title: ReactNode;
   lede?: string;
 }) {
   return (

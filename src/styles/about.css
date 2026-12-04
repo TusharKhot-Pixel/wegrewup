@@ -37,9 +37,11 @@
      the viewport, the middle rectangle one more unit in from the frame, and the
      content one more unit inside that. Fluid, so the rhythm holds at every width. */
   --ab-unit: clamp(1.25rem, 4vw, 4rem);
-  --ab-display: "Recoleta Alt", "Iowan Old Style", "Palatino Linotype", Palatino,
-    "Book Antiqua", Georgia, serif;
-  --ab-body: "New York", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --ab-display: "Newsreader", "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --ab-sans-display: "Cabinet Grotesk", "Space Grotesk", "New Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ab-body: "Satoshi", "Plus Jakarta Sans", "New Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --ab-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
+  --ab-pixel: "Silkscreen", "IBM Plex Mono", ui-monospace, monospace;
 
   position: relative;
   min-height: 100dvh;
@@ -555,10 +557,10 @@ html[data-theme="dark"]::view-transition {
   margin-top: 1.05rem;
   font-family: var(--ab-display);
   font-style: italic;
-  font-size: clamp(1.38rem, 1.9vw, 1.65rem);
-  font-weight: 500;
-  line-height: 2.1rem;
-  letter-spacing: -0.012em;
+  font-size: clamp(1.55rem, 2.25vw, 1.9rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.018em;
   color: var(--ab-ink);
 }
 
@@ -1670,9 +1672,9 @@ html[data-theme="dark"] .about-retro-tv-outer {
   align-items: center;
   gap: 0.6rem;
   padding: 0.35rem 0;
-  font-family: var(--stack-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.12em;
+  font-family: var(--ab-pixel);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
   color: var(--ab-muted);
 }
 
@@ -2706,7 +2708,7 @@ body,
 
 .page-eyebrow {
   margin: 0 0 0.75rem;
-  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--ab-mono);
   font-size: 0.65rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -2716,11 +2718,11 @@ body,
 .page-title {
   margin: 0;
   max-width: 28ch;
-  font-family: var(--ab-display);
-  font-size: clamp(1.5rem, 2.3vw, 1.9rem);
+  font-family: var(--ab-sans-display);
+  font-size: clamp(1.65rem, 2.5vw, 2.15rem);
   font-weight: 500;
-  line-height: 1.22;
-  letter-spacing: -0.015em;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
   color: var(--ab-ink);
 }
 
@@ -2766,7 +2768,7 @@ body,
 
 .note-date,
 .note-reading {
-  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--ab-mono);
   font-size: 0.65rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -2895,7 +2897,7 @@ body,
 
 .exp-kind {
   margin: 0;
-  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--ab-mono);
   font-size: 0.625rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -2933,7 +2935,7 @@ body,
 
 .marquee-run {
   padding: 0.85rem 0;
-  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--ab-mono);
   font-size: 0.75rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -2976,7 +2978,7 @@ body,
 
 .contact-label {
   margin: 0 0 0.6rem;
-  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--ab-mono);
   font-size: 0.65rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -2985,10 +2987,11 @@ body,
 
 .contact-value {
   margin: 0;
-  font-family: var(--ab-display);
-  font-size: clamp(1rem, 1.35vw, 1.15rem);
+  font-family: var(--ab-sans-display);
+  font-size: clamp(1.02rem, 1.38vw, 1.18rem);
   font-weight: 500;
-  line-height: 1.35;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
   color: var(--ab-ink);
   word-break: break-word;
 }
@@ -3008,7 +3011,7 @@ body,
   border-radius: 2rem;
   background: none;
   color: var(--ab-ink);
-  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--ab-mono);
   font-size: 0.6875rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -3045,10 +3048,19 @@ body,
 }
 
 .about-home-tagline {
-  font-family: var(--ab-display);
-  font-size: clamp(1.06rem, 1.35vw, 1.18rem) !important;
-  line-height: 1.55 !important;
+  font-family: var(--ab-sans-display);
+  font-size: clamp(1.14rem, 1.55vw, 1.32rem) !important;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.4 !important;
   color: var(--ab-ink) !important;
+}
+
+.font-serif-italic {
+  font-family: var(--ab-display);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
 }
 
 .about-dev-section {
@@ -3123,6 +3135,9 @@ body,
   grid-area: 1 / 1;
   position: relative;
   z-index: 1;
+  font-family: var(--ab-pixel);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
 }
 
 @keyframes about-avatar-spin {
@@ -3140,7 +3155,7 @@ body,
 }
 
 .about-dev-eyebrow {
-  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--ab-mono);
   font-size: 0.65rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -3148,9 +3163,10 @@ body,
 }
 
 .about-dev-name {
-  font-family: var(--ab-display);
-  font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+  font-family: var(--ab-sans-display);
+  font-size: clamp(1.08rem, 1.45vw, 1.24rem);
   font-weight: 500;
+  letter-spacing: -0.02em;
   color: var(--ab-ink);
 }
 
@@ -3167,7 +3183,7 @@ body,
   padding: 0.42rem 0.85rem;
   border: 0.5px solid var(--ab-hair);
   border-radius: 999px;
-  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--ab-mono);
   font-size: 0.65rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -3381,11 +3397,11 @@ body,
 .studio-section-title {
   margin: 0;
   max-width: 28ch;
-  font-family: var(--ab-display);
-  font-size: clamp(1.22rem, 1.85vw, 1.5rem);
+  font-family: var(--ab-sans-display);
+  font-size: clamp(1.26rem, 1.9vw, 1.56rem);
   font-weight: 500;
-  line-height: 1.28;
-  letter-spacing: -0.015em;
+  line-height: 1.24;
+  letter-spacing: -0.022em;
   color: var(--ab-ink);
 }
 
@@ -3401,7 +3417,7 @@ body,
   padding: 0.45rem 0.95rem;
   background: transparent;
   color: var(--ab-ink);
-  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--ab-mono);
   font-size: 0.65rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -3462,7 +3478,7 @@ body,
   justify-content: center;
   width: fit-content;
   margin: 0 0 0.85rem;
-  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--ab-mono);
   font-size: 0.65rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -3470,18 +3486,22 @@ body,
 }
 
 .studio-step-pill {
-  padding: 0.22rem 0.5rem;
+  padding: 0.24rem 0.52rem;
   border: 0.5px solid var(--ab-hair);
   border-radius: 999px;
+  font-family: var(--ab-pixel);
+  font-size: 0.5625rem;
+  letter-spacing: 0.08em;
   color: var(--ab-ink);
 }
 
 .studio-cell-title {
   margin: 0;
-  font-family: var(--ab-display);
-  font-size: clamp(1rem, 1.3vw, 1.12rem);
+  font-family: var(--ab-sans-display);
+  font-size: clamp(1.04rem, 1.35vw, 1.16rem);
   font-weight: 500;
-  line-height: 1.35;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
   color: var(--ab-ink);
 }
 
@@ -3512,7 +3532,7 @@ body,
   padding: 0.22rem 0.55rem;
   border: 0.5px solid var(--ab-hair);
   border-radius: 999px;
-  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--ab-mono);
   font-size: 0.625rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -3522,17 +3542,17 @@ body,
 
 .studio-metric-value {
   margin: 0;
-  font-family: var(--ab-display);
-  font-size: clamp(1.55rem, 2.5vw, 2.1rem);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-family: var(--ab-sans-display);
+  font-size: clamp(1.65rem, 2.7vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
   color: var(--ab-ink);
 }
 
 .studio-metric-label {
   margin: 0.45rem 0 0;
-  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--ab-mono);
   font-size: 0.65rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -3566,7 +3586,7 @@ body,
   padding: 0.42rem 0.85rem;
   background-color: var(--ab-ground);
   color: var(--ab-muted);
-  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--ab-mono);
   font-size: 0.65rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -3654,7 +3674,7 @@ body,
 }
 
 .faq-q-cat {
-  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--ab-mono);
   font-size: 0.625rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -3662,9 +3682,10 @@ body,
 }
 
 .faq-q-text {
-  font-family: var(--ab-display);
-  font-size: clamp(0.98rem, 1.3vw, 1.08rem);
+  font-family: var(--ab-sans-display);
+  font-size: clamp(1rem, 1.32vw, 1.1rem);
   font-weight: 500;
+  letter-spacing: -0.015em;
   line-height: 1.4;
   color: var(--ab-ink);
 }
@@ -3677,7 +3698,7 @@ body,
   place-items: center;
   border: 0.5px solid var(--ab-hair);
   border-radius: 999px;
-  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--ab-mono);
   font-size: 0.85rem;
   color: var(--ab-ink);
 }
@@ -3761,7 +3782,7 @@ body,
   border-radius: 999px;
   background-color: var(--ab-ink);
   color: var(--ab-ground);
-  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--ab-mono);
   font-size: 0.6875rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -3778,7 +3799,7 @@ body,
 }
 
 .contact-composer-hint {
-  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--ab-mono);
   font-size: 0.625rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -3907,10 +3928,10 @@ body,
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-family: var(--ab-pixel);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
   color: var(--ab-muted);
 }
 
@@ -3981,7 +4002,7 @@ body,
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  font-family: "Departure Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--ab-mono);
   font-size: 0.65rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;

@@ -36,8 +36,8 @@
   --stack-display: "Cabinet Grotesk", "Satoshi", "Inter Tight", system-ui, -apple-system,
     "Segoe UI", sans-serif;
   --stack-body: "Satoshi", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --stack-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --stack-serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --stack-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --stack-serif: "Newsreader", "Instrument Serif", "Iowan Old Style", Georgia, serif;
 
   /* Ambient Footer Theme Tokens - Light (Smooth Seamless Gradient) */
   --fz-bg: linear-gradient(

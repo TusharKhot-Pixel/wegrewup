@@ -30,7 +30,10 @@ export function StudioFooter({ onNavigate }: StudioFooterProps) {
               <BrandIcon size={20} />
               <span>wegrewup</span>
             </span>
-            <h2 className="studio-footer-cta">Have something worth building?</h2>
+            <h2 className="studio-footer-cta">
+              Have something{" "}
+              <span className="font-serif-italic">worth building</span>?
+            </h2>
             <a className="studio-footer-email" href={`mailto:${ABOUT.email}`}>
               {ABOUT.email}
             </a>

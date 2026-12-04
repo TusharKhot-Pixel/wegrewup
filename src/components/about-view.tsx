@@ -118,7 +118,12 @@ export function AboutView({
     <div className="about-shell page-shell">
       <PageHead
         eyebrow="About wegrewup"
-        title="Software you don’t outgrow."
+        title={
+          <>
+            Software you don’t{" "}
+            <span className="font-serif-italic">outgrow</span>.
+          </>
+        }
         lede="wegrewup builds its own products and partners with founders on apps, interfaces, and systems made to stay sharp, calm, and worth keeping."
       />
 

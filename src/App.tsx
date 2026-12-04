@@ -2089,7 +2089,10 @@ export function App() {
                                 wegrewup.
                               </h2>
 
-                              <p className="about-home-tagline">{ABOUT.tagline}</p>
+                              <p className="about-home-tagline">
+                                Software you don’t{" "}
+                                <span className="font-serif-italic">outgrow</span>.
+                              </p>
 
                               <p>
                                 We build quiet, thoughtful apps and interfaces meant to age well — made with care from the first screen to the last interaction.{" "}

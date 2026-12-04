@@ -71,7 +71,12 @@ export function ContactView() {
     <div className="about-shell page-shell">
       <PageHead
         eyebrow="Contact"
-        title="Tell us what you're building."
+        title={
+          <>
+            Tell us what you’re{" "}
+            <span className="font-serif-italic">building</span>.
+          </>
+        }
         lede="A few sentences is enough. Pick what you have in mind below and send it straight to our inbox — if it's a fit, we reply within two working days."
       />
 
