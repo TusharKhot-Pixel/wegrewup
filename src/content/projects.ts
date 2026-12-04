@@ -6,7 +6,7 @@ export const ABOUT = {
   name: "Tushar Khot",
   city: "Mumbai, India",
   cityTimeZone: "Asia/Kolkata",
-  email: "hello@tusharkhot.com",
+  email: "hello@wegrewup.com",
   socials: [
     { label: "Twitter", href: "https://x.com/tusharkhot" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/tusharkhot/" },

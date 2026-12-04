@@ -11,7 +11,7 @@ export const ABOUT = {
   location: "Mumbai, India",
   city: "Mumbai, India",
   cityTimeZone: "Asia/Kolkata",
-  email: "hello@tusharkhot.com",
+  email: "hello@wegrewup.com",
   socials: [
     { label: "Twitter", href: "https://x.com/tusharkhot" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/tusharkhot/" },
@@ -541,14 +541,14 @@ export const STUDIO_FAQS: FaqItem[] = [
     category: "Studio",
     question: "How do I report a bug, suggest an idea, or collaborate?",
     answer:
-      "Use the Contact tab to pick a topic (Mobile App, Web Product, Collaboration, or Bug / Feedback) and send a brief directly, or write to hello@tusharkhot.com.",
+      "Use the Contact tab to pick a topic (Mobile App, Web Product, Collaboration, or Bug / Feedback) and send a brief directly, or write to hello@wegrewup.com.",
   },
   {
     id: "delete-data",
     category: "Platforms & AI",
     question: "How can I request access or deletion of my data?",
     answer:
-      "Email hello@tusharkhot.com from your associated address. You can review full retention, consent, and deletion rights anytime in our Privacy Policy.",
+      "Email hello@wegrewup.com from your associated address. You can review full retention, consent, and deletion rights anytime in our Privacy Policy.",
   },
 ];
 
@@ -601,7 +601,7 @@ export const PRIVACY_POLICY: { updated: string; lede: string; sections: LegalSec
       num: "06",
       heading: "Access, corrections & deletion",
       body: [
-        "You may request access to, correction of, or deletion of any correspondence or account record held by wegrewup at any time by writing to hello@tusharkhot.com.",
+        "You may request access to, correction of, or deletion of any correspondence or account record held by wegrewup at any time by writing to hello@wegrewup.com.",
       ],
     },
   ],
@@ -650,7 +650,7 @@ export const TERMS_OF_SERVICE: { updated: string; lede: string; sections: LegalS
       num: "06",
       heading: "Contact",
       body: [
-        "Questions regarding these terms or licensing inquiries can be directed to hello@tusharkhot.com.",
+        "Questions regarding these terms or licensing inquiries can be directed to hello@wegrewup.com.",
       ],
     },
   ],
