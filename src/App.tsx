@@ -640,17 +640,15 @@ const tabReducedVariants = {
 
 function Stage({
   children,
-  cornerColors = false,
   bottomSlot,
 }: {
   children: React.ReactNode;
-  cornerColors?: boolean;
   bottomSlot?: React.ReactNode;
 }) {
   return (
     <div
       data-layer="Stage"
-      className={`about-stage${cornerColors ? " is-corners" : ""}`}
+      className="about-stage"
     >
       <div className="about-stage-cell-tl" aria-hidden="true" />
       <div className="about-stage-cell-tc" aria-hidden="true" />
@@ -1071,7 +1069,6 @@ export function App() {
 
   const pendingScrollTopRef = useRef<number | null>(null);
   const [tabDirNum, setTabDirNum] = useState<number>(1);
-  const [cornerColors, setCornerColors] = useState(false);
 
   useLayoutEffect(() => {
     if (pendingScrollTopRef.current !== null) {
@@ -1541,27 +1538,6 @@ export function App() {
     navigateTo({ name: "home", initialPhase: "intro" }, { targetPhase: "intro" });
   }, [navigateTo]);
 
-  const startCornerHold = useCallback(() => {
-    playClick();
-    setCornerColors(true);
-  }, []);
-
-  const endCornerHold = useCallback(() => {
-    setCornerColors(false);
-  }, []);
-
-  useEffect(() => {
-    if (!cornerColors) return;
-    window.addEventListener("pointerup", endCornerHold);
-    window.addEventListener("pointercancel", endCornerHold);
-    window.addEventListener("blur", endCornerHold);
-    return () => {
-      window.removeEventListener("pointerup", endCornerHold);
-      window.removeEventListener("pointercancel", endCornerHold);
-      window.removeEventListener("blur", endCornerHold);
-    };
-  }, [cornerColors, endCornerHold]);
-
   const goWork = useCallback(() => {
     const current = currentRouteRef.current;
     if (current.name === "work") {
@@ -1673,23 +1649,12 @@ export function App() {
           <motion.button
             type="button"
             className="about-monogram"
-            onClick={goHome}
-            onPointerDown={startCornerHold}
-            onKeyDown={(event) => {
-              if (!event.repeat && (event.key === " " || event.key === "Enter")) {
-                startCornerHold();
-              }
+            onClick={() => {
+              playClick();
+              goHome();
             }}
-            onKeyUp={(event) => {
-              if (event.key === " " || event.key === "Enter") {
-                endCornerHold();
-              }
-            }}
-            onBlur={endCornerHold}
             whileTap={isReduced ? undefined : { scale: 0.92 }}
-            aria-pressed={cornerColors}
-            data-cursor="Hold"
-            aria-label="Home (hold to reveal corner colors)"
+            aria-label="Home"
           >
             <BrandIcon size={28} />
           </motion.button>
@@ -2015,7 +1980,6 @@ export function App() {
               <div className="about-hero-sticky">
                 <div className="relative h-full w-full">
                   <Stage
-                    cornerColors={cornerColors}
                     bottomSlot={<ScrollHint phase={phase} onScrollDown={togglePhase} />}
                   >
                     <StageContainer state={phase}>
