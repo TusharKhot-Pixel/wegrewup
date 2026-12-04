@@ -10,6 +10,8 @@ import { WritingView } from "./components/writing-view";
 import { NoteView } from "./components/note-view";
 import { PlaygroundView } from "./components/playground-view";
 import { ContactView } from "./components/contact-view";
+import { LegalView } from "./components/legal-view";
+import { StudioFooter } from "./components/studio-footer";
 import { ScrollSectionNav, type SectionItem } from "./components/scroll-section-nav";
 import { BrandIcon } from "./components/brand-icon";
 
@@ -881,7 +883,9 @@ type Route =
   | { name: "writing" }
   | { name: "note"; slug: string }
   | { name: "playground" }
-  | { name: "contact" };
+  | { name: "contact" }
+  | { name: "privacy" }
+  | { name: "terms" };
 
 function parseHash(hash?: string): Route {
   const h = hash || (typeof window !== "undefined" ? window.location.hash : "") || "#/";
@@ -894,6 +898,8 @@ function parseHash(hash?: string): Route {
   if (h === "#/writing" || h.startsWith("#/writing")) return { name: "writing" };
   if (h === "#/playground" || h.startsWith("#/playground")) return { name: "playground" };
   if (h === "#/contact" || h.startsWith("#/contact")) return { name: "contact" };
+  if (h === "#/privacy" || h.startsWith("#/privacy")) return { name: "privacy" };
+  if (h === "#/terms" || h.startsWith("#/terms")) return { name: "terms" };
   return { name: "home" };
 }
 
@@ -904,6 +910,8 @@ function getRouteHash(route: Route): string {
   if (route.name === "writing") return "#/writing";
   if (route.name === "playground") return "#/playground";
   if (route.name === "contact") return "#/contact";
+  if (route.name === "privacy") return "#/privacy";
+  if (route.name === "terms") return "#/terms";
   if (route.name === "home" && route.initialPhase === "projects") return "#/work";
   return "#/";
 }
@@ -929,11 +937,15 @@ function checkIsScrolled(workScrollY?: number): boolean {
   return window.scrollY > 60;
 }
 
-function getTabKey(route: Route): "work" | "about" | "writing" | "playground" | "contact" {
+function getTabKey(
+  route: Route,
+): "work" | "about" | "writing" | "playground" | "contact" | "privacy" | "terms" {
   if (route.name === "home" || route.name === "work") return "work";
   if (route.name === "about") return "about";
   if (route.name === "writing" || route.name === "note") return "writing";
   if (route.name === "playground") return "playground";
+  if (route.name === "privacy") return "privacy";
+  if (route.name === "terms") return "terms";
   return "contact";
 }
 
@@ -946,6 +958,8 @@ function getTabOrder(route: Route, phaseState?: "intro" | "projects"): number {
   if (route.name === "writing" || route.name === "note") return 2;
   if (route.name === "playground") return 3;
   if (route.name === "contact") return 4;
+  if (route.name === "privacy") return 5;
+  if (route.name === "terms") return 6;
   return 0;
 }
 
@@ -1598,6 +1612,28 @@ export function App() {
     navigateTo({ name: "contact" });
   }, [navigateTo]);
 
+  const handleFooterNavigate = useCallback(
+    (target: "home" | "work" | "about" | "writing" | "playground" | "contact" | "privacy" | "terms") => {
+      if (target === "home") {
+        playClick();
+        goHome();
+      } else if (target === "work") {
+        goWork();
+      } else if (target === "about") {
+        goAbout();
+      } else if (target === "writing") {
+        goWriting();
+      } else if (target === "playground") {
+        goPlayground();
+      } else if (target === "contact") {
+        goContact();
+      } else {
+        navigateTo({ name: target });
+      }
+    },
+    [goHome, goWork, goAbout, goWriting, goPlayground, goContact, navigateTo],
+  );
+
   const copyEmail = async () => {
     let didCopy = false;
     try {
@@ -1860,8 +1896,23 @@ export function App() {
                   <span className="about-category">{project.company}</span>
                   <span className="about-meta-divider" aria-hidden="true">|</span>
                   <span className="about-date">{project.period || project.year}</span>
+                  {project.status ? (
+                    <>
+                      <span className="about-meta-divider" aria-hidden="true">|</span>
+                      <span className="about-date">{project.status}</span>
+                    </>
+                  ) : null}
                 </div>
                 <h1 className="about-article-title">{project.title}</h1>
+                {project.platforms && project.platforms.length > 0 ? (
+                  <div className="studio-tag-list studio-article-tags">
+                    {project.platforms.map((platform) => (
+                      <span key={platform} className="studio-tag">
+                        {platform}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
               </header>
 
               <div
@@ -1897,6 +1948,20 @@ export function App() {
                     </p>
                   ))}
                 </div>
+
+                {project.highlights && project.highlights.length > 0 ? (
+                  <div className="studio-highlights">
+                    <p className="page-eyebrow">Overview</p>
+                    <ol className="studio-highlight-list">
+                      {project.highlights.map((item, idx) => (
+                        <li key={item} className="studio-highlight-row">
+                          <span className="studio-step-pill">0{idx + 1}</span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                ) : null}
 
                 <div className="about-article-divider" aria-hidden="true" />
 
@@ -1956,6 +2021,8 @@ export function App() {
             onCopyEmail={copyEmail}
             onOpenProject={(slug) => open(slug)}
             onOpenPlayground={goPlayground}
+            onOpenContact={goContact}
+            onOpenWork={goWork}
             onPlayClick={playClick}
           />
         ) : route.name === "writing" ? (
@@ -1970,6 +2037,15 @@ export function App() {
           <PlaygroundView />
         ) : route.name === "contact" ? (
           <ContactView />
+        ) : route.name === "privacy" || route.name === "terms" ? (
+          <LegalView
+            mode={route.name}
+            onBackHome={() => {
+              playClick();
+              goHome();
+            }}
+            onOpenContact={goContact}
+          />
         ) : (
           <>
             <section
@@ -2069,6 +2145,7 @@ export function App() {
         )}
           </motion.div>
         </AnimatePresence>
+        {route.name !== "home" ? <StudioFooter onNavigate={handleFooterNavigate} /> : null}
       </main>
       <Clock />
     </div>
