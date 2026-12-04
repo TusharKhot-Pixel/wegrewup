@@ -2092,7 +2092,7 @@ export function App() {
                               <p className="about-home-tagline">{ABOUT.tagline}</p>
 
                               <p>
-                                An independent studio crafting digital software with visual clarity, tactile feedback, and thoughtful systems.{" "}
+                                We build quiet, thoughtful apps and interfaces meant to age well — made with care from the first screen to the last interaction.{" "}
                                 <button
                                   type="button"
                                   className="about-curious"

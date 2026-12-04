@@ -6,7 +6,7 @@
 export const ABOUT = {
   name: "Tushar Khot",
   role: "Independent designer",
-  tagline: "Products, interfaces and the systems that hold them together.",
+  tagline: "Software you don’t outgrow.",
   status: "Taking on two projects this quarter",
   location: "Mumbai, India",
   city: "Mumbai, India",
