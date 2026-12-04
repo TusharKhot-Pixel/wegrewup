@@ -1952,14 +1952,13 @@ export function App() {
                 {project.highlights && project.highlights.length > 0 ? (
                   <div className="studio-highlights">
                     <p className="page-eyebrow">Overview</p>
-                    <ol className="studio-highlight-list">
-                      {project.highlights.map((item, idx) => (
+                    <ul className="studio-highlight-list">
+                      {project.highlights.map((item) => (
                         <li key={item} className="studio-highlight-row">
-                          <span className="studio-step-pill">0{idx + 1}</span>
                           <span>{item}</span>
                         </li>
                       ))}
-                    </ol>
+                    </ul>
                   </div>
                 ) : null}
 

@@ -84,10 +84,7 @@ export function ContactView() {
         <div className="contact-layout">
           <form className="contact-ledger" onSubmit={handleSubmit}>
             <div className="contact-ledger-row">
-              <div className="contact-row-head">
-                <span className="studio-step-pill">01</span>
-                <p className="contact-label" style={{ margin: 0 }}>What is this about?</p>
-              </div>
+              <p className="contact-label" style={{ margin: 0 }}>What is this about?</p>
               <div className="contact-pill-row" role="radiogroup" aria-label="Inquiry topic">
                 {INQUIRY_TOPICS.map((item) => {
                   const active = topic === item;
@@ -100,8 +97,7 @@ export function ContactView() {
                       className={`contact-chip${active ? " is-active" : ""}`}
                       onClick={() => setTopic(item)}
                     >
-                      <span className="contact-chip-dot" aria-hidden="true" />
-                      <span>{item}</span>
+                      {item}
                     </button>
                   );
                 })}
@@ -109,10 +105,7 @@ export function ContactView() {
             </div>
 
             <div className="contact-ledger-row">
-              <div className="contact-row-head">
-                <span className="studio-step-pill">02</span>
-                <p className="contact-label" style={{ margin: 0 }}>Engagement scope</p>
-              </div>
+              <p className="contact-label" style={{ margin: 0 }}>Engagement scope</p>
               <div className="contact-pill-row" role="radiogroup" aria-label="Engagement scope">
                 {INQUIRY_SCOPES.map((item) => {
                   const active = scope === item;
@@ -125,8 +118,7 @@ export function ContactView() {
                       className={`contact-chip${active ? " is-active" : ""}`}
                       onClick={() => setScope(item)}
                     >
-                      <span className="contact-chip-dot" aria-hidden="true" />
-                      <span>{item}</span>
+                      {item}
                     </button>
                   );
                 })}
@@ -135,30 +127,30 @@ export function ContactView() {
 
             <div className="contact-ledger-split">
               <label className="contact-ledger-cell">
-                <span className="contact-label">03 · Your name</span>
+                <span className="contact-label">Your name</span>
                 <input
                   type="text"
                   className="contact-line-input"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Alex Rivera"
+                  placeholder="Your name"
                 />
               </label>
 
               <label className="contact-ledger-cell">
-                <span className="contact-label">04 · Reply email</span>
+                <span className="contact-label">Reply email</span>
                 <input
                   type="email"
                   className="contact-line-input"
                   value={senderEmail}
                   onChange={(e) => setSenderEmail(e.target.value)}
-                  placeholder="alex@company.com"
+                  placeholder="you@company.com"
                 />
               </label>
             </div>
 
             <label className="contact-ledger-row contact-ledger-textarea-row">
-              <span className="contact-label">05 · Project notes</span>
+              <span className="contact-label">Project notes</span>
               <textarea
                 className="contact-line-input contact-line-textarea"
                 rows={4}

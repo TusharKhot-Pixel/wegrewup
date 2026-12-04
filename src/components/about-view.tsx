@@ -254,7 +254,6 @@ export function AboutView({
           <div className="studio-grid-2">
             {STUDIO_CAPABILITIES.map((cap) => (
               <div key={cap.index} className="studio-cell">
-                <p className="studio-step-num">{cap.index}</p>
                 <h3 className="studio-cell-title">{cap.title}</h3>
                 <p className="studio-cell-body">{cap.description}</p>
                 <div className="studio-tag-list">
@@ -283,7 +282,6 @@ export function AboutView({
           <div className="studio-grid-4">
             {STUDIO_PROCESS.map((item) => (
               <div key={item.step} className="studio-cell">
-                <span className="studio-step-pill">{item.step}</span>
                 <h3 className="studio-cell-title">{item.title}</h3>
                 <p className="studio-cell-body">{item.body}</p>
               </div>

@@ -3774,8 +3774,7 @@ body,
 .contact-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.45rem 0.8rem;
+  padding: 0.46rem 0.85rem;
   border: 0.5px solid var(--ab-hair);
   border-radius: 6px;
   background-color: transparent;
@@ -3797,22 +3796,9 @@ body,
 }
 
 .contact-chip.is-active {
-  color: var(--ab-ink);
-  border-color: color-mix(in srgb, var(--ab-ink) 55%, var(--ab-hair));
-  background-color: color-mix(in srgb, var(--ab-ink) 8%, transparent);
-}
-
-.contact-chip-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background-color: var(--ab-faint);
-  transition: background-color var(--ab-motion-medium) var(--ab-ease), transform var(--ab-motion-medium) var(--ab-ease);
-}
-
-.contact-chip.is-active .contact-chip-dot {
-  background-color: var(--ab-accent);
-  transform: scale(1.2);
+  color: var(--ab-ground);
+  border-color: var(--ab-ink);
+  background-color: var(--ab-ink);
 }
 
 .contact-ledger-split {
@@ -3984,22 +3970,20 @@ body,
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
 }
 
 .studio-highlight-row {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
+  padding: 0.55rem 0;
+  border-top: 0.5px solid var(--ab-hair);
   font-family: var(--ab-body);
   font-size: 0.9rem;
   line-height: 1.5;
   color: var(--ab-ink);
 }
 
-.studio-highlight-row .studio-step-pill {
-  margin: 0;
-  flex-shrink: 0;
+.studio-highlight-row:first-child {
+  border-top: 0;
+  padding-top: 0.15rem;
 }
 
 /* --- Legal Pages ---------------------------------------------------------- */
@@ -4216,21 +4200,9 @@ body,
 
 .studio-footer-status {
   margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
   font-family: var(--ab-body);
   font-size: 0.875rem;
   color: var(--ab-ink);
-}
-
-.studio-footer-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: #34d399;
-  box-shadow: 0 0 0 3px color-mix(in srgb, #34d399 18%, transparent);
-  flex-shrink: 0;
 }
 
 .studio-footer-subrow {

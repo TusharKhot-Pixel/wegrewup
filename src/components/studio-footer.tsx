@@ -46,17 +46,16 @@ export function StudioFooter({ onNavigate }: StudioFooterProps) {
   };
 
   const links: Array<{
-    num: string;
     label: string;
     target: "home" | "work" | "about" | "writing" | "playground" | "contact";
     href: string;
   }> = [
-    { num: "01", label: "Home", target: "home", href: "#/" },
-    { num: "02", label: "Work", target: "work", href: "#/work" },
-    { num: "03", label: "About", target: "about", href: "#/about" },
-    { num: "04", label: "Writing", target: "writing", href: "#/writing" },
-    { num: "05", label: "Playground", target: "playground", href: "#/playground" },
-    { num: "06", label: "Contact", target: "contact", href: "#/contact" },
+    { label: "Home", target: "home", href: "#/" },
+    { label: "Work", target: "work", href: "#/work" },
+    { label: "About", target: "about", href: "#/about" },
+    { label: "Writing", target: "writing", href: "#/writing" },
+    { label: "Playground", target: "playground", href: "#/playground" },
+    { label: "Contact", target: "contact", href: "#/contact" },
   ];
 
   return (
@@ -93,9 +92,9 @@ export function StudioFooter({ onNavigate }: StudioFooterProps) {
               </div>
             </div>
 
-            {/* Column 2: 2x3 numbered directory */}
+            {/* Column 2: 2x3 directory */}
             <div className="studio-footer-cell">
-              <p className="contact-label">Index</p>
+              <p className="contact-label">Pages</p>
               <ul className="studio-footer-index-grid">
                 {links.map((item) => (
                   <li key={item.target}>
@@ -107,8 +106,7 @@ export function StudioFooter({ onNavigate }: StudioFooterProps) {
                         onNavigate(item.target);
                       }}
                     >
-                      <span className="studio-footer-idx">{item.num}</span>
-                      <span>{item.label}</span>
+                      {item.label}
                     </a>
                   </li>
                 ))}
@@ -119,10 +117,7 @@ export function StudioFooter({ onNavigate }: StudioFooterProps) {
             <div className="studio-footer-cell studio-footer-meta-cell">
               <div>
                 <p className="contact-label">Availability</p>
-                <p className="studio-footer-status">
-                  <span className="studio-footer-dot" aria-hidden="true" />
-                  <span>{ABOUT.status}</span>
-                </p>
+                <p className="studio-footer-status">{ABOUT.status}</p>
               </div>
 
               <div className="studio-footer-subrow">
