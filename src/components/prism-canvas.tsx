@@ -6,7 +6,46 @@ interface PrismCanvasProps {
   focal?: { x: number; y: number };
 }
 
-const VERT_SRC = `#version 300 es
+const PARTICLE_COUNT = 660;
+const PARTICLE_FBO_SIZE = 1024;
+
+// Pass 1: Sparse crisp square particles in Cartesian [0,1]^2 FBO
+const PARTICLE_VERT = `#version 300 es
+precision highp float;
+
+in vec4 a_particle; // x0, y0, speedMult, phase
+uniform float u_time;
+uniform float u_pointSize;
+out float v_alpha;
+
+void main() {
+  float drift = 0.028;
+  float y = fract(a_particle.y - u_time * drift * a_particle.z);
+  vec2 ndc = vec2(a_particle.x, y) * 2.0 - 1.0;
+
+  float twinkle = 0.5 + 0.5 * sin(u_time * 1.85 + a_particle.w);
+  float presence = 0.45 + 0.55 * fract(a_particle.x * 13.37 + a_particle.y * 7.91);
+  v_alpha = twinkle * presence;
+
+  gl_Position = vec4(ndc, 0.0, 1.0);
+  gl_PointSize = u_pointSize;
+}
+`;
+
+const PARTICLE_FRAG = `#version 300 es
+precision highp float;
+in float v_alpha;
+out vec4 outColor;
+
+void main() {
+  vec2 d = abs(gl_PointCoord - 0.5);
+  float sq = 1.0 - smoothstep(0.32, 0.5, max(d.x, d.y));
+  float a = v_alpha * sq;
+  outColor = vec4(vec3(a), a);
+}
+`;
+
+const QUAD_VERT = `#version 300 es
 precision highp float;
 in vec2 a_pos;
 out vec2 v_uv;
@@ -16,47 +55,17 @@ void main() {
 }
 `;
 
-// Replicates visualriffs.dev/prism optical dispersion:
-// Irregularly scattered particles in upper-hemisphere polar space,
-// stretched radially into continuous rainbow needles (ZoomBlur, negative dispersion)
-// and blended into soft chromatic halos at the rim (AngularBlur, positive dispersion).
-const FRAG_SRC = `#version 300 es
-precision highp float;
-
-in vec2 v_uv;
-out vec4 outColor;
-
-uniform vec2 u_res;
-uniform vec2 u_focal;
-uniform float u_time;
-uniform float u_isLight;
-
-float hash12(vec2 p) {
-  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.x + p3.y) * p3.z);
-}
-
-vec2 hash22(vec2 p) {
-  vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.xx + p3.yz) * p3.zy);
-}
-
-float ign(vec2 px) {
-  return fract(52.9829189 * fract(px.x * 0.06711056 + px.y * 0.00583715));
-}
-
-// Vivid optical glass spectrum LUT
-vec3 spectrum(float t) {
+// Exact optical spectrum LUT (red -> orange -> amber -> green -> cyan -> cobalt -> violet)
+const DISPERSION_GLSL = `
+vec3 spectrumColor(float t) {
   float x = clamp(t, 0.0, 1.0) * 6.0;
-  vec3 c0 = vec3(1.00, 0.12, 0.08); // ruby red
-  vec3 c1 = vec3(1.00, 0.56, 0.04); // warm amber
-  vec3 c2 = vec3(0.95, 0.88, 0.10); // solar gold
-  vec3 c3 = vec3(0.06, 0.88, 0.45); // emerald green
-  vec3 c4 = vec3(0.04, 0.78, 0.98); // electric cyan
-  vec3 c5 = vec3(0.16, 0.34, 1.00); // deep cobalt
-  vec3 c6 = vec3(0.76, 0.16, 0.96); // violet
+  vec3 c0 = vec3(1.00, 0.14, 0.08);
+  vec3 c1 = vec3(1.00, 0.58, 0.04);
+  vec3 c2 = vec3(0.96, 0.90, 0.12);
+  vec3 c3 = vec3(0.08, 0.90, 0.44);
+  vec3 c4 = vec3(0.05, 0.80, 1.00);
+  vec3 c5 = vec3(0.18, 0.36, 1.00);
+  vec3 c6 = vec3(0.80, 0.18, 0.96);
 
   if (x < 1.0) return mix(c0, c1, smoothstep(0.0, 1.0, x));
   if (x < 2.0) return mix(c1, c2, smoothstep(0.0, 1.0, x - 1.0));
@@ -66,171 +75,204 @@ vec3 spectrum(float t) {
   return mix(c5, c6, smoothstep(0.0, 1.0, x - 5.0));
 }
 
-// Sparse organic dots in polar space (non-periodic across cells to avoid concentric rings)
-float particleLayer(vec2 polar, float cols, float rows, float seedOffset) {
-  float u = polar.x;
-  float v = polar.y;
-  if (u <= 0.0 || u >= 1.0 || v <= 0.01 || v >= 1.25) return 0.0;
+float ign(vec2 px) {
+  return fract(52.9829189 * fract(px.x * 0.06711056 + px.y * 0.00583715));
+}
+`;
 
-  float horizon = smoothstep(0.0, 0.09, u) * smoothstep(1.0, 0.91, u);
-  float radialEnv = smoothstep(0.015, 0.09, v) * smoothstep(1.18, 0.18, v);
+// Pass 2: PolarCoordinates + 36-tap radial ZoomBlur with interleaved gradient noise
+// Elongates each crisp dot radially into a continuous spectral blade pointing to the logo
+const ZOOM_FRAG = `#version 300 es
+precision highp float;
 
-  vec2 grid = vec2(u * cols, v * rows);
-  vec2 cell = floor(grid);
-  float sum = 0.0;
+in vec2 v_uv;
+out vec4 outColor;
 
-  for (int iy = -1; iy <= 1; iy++) {
-    for (int ix = -1; ix <= 1; ix++) {
-      vec2 c = cell + vec2(float(ix), float(iy));
-      if (c.x < 0.0 || c.x >= cols) continue;
+uniform sampler2D u_particles;
+uniform vec2 u_res;
+uniform vec2 u_focal;
 
-      vec2 rnd = hash22(c + seedOffset);
-      // Sparse occupancy so individual rainbow streaks stand apart cleanly
-      if (rnd.x < 0.56) continue;
+const float PI = 3.14159265359;
 
-      float speed = 0.045 * (0.4 + 1.1 * rnd.y);
-      float drift = fract(rnd.y * 3.17 - u_time * speed);
-      float angJitter = 0.15 + 0.70 * fract(rnd.x * 7.13);
-      vec2 center = vec2(c.x + angJitter, c.y + drift);
+${DISPERSION_GLSL}
 
-      vec2 d = abs(grid - center);
-      float dotR = 0.24 + 0.12 * fract(rnd.x * 13.7);
-      float dot = smoothstep(dotR, dotR * 0.15, d.x) * smoothstep(dotR * 0.95, dotR * 0.12, d.y);
+vec4 samplePolar(vec2 topUv, float aspect) {
+  vec2 delta = vec2(topUv.x * aspect, topUv.y) - vec2(u_focal.x * aspect, u_focal.y);
+  float ang = atan(delta.y, delta.x) + PI;
+  float u = (ang / (2.0 * PI)) * 2.0;
+  float v = length(delta) * 0.68;
 
-      float phase = hash12(c + seedOffset * 2.1) * 6.283185;
-      float twinkle = 0.35 + 0.65 * (0.5 + 0.5 * sin(u_time * 1.9 + phase));
-      sum += dot * twinkle * (0.55 + 0.45 * fract(rnd.y * 5.3));
-    }
+  if (u <= 0.0 || u >= 1.0 || v <= 0.01 || v >= 0.98) {
+    return vec4(0.0);
   }
-
-  return sum * horizon * radialEnv;
-}
-
-float samplePolarField(vec2 polar) {
-  // Two non-harmonic octaves break any circular/ring regularity
-  float p1 = particleLayer(polar, 29.0, 5.5, 11.7);
-  float p2 = particleLayer(polar, 43.0, 8.3, 47.3) * 0.85;
-  return clamp(p1 + p2, 0.0, 1.5);
-}
-
-vec2 toPolar(vec2 p) {
-  float ang = atan(-p.y, p.x); // 0 = right, PI/2 = straight up, PI = left
-  float u = ang / 3.14159265;
-  float r = length(p);
-  return vec2(u, r);
-}
-
-vec3 zoomDispersion(vec2 p, float dither) {
-  const int TAPS = 24;
-  vec3 acc = vec3(0.0);
-  float wSum = 0.0;
-
-  for (int i = 0; i < TAPS; i++) {
-    float t = (float(i) + dither * 0.65) / float(TAPS - 1);
-    // Stretch radially around focal center so dots elongate into spectral needles
-    float scale = mix(0.48, 1.62, t);
-    float s = samplePolarField(toPolar(p * scale));
-
-    // Smooth bell weight + vivid per-tap spectral tint
-    float bell = sin(t * 3.14159265);
-    vec3 tint = spectrum(1.0 - t);
-    acc += tint * s * bell;
-    wSum += bell;
-  }
-
-  return (acc / max(wSum, 0.001)) * 4.4;
-}
-
-vec3 angularBloom(vec2 p, float dither, float outerMask) {
-  if (outerMask <= 0.001) return vec3(0.0);
-  const int TAPS = 14;
-  vec3 acc = vec3(0.0);
-  float wSum = 0.0;
-  float spread = 0.44 * outerMask;
-
-  for (int i = 0; i < TAPS; i++) {
-    float t = (float(i) + dither * 0.5) / float(TAPS - 1);
-    float a = (t - 0.5) * spread;
-    float ca = cos(a);
-    float sa = sin(a);
-    vec2 rp = vec2(p.x * ca - p.y * sa, p.x * sa + p.y * ca);
-
-    float s = samplePolarField(toPolar(rp * 0.82)) * 0.65
-            + samplePolarField(toPolar(rp * 1.18)) * 0.65
-            + samplePolarField(toPolar(rp * 1.48)) * 0.45;
-
-    float lumW = 1.0 + 1.8 * s * s;
-    acc += spectrum(t) * s * lumW;
-    wSum += lumW;
-  }
-
-  return (acc / max(wSum, 0.001)) * 3.2;
-}
-
-vec3 prismRender(vec2 fragCoord) {
-  float aspect = u_res.x / max(u_res.y, 1.0);
-  vec2 uv = vec2(v_uv.x, 1.0 - v_uv.y);
-  vec2 focalAspect = vec2(u_focal.x * aspect, u_focal.y);
-  vec2 p = vec2(uv.x * aspect, uv.y) - focalAspect;
-
-  // Compress vertical distance slightly so the full rainbow arc blooms cleanly inside the headroom
-  vec2 pOptic = vec2(p.x * 1.08, p.y * 1.55);
-  float r = length(pOptic);
-  float dither = ign(fragCoord) - 0.5;
-
-  vec3 needles = zoomDispersion(pOptic, dither);
-  float outerMask = smoothstep(0.16, 0.72, r);
-  vec3 halo = angularBloom(pOptic, dither, outerMask);
-
-  // Inner rays crisp, outer rim dissolves smoothly into chromatic aura
-  vec3 col = mix(needles, needles * 0.35 + halo * 0.95, outerMask * 0.82);
-
-  // Subtle bright convergence glow just above the logo medallion
-  float horizonMask = smoothstep(0.055, -0.04, p.y);
-  float coreSpark = exp(-r * 7.0) * 0.32 * horizonMask;
-  col += vec3(0.82, 0.90, 1.0) * coreSpark;
-
-  // Gentle organic fade toward card perimeter so edges never chop abruptly
-  float edgeFade = smoothstep(0.0, 0.11, uv.y)
-                 * smoothstep(0.0, 0.07, uv.x)
-                 * smoothstep(1.0, 0.91, uv.x);
-  col *= horizonMask * smoothstep(1.25, 0.32, r) * edgeFade;
-
-  // Filmic tone curve preserving color saturation
-  vec3 c = max(col - 0.004, 0.0);
-  vec3 tone = (c * (6.2 * c + 0.5)) / (c * (6.2 * c + 1.7) + 0.06);
-  return pow(clamp(tone, 0.0, 1.0), vec3(1.08));
+  float horizon = smoothstep(0.0, 0.055, u) * smoothstep(1.0, 0.945, u);
+  float innerRim = smoothstep(0.01, 0.045, v);
+  return texture(u_particles, vec2(u, v)) * horizon * innerRim;
 }
 
 void main() {
-  vec3 rays = prismRender(gl_FragCoord.xy);
-  float strength = clamp(max(rays.r, max(rays.g, rays.b)), 0.0, 1.0);
+  float aspect = u_res.x / max(u_res.y, 1.0);
+  vec2 topUv = vec2(v_uv.x, 1.0 - v_uv.y);
+  vec2 delta = vec2(topUv.x * aspect, topUv.y) - vec2(u_focal.x * aspect, u_focal.y);
+
+  float dither = ign(gl_FragCoord.xy) - 0.5;
+  vec3 accumRGB = vec3(0.0);
+  float accumW = 0.0;
+
+  const int TAPS = 44;
+  for (int i = 0; i < TAPS; i++) {
+    float t = (float(i) + dither * 0.75) / float(TAPS - 1);
+    float scale = mix(0.45, 1.55, t);
+
+    vec2 scaledDelta = delta * scale;
+    vec2 sampleTopUv = vec2((u_focal.x * aspect + scaledDelta.x) / aspect, u_focal.y + scaledDelta.y);
+    vec4 s = samplePolar(sampleTopUv, aspect);
+
+    float bell = 0.3 + 0.7 * sin(clamp(t, 0.0, 1.0) * PI);
+    vec3 spec = spectrumColor(1.0 - t);
+    accumRGB += s.rgb * spec * bell;
+    accumW += bell;
+  }
+
+  vec3 res = (accumRGB / max(accumW, 0.0001)) * 42.0;
+  outColor = vec4(res, 1.0);
+}
+`;
+
+// Pass 3: Wide outer AngularBlur (sharp inner blades -> soft outer aurora smears) + Cineon tone map
+const ANGULAR_FRAG = `#version 300 es
+precision highp float;
+
+in vec2 v_uv;
+out vec4 outColor;
+
+uniform sampler2D u_zoomTex;
+uniform vec2 u_res;
+uniform vec2 u_focal;
+uniform float u_isLight;
+
+const float PI = 3.14159265359;
+
+${DISPERSION_GLSL}
+
+void main() {
+  float aspect = u_res.x / max(u_res.y, 1.0);
+  vec2 topUv = vec2(v_uv.x, 1.0 - v_uv.y);
+  vec2 delta = vec2(topUv.x * aspect, topUv.y) - vec2(u_focal.x * aspect, u_focal.y);
+
+  float r = length(delta);
+  // Keep inner 42% radius crisp & spike-like; smear outer 42%..100% into soft painterly clouds
+  float outerMask = smoothstep(0.18, 0.48, r);
+  float maxSpread = 0.38 * outerMask;
+  float dither = ign(gl_FragCoord.xy) - 0.5;
+
+  const int TAPS = 28;
+  vec3 accumRGB = vec3(0.0);
+  float accumW = 0.0;
+
+  for (int i = 0; i < TAPS; i++) {
+    float t = (float(i) + dither * 0.9) / float(TAPS - 1);
+    float a = (t - 0.5) * maxSpread;
+    float ca = cos(a);
+    float sa = sin(a);
+
+    vec2 rot = vec2(delta.x * ca - delta.y * sa, delta.x * sa + delta.y * ca);
+    vec2 sampleGlUv = vec2(
+      (u_focal.x * aspect + rot.x) / aspect,
+      1.0 - (u_focal.y + rot.y)
+    );
+
+    vec3 rgb = vec3(0.0);
+    if (sampleGlUv.x >= 0.0 && sampleGlUv.x <= 1.0 && sampleGlUv.y >= 0.0 && sampleGlUv.y <= 1.0) {
+      rgb = texture(u_zoomTex, sampleGlUv).rgb;
+    }
+
+    float lum = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
+    // Preserve high-chroma dispersion across outer aurora without muting into beige
+    vec3 tint = mix(vec3(1.0), spectrumColor(t) * 1.75, outerMask * 0.85);
+    float w = 1.0 + 0.28 * 11.0 * lum * lum;
+    accumRGB += pow(max(rgb, vec3(0.0)), vec3(1.12)) * tint * w;
+    accumW += w;
+  }
+
+  vec3 col = accumRGB / max(accumW, 0.0001);
+
+  // Smooth elliptical fade bounded naturally inside top & side headroom (zero box edge)
+  float rx = max(0.24, min(u_focal.x, 1.0 - u_focal.x) * aspect * 0.92);
+  float ry = max(0.22, u_focal.y * 0.94);
+  float ellipR = length(vec2(delta.x / rx, delta.y / ry));
+  float radialFade = smoothstep(1.0, 0.36, ellipR);
+  float horizonMask = smoothstep(0.025, -0.02, delta.y);
+  col *= radialFade * horizonMask;
+
+  // Exact Cineon tone curve (UA)
+  vec3 c = max(col - 0.004, 0.0);
+  vec3 tone = (c * (6.2 * c + 0.5)) / (c * (6.2 * c + 1.7) + 0.06);
+  tone = pow(clamp(tone, 0.0, 1.0), vec3(1.14));
+
+  float peak = clamp(max(tone.r, max(tone.g, tone.b)), 0.0, 1.0);
 
   if (u_isLight > 0.5) {
-    // Normalize chroma so light mode refracts pure vivid glass color without graying out #fcfcfc
-    vec3 pureChroma = clamp(rays / max(strength, 0.001), 0.0, 1.0);
-    // Slightly deepen yellow/cyan luminance for crisp contrast on bone-white paper
-    pureChroma = mix(pureChroma, pureChroma * vec3(0.88, 0.78, 0.95), 0.35);
-    outColor = vec4(pureChroma, strength * 0.52);
+    vec3 pureHue = clamp(tone / max(peak, 0.001), 0.0, 1.0);
+    pureHue = mix(pureHue, pureHue * vec3(0.88, 0.76, 0.96), 0.35);
+    outColor = vec4(pureHue, peak * 0.45);
   } else {
-    outColor = vec4(rays, strength * 0.96);
+    outColor = vec4(tone, peak);
   }
 }
 `;
 
 function compileShader(gl: WebGL2RenderingContext, type: number, src: string): WebGLShader | null {
-  const shader = gl.createShader(type);
-  if (!shader) return null;
-  gl.shaderSource(shader, src);
-  gl.compileShader(shader);
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    gl.deleteShader(shader);
+  const s = gl.createShader(type);
+  if (!s) return null;
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    gl.deleteShader(s);
     return null;
   }
-  return shader;
+  return s;
 }
 
-export function PrismCanvas({ theme, focal = { x: 0.24, y: 0.26 } }: PrismCanvasProps) {
+function linkProgram(gl: WebGL2RenderingContext, vsSrc: string, fsSrc: string): WebGLProgram | null {
+  const vs = compileShader(gl, gl.VERTEX_SHADER, vsSrc);
+  const fs = compileShader(gl, gl.FRAGMENT_SHADER, fsSrc);
+  if (!vs || !fs) return null;
+  const p = gl.createProgram();
+  if (!p) return null;
+  gl.attachShader(p, vs);
+  gl.attachShader(p, fs);
+  gl.linkProgram(p);
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    gl.deleteProgram(p);
+    return null;
+  }
+  return p;
+}
+
+function createFbo(gl: WebGL2RenderingContext, w: number, h: number, useFloat: boolean) {
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  if (useFloat) {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+  } else {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  }
+
+  const fb = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return { tex, fb, w, h };
+}
+
+export function PrismCanvas({ theme, focal = { x: 0.5, y: 0.5 } }: PrismCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const focalRef = useRef(focal);
   const themeRef = useRef(theme);
@@ -248,50 +290,73 @@ export function PrismCanvas({ theme, focal = { x: 0.24, y: 0.26 } }: PrismCanvas
     });
     if (!gl) return;
 
-    const vert = compileShader(gl, gl.VERTEX_SHADER, VERT_SRC);
-    const frag = compileShader(gl, gl.FRAGMENT_SHADER, FRAG_SRC);
-    if (!vert || !frag) return;
+    const floatExt = gl.getExtension("EXT_color_buffer_float");
+    const useFloat = !!floatExt;
 
-    const prog = gl.createProgram();
-    if (!prog) return;
-    gl.attachShader(prog, vert);
-    gl.attachShader(prog, frag);
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-      gl.deleteProgram(prog);
-      return;
+    const progParticle = linkProgram(gl, PARTICLE_VERT, PARTICLE_FRAG);
+    const progZoom = linkProgram(gl, QUAD_VERT, ZOOM_FRAG);
+    const progAngular = linkProgram(gl, QUAD_VERT, ANGULAR_FRAG);
+    if (!progParticle || !progZoom || !progAngular) return;
+
+    const particleData = new Float32Array(PARTICLE_COUNT * 4);
+    let seed = 4242;
+    const nextRand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      particleData[i * 4 + 0] = nextRand();
+      particleData[i * 4 + 1] = nextRand();
+      particleData[i * 4 + 2] = 0.5 + nextRand() * 1.0;
+      particleData[i * 4 + 3] = nextRand() * Math.PI * 2;
     }
 
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    const pBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, pBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, particleData, gl.STATIC_DRAW);
+
+    const quadBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
     gl.bufferData(
       gl.ARRAY_BUFFER,
       new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
       gl.STATIC_DRAW,
     );
 
-    const locPos = gl.getAttribLocation(prog, "a_pos");
-    const locRes = gl.getUniformLocation(prog, "u_res");
-    const locFocal = gl.getUniformLocation(prog, "u_focal");
-    const locTime = gl.getUniformLocation(prog, "u_time");
-    const locLight = gl.getUniformLocation(prog, "u_isLight");
+    const fboParticles = createFbo(gl, PARTICLE_FBO_SIZE, PARTICLE_FBO_SIZE, useFloat);
+    let fboZoom = createFbo(gl, 360, 260, useFloat);
+
+    const pAttrLoc = gl.getAttribLocation(progParticle, "a_particle");
+    const pTimeLoc = gl.getUniformLocation(progParticle, "u_time");
+    const pSizeLoc = gl.getUniformLocation(progParticle, "u_pointSize");
+
+    const zQuadLoc = gl.getAttribLocation(progZoom, "a_pos");
+    const zTexLoc = gl.getUniformLocation(progZoom, "u_particles");
+    const zResLoc = gl.getUniformLocation(progZoom, "u_res");
+    const zFocalLoc = gl.getUniformLocation(progZoom, "u_focal");
+
+    const aQuadLoc = gl.getAttribLocation(progAngular, "a_pos");
+    const aTexLoc = gl.getUniformLocation(progAngular, "u_zoomTex");
+    const aResLoc = gl.getUniformLocation(progAngular, "u_res");
+    const aFocalLoc = gl.getUniformLocation(progAngular, "u_focal");
+    const aLightLoc = gl.getUniformLocation(progAngular, "u_isLight");
 
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    let raf = 0;
-    const start = performance.now();
-
     const resize = () => {
       const w = canvas.clientWidth || 640;
-      const h = canvas.clientHeight || 420;
-      const scale = 0.65;
-      const rw = Math.max(2, Math.round(w * scale));
-      const rh = Math.max(2, Math.round(h * scale));
+      const h = canvas.clientHeight || 480;
+      const scale = 0.6;
+      const rw = Math.max(4, Math.round(w * scale));
+      const rh = Math.max(4, Math.round(h * scale));
       if (canvas.width !== rw || canvas.height !== rh) {
         canvas.width = rw;
         canvas.height = rh;
+        gl.deleteFramebuffer(fboZoom.fb);
+        gl.deleteTexture(fboZoom.tex);
+        fboZoom = createFbo(gl, rw, rh, useFloat);
       }
     };
 
@@ -299,23 +364,60 @@ export function PrismCanvas({ theme, focal = { x: 0.24, y: 0.26 } }: PrismCanvas
     ro.observe(canvas);
     resize();
 
+    let raf = 0;
+    const start = performance.now();
+
     const render = (now: number) => {
       resize();
+      const elapsed = reduced ? 18.0 : 18.0 + (now - start) * 0.001;
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fboParticles.fb);
+      gl.viewport(0, 0, PARTICLE_FBO_SIZE, PARTICLE_FBO_SIZE);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE);
+
+      gl.useProgram(progParticle);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pBuf);
+      gl.enableVertexAttribArray(pAttrLoc);
+      gl.vertexAttribPointer(pAttrLoc, 4, gl.FLOAT, false, 0, 0);
+      gl.uniform1f(pTimeLoc, elapsed);
+      gl.uniform1f(pSizeLoc, 6.4);
+      gl.drawArrays(gl.POINTS, 0, PARTICLE_COUNT);
+      gl.disable(gl.BLEND);
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fboZoom.fb);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+
+      gl.useProgram(progZoom);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+      gl.enableVertexAttribArray(zQuadLoc);
+      gl.vertexAttribPointer(zQuadLoc, 2, gl.FLOAT, false, 0, 0);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, fboParticles.tex);
+      gl.uniform1i(zTexLoc, 0);
+      gl.uniform2f(zResLoc, canvas.width, canvas.height);
+      gl.uniform2f(zFocalLoc, focalRef.current.x, focalRef.current.y);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
 
-      gl.useProgram(prog);
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.enableVertexAttribArray(locPos);
-      gl.vertexAttribPointer(locPos, 2, gl.FLOAT, false, 0, 0);
-
-      const elapsed = reduced ? 14.0 : 14.0 + (now - start) * 0.001;
-      gl.uniform2f(locRes, canvas.width, canvas.height);
-      gl.uniform2f(locFocal, focalRef.current.x, focalRef.current.y);
-      gl.uniform1f(locTime, elapsed);
-      gl.uniform1f(locLight, themeRef.current === "light" ? 1.0 : 0.0);
-
+      gl.useProgram(progAngular);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+      gl.enableVertexAttribArray(aQuadLoc);
+      gl.vertexAttribPointer(aQuadLoc, 2, gl.FLOAT, false, 0, 0);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, fboZoom.tex);
+      gl.uniform1i(aTexLoc, 0);
+      gl.uniform2f(aResLoc, canvas.width, canvas.height);
+      gl.uniform2f(aFocalLoc, focalRef.current.x, focalRef.current.y);
+      gl.uniform1f(aLightLoc, themeRef.current === "light" ? 1.0 : 0.0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
       if (!reduced) {
@@ -328,18 +430,17 @@ export function PrismCanvas({ theme, focal = { x: 0.24, y: 0.26 } }: PrismCanvas
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
-      gl.deleteBuffer(buf);
-      gl.deleteShader(vert);
-      gl.deleteShader(frag);
-      gl.deleteProgram(prog);
+      gl.deleteFramebuffer(fboParticles.fb);
+      gl.deleteTexture(fboParticles.tex);
+      gl.deleteFramebuffer(fboZoom.fb);
+      gl.deleteTexture(fboZoom.tex);
+      gl.deleteBuffer(pBuf);
+      gl.deleteBuffer(quadBuf);
+      gl.deleteProgram(progParticle);
+      gl.deleteProgram(progZoom);
+      gl.deleteProgram(progAngular);
     };
   }, []);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      className="about-prism-canvas"
-      aria-hidden="true"
-    />
-  );
+  return <canvas ref={canvasRef} className="about-prism-canvas" aria-hidden="true" />;
 }

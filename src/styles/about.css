@@ -433,8 +433,13 @@ html[data-theme="dark"]::view-transition {
 .about-pad-intro {
   padding-left: var(--stage-pad-intro);
   padding-right: var(--stage-pad-intro);
-  padding-top: clamp(72px, 12vh, 118px);
+  padding-top: var(--stage-pad-intro-y);
   padding-bottom: var(--stage-pad-intro-y);
+}
+
+.about-pad-intro:has(.about-home-tagline-wrap) {
+  padding-top: clamp(148px, 21vh, 196px);
+  padding-bottom: clamp(44px, 6vh, 64px);
 }
 
 .about-pad-projects {
@@ -3056,6 +3061,18 @@ body,
 }
 
 /* --- Home brand mark medallion & tagline --------------------------------- */
+.about-home-tagline-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.about-home-tagline-wrap p {
+  max-width: 38ch;
+  margin-inline: auto;
+}
+
 .about-home-mark {
   position: relative;
   display: inline-flex;
