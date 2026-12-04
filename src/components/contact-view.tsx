@@ -77,156 +77,165 @@ export function ContactView() {
             <span className="font-serif-italic">building</span>.
           </>
         }
-        lede="A few sentences is enough. Pick what you have in mind below and send it straight to our inbox — if it's a fit, we reply within two working days."
+        lede="A few sentences is enough. Pick what you have in mind and send it straight to our inbox — if it's a fit, we reply within two working days."
       />
 
       <div className="page-body">
-        <form className="contact-composer" onSubmit={handleSubmit}>
-          <div className="contact-composer-block">
-            <p className="contact-label">What is this about?</p>
-            <div className="contact-pill-row" role="radiogroup" aria-label="Inquiry topic">
-              {INQUIRY_TOPICS.map((item) => {
-                const active = topic === item;
-                return (
-                  <button
-                    key={item}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    className={`contact-pill${active ? " is-active" : ""}`}
-                    onClick={() => setTopic(item)}
-                  >
-                    {item}
-                  </button>
-                );
-              })}
+        <div className="contact-layout">
+          <form className="contact-ledger" onSubmit={handleSubmit}>
+            <div className="contact-ledger-row">
+              <div className="contact-row-head">
+                <span className="studio-step-pill">01</span>
+                <p className="contact-label" style={{ margin: 0 }}>What is this about?</p>
+              </div>
+              <div className="contact-pill-row" role="radiogroup" aria-label="Inquiry topic">
+                {INQUIRY_TOPICS.map((item) => {
+                  const active = topic === item;
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      className={`contact-chip${active ? " is-active" : ""}`}
+                      onClick={() => setTopic(item)}
+                    >
+                      <span className="contact-chip-dot" aria-hidden="true" />
+                      <span>{item}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
 
-          <div className="contact-composer-block">
-            <p className="contact-label">Engagement scope</p>
-            <div className="contact-pill-row" role="radiogroup" aria-label="Engagement scope">
-              {INQUIRY_SCOPES.map((item) => {
-                const active = scope === item;
-                return (
-                  <button
-                    key={item}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    className={`contact-pill${active ? " is-active" : ""}`}
-                    onClick={() => setScope(item)}
-                  >
-                    {item}
-                  </button>
-                );
-              })}
+            <div className="contact-ledger-row">
+              <div className="contact-row-head">
+                <span className="studio-step-pill">02</span>
+                <p className="contact-label" style={{ margin: 0 }}>Engagement scope</p>
+              </div>
+              <div className="contact-pill-row" role="radiogroup" aria-label="Engagement scope">
+                {INQUIRY_SCOPES.map((item) => {
+                  const active = scope === item;
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      className={`contact-chip${active ? " is-active" : ""}`}
+                      onClick={() => setScope(item)}
+                    >
+                      <span className="contact-chip-dot" aria-hidden="true" />
+                      <span>{item}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
 
-          <div className="contact-fields-row">
-            <label className="contact-field">
-              <span className="contact-label">Name</span>
-              <input
-                type="text"
-                className="contact-input"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Your name"
+            <div className="contact-ledger-split">
+              <label className="contact-ledger-cell">
+                <span className="contact-label">03 · Your name</span>
+                <input
+                  type="text"
+                  className="contact-line-input"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Alex Rivera"
+                />
+              </label>
+
+              <label className="contact-ledger-cell">
+                <span className="contact-label">04 · Reply email</span>
+                <input
+                  type="email"
+                  className="contact-line-input"
+                  value={senderEmail}
+                  onChange={(e) => setSenderEmail(e.target.value)}
+                  placeholder="alex@company.com"
+                />
+              </label>
+            </div>
+
+            <label className="contact-ledger-row contact-ledger-textarea-row">
+              <span className="contact-label">05 · Project notes</span>
+              <textarea
+                className="contact-line-input contact-line-textarea"
+                rows={4}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Platform (iOS, Android, Web), stage, target timeline, or link to what exists today..."
               />
             </label>
 
-            <label className="contact-field">
-              <span className="contact-label">Email</span>
-              <input
-                type="email"
-                className="contact-input"
-                value={senderEmail}
-                onChange={(e) => setSenderEmail(e.target.value)}
-                placeholder="you@company.com"
-              />
-            </label>
-          </div>
+            <div className="contact-ledger-foot">
+              <div className="contact-ledger-actions">
+                <button type="submit" className="contact-submit-btn" data-cursor="Send">
+                  Send via email app ↗
+                </button>
+                <button
+                  type="button"
+                  className="contact-ghost-btn"
+                  onClick={copyBrief}
+                  data-cursor="Copy"
+                >
+                  {briefCopied ? "Copied brief" : "Copy brief text"}
+                </button>
+              </div>
+              <span className="contact-composer-hint">{ABOUT.email}</span>
+            </div>
+          </form>
 
-          <label className="contact-field">
-            <span className="contact-label">Project brief or message</span>
-            <textarea
-              className="contact-input contact-textarea"
-              rows={4}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Platform (iOS / Android / Web), current stage, target launch window..."
-            />
-          </label>
+          <aside className="contact-rail" aria-label="Direct studio details">
+            <div className="contact-rail-card">
+              <p className="contact-label">Direct email</p>
+              <p className="contact-value">{ABOUT.email}</p>
+              <p className="contact-note">Best for decks, product briefs, and longer notes.</p>
+              <button type="button" className="contact-copy" onClick={copy} data-cursor="Copy">
+                {copied ? "Copied" : "Copy address"}
+              </button>
+            </div>
 
-          <div className="contact-composer-actions">
-            <button type="submit" className="contact-submit" data-cursor="Email">
-              Open inquiry in email app ↗
-            </button>
-            <button
-              type="button"
-              className="contact-copy"
-              style={{ marginTop: 0 }}
-              onClick={copyBrief}
-              data-cursor="Copy"
-            >
-              {briefCopied ? "Brief copied" : "Copy brief"}
-            </button>
-            <span className="contact-composer-hint">
-              Opens your default mail app pre-addressed to {ABOUT.email}
-            </span>
-          </div>
-        </form>
+            <div className="contact-rail-card">
+              <p className="contact-label">Availability</p>
+              <p className="contact-value">{ABOUT.status}</p>
+              <p className="contact-note">
+                Typical engagements run four to twelve weeks, solo or embedded.
+              </p>
+            </div>
 
-        <div className="contact-grid">
-          <div className="contact-card">
-            <p className="contact-label">Email</p>
-            <p className="contact-value">{ABOUT.email}</p>
-            <p className="contact-note">Best for detailed product briefs and decks.</p>
-            <button type="button" className="contact-copy" onClick={copy} data-cursor="Copy">
-              {copied ? "Copied" : "Copy address"}
-            </button>
-          </div>
+            <div className="contact-rail-card">
+              <p className="contact-label">Based in</p>
+              <p className="contact-value">{ABOUT.location}</p>
+              <p className="contact-note">
+                Working across US, EU, and APAC time zones. Live studio clock at the foot.
+              </p>
+            </div>
 
-          <div className="contact-card">
-            <p className="contact-label">Availability</p>
-            <p className="contact-value">{ABOUT.status}</p>
-            <p className="contact-note">
-              Typical engagements run four to twelve weeks, solo or embedded.
-            </p>
-          </div>
-
-          <div className="contact-card">
-            <p className="contact-label">Based in</p>
-            <p className="contact-value">{ABOUT.location}</p>
-            <p className="contact-note">
-              Working across time zones. The clock at the bottom is studio local time.
-            </p>
-          </div>
-
-          <div className="contact-card">
-            <p className="contact-label">Elsewhere</p>
-            <p className="contact-value">
-              <a
-                className="contact-link"
-                href="https://x.com/tusharkhot"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Twitter
-              </a>{" "}
-              /{" "}
-              <a
-                className="contact-link"
-                href="https://www.linkedin.com/in/tusharkhot/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                LinkedIn
-              </a>
-            </p>
-            <p className="contact-note">Short messages welcome on both.</p>
-          </div>
+            <div className="contact-rail-card">
+              <p className="contact-label">Elsewhere</p>
+              <p className="contact-value">
+                <a
+                  className="contact-link"
+                  href="https://x.com/tusharkhot"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Twitter
+                </a>{" "}
+                /{" "}
+                <a
+                  className="contact-link"
+                  href="https://www.linkedin.com/in/tusharkhot/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  LinkedIn
+                </a>
+              </p>
+              <p className="contact-note">Short messages welcome on both.</p>
+            </div>
+          </aside>
         </div>
       </div>
     </div>

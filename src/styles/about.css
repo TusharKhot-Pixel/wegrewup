@@ -3725,20 +3725,44 @@ body,
   font-size: 0.9rem;
 }
 
-/* --- Contact Brief Composer ----------------------------------------------- */
-.contact-composer {
-  margin-bottom: 1.85rem;
-  padding: clamp(1.35rem, 2.5vw, 1.85rem);
-  border: 0.5px solid var(--ab-hair);
-  background-color: var(--ab-plate);
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
+/* --- Contact Editorial Ledger Layout -------------------------------------- */
+.contact-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(17rem, 0.85fr);
+  border-top: 0.5px solid var(--ab-hair);
+  border-left: 0.5px solid var(--ab-hair);
 }
 
-.contact-composer-block {
+@media (max-width: 920px) {
+  .contact-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.contact-ledger {
   display: flex;
   flex-direction: column;
+  background-color: var(--ab-ground);
+  border-right: 0.5px solid var(--ab-hair);
+  border-bottom: 0.5px solid var(--ab-hair);
+}
+
+.contact-ledger-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.35rem 1.45rem;
+  border-bottom: 0.5px solid var(--ab-hair);
+}
+
+.contact-row-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.contact-row-head .studio-step-pill {
+  margin: 0;
 }
 
 .contact-pill-row {
@@ -3747,55 +3771,177 @@ body,
   gap: 0.45rem;
 }
 
-.contact-fields-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+.contact-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.8rem;
+  border: 0.5px solid var(--ab-hair);
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--ab-muted);
+  font-family: var(--ab-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--ab-motion-medium) var(--ab-ease),
+    border-color var(--ab-motion-medium) var(--ab-ease),
+    color var(--ab-motion-medium) var(--ab-ease);
 }
 
-@media (max-width: 640px) {
-  .contact-fields-row {
+.contact-chip:hover {
+  color: var(--ab-ink);
+  border-color: color-mix(in srgb, var(--ab-ink) 35%, var(--ab-hair));
+  background-color: color-mix(in srgb, var(--ab-ink) 3%, transparent);
+}
+
+.contact-chip.is-active {
+  color: var(--ab-ink);
+  border-color: color-mix(in srgb, var(--ab-ink) 55%, var(--ab-hair));
+  background-color: color-mix(in srgb, var(--ab-ink) 8%, transparent);
+}
+
+.contact-chip-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--ab-faint);
+  transition: background-color var(--ab-motion-medium) var(--ab-ease), transform var(--ab-motion-medium) var(--ab-ease);
+}
+
+.contact-chip.is-active .contact-chip-dot {
+  background-color: var(--ab-accent);
+  transform: scale(1.2);
+}
+
+.contact-ledger-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 0.5px solid var(--ab-hair);
+}
+
+@media (max-width: 600px) {
+  .contact-ledger-split {
     grid-template-columns: 1fr;
   }
 }
 
-.contact-field {
+.contact-ledger-cell {
   display: flex;
   flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.25rem 1.45rem;
+  cursor: text;
+  transition: background-color var(--ab-motion-medium) var(--ab-ease);
 }
 
-.contact-textarea {
-  resize: vertical;
-  min-height: 6.25rem;
+.contact-ledger-cell:first-child {
+  border-right: 0.5px solid var(--ab-hair);
 }
 
-.contact-composer-actions {
+@media (max-width: 600px) {
+  .contact-ledger-cell:first-child {
+    border-right: 0;
+    border-bottom: 0.5px solid var(--ab-hair);
+  }
+}
+
+.contact-ledger-cell:focus-within,
+.contact-ledger-textarea-row:focus-within {
+  background-color: color-mix(in srgb, var(--ab-ink) 3.5%, transparent);
+}
+
+.contact-ledger-cell .contact-label,
+.contact-ledger-textarea-row .contact-label {
+  margin: 0;
+}
+
+.contact-line-input {
+  width: 100%;
+  padding: 0.35rem 0 0.15rem;
+  border: 0;
+  background: transparent;
+  color: var(--ab-ink);
+  font-family: var(--ab-body);
+  font-size: 0.96rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.contact-line-input:focus {
+  outline: none;
+}
+
+.contact-line-input::placeholder {
+  color: color-mix(in srgb, var(--ab-muted) 55%, transparent);
+}
+
+.contact-line-textarea {
+  resize: none;
+  min-height: 6.5rem;
+}
+
+.contact-ledger-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem 1rem;
+  padding: 1.15rem 1.45rem;
+  background-color: var(--ab-plate);
+}
+
+.contact-ledger-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.75rem 1rem;
+  gap: 0.65rem;
 }
 
-.contact-submit {
-  padding: 0.62rem 1.25rem;
+.contact-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.05rem;
   border: 0.5px solid var(--ab-ink);
-  border-radius: 999px;
+  border-radius: 6px;
   background-color: var(--ab-ink);
   color: var(--ab-ground);
-  font-family: var(--ab-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-family: var(--ab-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
   cursor: pointer;
-  transition: opacity var(--ab-motion-medium) var(--ab-ease), transform 0.16s var(--ab-ease);
+  transition: opacity var(--ab-motion-medium) var(--ab-ease), transform 0.15s var(--ab-ease);
 }
 
-.contact-submit:hover {
+.contact-submit-btn:hover {
   opacity: 0.88;
 }
 
-.contact-submit:active {
+.contact-submit-btn:active {
   transform: scale(0.98);
+}
+
+.contact-ghost-btn {
+  padding: 0.55rem 0.95rem;
+  border: 0.5px solid var(--ab-hair);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ab-muted);
+  font-family: var(--ab-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color var(--ab-motion-medium) var(--ab-ease), border-color var(--ab-motion-medium) var(--ab-ease), background-color var(--ab-motion-medium) var(--ab-ease);
+}
+
+.contact-ghost-btn:hover {
+  color: var(--ab-ink);
+  border-color: var(--ab-muted);
+  background-color: color-mix(in srgb, var(--ab-ink) 4%, transparent);
 }
 
 .contact-composer-hint {
@@ -3804,6 +3950,24 @@ body,
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ab-muted);
+}
+
+.contact-rail {
+  display: flex;
+  flex-direction: column;
+}
+
+.contact-rail-card {
+  flex: 1;
+  padding: 1.35rem 1.4rem;
+  border-right: 0.5px solid var(--ab-hair);
+  border-bottom: 0.5px solid var(--ab-hair);
+  background-color: var(--ab-ground);
+  transition: background-color var(--ab-motion-medium) var(--ab-ease);
+}
+
+.contact-rail-card:hover {
+  background-color: var(--ab-plate);
 }
 
 /* --- Case Study Key Highlights -------------------------------------------- */
