@@ -362,10 +362,19 @@ html[data-theme="dark"]::view-transition {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  justify-content: flex-start;
+  justify-content: safe center;
   max-height: 100%;
   max-width: 100%;
-  overflow: clip;
+  overflow-x: clip;
+  overflow-y: auto;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.about-cell::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 .about-cell-surface {
@@ -381,7 +390,7 @@ html[data-theme="dark"]::view-transition {
   max-width: 100%;
   flex-shrink: 0;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
 }
@@ -429,12 +438,14 @@ html[data-theme="dark"]::view-transition {
   width: 100%;
   max-width: 700px;
   min-width: 0;
+  margin-inline: auto;
 }
 
 .about-column {
   width: 100%;
   max-width: 960px;
   min-width: 0;
+  margin-inline: auto;
 }
 
 .about-scroll-hint-wrapper {
