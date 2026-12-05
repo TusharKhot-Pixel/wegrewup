@@ -597,22 +597,22 @@ function ProjectsList({
 /* ----------------------------------------------------------- motion tokens */
 
 const stageWidthTransition = {
-  duration: 0.48,
+  duration: 0.54,
   ease: [0.22, 1, 0.36, 1] as const,
 };
 
 const stageContentInitial = {
   opacity: 0,
-  y: 10,
+  y: 12,
 };
 
 const stageContentAnimate = {
   opacity: 1,
   y: 0,
   transition: {
-    duration: 0.44,
+    duration: 0.58,
     ease: [0.22, 1, 0.36, 1] as const,
-    delay: 0.08,
+    delay: 0.18,
   },
 };
 
@@ -620,7 +620,7 @@ const stageContentExit = {
   opacity: 0,
   y: -5,
   transition: {
-    duration: 0.2,
+    duration: 0.22,
     ease: [0.4, 0, 0.2, 1] as const,
   },
 };
@@ -646,14 +646,14 @@ const stageContentReducedExit = {
 const tabVariants = {
   enter: {
     opacity: 0,
-    y: 10,
+    y: 12,
   },
   center: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.54,
-      delay: 0.1,
+      duration: 0.68,
+      delay: 0.24,
       ease: [0.22, 1, 0.36, 1] as const,
     },
   },
@@ -661,7 +661,7 @@ const tabVariants = {
     opacity: 0,
     y: -4,
     transition: {
-      duration: 0.22,
+      duration: 0.26,
       ease: [0.4, 0, 0.2, 1] as const,
     },
   },
