@@ -1665,11 +1665,74 @@ html[data-theme="dark"] .about-retro-tv-outer {
     0 8px 24px rgb(0 0 0 / 0.1);
 }
 
+.about-figure-frame.is-demo-pair {
+  aspect-ratio: auto;
+  overflow: visible;
+  background-color: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.demo-pair-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  width: 100%;
+}
+
 @media (max-width: 600px) {
   .about-figure-frame {
     aspect-ratio: auto;
     min-height: 300px;
   }
+
+  .demo-pair-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.demo-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 338 / 451;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background-color: var(--ab-ground);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ab-hair) 90%, transparent),
+    0 1px 2px rgb(0 0 0 / 0.18),
+    0 8px 24px rgb(0 0 0 / 0.12);
+}
+
+.demo-replay-btn {
+  position: absolute;
+  right: 0.85rem;
+  bottom: 0.85rem;
+  z-index: 10;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: rgba(20, 20, 22, 0.82);
+  color: #f4f4f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+.demo-replay-btn:hover {
+  transform: scale(1.06);
+  background-color: rgba(34, 34, 38, 0.94);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.demo-replay-btn:active {
+  transform: scale(0.94);
 }
 
 .about-figure-caption {

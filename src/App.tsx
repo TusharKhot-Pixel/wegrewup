@@ -317,10 +317,14 @@ function FloatingProjectPreview({
   projects,
   activeIndex,
   anchor,
+  smoothEnter = false,
+  instantReveal = false,
 }: {
   projects: AboutProject[];
   activeIndex: number | null;
   anchor: { x: number; y: number } | null;
+  smoothEnter?: boolean;
+  instantReveal?: boolean;
 }) {
   const isReduced = useReducedMotion();
   const motionY = useMotionValue(anchor?.y ?? 0);
@@ -380,17 +384,23 @@ function FloatingProjectPreview({
         <motion.div
           data-vt-thumb=""
           style={{
-            viewTransitionName: isReduced || isHidden ? undefined : "project-thumb",
+            viewTransitionName: isReduced || isHidden || smoothEnter ? undefined : "project-thumb",
             willChange: isReduced ? undefined : "transform, filter, opacity",
           }}
           initial={
             isReduced
-              ? { opacity: isHidden ? 0 : 1 }
-              : {
-                  opacity: isHidden ? 0 : 1,
-                  scale: isHidden ? 1.08 : 1,
-                  filter: isHidden ? "blur(8px)" : "blur(0px)",
-                }
+              ? { opacity: isHidden || smoothEnter ? 0 : 1 }
+              : smoothEnter
+                ? {
+                    opacity: 0,
+                    scale: 0.96,
+                    filter: "blur(6px)",
+                  }
+                : {
+                    opacity: isHidden ? 0 : 1,
+                    scale: isHidden ? 1.08 : 1,
+                    filter: isHidden ? "blur(8px)" : "blur(0px)",
+                  }
           }
           animate={
             isReduced
@@ -404,17 +414,23 @@ function FloatingProjectPreview({
           transition={
             isReduced
               ? { duration: 0.12 }
-              : {
-                  duration: isHidden ? 0.15 : 0.22,
-                  ease: [0.23, 1, 0.32, 1],
-                }
+              : smoothEnter && !isHidden
+                ? {
+                    duration: 0.34,
+                    delay: 0.12,
+                    ease: [0.22, 1, 0.36, 1],
+                  }
+                : {
+                    duration: isHidden ? 0.15 : 0.22,
+                    ease: [0.23, 1, 0.32, 1],
+                  }
           }
         >
           <RetroTv
             mode="scan"
             bezel="compact"
             revealKey={currentProject.slug}
-            config={getProjectCrtConfig(currentProject.slug, { revealMs: 420 })}
+            config={getProjectCrtConfig(currentProject.slug, { revealMs: instantReveal ? 0 : 420 })}
             label={currentProject.title}
           />
         </motion.div>
@@ -428,9 +444,11 @@ function FloatingProjectPreview({
 function ProjectsList({
   onOpen,
   initialSlug,
+  returningScrolled = false,
 }: {
   onOpen: (slug: string) => void;
   initialSlug?: string | null;
+  returningScrolled?: boolean;
 }) {
   const initialIndex = useMemo(() => {
     if (!initialSlug) return null;
@@ -542,6 +560,8 @@ function ProjectsList({
         projects={ABOUT_PROJECTS}
         activeIndex={activeIndex}
         anchor={anchor}
+        smoothEnter={returningScrolled && initialIndex !== null && activeIndex === initialIndex}
+        instantReveal={initialIndex !== null && activeIndex === initialIndex}
       />
     </div>
   );
@@ -1036,6 +1056,7 @@ export function App() {
     }
   }, [route]);
   const [returningSlug, setReturningSlug] = useState<string | null>(null);
+  const [returningScrolled, setReturningScrolled] = useState(false);
   const lastWorkSlugRef = useRef<string | null>(null);
   const workScrollYRef = useRef(0);
   const isInternalBack = useRef(false);
@@ -1199,8 +1220,10 @@ export function App() {
 
       if (isBackFromWork) {
         setReturningSlug(current.slug);
+        setReturningScrolled(isScrolled);
       } else {
         setReturningSlug(null);
+        setReturningScrolled(false);
       }
 
       const isBackFromNote = current.name === "note" && target.name === "writing";
@@ -1376,8 +1399,10 @@ export function App() {
 
     if (slug) {
       setReturningSlug(slug);
+      setReturningScrolled(isScrolled);
     } else {
       setReturningSlug(null);
+      setReturningScrolled(false);
     }
 
     runViewTransition({
@@ -1471,6 +1496,7 @@ export function App() {
         workScrollYRef.current = 0;
         if (target.name === "work") {
           setReturningSlug(null);
+          setReturningScrolled(false);
         }
         if (target.name === "home") {
           wheelCooldownRef.current = performance.now() + 500;
@@ -1941,7 +1967,7 @@ export function App() {
                       ))}
                       {section.figure && index < project.figures ? (
                         <figure className="about-figure">
-                          <div className="about-figure-frame">
+                          <div className={`about-figure-frame${index === 1 ? " is-demo-pair" : ""}`}>
                             <ProjectFigure slug={project.slug} index={index} />
                           </div>
                           <figcaption className="about-figure-caption">{section.figure}</figcaption>
@@ -2095,7 +2121,11 @@ export function App() {
                             exit={isReduced ? stageContentReducedExit : stageContentExit}
                             className="w-full min-w-0"
                           >
-                            <ProjectsList onOpen={open} initialSlug={returningSlug} />
+                            <ProjectsList
+                              onOpen={open}
+                              initialSlug={returningSlug}
+                              returningScrolled={returningScrolled}
+                            />
                           </motion.div>
                         )}
                       </AnimatePresence>

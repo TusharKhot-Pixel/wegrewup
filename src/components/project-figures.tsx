@@ -1,9 +1,69 @@
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 type ProjectFigureProps = {
   slug: string;
   index: number;
 };
+
+/** Helper hook that steps through a 3-stage animated UI demo and replays on demand */
+function useDemoSequence(stepCount = 3, intervalMs = 1550) {
+  const [step, setStep] = useState(0);
+  const [runId, setRunId] = useState(0);
+
+  useEffect(() => {
+    setStep(0);
+    const timers: number[] = [];
+    for (let i = 1; i < stepCount; i++) {
+      timers.push(window.setTimeout(() => setStep(i), i * intervalMs));
+    }
+    return () => {
+      timers.forEach((t) => window.clearTimeout(t));
+    };
+  }, [runId, stepCount, intervalMs]);
+
+  const replay = () => setRunId((r) => r + 1);
+  return { step, setStep, replay };
+}
+
+/** Portrait 338/451 animated demo card with bottom-right circular replay button */
+function DemoCard({
+  onReplay,
+  bg = "#101012",
+  children,
+}: {
+  onReplay: () => void;
+  bg?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className="demo-card"
+      style={{
+        backgroundColor: bg,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "flex-end",
+        fontFamily: SANS,
+        userSelect: "none",
+      }}
+    >
+      {children}
+      <button
+        type="button"
+        className="demo-replay-btn"
+        onClick={onReplay}
+        aria-label="Replay demo animation"
+        title="Replay demo"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+      </button>
+    </div>
+  );
+}
 
 const MONO = '"IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace';
 const SERIF = '"Newsreader", "Iowan Old Style", Georgia, serif';
@@ -453,30 +513,33 @@ function DoteOverviewFigure() {
 }
 
 /* ==========================================================================
-   DOTe — Fig 1: Interactive Private Vault & Storage Cleanup
+   DOTe — Fig 1: 2-Up Animated Demo Cards (Vault Unlock + Storage Cleanup)
    ========================================================================== */
 function DoteVaultFigure() {
-  const [locked, setLocked] = useState(true);
-  const [cleaned, setCleaned] = useState(false);
+  const vault = useDemoSequence(3, 1450);
+  const cleanup = useDemoSequence(3, 1550);
 
   return (
-    <GalleryCanvas>
-      <LeaderCallout
-        label="TAP TO UNLOCK VAULT"
-        style={{ top: 24, left: "26%", transform: "translateX(-50%)" }}
-        lineHeight={26}
-      />
-      <LeaderCallout
-        label="STORAGE CLEANUP & ROOM CACHE"
-        style={{ top: 24, left: "74%", transform: "translateX(-50%)" }}
-        lineHeight={26}
-      />
-
-      <div style={{ display: "flex", gap: 30, alignItems: "flex-end", padding: "0 18px" }}>
-        {/* Left Clay iPhone: Private Vault */}
-        <ClayIphone screenTheme="dark">
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 11 }}>
-            <span style={{ fontFamily: MONO, fontSize: 9.5, letterSpacing: "0.08em", color: "rgba(255,255,255,0.6)" }}>
+    <div className="demo-pair-grid">
+      {/* Left Demo: Biometric Vault Unlock Flow */}
+      <DemoCard bg="#f6f6f7" onReplay={vault.replay}>
+        <div
+          style={{
+            position: "absolute",
+            top: 18,
+            left: 18,
+            fontFamily: MONO,
+            fontSize: 9,
+            letterSpacing: "0.08em",
+            color: "#71717a",
+            textTransform: "uppercase",
+          }}
+        >
+          {vault.step === 0 ? "01 · LOCKED" : vault.step === 1 ? "02 · BIOMETRIC CHECK" : "03 · UNLOCKED"}
+        </div>
+        <ClayIphone screenTheme="dark" style={{ width: 224, minHeight: 344, marginBottom: -20 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+            <span style={{ fontFamily: MONO, fontSize: 9, letterSpacing: "0.08em", color: "rgba(255,255,255,0.58)" }}>
               PRIVATE VAULT
             </span>
             <span
@@ -484,41 +547,54 @@ function DoteVaultFigure() {
                 width: 7,
                 height: 7,
                 borderRadius: 999,
-                backgroundColor: locked ? "#d71921" : "#34d399",
+                backgroundColor: vault.step === 2 ? "#34d399" : vault.step === 1 ? "#f59e0b" : "#d71921",
+                transition: "background-color 260ms ease",
               }}
             />
           </div>
 
           <button
             type="button"
-            onClick={() => setLocked((v) => !v)}
+            onClick={() => vault.setStep((s) => (s + 1) % 3)}
             style={{
               width: "100%",
-              padding: "14px 12px",
-              borderRadius: 15,
-              backgroundColor: "#161619",
-              border: "1px solid rgba(255,255,255,0.1)",
+              padding: "13px 10px",
+              borderRadius: 14,
+              backgroundColor: vault.step === 1 ? "#1f1d18" : "#161619",
+              border:
+                vault.step === 2
+                  ? "1px solid rgba(52,211,153,0.4)"
+                  : vault.step === 1
+                    ? "1px solid rgba(245,158,11,0.45)"
+                    : "1px solid rgba(255,255,255,0.1)",
               color: "#f4f4f5",
               textAlign: "center",
-              marginBottom: 10,
+              marginBottom: 9,
               cursor: "pointer",
+              transition: "all 280ms ease",
             }}
           >
-            <div style={{ fontFamily: MONO, fontSize: 16, marginBottom: 4 }}>{locked ? "⌘" : "✓"}</div>
-            <div style={{ fontSize: 12, fontWeight: 600 }}>
-              {locked ? "18 items locked" : "Vault unlocked"}
+            <div style={{ fontFamily: MONO, fontSize: 15, marginBottom: 4 }}>
+              {vault.step === 0 ? "⌘" : vault.step === 1 ? "◎" : "✓"}
             </div>
-            <div style={{ fontFamily: MONO, fontSize: 8, color: "rgba(255,255,255,0.5)", marginTop: 3 }}>
-              {locked ? "TAP FOR BIOMETRIC UNLOCK" : "TAP TO RE-LOCK"}
+            <div style={{ fontSize: 11.5, fontWeight: 600 }}>
+              {vault.step === 0
+                ? "18 items locked"
+                : vault.step === 1
+                  ? "Verifying fingerprint…"
+                  : "Vault unlocked"}
+            </div>
+            <div style={{ fontFamily: MONO, fontSize: 7.5, color: "rgba(255,255,255,0.48)", marginTop: 3 }}>
+              ON-DEVICE AES-256
             </div>
           </button>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            {(locked
+            {(vault.step < 2
               ? [
-                  { name: "App Lock", val: "Biometric" },
+                  { name: "App Lock", val: "Enabled" },
                   { name: "Recycle Bin", val: "30-day hold" },
-                  { name: "Encryption", val: "On-device" },
+                  { name: "Private Docs", val: "••••••" },
                 ]
               : [
                   { name: "ID_Passports/", val: "6 files" },
@@ -531,56 +607,77 @@ function DoteVaultFigure() {
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
-                  padding: "8px 10px",
-                  borderRadius: 10,
+                  padding: "7px 9px",
+                  borderRadius: 9,
                   backgroundColor: "#141417",
                   border: "1px solid rgba(255,255,255,0.06)",
-                  fontSize: 10,
+                  fontSize: 9.5,
+                  transition: "all 240ms ease",
                 }}
               >
                 <span>{row.name}</span>
-                <span style={{ fontFamily: MONO, fontSize: 8, color: "rgba(255,255,255,0.5)" }}>{row.val}</span>
+                <span style={{ fontFamily: MONO, fontSize: 8, color: "rgba(255,255,255,0.52)" }}>{row.val}</span>
               </div>
             ))}
           </div>
         </ClayIphone>
+      </DemoCard>
 
-        {/* Right Clay iPhone: Interactive Cleanup */}
-        <ClayIphone screenTheme="dark">
-          <div style={{ fontFamily: MONO, fontSize: 9, letterSpacing: "0.08em", color: "rgba(255,255,255,0.55)", marginBottom: 10 }}>
-            STORAGE HEALTH
+      {/* Right Demo: Storage Cleanup Animation */}
+      <DemoCard bg="#f6f6f7" onReplay={cleanup.replay}>
+        <div
+          style={{
+            position: "absolute",
+            top: 18,
+            left: 18,
+            fontFamily: MONO,
+            fontSize: 9,
+            letterSpacing: "0.08em",
+            color: "#71717a",
+            textTransform: "uppercase",
+          }}
+        >
+          {cleanup.step === 0 ? "01 · SCANNING" : cleanup.step === 1 ? "02 · 1.4 GB FOUND" : "03 · RECLAIMED"}
+        </div>
+        <ClayIphone screenTheme="dark" style={{ width: 224, minHeight: 344, marginBottom: -20 }}>
+          <div style={{ fontFamily: MONO, fontSize: 8.5, letterSpacing: "0.08em", color: "rgba(255,255,255,0.55)", marginBottom: 9 }}>
+            STORAGE CLEANUP
           </div>
 
           <div
             style={{
-              padding: "12px",
-              borderRadius: 14,
+              padding: "11px",
+              borderRadius: 13,
               backgroundColor: "#161619",
               border: "1px solid rgba(255,255,255,0.08)",
-              marginBottom: 10,
+              marginBottom: 9,
             }}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
-              <span style={{ fontSize: 16, fontWeight: 600 }}>{cleaned ? "47.3 GB" : "45.9 GB"}</span>
-              <span style={{ fontFamily: MONO, fontSize: 8, color: "rgba(255,255,255,0.5)" }}>FREE</span>
+              <span style={{ fontSize: 15, fontWeight: 600 }}>
+                {cleanup.step === 2 ? "47.3 GB" : "45.9 GB"}
+              </span>
+              <span style={{ fontFamily: MONO, fontSize: 7.5, color: cleanup.step === 2 ? "#34d399" : "rgba(255,255,255,0.48)" }}>
+                {cleanup.step === 2 ? "+1.4 GB FREE" : "FREE"}
+              </span>
             </div>
             <div style={{ height: 5, borderRadius: 99, backgroundColor: "rgba(255,255,255,0.12)", overflow: "hidden" }}>
               <div
                 style={{
-                  width: cleaned ? "61%" : "64%",
+                  width: cleanup.step === 2 ? "59%" : cleanup.step === 1 ? "64%" : "67%",
                   height: "100%",
-                  backgroundColor: "#f4f4f5",
-                  transition: "width 280ms ease",
+                  backgroundColor: cleanup.step === 2 ? "#34d399" : "#f4f4f5",
+                  transition: "width 450ms cubic-bezier(0.22,1,0.36,1), background-color 260ms ease",
                 }}
               />
             </div>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 10 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 9 }}>
             {[
-              { k: "Duplicate files", v: cleaned ? "0 MB" : "920 MB" },
-              { k: "Residual cache", v: cleaned ? "0 MB" : "480 MB" },
-              { k: "Cold start", v: "< 180 ms" },
+              { k: "Duplicate photos", v: cleanup.step === 2 ? "0 MB" : cleanup.step === 0 ? "…" : "920 MB" },
+              { k: "Residual cache", v: cleanup.step === 2 ? "0 MB" : cleanup.step === 0 ? "…" : "480 MB" },
+              { k: "Room cold start", v: "< 180 ms" },
             ].map((item) => (
               <div
                 key={item.k}
@@ -590,37 +687,38 @@ function DoteVaultFigure() {
                   padding: "7px 9px",
                   borderRadius: 9,
                   backgroundColor: "#141417",
-                  fontSize: 10,
+                  fontSize: 9.5,
                 }}
               >
                 <span>{item.k}</span>
-                <span style={{ fontFamily: MONO, fontSize: 8.5, color: "rgba(255,255,255,0.55)" }}>{item.v}</span>
+                <span style={{ fontFamily: MONO, fontSize: 8, color: "rgba(255,255,255,0.52)" }}>{item.v}</span>
               </div>
             ))}
           </div>
 
           <button
             type="button"
-            onClick={() => setCleaned((c) => !c)}
+            onClick={() => cleanup.setStep((s) => (s + 1) % 3)}
             style={{
               width: "100%",
-              padding: "9px 10px",
-              borderRadius: 11,
+              padding: "8px 10px",
+              borderRadius: 10,
               border: "none",
-              backgroundColor: cleaned ? "#27272a" : "#f4f4f5",
-              color: cleaned ? "#f4f4f5" : "#0d0d0f",
+              backgroundColor: cleanup.step === 2 ? "#1e2e26" : "#f4f4f5",
+              color: cleanup.step === 2 ? "#34d399" : "#0d0d0f",
               fontFamily: MONO,
-              fontSize: 9,
+              fontSize: 8.5,
               fontWeight: 600,
               letterSpacing: "0.06em",
               cursor: "pointer",
+              transition: "all 240ms ease",
             }}
           >
-            {cleaned ? "✓ 1.4 GB RECLAIMED (RESET)" : "CLEAN 1.4 GB NOW"}
+            {cleanup.step === 0 ? "SCANNING STORAGE…" : cleanup.step === 1 ? "CLEAN 1.4 GB" : "✓ CLEANED"}
           </button>
         </ClayIphone>
-      </div>
-    </GalleryCanvas>
+      </DemoCard>
+    </div>
   );
 }
 
@@ -929,147 +1027,155 @@ function NtoNowPlayingFigure() {
 }
 
 /* ==========================================================================
-   NTO — Fig 1: Interactive Unified Queue + Artist Context
+   NTO — Fig 1: 2-Up Animated Demo Cards (Cloud Queue + Chromecast / Context)
    ========================================================================== */
 function NtoLibraryFigure() {
-  const [sourceFilter, setSourceFilter] = useState<"All" | "Local" | "Drive" | "Telegram">("All");
-  const [casting, setCasting] = useState(true);
-  const [metaTab, setMetaTab] = useState<"Last.fm" | "Deezer" | "Wiki">("Last.fm");
+  const queueDemo = useDemoSequence(3, 1500);
+  const castDemo = useDemoSequence(3, 1600);
 
-  const allTracks = [
-    { title: "Morning Tape", src: "Local", fmt: "FLAC", dur: "4:12" },
-    { title: "Monsoon Study", src: "Drive", fmt: "24-bit", dur: "3:48" },
-    { title: "Live Demo #09", src: "Telegram", fmt: "OPUS", dur: "5:04" },
-    { title: "Night Bus", src: "Local", fmt: "ALAC", dur: "3:29" },
+  const sources = ["LOCAL", "DRIVE", "TELEGRAM"];
+  const tracks = [
+    { title: "Morning Tape", src: "LOCAL · FLAC", dur: "4:12" },
+    { title: "Monsoon Study", src: "DRIVE · 24-BIT", dur: "3:48" },
+    { title: "Live Demo #09", src: "TELEGRAM · OPUS", dur: "5:04" },
   ];
-  const filtered = sourceFilter === "All" ? allTracks : allTracks.filter((t) => t.src === sourceFilter);
 
-  const metaCopy = {
-    "Last.fm": { sub: "42.8K LISTENERS · AMBIENT", body: "Scrobbling enabled. Top similar artists and tag cloud synced locally." },
-    Deezer: { sub: "HI-RES ARTWORK · 1400PX", body: "Lossless album covers, track credits, and BPM metadata cached via Room." },
-    Wiki: { sub: "BIOGRAPHY · DISCOGRAPHY", body: "Editorial liner notes and release history fetched cleanly without ads." },
-  }[metaTab];
+  const metaTabs = [
+    { name: "Last.fm", sub: "42.8K LISTENERS", body: "Scrobbling active. Similar artists and tag cloud synced locally." },
+    { name: "Deezer", sub: "HI-RES ART · 1400PX", body: "Lossless album artwork and track credits cached via Room." },
+    { name: "Wikipedia", sub: "LINER NOTES", body: "Clean editorial artist biography and discography without ads." },
+  ];
 
   return (
-    <GalleryCanvas>
-      <LeaderCallout
-        label="FILTER LOCAL & CLOUD QUEUE"
-        style={{ top: 24, left: "26%", transform: "translateX(-50%)" }}
-        lineHeight={26}
-      />
-      <LeaderCallout
-        label="LIVE ARTIST CONTEXT"
-        style={{ top: 24, left: "74%", transform: "translateX(-50%)" }}
-        lineHeight={26}
-      />
-
-      <div style={{ display: "flex", gap: 30, alignItems: "flex-end", padding: "0 18px" }}>
-        <ClayIphone screenTheme="dark">
+    <div className="demo-pair-grid">
+      {/* Left Demo: Unified Local + Cloud Queue */}
+      <DemoCard bg="#f6f6f7" onReplay={queueDemo.replay}>
+        <div
+          style={{
+            position: "absolute",
+            top: 18,
+            left: 18,
+            fontFamily: MONO,
+            fontSize: 9,
+            letterSpacing: "0.08em",
+            color: "#71717a",
+            textTransform: "uppercase",
+          }}
+        >
+          SOURCE · {sources[queueDemo.step]}
+        </div>
+        <ClayIphone screenTheme="dark" style={{ width: 224, minHeight: 344, marginBottom: -20 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 9 }}>
-            <span style={{ fontFamily: MONO, fontSize: 9, color: "rgba(255,255,255,0.58)" }}>QUEUE</span>
-            <button
-              type="button"
-              onClick={() => setCasting((c) => !c)}
+            <span style={{ fontFamily: MONO, fontSize: 8.5, color: "rgba(255,255,255,0.58)" }}>UNIFIED QUEUE</span>
+            <span
               style={{
                 fontFamily: MONO,
                 fontSize: 7.5,
-                padding: "2px 7px",
+                padding: "2px 6px",
                 borderRadius: 999,
-                border: "none",
-                backgroundColor: casting ? "rgba(215,25,33,0.22)" : "rgba(255,255,255,0.1)",
-                color: casting ? "#ff7b80" : "rgba(255,255,255,0.65)",
-                cursor: "pointer",
+                backgroundColor: "rgba(215,25,33,0.22)",
+                color: "#ff7b80",
               }}
             >
-              {casting ? "● CASTING" : "PHONE"}
-            </button>
+              ● CASTING
+            </span>
           </div>
 
-          <div style={{ display: "flex", gap: 4, marginBottom: 9, flexWrap: "wrap" }}>
-            {(["All", "Local", "Drive", "Telegram"] as const).map((f) => (
+          <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+            {tracks.map((t, i) => {
+              const active = i === queueDemo.step;
+              return (
+                <button
+                  key={t.title}
+                  type="button"
+                  onClick={() => queueDemo.setStep(i)}
+                  style={{
+                    textAlign: "left",
+                    padding: "9px 10px",
+                    borderRadius: 11,
+                    backgroundColor: active ? "#222227" : "#141417",
+                    border: active ? "1px solid rgba(255,255,255,0.24)" : "1px solid rgba(255,255,255,0.06)",
+                    color: "#f4f4f5",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    cursor: "pointer",
+                    transform: active ? "scale(1.02)" : "scale(1)",
+                    transition: "all 240ms ease",
+                  }}
+                >
+                  <div>
+                    <div style={{ fontSize: 10, fontWeight: 600 }}>{t.title}</div>
+                    <div style={{ fontFamily: MONO, fontSize: 7.5, color: "rgba(255,255,255,0.48)", marginTop: 2 }}>
+                      {t.src}
+                    </div>
+                  </div>
+                  <span style={{ fontFamily: MONO, fontSize: 8, color: active ? "#ff7b80" : "rgba(255,255,255,0.45)" }}>
+                    {active ? "▶" : t.dur}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </ClayIphone>
+      </DemoCard>
+
+      {/* Right Demo: Artist Context Morph */}
+      <DemoCard bg="#f6f6f7" onReplay={castDemo.replay}>
+        <div
+          style={{
+            position: "absolute",
+            top: 18,
+            left: 18,
+            fontFamily: MONO,
+            fontSize: 9,
+            letterSpacing: "0.08em",
+            color: "#71717a",
+            textTransform: "uppercase",
+          }}
+        >
+          CONTEXT · {metaTabs[castDemo.step].name}
+        </div>
+        <ClayIphone screenTheme="light" style={{ width: 224, minHeight: 344, marginBottom: -20 }}>
+          <div style={{ fontFamily: SERIF, fontSize: 15, fontWeight: 500, marginBottom: 9 }}>wegrewup sessions</div>
+          <div style={{ display: "flex", gap: 4, marginBottom: 10 }}>
+            {metaTabs.map((tab, i) => (
               <button
-                key={f}
+                key={tab.name}
                 type="button"
-                onClick={() => setSourceFilter(f)}
+                onClick={() => castDemo.setStep(i)}
                 style={{
                   fontFamily: MONO,
                   fontSize: 7.5,
                   padding: "3px 7px",
                   borderRadius: 999,
-                  border: "none",
-                  backgroundColor: sourceFilter === f ? "#f4f4f5" : "#18181c",
-                  color: sourceFilter === f ? "#0d0d0f" : "rgba(255,255,255,0.65)",
+                  border: "1px solid rgba(0,0,0,0.08)",
+                  backgroundColor: castDemo.step === i ? "#18181b" : "#f4f4f5",
+                  color: castDemo.step === i ? "#ffffff" : "#52525b",
                   cursor: "pointer",
+                  transition: "all 200ms ease",
                 }}
               >
-                {f}
+                {tab.name}
               </button>
             ))}
           </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            {filtered.map((t) => (
-              <div
-                key={t.title}
-                style={{
-                  padding: "8px 9px",
-                  borderRadius: 10,
-                  backgroundColor: "#16161a",
-                  border: "1px solid rgba(255,255,255,0.07)",
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                }}
-              >
-                <div>
-                  <div style={{ fontSize: 10, fontWeight: 500 }}>{t.title}</div>
-                  <div style={{ fontFamily: MONO, fontSize: 7.5, color: "rgba(255,255,255,0.45)", marginTop: 1 }}>
-                    {t.src.toUpperCase()} · {t.fmt}
-                  </div>
-                </div>
-                <span style={{ fontFamily: MONO, fontSize: 8, color: "rgba(255,255,255,0.5)" }}>{t.dur}</span>
-              </div>
-            ))}
-          </div>
-        </ClayIphone>
-
-        <ClayIphone screenTheme="light">
-          <div style={{ fontFamily: SERIF, fontSize: 15, fontWeight: 500, marginBottom: 8 }}>wegrewup sessions</div>
-          <div style={{ display: "flex", gap: 5, marginBottom: 10 }}>
-            {(["Last.fm", "Deezer", "Wiki"] as const).map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setMetaTab(tab)}
-                style={{
-                  fontFamily: MONO,
-                  fontSize: 8,
-                  padding: "3px 8px",
-                  borderRadius: 999,
-                  border: "1px solid rgba(0,0,0,0.09)",
-                  backgroundColor: metaTab === tab ? "#18181b" : "#f4f4f5",
-                  color: metaTab === tab ? "#ffffff" : "#52525b",
-                  cursor: "pointer",
-                }}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
-
           <div
             style={{
-              padding: "11px 12px",
-              borderRadius: 13,
+              padding: "11px",
+              borderRadius: 12,
               backgroundColor: "#f7f7f8",
               border: "1px solid rgba(0,0,0,0.06)",
               marginBottom: 10,
             }}
           >
-            <div style={{ fontFamily: MONO, fontSize: 7.5, color: "#71717a", marginBottom: 5 }}>{metaCopy.sub}</div>
-            <p style={{ margin: 0, fontSize: 10.5, lineHeight: 1.5, color: "#27272a" }}>{metaCopy.body}</p>
+            <div style={{ fontFamily: MONO, fontSize: 7.5, color: "#71717a", marginBottom: 5 }}>
+              {metaTabs[castDemo.step].sub}
+            </div>
+            <p style={{ margin: 0, fontSize: 10, lineHeight: 1.5, color: "#27272a" }}>
+              {metaTabs[castDemo.step].body}
+            </p>
           </div>
-
           <div
             style={{
               padding: "8px 10px",
@@ -1079,15 +1185,15 @@ function NtoLibraryFigure() {
               display: "flex",
               justifyContent: "space-between",
               fontFamily: MONO,
-              fontSize: 8,
+              fontSize: 7.5,
             }}
           >
-            <span>ROOM INDEX</span>
-            <span>SYNCED</span>
+            <span>CHROMECAST</span>
+            <span>LIVING ROOM</span>
           </div>
         </ClayIphone>
-      </div>
-    </GalleryCanvas>
+      </DemoCard>
+    </div>
   );
 }
 
@@ -1263,126 +1369,116 @@ function GuteBodyMapFigure() {
 }
 
 /* ==========================================================================
-   GUTe — Fig 1: Interactive Elimination Protocol & AI Pattern Insights
+   GUTe — Fig 1: 2-Up Animated Demo Cards (Reintroduction + AI Pattern Insights)
    ========================================================================== */
 function GuteProtocolFigure() {
-  const [dayIdx, setDayIdx] = useState(3);
-  const [range, setRange] = useState<"7D" | "30D">("7D");
+  const protoDemo = useDemoSequence(3, 1500);
+  const aiDemo = useDemoSequence(3, 1600);
 
-  const dayNotes = [
-    "Baseline · Clear",
-    "Small yogurt · Calm",
-    "Kefir 120ml · Calm",
-    "Aged cheese · Mild lag",
-    "Rest day · Scheduled",
-    "Rest day · Scheduled",
-    "Summary · Pending",
-  ];
+  const dayMap = [1, 2, 3];
+  const dayLabels = ["DAY 02 · KEFIR", "DAY 03 · YOGURT", "DAY 04 · SUMMARY"];
+  const dayBodies = ["Kefir 120ml · Calm digestion", "Fermented yogurt · No symptoms", "Tolerance confirmed · 86%"];
 
   return (
-    <GalleryCanvas>
-      <LeaderCallout
-        label="REINTRODUCTION TIMELINE"
-        style={{ top: 24, left: "26%", transform: "translateX(-50%)" }}
-        lineHeight={26}
-      />
-      <LeaderCallout
-        label="TREND ANALYTICS & AI"
-        style={{ top: 24, left: "74%", transform: "translateX(-50%)" }}
-        lineHeight={26}
-      />
-
-      <div style={{ display: "flex", gap: 30, alignItems: "flex-end", padding: "0 18px" }}>
-        <ClayIphone screenTheme="light">
-          <div style={{ fontFamily: MONO, fontSize: 8, color: "#71717a", marginBottom: 4 }}>PHASE 02 · DAIRY</div>
+    <div className="demo-pair-grid">
+      <DemoCard bg="#f6f5f2" onReplay={protoDemo.replay}>
+        <div
+          style={{
+            position: "absolute",
+            top: 18,
+            left: 18,
+            fontFamily: MONO,
+            fontSize: 9,
+            letterSpacing: "0.08em",
+            color: "#71717a",
+          }}
+        >
+          {dayLabels[protoDemo.step]}
+        </div>
+        <ClayIphone screenTheme="light" style={{ width: 224, minHeight: 344, marginBottom: -20 }}>
+          <div style={{ fontFamily: MONO, fontSize: 8, color: "#71717a", marginBottom: 3 }}>PHASE 02 · DAIRY</div>
           <div style={{ fontFamily: SERIF, fontSize: 15, fontWeight: 500, marginBottom: 10 }}>Reintroduction log</div>
-
           <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4, marginBottom: 10 }}>
             {["M", "T", "W", "T", "F", "S", "S"].map((d, idx) => (
               <button
                 key={idx}
                 type="button"
-                onClick={() => setDayIdx(idx)}
+                onClick={() => protoDemo.setStep(idx % 3)}
                 style={{
-                  padding: "7px 0",
-                  borderRadius: 8,
+                  padding: "6px 0",
+                  borderRadius: 7,
                   border: "none",
                   fontFamily: MONO,
-                  fontSize: 9,
-                  backgroundColor: idx === dayIdx ? "#18181b" : idx < 4 ? "#e4e4e7" : "#f4f4f5",
-                  color: idx === dayIdx ? "#ffffff" : "#27272a",
+                  fontSize: 8.5,
+                  backgroundColor: idx === dayMap[protoDemo.step] ? "#18181b" : idx < dayMap[protoDemo.step] ? "#d4d4d8" : "#f4f4f5",
+                  color: idx === dayMap[protoDemo.step] ? "#ffffff" : "#27272a",
                   cursor: "pointer",
+                  transition: "all 220ms ease",
                 }}
               >
                 {d}
               </button>
             ))}
           </div>
-
-          <div style={{ padding: "10px 11px", borderRadius: 12, backgroundColor: "#f6f4ef", marginBottom: 8 }}>
-            <div style={{ fontFamily: MONO, fontSize: 7.5, color: "#71717a" }}>DAY 0{dayIdx + 1} NOTE</div>
-            <div style={{ fontSize: 11, fontWeight: 500, marginTop: 3 }}>{dayNotes[dayIdx]}</div>
+          <div style={{ padding: "10px", borderRadius: 11, backgroundColor: "#f6f4ef", marginBottom: 8 }}>
+            <div style={{ fontFamily: MONO, fontSize: 7.5, color: "#71717a" }}>CHECK-IN</div>
+            <div style={{ fontSize: 10.5, fontWeight: 500, marginTop: 3 }}>{dayBodies[protoDemo.step]}</div>
           </div>
-
-          <div style={{ fontFamily: MONO, fontSize: 8, color: "#4d7c5f" }}>● TOLERANCE SCORE: 82%</div>
+          <div style={{ fontFamily: MONO, fontSize: 8, color: "#4d7c5f" }}>● PROTOCOL ON TRACK</div>
         </ClayIphone>
+      </DemoCard>
 
-        <ClayIphone screenTheme="light">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-            <span style={{ fontFamily: SERIF, fontSize: 15, fontWeight: 500 }}>Patterns</span>
-            <div style={{ display: "flex", gap: 4 }}>
-              {(["7D", "30D"] as const).map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  onClick={() => setRange(r)}
-                  style={{
-                    fontFamily: MONO,
-                    fontSize: 8,
-                    padding: "2px 7px",
-                    borderRadius: 999,
-                    border: "none",
-                    backgroundColor: range === r ? "#18181b" : "#f4f4f5",
-                    color: range === r ? "#ffffff" : "#52525b",
-                    cursor: "pointer",
-                  }}
-                >
-                  {r}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div style={{ padding: "11px", borderRadius: 13, backgroundColor: "#f6f4ef", marginBottom: 9 }}>
-            <div style={{ fontFamily: MONO, fontSize: 7.5, color: "#71717a", marginBottom: 6 }}>
-              COMFORT INDEX ({range})
-            </div>
-            <svg width="100%" height="46" viewBox="0 0 180 46" fill="none">
+      <DemoCard bg="#f6f5f2" onReplay={aiDemo.replay}>
+        <div
+          style={{
+            position: "absolute",
+            top: 18,
+            left: 18,
+            fontFamily: MONO,
+            fontSize: 9,
+            letterSpacing: "0.08em",
+            color: "#71717a",
+          }}
+        >
+          {aiDemo.step === 0 ? "SCANNING LOGS" : aiDemo.step === 1 ? "TREND DETECTED" : "AI INSIGHT READY"}
+        </div>
+        <ClayIphone screenTheme="light" style={{ width: 224, minHeight: 344, marginBottom: -20 }}>
+          <div style={{ fontFamily: SERIF, fontSize: 15, fontWeight: 500, marginBottom: 10 }}>Patterns</div>
+          <div style={{ padding: "10px", borderRadius: 12, backgroundColor: "#f6f4ef", marginBottom: 9 }}>
+            <div style={{ fontFamily: MONO, fontSize: 7.5, color: "#71717a", marginBottom: 6 }}>7-DAY COMFORT</div>
+            <svg width="100%" height="44" viewBox="0 0 180 44" fill="none">
               <path
-                d={
-                  range === "7D"
-                    ? "M4 34 C 32 30, 52 22, 78 24 C 106 26, 128 12, 152 10 L 176 8"
-                    : "M4 38 C 28 36, 48 16, 80 20 C 110 24, 134 14, 156 12 L 176 6"
-                }
+                d="M4 34 C 32 30, 52 22, 78 24 C 106 26, 128 12, 152 10 L 176 8"
                 stroke="#4d7c5f"
                 strokeWidth="2.2"
                 strokeLinecap="round"
+                strokeDasharray="220"
+                strokeDashoffset={aiDemo.step === 0 ? 180 : aiDemo.step === 1 ? 60 : 0}
+                style={{ transition: "stroke-dashoffset 600ms ease" }}
               />
-              <circle cx="176" cy={range === "7D" ? 8 : 6} r="3.5" fill="#4d7c5f" />
             </svg>
           </div>
-
-          <div style={{ padding: "10px 11px", borderRadius: 12, backgroundColor: "#18181b", color: "#f6f4ef" }}>
+          <div
+            style={{
+              padding: "10px 11px",
+              borderRadius: 12,
+              backgroundColor: "#18181b",
+              color: "#f6f4ef",
+              opacity: aiDemo.step === 0 ? 0.55 : 1,
+              transform: aiDemo.step === 2 ? "translateY(0)" : "translateY(3px)",
+              transition: "all 300ms ease",
+            }}
+          >
             <div style={{ fontFamily: MONO, fontSize: 7.5, opacity: 0.58, marginBottom: 4 }}>AI ASSISTANT</div>
-            <div style={{ fontFamily: SERIF, fontSize: 12, lineHeight: 1.45 }}>
-              {range === "7D"
+            <div style={{ fontFamily: SERIF, fontSize: 11.5, lineHeight: 1.45 }}>
+              {aiDemo.step === 2
                 ? "Late espresso after 16:00 preceded 3 of 4 mild evening logs."
-                : "Fermented oats + 2.2L hydration consistently marked your calmest weeks."}
+                : "Correlating meals, hydration, and body map pins…"}
             </div>
           </div>
         </ClayIphone>
-      </div>
-    </GalleryCanvas>
+      </DemoCard>
+    </div>
   );
 }
 
@@ -1472,71 +1568,72 @@ function WegrewupLedgerFigure() {
 }
 
 function WegrewupShaderFigure() {
-  const [chroma, setChroma] = useState<"single" | "rgbSplit" | "spectrum">("rgbSplit");
+  const chromaDemo = useDemoSequence(3, 1400);
+  const springDemo = useDemoSequence(3, 1400);
+  const modes = ["single", "rgbSplit", "spectrum"] as const;
+  const mode = modes[chromaDemo.step];
   const shadow =
-    chroma === "rgbSplit"
-      ? "-2px 0 rgba(255,68,88,0.75), 2px 0 rgba(64,165,255,0.75)"
-      : chroma === "spectrum"
-        ? "-2px 0 rgba(52,211,153,0.7), 2px 0 rgba(168,85,247,0.7)"
+    mode === "rgbSplit"
+      ? "-2px 0 rgba(255,68,88,0.78), 2px 0 rgba(64,165,255,0.78)"
+      : mode === "spectrum"
+        ? "-2px 0 rgba(52,211,153,0.75), 2px 0 rgba(168,85,247,0.75)"
         : "0 0 12px rgba(52,211,153,0.45)";
 
   return (
-    <GalleryCanvas>
-      <div style={{ width: "86%", maxWidth: 490, margin: "auto", display: "flex", flexDirection: "column", gap: 14 }}>
+    <div className="demo-pair-grid">
+      <DemoCard bg="#0c0c0e" onReplay={chromaDemo.replay}>
         <div
           style={{
-            padding: "22px 24px",
-            borderRadius: 16,
-            backgroundColor: "#0c0c0e",
-            boxShadow: "0 18px 46px rgba(0,0,0,0.14)",
-            backgroundImage:
-              "repeating-linear-gradient(0deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 1px, transparent 1px, transparent 4px)",
+            margin: "auto",
+            padding: "0 20px",
+            textAlign: "center",
           }}
         >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-            <span style={{ fontFamily: MONO, fontSize: 8.5, letterSpacing: "0.1em", color: "rgba(255,255,255,0.45)" }}>
-              WEBGL2 PHOSPHOR APERTURE
-            </span>
-            <div style={{ display: "flex", gap: 5 }}>
-              {(["single", "rgbSplit", "spectrum"] as const).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setChroma(mode)}
-                  style={{
-                    fontFamily: MONO,
-                    fontSize: 8,
-                    padding: "3px 8px",
-                    borderRadius: 999,
-                    border: "1px solid rgba(255,255,255,0.16)",
-                    backgroundColor: chroma === mode ? "#f4f4f5" : "transparent",
-                    color: chroma === mode ? "#0c0c0e" : "rgba(255,255,255,0.7)",
-                    cursor: "pointer",
-                  }}
-                >
-                  {mode}
-                </button>
-              ))}
-            </div>
+          <div style={{ fontFamily: MONO, fontSize: 8.5, letterSpacing: "0.1em", color: "rgba(255,255,255,0.45)", marginBottom: 14 }}>
+            CHROMA · {mode.toUpperCase()}
           </div>
           <div
             style={{
               fontFamily: MONO,
-              fontSize: 30,
+              fontSize: 24,
               fontWeight: 600,
-              letterSpacing: "0.18em",
-              textAlign: "center",
-              padding: "16px 0",
+              letterSpacing: "0.14em",
               color: "#f4f4f6",
               textShadow: shadow,
-              transition: "text-shadow 180ms ease",
+              transition: "text-shadow 240ms ease",
             }}
           >
             WEGREWUP
           </div>
         </div>
-      </div>
-    </GalleryCanvas>
+      </DemoCard>
+
+      <DemoCard bg="#f6f6f7" onReplay={springDemo.replay}>
+        <div style={{ margin: "auto", width: "80%", display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ fontFamily: MONO, fontSize: 8.5, letterSpacing: "0.08em", color: "#71717a" }}>
+            SPRING DETENT · STEP 0{springDemo.step + 1}
+          </div>
+          {[0, 1, 2].map((i) => (
+            <div
+              key={i}
+              style={{
+                padding: "10px 12px",
+                borderRadius: 10,
+                backgroundColor: springDemo.step === i ? "#18181b" : "#ffffff",
+                color: springDemo.step === i ? "#ffffff" : "#18181b",
+                border: "1px solid rgba(0,0,0,0.08)",
+                fontFamily: MONO,
+                fontSize: 9,
+                transform: springDemo.step === i ? "translateX(6px)" : "translateX(0)",
+                transition: "all 280ms cubic-bezier(0.22,1,0.36,1)",
+              }}
+            >
+              {i === 0 ? "01 · CRT SCANLINE" : i === 1 ? "02 · SHARED MORPH" : "03 · MICRO-CLICK"}
+            </div>
+          ))}
+        </div>
+      </DemoCard>
+    </div>
   );
 }
 
