@@ -1,20 +1,36 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { motion, AnimatePresence, LayoutGroup, useReducedMotion, useMotionValue, useSpring } from "framer-motion";
 
 import { BootReveal } from "./components/boot-reveal";
-import { AboutView } from "./components/about-view";
 import { ABOUT, ABOUT_PROJECTS, findAboutProject, type AboutProject } from "./content/about";
 import { getProjectCrtConfig, RetroTv } from "./components/retro-tv";
-import { ProjectFigure } from "./components/project-figures";
-import { WritingView } from "./components/writing-view";
-import { NoteView } from "./components/note-view";
-import { PlaygroundView } from "./components/playground-view";
-import { ContactView } from "./components/contact-view";
-import { LegalView } from "./components/legal-view";
 import { StudioFooter } from "./components/studio-footer";
 import { ScrollSectionNav, type SectionItem } from "./components/scroll-section-nav";
 import { BrandIcon } from "./components/brand-icon";
+
+const loadAboutView = () => import("./components/about-view");
+const loadProjectFigures = () => import("./components/project-figures");
+const loadWritingView = () => import("./components/writing-view");
+const loadNoteView = () => import("./components/note-view");
+const loadPlaygroundView = () => import("./components/playground-view");
+const loadContactView = () => import("./components/contact-view");
+const loadLegalView = () => import("./components/legal-view");
+
+const AboutView = lazy(() => loadAboutView().then((m) => ({ default: m.AboutView })));
+const ProjectFigure = lazy(() => loadProjectFigures().then((m) => ({ default: m.ProjectFigure })));
+const WritingView = lazy(() => loadWritingView().then((m) => ({ default: m.WritingView })));
+const NoteView = lazy(() => loadNoteView().then((m) => ({ default: m.NoteView })));
+const PlaygroundView = lazy(() => loadPlaygroundView().then((m) => ({ default: m.PlaygroundView })));
+const ContactView = lazy(() => loadContactView().then((m) => ({ default: m.ContactView })));
+const LegalView = lazy(() => loadLegalView().then((m) => ({ default: m.LegalView })));
+
+let teamVideoPreloaded = false;
+function warmTeamVideo() {
+  if (teamVideoPreloaded || typeof window === "undefined") return;
+  teamVideoPreloaded = true;
+  fetch("/team-studio.mp4", { priority: "low" } as RequestInit).catch(() => {});
+}
 
 function playClick() {
   if (typeof window === "undefined") return;
@@ -664,6 +680,13 @@ function Stage({
   const trRef = useRef<HTMLDivElement | null>(null);
   const [originSize, setOriginSize] = useState<{ w: number; h: number }>({ w: 320, h: 160 });
   const [teamSound, setTeamSound] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
+
+  useEffect(() => {
+    if (!teamOpen) {
+      setVideoReady(false);
+    }
+  }, [teamOpen]);
 
   const handleOpen = () => {
     const rect = trRef.current?.getBoundingClientRect();
@@ -729,6 +752,7 @@ function Stage({
             <button
               type="button"
               className="team-cell-trigger"
+              onPointerEnter={warmTeamVideo}
               onClick={handleOpen}
               aria-label="Meet the team — Tushar Khot"
               data-cursor="Team"
@@ -806,7 +830,7 @@ function Stage({
                   }
             }
           >
-            {/* Beat 2: subtle pause after rectangle finishes expanding, then calm video reveal */}
+            {/* Beat 2: subtle pause after rectangle finishes expanding, then calm video reveal (waits until video frame is ready) */}
             <motion.div
               className="team-stage-artwork-wrap"
               initial={
@@ -815,9 +839,13 @@ function Stage({
                   : { opacity: 0, scale: 1.035, filter: "blur(8px)" }
               }
               animate={
-                isReduced
-                  ? { opacity: 1 }
-                  : { opacity: 1, scale: 1, filter: "blur(0px)" }
+                videoReady
+                  ? isReduced
+                    ? { opacity: 1 }
+                    : { opacity: 1, scale: 1, filter: "blur(0px)" }
+                  : isReduced
+                    ? { opacity: 0 }
+                    : { opacity: 0, scale: 1.035, filter: "blur(8px)" }
               }
               exit={{
                 opacity: 0,
@@ -826,17 +854,18 @@ function Stage({
               transition={
                 isReduced
                   ? { duration: 0.2 }
-                  : { duration: 0.68, delay: 0.7, ease: [0.22, 1, 0.36, 1] }
+                  : { duration: 0.68, delay: 0.65, ease: [0.22, 1, 0.36, 1] }
               }
             >
               <video
                 src="/team-studio.mp4"
-                poster="/team-studio.jpg"
                 autoPlay
                 loop
                 muted={!teamSound}
                 playsInline
                 preload="auto"
+                onCanPlay={() => setVideoReady(true)}
+                onLoadedData={() => setVideoReady(true)}
                 className="team-stage-artwork"
                 aria-label="Tushar Khot typing on a laptop — the one-person team behind wegrewup"
               />
@@ -1614,6 +1643,28 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, []);
 
+  /* Warm lazy route chunks & Team video during browser idle so tab switches and Team open instantly */
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const warmAll = () => {
+      loadProjectFigures().catch(() => {});
+      loadAboutView().catch(() => {});
+      loadWritingView().catch(() => {});
+      loadPlaygroundView().catch(() => {});
+      loadContactView().catch(() => {});
+      warmTeamVideo();
+    };
+    const timer = window.setTimeout(() => {
+      const ric = (window as unknown as { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
+      if (typeof ric === "function") {
+        ric(warmAll);
+      } else {
+        warmAll();
+      }
+    }, 1400);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   /* the cursor: a dot that tracks and a ring that trails it */
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -2009,6 +2060,13 @@ export function App() {
                     key={tab.label}
                     href={tab.href}
                     className={`about-nav-link ${tab.active ? "is-active" : ""}`}
+                    onPointerEnter={() => {
+                      if (tab.label === "About") loadAboutView().catch(() => {});
+                      else if (tab.label === "Writing") loadWritingView().catch(() => {});
+                      else if (tab.label === "Playground") loadPlaygroundView().catch(() => {});
+                      else if (tab.label === "Contact") loadContactView().catch(() => {});
+                      else if (tab.label === "Work") loadProjectFigures().catch(() => {});
+                    }}
                     onClick={(e) => {
                       e.preventDefault();
                       tab.onClick();
@@ -2234,7 +2292,9 @@ export function App() {
                       {section.figure && index < project.figures ? (
                         <figure className="about-figure">
                           <div className={`about-figure-frame${index === 1 ? " is-demo-pair" : ""}`}>
-                            <ProjectFigure slug={project.slug} index={index} />
+                            <Suspense fallback={null}>
+                              <ProjectFigure slug={project.slug} index={index} />
+                            </Suspense>
                           </div>
                           <figcaption className="about-figure-caption">{section.figure}</figcaption>
                         </figure>
@@ -2268,36 +2328,48 @@ export function App() {
             </div>
           </article>
         ) : route.name === "about" ? (
-          <AboutView
-            copied={copied}
-            onCopyEmail={copyEmail}
-            onOpenProject={(slug) => open(slug)}
-            onOpenPlayground={goPlayground}
-            onOpenContact={goContact}
-            onOpenWork={goWork}
-            onPlayClick={playClick}
-          />
+          <Suspense fallback={null}>
+            <AboutView
+              copied={copied}
+              onCopyEmail={copyEmail}
+              onOpenProject={(slug) => open(slug)}
+              onOpenPlayground={goPlayground}
+              onOpenContact={goContact}
+              onOpenWork={goWork}
+              onPlayClick={playClick}
+            />
+          </Suspense>
         ) : route.name === "writing" ? (
-          <WritingView onSelectNote={openNote} />
+          <Suspense fallback={null}>
+            <WritingView onSelectNote={openNote} />
+          </Suspense>
         ) : route.name === "note" ? (
-          <NoteView
-            slug={(route as { name: "note"; slug: string }).slug}
-            onBack={goBackToWriting}
-            onSelectNote={(slug) => openNote(slug, { replace: true })}
-          />
+          <Suspense fallback={null}>
+            <NoteView
+              slug={(route as { name: "note"; slug: string }).slug}
+              onBack={goBackToWriting}
+              onSelectNote={(slug) => openNote(slug, { replace: true })}
+            />
+          </Suspense>
         ) : route.name === "playground" ? (
-          <PlaygroundView />
+          <Suspense fallback={null}>
+            <PlaygroundView />
+          </Suspense>
         ) : route.name === "contact" ? (
-          <ContactView />
+          <Suspense fallback={null}>
+            <ContactView />
+          </Suspense>
         ) : route.name === "privacy" || route.name === "terms" ? (
-          <LegalView
-            mode={route.name}
-            onBackHome={() => {
-              playClick();
-              goHome();
-            }}
-            onOpenContact={goContact}
-          />
+          <Suspense fallback={null}>
+            <LegalView
+              mode={route.name}
+              onBackHome={() => {
+                playClick();
+                goHome();
+              }}
+              onOpenContact={goContact}
+            />
+          </Suspense>
         ) : (
           <>
             <section
