@@ -6,6 +6,7 @@ import { BootReveal } from "./components/boot-reveal";
 import { AboutView } from "./components/about-view";
 import { ABOUT, ABOUT_PROJECTS, findAboutProject, type AboutProject } from "./content/about";
 import { getProjectCrtConfig, RetroTv } from "./components/retro-tv";
+import { ProjectFigure } from "./components/project-figures";
 import { WritingView } from "./components/writing-view";
 import { NoteView } from "./components/note-view";
 import { PlaygroundView } from "./components/playground-view";
@@ -1895,25 +1896,16 @@ export function App() {
               <header className="about-article-head">
                 <div className="about-eyebrow">
                   <span className="about-category">{project.company}</span>
-                  <span className="about-meta-divider" aria-hidden="true">|</span>
+                  <span className="about-meta-divider" aria-hidden="true" />
                   <span className="about-date">{project.period || project.year}</span>
                   {project.status ? (
                     <>
-                      <span className="about-meta-divider" aria-hidden="true">|</span>
+                      <span className="about-meta-divider" aria-hidden="true" />
                       <span className="about-date">{project.status}</span>
                     </>
                   ) : null}
                 </div>
                 <h1 className="about-article-title">{project.title}</h1>
-                {project.platforms && project.platforms.length > 0 ? (
-                  <div className="studio-tag-list studio-article-tags">
-                    {project.platforms.map((platform) => (
-                      <span key={platform} className="studio-tag">
-                        {platform}
-                      </span>
-                    ))}
-                  </div>
-                ) : null}
               </header>
 
               <div
@@ -1947,12 +1939,12 @@ export function App() {
                 </div>
 
                 {project.highlights && project.highlights.length > 0 ? (
-                  <div className="studio-highlights">
-                    <p className="page-eyebrow">Overview</p>
-                    <ul className="studio-highlight-list">
+                  <div className="about-article-specs">
+                    <p className="about-article-specs-label">Key details</p>
+                    <ul className="about-article-specs-list">
                       {project.highlights.map((item) => (
-                        <li key={item} className="studio-highlight-row">
-                          <span>{item}</span>
+                        <li key={item} className="about-article-specs-item">
+                          {item}
                         </li>
                       ))}
                     </ul>
@@ -1974,11 +1966,8 @@ export function App() {
                       ))}
                       {section.figure && index < project.figures ? (
                         <figure className="about-figure">
-                          <div
-                            className="about-figure-frame"
-                            style={{ backgroundColor: coverFill(project) }}
-                          >
-                            <span className="about-figure-word">{project.company}</span>
+                          <div className="about-figure-frame">
+                            <ProjectFigure slug={project.slug} index={index} />
                           </div>
                           <figcaption className="about-figure-caption">{section.figure}</figcaption>
                         </figure>
