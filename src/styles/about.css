@@ -5247,3 +5247,150 @@ body,
 .about-editorial-foot p {
   color: var(--ab-muted);
 }
+
+/* Support & Sponsorship Section */
+.about-support-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.about-support-lede {
+  margin: 0;
+  font-family: var(--ab-display);
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.7647;
+  color: var(--ab-muted);
+}
+
+.about-support-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .about-support-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.about-support-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 1.05rem 1.1rem;
+  border-radius: 0.75rem;
+  border: 0.5px solid var(--ab-hair);
+  background-color: color-mix(in srgb, var(--ab-ink) 2.5%, transparent);
+  color: var(--ab-ink);
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.about-support-btn:hover,
+.about-support-btn:focus-visible {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--ab-ink) 32%, transparent);
+  background-color: color-mix(in srgb, var(--ab-ink) 5%, transparent);
+}
+
+.about-support-btn.is-primary {
+  background-color: var(--ab-ink);
+  border-color: var(--ab-ink);
+  color: var(--ab-plate);
+}
+
+.about-support-btn.is-primary:hover,
+.about-support-btn.is-primary:focus-visible {
+  opacity: 0.92;
+  background-color: var(--ab-ink);
+  border-color: var(--ab-ink);
+}
+
+.about-support-btn-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.45rem;
+  opacity: 0.85;
+}
+
+.about-support-arrow {
+  font-family: var(--ab-mono);
+  font-size: 0.8rem;
+  transition: transform 180ms ease;
+}
+
+.about-support-btn:hover .about-support-arrow {
+  transform: translate(2px, -2px);
+}
+
+.about-support-btn-title {
+  font-family: var(--ab-display);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.about-support-btn-sub {
+  font-family: var(--ab-mono);
+  font-size: 0.68rem;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  opacity: 0.65;
+}
+
+/* Quiet 1-line support strip at bottom of Project case studies */
+.about-project-support {
+  max-width: 43.75rem;
+  margin: clamp(2.5rem, 5vw, 3.5rem) auto 0;
+  padding: 1.15rem 0.75rem 0;
+  border-top: 0.5px solid var(--ab-hair);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.about-project-support-text {
+  margin: 0;
+  font-family: var(--ab-display);
+  font-size: 0.975rem;
+  line-height: 1.6;
+  color: var(--ab-muted);
+}
+
+.about-project-support-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+
+.about-project-support-link {
+  font-family: var(--ab-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ab-ink);
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--ab-hair);
+  transition: opacity 160ms ease, text-decoration-color 160ms ease;
+}
+
+.about-project-support-link:hover,
+.about-project-support-link:focus-visible {
+  opacity: 0.75;
+  text-decoration-color: var(--ab-ink);
+}

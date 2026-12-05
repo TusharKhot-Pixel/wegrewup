@@ -16,6 +16,11 @@ export const ABOUT = {
     { label: "Twitter", href: "https://x.com/tusharkhot" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/tusharkhot/" },
   ],
+  support: {
+    buyMeCoffeeUrl: "https://buymeacoffee.com/wegrewup",
+    githubSponsorsUrl: "https://github.com/sponsors/TusharKhot-Pixel",
+    directSupportUrl: "mailto:hello@wegrewup.com?subject=Supporting%20wegrewup",
+  },
   intro: {
     heading: "Hi, I'm Tushar.",
     avatar: "TK",

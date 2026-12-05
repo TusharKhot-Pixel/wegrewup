@@ -2312,6 +2312,32 @@ export function App() {
                 })}
               </div>
 
+              <div className="about-project-support">
+                <p className="about-project-support-text">
+                  {project.company} is built independently with zero ads or trackers.
+                </p>
+                <div className="about-project-support-actions">
+                  <a
+                    href={ABOUT.support.buyMeCoffeeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="about-project-support-link"
+                    onClick={playClick}
+                  >
+                    Buy me a coffee ↗
+                  </a>
+                  <a
+                    href={ABOUT.support.githubSponsorsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="about-project-support-link"
+                    onClick={playClick}
+                  >
+                    Sponsor ↗
+                  </a>
+                </div>
+              </div>
+
               <section className="about-others">
                 <h2 className="about-others-title">Other projects</h2>
                 <ul className="about-others-list">
