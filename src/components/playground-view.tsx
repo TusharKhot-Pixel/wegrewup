@@ -256,78 +256,80 @@ export function PlaygroundView() {
         />
 
         <div className="page-body" style={{ overflow: "visible" }}>
-          <div className="pg-workbench">
-            {/* Left spatial floating widgets */}
-            <div className="pg-flank pg-flank-left">
+          {/* Unobstructed full-width CardDeck */}
+          <div className="pg-deck-stage">
+            <CardDeck />
+          </div>
+
+          {/* Spacious Nothing-style Desktop-OS Spatial Widget Canvas below */}
+          <section className="pg-spatial-section" aria-label="Interactive lab widgets">
+            <div className="pg-spatial-head">
+              <span className="signal-sq" aria-hidden="true" />
+              <span className="pg-spatial-eyebrow">INTERACTIVE WIDGETS · CLICK OR DRAG</span>
+            </div>
+
+            <div className="pg-spatial-canvas">
               <motion.div
-                className="pg-float-item pg-offset-a"
+                className="pg-float-item pg-pos-1"
                 initial={isReduced ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.48, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
               >
                 <DotRingWidget />
                 <span className="pg-float-caption">Dot-matrix ring</span>
               </motion.div>
 
               <motion.div
-                className="pg-float-item pg-offset-b"
+                className="pg-float-item pg-pos-2"
                 initial={isReduced ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.48, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
               >
                 <PlayFlowerWidget />
                 <span className="pg-float-caption">Play flower</span>
               </motion.div>
 
               <motion.div
-                className="pg-float-item pg-offset-c"
+                className="pg-float-item pg-pos-3"
                 initial={isReduced ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <CrtChromaWidget />
-                <span className="pg-float-caption">CRT chroma</span>
-              </motion.div>
-            </div>
-
-            {/* Center: Existing interactive CardDeck untouched */}
-            <div className="pg-center">
-              <CardDeck />
-            </div>
-
-            {/* Right spatial floating widgets */}
-            <div className="pg-flank pg-flank-right">
-              <motion.div
-                className="pg-float-item pg-offset-d"
-                initial={isReduced ? false : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.48, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
               >
                 <SpecsFolderWidget onOpen={() => setSpecsOpen(true)} />
                 <span className="pg-float-caption">Specs</span>
               </motion.div>
 
               <motion.div
-                className="pg-float-item pg-offset-e"
+                className="pg-float-item pg-pos-4"
                 initial={isReduced ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.27, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.48, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <CrtChromaWidget />
+                <span className="pg-float-caption">CRT chroma</span>
+              </motion.div>
+
+              <motion.div
+                className="pg-float-item pg-pos-5"
+                initial={isReduced ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.48, delay: 0.36, ease: [0.22, 1, 0.36, 1] }}
               >
                 <DotEqWidget />
                 <span className="pg-float-caption">Dot EQ</span>
               </motion.div>
 
               <motion.div
-                className="pg-float-item pg-offset-f"
+                className="pg-float-item pg-pos-6"
                 initial={isReduced ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.48, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
               >
                 <SpringLabWidget />
                 <span className="pg-float-caption">Spring lab</span>
               </motion.div>
             </div>
-          </div>
+          </section>
         </div>
       </div>
 
