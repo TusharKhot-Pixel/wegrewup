@@ -1071,15 +1071,20 @@ export function App() {
     isInitialMount.current = false;
   }, []);
 
+  const [isPageScrolled, setIsPageScrolled] = useState(false);
+
   useEffect(() => {
     if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
     }
     const onScroll = () => {
+      const y = window.scrollY;
+      setIsPageScrolled(y > 8);
       if (currentRouteRef.current.name === "work") {
-        workScrollYRef.current = window.scrollY;
+        workScrollYRef.current = y;
       }
     };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -1667,7 +1672,10 @@ export function App() {
       <span ref={ringRef} className="about-cursor-ring" aria-hidden="true" />
       <div className="about-grain" aria-hidden="true" />
 
-      <header className="about-header" style={{ viewTransitionName: "nav" }}>
+      <header
+        className={`about-header${isPageScrolled ? " is-scrolled" : ""}`}
+        style={{ viewTransitionName: "nav" }}
+      >
         <div className="about-shell about-header-row">
           <motion.button
             type="button"

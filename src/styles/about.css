@@ -119,13 +119,47 @@ html[data-theme="dark"]::view-transition {
   z-index: 40;
   /* The full width line under the bar. It is also the outer rectangle's top edge. */
   border-bottom: 0.5px solid var(--ab-hair);
-  background-color: color-mix(in srgb, var(--ab-ground) 94%, transparent);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  /* Its own compositing layer. A sticky bar with a backdrop blur is re-rasterised
-     against the page every frame, which is what makes it look like it is moving
-     while you scroll; sitting on its own layer keeps it pinned. */
+  background-color: var(--ab-ground);
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  transition:
+    background-color 0.28s var(--ab-ease),
+    backdrop-filter 0.28s var(--ab-ease),
+    -webkit-backdrop-filter 0.28s var(--ab-ease),
+    border-color 0.28s var(--ab-ease);
   transform: translateZ(0);
+}
+
+.about-header.is-scrolled {
+  background-color: color-mix(in srgb, var(--ab-ground) 68%, transparent);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom-color: color-mix(in srgb, var(--ab-hair) 80%, transparent);
+}
+
+.about-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 18px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--ab-ground) 45%, transparent) 0%,
+    transparent 100%
+  );
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  transition: opacity 0.28s var(--ab-ease);
+}
+
+.about-header.is-scrolled::after {
+  opacity: 1;
 }
 
 
