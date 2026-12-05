@@ -120,21 +120,16 @@ html[data-theme="dark"]::view-transition {
   /* The full width line under the bar. It is also the outer rectangle's top edge. */
   border-bottom: 0.5px solid var(--ab-hair);
   background-color: var(--ab-ground);
-  backdrop-filter: blur(0px);
-  -webkit-backdrop-filter: blur(0px);
   transition:
-    background-color 0.28s var(--ab-ease),
-    backdrop-filter 0.28s var(--ab-ease),
-    -webkit-backdrop-filter 0.28s var(--ab-ease),
-    border-color 0.28s var(--ab-ease);
-  transform: translateZ(0);
+    background-color 0.25s var(--ab-ease),
+    border-color 0.25s var(--ab-ease);
 }
 
 .about-header.is-scrolled {
-  background-color: color-mix(in srgb, var(--ab-ground) 68%, transparent);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border-bottom-color: color-mix(in srgb, var(--ab-hair) 80%, transparent);
+  background-color: color-mix(in srgb, var(--ab-ground) 64%, transparent);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-bottom-color: color-mix(in srgb, var(--ab-hair) 75%, transparent);
 }
 
 .about-header::after {
@@ -143,19 +138,19 @@ html[data-theme="dark"]::view-transition {
   left: 0;
   right: 0;
   top: 100%;
-  height: 18px;
+  height: 22px;
   pointer-events: none;
   opacity: 0;
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--ab-ground) 45%, transparent) 0%,
+    color-mix(in srgb, var(--ab-ground) 42%, transparent) 0%,
     transparent 100%
   );
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
-  transition: opacity 0.28s var(--ab-ease);
+  transition: opacity 0.25s var(--ab-ease);
 }
 
 .about-header.is-scrolled::after {
