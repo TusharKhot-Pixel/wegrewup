@@ -19,9 +19,9 @@ type DeckCard = {
 const DECK_CARDS: DeckCard[] = [
   {
     id: "wegrewup",
-    tag: "STUDIO ARCHIVE",
+    tag: "WEGREWUP",
     title: "Software you don’t outgrow.",
-    subtitle: "Quiet, tactile interfaces crafted from the first screen to the last interaction.",
+    subtitle: "We build quiet, thoughtful apps and interfaces meant to age well.",
     year: "2026",
     bg: "linear-gradient(145deg, #d85732 0%, #c44422 100%)",
     edge: "#e56a44",
@@ -31,9 +31,9 @@ const DECK_CARDS: DeckCard[] = [
   },
   {
     id: "aspora",
-    tag: "ASPORA · FINTECH",
+    tag: "ASPORA",
     title: "Building an identity through design",
-    subtitle: "Cross-border transfers, cards, and multi-platform design tokens at 1M+ user scale.",
+    subtitle: "Cross-border transfers, cards, and multi-platform design tokens.",
     year: "2026",
     bg: "linear-gradient(145deg, #f3a6d8 0%, #e5835f 100%)",
     edge: "#f09cd0",
@@ -43,9 +43,9 @@ const DECK_CARDS: DeckCard[] = [
   },
   {
     id: "cred",
-    tag: "CRED · CONSUMER",
+    tag: "CRED",
     title: "Rewarding good financial behavior",
-    subtitle: "Bill-pay, cards, and tactile micro-interactions shipped to millions of members.",
+    subtitle: "Bill-pay, cards, and tactile micro-interactions at consumer scale.",
     year: "2025",
     bg: "linear-gradient(145deg, #1b2230 0%, #0f131b 100%)",
     edge: "#33415c",
@@ -55,9 +55,9 @@ const DECK_CARDS: DeckCard[] = [
   },
   {
     id: "pocket",
-    tag: "POCKET · AI",
+    tag: "POCKET",
     title: "Designing a thought companion",
-    subtitle: "Calm capture, voice transcripts, and spatial memory built for daily thinking.",
+    subtitle: "Calm capture, voice transcripts, and spatial memory for daily thinking.",
     year: "2025",
     bg: "linear-gradient(145deg, #2d6f76 0%, #1d4e55 100%)",
     edge: "#418f97",
@@ -67,9 +67,9 @@ const DECK_CARDS: DeckCard[] = [
   },
   {
     id: "reader",
-    tag: "READER · PUBLISHING",
+    tag: "READER",
     title: "A reading app that gets out of the way",
-    subtitle: "Optical margins, quiet pagination, and zero visual clutter for long-form essays.",
+    subtitle: "Optical margins, quiet pagination, and zero clutter for long-form essays.",
     year: "2026",
     bg: "linear-gradient(145deg, #c6dcd2 0%, #a4c7b8 100%)",
     edge: "#8ab8a4",
@@ -79,9 +79,9 @@ const DECK_CARDS: DeckCard[] = [
   },
   {
     id: "city-noise",
-    tag: "DATA · ACOUSTICS",
+    tag: "DATA",
     title: "Mapping a city’s noise, hour by hour",
-    subtitle: "Live acoustic telemetry turned into a readable visual atlas of urban rhythm.",
+    subtitle: "Acoustic telemetry turned into a readable visual atlas of urban rhythm.",
     year: "2025",
     bg: "linear-gradient(145deg, #25193a 0%, #140d21 100%)",
     edge: "#6e47b8",
@@ -91,11 +91,20 @@ const DECK_CARDS: DeckCard[] = [
   },
 ];
 
-const COMPANY_SIZES = [
-  "Early stage · Pre-seed / Seed",
-  "Growing team · Series A–B",
-  "Established · 50+ people",
-  "Independent / Solo founder",
+const INQUIRY_TOPICS = [
+  "Mobile App",
+  "Web Product",
+  "AI Feature",
+  "Design System",
+  "Collaboration",
+  "Bug / Feedback",
+] as const;
+
+const INQUIRY_SCOPES = [
+  "MVP · 4–6 wks",
+  "Full Build · 8–12 wks",
+  "Advisory Sprint",
+  "General Note",
 ] as const;
 
 const CALL_TIMES = [
@@ -105,14 +114,6 @@ const CALL_TIMES = [
   "4:30 PM",
   "7:00 PM",
   "9:00 PM",
-] as const;
-
-const WORKED_MARKS = [
-  { name: "wegrewup", style: "serif-italic" },
-  { name: "Aspora", style: "sans-bold" },
-  { name: "CRED", style: "caps-wide" },
-  { name: "Pocket", style: "serif" },
-  { name: "Reader", style: "mono" },
 ] as const;
 
 function getUpcomingWeekdays(count: number) {
@@ -193,16 +194,16 @@ export function ContactView() {
   const [deckIndex, setDeckIndex] = useState(0);
   const [deckPaused, setDeckPaused] = useState(false);
 
-  // Write form state
+  // Original wegrewup form state
+  const [topic, setTopic] = useState<(typeof INQUIRY_TOPICS)[number]>("Mobile App");
+  const [scope, setScope] = useState<(typeof INQUIRY_SCOPES)[number]>("Full Build · 8–12 wks");
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [website, setWebsite] = useState("");
-  const [help, setHelp] = useState("");
-  const [companySize, setCompanySize] = useState("");
+  const [senderEmail, setSenderEmail] = useState("");
+  const [message, setMessage] = useState("");
   const [writeError, setWriteError] = useState("");
   const [writeSent, setWriteSent] = useState(false);
   const [briefCopied, setBriefCopied] = useState(false);
-  const [emailCopied, setEmailCopied] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   // Book a call state
   const upcomingDays = useMemo(() => getUpcomingWeekdays(6), []);
@@ -213,10 +214,12 @@ export function ContactView() {
   const [callError, setCallError] = useState("");
   const [callSent, setCallSent] = useState(false);
 
-  // Auto-cycle the 3D project card stack unless hovered or reduced motion
   useEffect(() => {
     if (deckPaused) return;
-    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       return;
     }
     const timer = window.setInterval(() => {
@@ -234,34 +237,33 @@ export function ContactView() {
 
   const buildBriefText = () =>
     [
-      `Name: ${name.trim()}`,
-      `Email: ${email.trim()}`,
-      website.trim() ? `Website: ${website.trim()}` : null,
-      companySize ? `Company size: ${companySize}` : null,
+      `Topic: ${topic}`,
+      `Scope: ${scope}`,
+      name.trim() ? `Name: ${name.trim()}` : null,
+      senderEmail.trim() ? `Reply email: ${senderEmail.trim()}` : null,
       "",
-      help.trim(),
+      message.trim() || "Hi wegrewup — I'd like to talk about building a product together.",
     ]
       .filter((line): line is string => line !== null)
       .join("\n");
 
   const handleWriteSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !help.trim()) {
-      setWriteError("Please fill in your name, email, and a quick note on what you're building.");
+    if (!name.trim() || !senderEmail.trim()) {
+      setWriteError("Please enter your name and reply email.");
       return;
     }
     setWriteError("");
-    const subject = `[wegrewup] New project inquiry — ${name.trim()}`;
+    const subject = `[wegrewup] ${topic} — ${scope}`;
     const body = buildBriefText();
     window.location.href = `mailto:${ABOUT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setWriteSent(true);
   };
 
-  const handleCopyBrief = async () => {
-    const body = buildBriefText();
-    const full = `To: ${ABOUT.email}\nSubject: [wegrewup] New project inquiry${name.trim() ? ` — ${name.trim()}` : ""}\n\n${body || "Hi wegrewup — I'd like to talk about a project."}`;
+  const copyBrief = async () => {
+    const text = `To: ${ABOUT.email}\nSubject: [wegrewup] ${topic} — ${scope}\n\n${buildBriefText()}`;
     try {
-      await navigator.clipboard.writeText(full);
+      await navigator.clipboard.writeText(text);
       setBriefCopied(true);
       window.setTimeout(() => setBriefCopied(false), 1800);
     } catch {
@@ -269,11 +271,11 @@ export function ContactView() {
     }
   };
 
-  const handleCopyEmail = async () => {
+  const copyAddress = async () => {
     try {
       await navigator.clipboard.writeText(ABOUT.email);
-      setEmailCopied(true);
-      window.setTimeout(() => setEmailCopied(false), 1800);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
     } catch {
       window.location.href = `mailto:${ABOUT.email}`;
     }
@@ -282,20 +284,19 @@ export function ContactView() {
   const handleCallSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!callName.trim() || !callEmail.trim()) {
-      setCallError("Please enter your name and email to request this slot.");
+      setCallError("Please enter your name and reply email.");
       return;
     }
     setCallError("");
     const dayObj = upcomingDays.find((d) => d.id === selectedDay);
     const slotText = `${dayObj?.full ?? selectedDay} at ${selectedTime} IST`;
-    const subject = `[wegrewup] 30-min intro call — ${slotText}`;
+    const subject = `[wegrewup] Intro call — ${slotText}`;
     const body = [
       `Hi wegrewup,`,
       "",
-      `I'd like to book a 30-minute intro call for:`,
       `Slot: ${slotText}`,
       `Name: ${callName.trim()}`,
-      `Email: ${callEmail.trim()}`,
+      `Reply email: ${callEmail.trim()}`,
     ].join("\n");
     window.location.href = `mailto:${ABOUT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setCallSent(true);
@@ -305,10 +306,12 @@ export function ContactView() {
     <div className="about-shell intro-shell">
       <section className="intro-page" aria-label="Contact wegrewup">
         <div className="intro-left">
-          <h1 className="intro-title">
-            We work with teams who want their product to be easier to use, better to look at, and
-            built to age well.
-          </h1>
+          <div className="intro-head-block">
+            <h1 className="intro-title">
+              Tell us what you’re <span className="font-serif-italic">building</span>. A few
+              sentences is enough — if it’s a fit, we reply within two working days.
+            </h1>
+          </div>
 
           <div
             className="intro-deck-wrap"
@@ -347,31 +350,69 @@ export function ContactView() {
             </button>
           </div>
 
-          <div className="intro-worked">
-            <p className="intro-worked-label">Shipped across</p>
-            <ul className="intro-logos" aria-label="Products and teams we have worked with">
-              {WORKED_MARKS.map((mark) => (
-                <li key={mark.name} className={`intro-logo-mark is-${mark.style}`}>
-                  {mark.name}
-                </li>
-              ))}
-            </ul>
-            <div className="intro-direct-row">
-              <span className="intro-direct-email">{ABOUT.email}</span>
-              <button
-                type="button"
-                className="intro-direct-copy"
-                onClick={handleCopyEmail}
-                data-cursor="Copy"
-              >
-                {emailCopied ? "Copied" : "Copy"}
-              </button>
+          <div className="intro-studio-details" aria-label="Direct studio details">
+            <div className="intro-detail-item">
+              <p className="intro-detail-label">Direct email</p>
+              <div className="intro-detail-inline">
+                <span className="intro-detail-value">{ABOUT.email}</span>
+                <button
+                  type="button"
+                  className="intro-direct-copy"
+                  onClick={copyAddress}
+                  data-cursor="Copy"
+                >
+                  {copied ? "Copied" : "Copy address"}
+                </button>
+              </div>
+              <p className="intro-detail-note">Best for decks, product briefs, and longer notes.</p>
+            </div>
+
+            <div className="intro-detail-grid">
+              <div className="intro-detail-item">
+                <p className="intro-detail-label">Availability</p>
+                <p className="intro-detail-value">{ABOUT.status}</p>
+                <p className="intro-detail-note">
+                  Typical engagements run four to twelve weeks, solo or embedded.
+                </p>
+              </div>
+
+              <div className="intro-detail-item">
+                <p className="intro-detail-label">Based in</p>
+                <p className="intro-detail-value">{ABOUT.location}</p>
+                <p className="intro-detail-note">
+                  Working across US, EU, and APAC time zones.
+                </p>
+              </div>
+            </div>
+
+            <div className="intro-detail-item">
+              <p className="intro-detail-label">Elsewhere</p>
+              <p className="intro-detail-value">
+                <a
+                  className="contact-link"
+                  href="https://x.com/tusharkhot"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Twitter
+                </a>{" "}
+                /{" "}
+                <a
+                  className="contact-link"
+                  href="https://www.linkedin.com/in/tusharkhot/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  LinkedIn
+                </a>
+              </p>
+              <p className="intro-detail-note">Short messages welcome on both.</p>
             </div>
           </div>
         </div>
 
         <div className="intro-right">
-          <div className="intro-tabs" role="tablist" aria-label="How would you like to connect?">
+          <div className="intro-tabs" role="tablist" aria-label="Contact mode">
             <button
               id="tab-call"
               type="button"
@@ -407,8 +448,8 @@ export function ContactView() {
               <div className="intro-thanks">
                 <p className="intro-thanks-1">Your email draft is ready.</p>
                 <p className="intro-thanks-2">
-                  Send it from your mail app, or copy the brief directly to{" "}
-                  <strong>{ABOUT.email}</strong>. We reply within two working days.
+                  Send it straight to <strong>{ABOUT.email}</strong> — if it’s a fit, we reply
+                  within two working days.
                 </p>
                 <div className="intro-thanks-actions">
                   <button
@@ -418,15 +459,51 @@ export function ContactView() {
                   >
                     Write another note
                   </button>
-                  <button type="button" className="intro-thanks-ghost" onClick={handleCopyBrief}>
-                    {briefCopied ? "Copied brief" : "Copy brief"}
+                  <button type="button" className="intro-thanks-ghost" onClick={copyBrief}>
+                    {briefCopied ? "Copied brief" : "Copy brief text"}
                   </button>
                 </div>
               </div>
             ) : (
               <form className="intro-form" onSubmit={handleWriteSubmit} noValidate>
+                <label className="intro-label" htmlFor="f-topic">
+                  What is this about?
+                </label>
+                <div className="intro-select-wrap">
+                  <select
+                    id="f-topic"
+                    className="intro-input intro-select"
+                    value={topic}
+                    onChange={(e) => setTopic(e.target.value as (typeof INQUIRY_TOPICS)[number])}
+                  >
+                    {INQUIRY_TOPICS.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <label className="intro-label" htmlFor="f-scope">
+                  Engagement scope
+                </label>
+                <div className="intro-select-wrap">
+                  <select
+                    id="f-scope"
+                    className="intro-input intro-select"
+                    value={scope}
+                    onChange={(e) => setScope(e.target.value as (typeof INQUIRY_SCOPES)[number])}
+                  >
+                    {INQUIRY_SCOPES.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
                 <label className="intro-label" htmlFor="f-name">
-                  Name
+                  Your name
                 </label>
                 <input
                   id="f-name"
@@ -434,78 +511,45 @@ export function ContactView() {
                   className="intro-input"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Jane Doe"
+                  placeholder="Your name"
                   required
                 />
 
                 <label className="intro-label" htmlFor="f-email">
-                  Email
+                  Reply email
                 </label>
                 <input
                   id="f-email"
                   type="email"
                   className="intro-input"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="jane@company.com"
+                  value={senderEmail}
+                  onChange={(e) => setSenderEmail(e.target.value)}
+                  placeholder="you@company.com"
                   required
                 />
 
-                <label className="intro-label" htmlFor="f-site">
-                  Business website
-                </label>
-                <input
-                  id="f-site"
-                  type="text"
-                  inputMode="url"
-                  className="intro-input"
-                  value={website}
-                  onChange={(e) => setWebsite(e.target.value)}
-                  placeholder="www.yourcompany.com"
-                />
-
-                <label className="intro-label" htmlFor="f-help">
-                  What can we help you with?
+                <label className="intro-label" htmlFor="f-notes">
+                  Project notes
                 </label>
                 <textarea
-                  id="f-help"
+                  id="f-notes"
                   rows={5}
                   className="intro-input intro-textarea"
-                  value={help}
-                  onChange={(e) => setHelp(e.target.value)}
-                  placeholder="I would like to get my product designed"
-                  required
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Platform (iOS, Android, Web), stage, target timeline, or link to what exists today..."
                 />
-
-                <label className="intro-label" htmlFor="f-size">
-                  What’s the size of your company?
-                </label>
-                <div className="intro-select-wrap">
-                  <select
-                    id="f-size"
-                    className="intro-input intro-select"
-                    value={companySize}
-                    onChange={(e) => setCompanySize(e.target.value)}
-                  >
-                    <option value="">Select company stage</option>
-                    {COMPANY_SIZES.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                </div>
 
                 {writeError ? <p className="intro-error">{writeError}</p> : null}
 
                 <div className="intro-submit-row">
                   <button type="submit" className="intro-submit" data-cursor="Send">
-                    Submit
+                    Send via email app ↗
                   </button>
                   <button
                     type="button"
                     className="intro-copy-brief"
-                    onClick={handleCopyBrief}
+                    onClick={copyBrief}
                     data-cursor="Copy"
                   >
                     {briefCopied ? "Copied brief" : "Copy brief text"}
@@ -526,7 +570,7 @@ export function ContactView() {
               <div className="intro-thanks">
                 <p className="intro-thanks-1">Call request drafted.</p>
                 <p className="intro-thanks-2">
-                  Hit send in your email app and we’ll follow up with a calendar invite from{" "}
+                  Send it from your email app and we’ll follow up from{" "}
                   <strong>{ABOUT.email}</strong>.
                 </p>
                 <div className="intro-thanks-actions">
@@ -543,8 +587,10 @@ export function ContactView() {
               <form className="intro-form intro-booking" onSubmit={handleCallSubmit} noValidate>
                 <div className="intro-booking-head">
                   <div>
-                    <p className="intro-booking-title">30-minute discovery call</p>
-                    <p className="intro-booking-meta">Video call · Mumbai (IST) · {ABOUT.status}</p>
+                    <p className="intro-booking-title">Intro call</p>
+                    <p className="intro-booking-meta">
+                      {ABOUT.location} · {ABOUT.status}
+                    </p>
                   </div>
                 </div>
 
@@ -588,7 +634,7 @@ export function ContactView() {
                 </div>
 
                 <label className="intro-label" htmlFor="c-name">
-                  Name
+                  Your name
                 </label>
                 <input
                   id="c-name"
@@ -596,12 +642,12 @@ export function ContactView() {
                   className="intro-input"
                   value={callName}
                   onChange={(e) => setCallName(e.target.value)}
-                  placeholder="Jane Doe"
+                  placeholder="Your name"
                   required
                 />
 
                 <label className="intro-label" htmlFor="c-email">
-                  Email
+                  Reply email
                 </label>
                 <input
                   id="c-email"
@@ -609,15 +655,15 @@ export function ContactView() {
                   className="intro-input"
                   value={callEmail}
                   onChange={(e) => setCallEmail(e.target.value)}
-                  placeholder="jane@company.com"
+                  placeholder="you@company.com"
                   required
                 />
 
                 {callError ? <p className="intro-error">{callError}</p> : null}
 
                 <div className="intro-submit-row">
-                  <button type="submit" className="intro-submit" data-cursor="Book">
-                    Request slot
+                  <button type="submit" className="intro-submit" data-cursor="Send">
+                    Request slot ↗
                   </button>
                 </div>
               </form>
