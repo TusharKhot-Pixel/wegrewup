@@ -5,7 +5,7 @@ import { motion, AnimatePresence, LayoutGroup, useReducedMotion, useMotionValue,
 import { BootReveal } from "./components/boot-reveal";
 import { AboutView } from "./components/about-view";
 import { ABOUT, ABOUT_PROJECTS, findAboutProject, type AboutProject } from "./content/about";
-import { RetroTv } from "./components/retro-tv";
+import { getProjectCrtConfig, RetroTv } from "./components/retro-tv";
 import { WritingView } from "./components/writing-view";
 import { NoteView } from "./components/note-view";
 import { PlaygroundView } from "./components/playground-view";
@@ -413,11 +413,7 @@ function FloatingProjectPreview({
             mode="scan"
             bezel="compact"
             revealKey={currentProject.slug}
-            config={{
-              shape: currentProject.slug,
-              revealMs: 400,
-              skin: "crt",
-            }}
+            config={getProjectCrtConfig(currentProject.slug, { revealMs: 420 })}
             label={currentProject.title}
           />
         </motion.div>
@@ -1924,11 +1920,7 @@ export function App() {
                   mode="scan"
                   bezel="full"
                   revealKey={project.slug}
-                  config={{
-                    shape: project.slug,
-                    revealMs: 1200,
-                    skin: "crt",
-                  }}
+                  config={getProjectCrtConfig(project.slug, { revealMs: 1100 })}
                   label={project.title}
                 />
               </div>
