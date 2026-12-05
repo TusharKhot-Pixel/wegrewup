@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { ABOUT } from "../content/about";
-import { BrandIcon } from "./brand-icon";
 
 interface StudioFooterProps {
   onNavigate: (
@@ -24,6 +23,68 @@ function getMumbaiTime(): string {
   }
 }
 
+/** Crisp 16×16 dot-matrix SVG icons built from tiny circular dot primitives */
+function DotIcon({ kind }: { kind: "question" | "mail" | "pin" | "heart" | "coffee" | "check" }) {
+  const dots: Record<typeof kind, Array<[number, number]>> = {
+    question: [
+      [6, 3], [8, 3], [10, 3],
+      [4, 5], [12, 5],
+      [12, 7],
+      [10, 9],
+      [8, 10],
+      [8, 13],
+    ],
+    mail: [
+      [2, 4], [4, 4], [6, 4], [8, 4], [10, 4], [12, 4], [14, 4],
+      [2, 6], [4, 6], [12, 6], [14, 6],
+      [2, 8], [6, 8], [10, 8], [14, 8],
+      [2, 10], [8, 9], [14, 10],
+      [2, 12], [4, 12], [6, 12], [8, 12], [10, 12], [12, 12], [14, 12],
+    ],
+    pin: [
+      [6, 2], [8, 2], [10, 2],
+      [4, 4], [12, 4],
+      [4, 6], [8, 6], [12, 6],
+      [4, 8], [12, 8],
+      [6, 10], [10, 10],
+      [8, 12],
+      [8, 14],
+    ],
+    heart: [
+      [4, 4], [6, 4], [10, 4], [12, 4],
+      [2, 6], [8, 6], [14, 6],
+      [2, 8], [14, 8],
+      [4, 10], [12, 10],
+      [6, 12], [10, 12],
+      [8, 14],
+    ],
+    coffee: [
+      [5, 2], [9, 2],
+      [3, 5], [5, 5], [7, 5], [9, 5], [11, 5],
+      [3, 7], [11, 7], [13, 7],
+      [3, 9], [11, 9], [13, 9],
+      [4, 11], [10, 11],
+      [5, 13], [7, 13], [9, 13],
+    ],
+    check: [
+      [13, 4],
+      [11, 6],
+      [9, 8],
+      [7, 10],
+      [3, 8],
+      [5, 10],
+    ],
+  };
+
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      {dots[kind].map(([cx, cy], idx) => (
+        <circle key={idx} cx={cx} cy={cy} r="1.05" />
+      ))}
+    </svg>
+  );
+}
+
 export function StudioFooter({ onNavigate }: StudioFooterProps) {
   const [copied, setCopied] = useState(false);
   const [clockLabel, setClockLabel] = useState<string>(() =>
@@ -45,123 +106,89 @@ export function StudioFooter({ onNavigate }: StudioFooterProps) {
     }
   };
 
-  const links: Array<{
-    label: string;
-    target: "home" | "work" | "about" | "writing" | "playground" | "contact";
-    href: string;
-  }> = [
-    { label: "Home", target: "home", href: "#/" },
-    { label: "Work", target: "work", href: "#/work" },
-    { label: "About", target: "about", href: "#/about" },
-    { label: "Writing", target: "writing", href: "#/writing" },
-    { label: "Playground", target: "playground", href: "#/playground" },
-    { label: "Contact", target: "contact", href: "#/contact" },
-  ];
-
   return (
     <footer className="studio-footer">
       <div className="about-shell">
-        <div className="studio-footer-frame">
-          <div className="studio-footer-grid">
-            {/* Column 1: Identity & direct contact */}
-            <div className="studio-footer-cell studio-footer-identity">
-              <div className="studio-footer-head">
-                <BrandIcon size={20} />
-                <span className="studio-footer-wordmark">wegrewup.</span>
-              </div>
-              <p className="studio-footer-tagline">
-                Software you don’t <span className="font-serif-italic">outgrow</span>.
-              </p>
-              <div className="studio-footer-actions">
-                <button
-                  type="button"
-                  className="studio-footer-email-btn"
-                  onClick={copyEmail}
-                  data-cursor="Copy"
-                >
-                  <span>{copied ? "Copied email" : ABOUT.email}</span>
-                </button>
-                <button
-                  type="button"
-                  className="studio-footer-brief-btn"
-                  onClick={() => onNavigate("contact")}
-                  data-cursor="Contact"
-                >
-                  Start a brief ↗
-                </button>
-              </div>
-            </div>
+        <div className="footer-utility-wrap">
+          <div className="footer-tile-grid">
+            <button
+              type="button"
+              className="footer-tile"
+              onClick={() => onNavigate("contact")}
+              data-cursor="Support"
+            >
+              <span>SUPPORT</span>
+              <DotIcon kind="question" />
+            </button>
 
-            {/* Column 2: 2x3 directory */}
-            <div className="studio-footer-cell">
-              <p className="contact-label">Pages</p>
-              <ul className="studio-footer-index-grid">
-                {links.map((item) => (
-                  <li key={item.target}>
-                    <a
-                      href={item.href}
-                      className="studio-footer-index-link"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onNavigate(item.target);
-                      }}
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <a
+              href={ABOUT.support.buyMeCoffeeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-tile"
+              data-cursor="Coffee"
+            >
+              <span>BUY ME A COFFEE</span>
+              <DotIcon kind="coffee" />
+            </a>
 
-            {/* Column 3: Status, channels & legal */}
-            <div className="studio-footer-cell studio-footer-meta-cell">
-              <div>
-                <p className="contact-label">Availability</p>
-                <p className="studio-footer-status">{ABOUT.status}</p>
-              </div>
+            <a
+              href={ABOUT.support.githubSponsorsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-tile"
+              data-cursor="Sponsor"
+            >
+              <span>SPONSOR</span>
+              <DotIcon kind="heart" />
+            </a>
 
-              <div className="studio-footer-subrow">
-                <div>
-                  <p className="contact-label">Channels</p>
-                  <div className="studio-footer-inline-links">
-                    {ABOUT.socials.map((s) => (
-                      <a key={s.label} href={s.href} target="_blank" rel="noreferrer">
-                        {s.label} ↗
-                      </a>
-                    ))}
-                  </div>
-                </div>
+            <button
+              type="button"
+              className="footer-tile"
+              onClick={copyEmail}
+              data-cursor="Copy"
+            >
+              <span>{copied ? "COPIED EMAIL" : `EMAIL : ${ABOUT.email.toUpperCase()}`}</span>
+              <DotIcon kind={copied ? "check" : "mail"} />
+            </button>
 
-                <div>
-                  <p className="contact-label">Legal</p>
-                  <div className="studio-footer-inline-links">
-                    <a
-                      href="#/privacy"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onNavigate("privacy");
-                      }}
-                    >
-                      Privacy
-                    </a>
-                    <a
-                      href="#/terms"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onNavigate("terms");
-                      }}
-                    >
-                      Terms
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <button
+              type="button"
+              className="footer-tile"
+              onClick={() => onNavigate("about")}
+              data-cursor="About"
+            >
+              <span>STUDIO : MUMBAI, IN</span>
+              <DotIcon kind="pin" />
+            </button>
+
+            <button
+              type="button"
+              className="footer-tile"
+              onClick={() => onNavigate("privacy")}
+              data-cursor="Privacy"
+            >
+              <span>PRIVACY &amp; TERMS</span>
+              <DotIcon kind="check" />
+            </button>
           </div>
 
-          <div className="studio-footer-bar">
+          <div className="footer-meta-bar">
             <span className="studio-footer-copy">© 2026 WEGREWUP</span>
-            <span className="studio-footer-clock">{clockLabel}</span>
+            <div className="footer-meta-links">
+              <a
+                href="#/terms"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate("terms");
+                }}
+              >
+                TERMS
+              </a>
+              <span aria-hidden="true">·</span>
+              <span className="studio-footer-clock">{clockLabel}</span>
+            </div>
           </div>
         </div>
       </div>
