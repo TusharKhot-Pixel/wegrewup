@@ -597,7 +597,7 @@ function ProjectsList({
 /* ----------------------------------------------------------- motion tokens */
 
 const stageWidthTransition = {
-  duration: 0.38,
+  duration: 0.48,
   ease: [0.22, 1, 0.36, 1] as const,
 };
 
@@ -610,18 +610,18 @@ const stageContentAnimate = {
   opacity: 1,
   y: 0,
   transition: {
-    duration: 0.24,
+    duration: 0.44,
     ease: [0.22, 1, 0.36, 1] as const,
-    delay: 0.04,
+    delay: 0.08,
   },
 };
 
 const stageContentExit = {
   opacity: 0,
-  y: -6,
+  y: -5,
   transition: {
-    duration: 0.14,
-    ease: [0.4, 0, 1, 1] as const,
+    duration: 0.2,
+    ease: [0.4, 0, 0.2, 1] as const,
   },
 };
 
@@ -632,27 +632,28 @@ const stageContentReducedInitial = {
 const stageContentReducedAnimate = {
   opacity: 1,
   transition: {
-    duration: 0.12,
+    duration: 0.16,
   },
 };
 
 const stageContentReducedExit = {
   opacity: 0,
   transition: {
-    duration: 0.12,
+    duration: 0.14,
   },
 };
 
 const tabVariants = {
   enter: {
     opacity: 0,
-    y: 8,
+    y: 10,
   },
   center: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.24,
+      duration: 0.54,
+      delay: 0.1,
       ease: [0.22, 1, 0.36, 1] as const,
     },
   },
@@ -660,8 +661,8 @@ const tabVariants = {
     opacity: 0,
     y: -4,
     transition: {
-      duration: 0.12,
-      ease: [0.4, 0, 1, 1] as const,
+      duration: 0.22,
+      ease: [0.4, 0, 0.2, 1] as const,
     },
   },
 };
@@ -1418,6 +1419,31 @@ export function App() {
   }, [route.name, phase]);
   const isReduced = useReducedMotion();
   const [ready, setReady] = useState(false);
+  const [fontsReady, setFontsReady] = useState(() => {
+    if (typeof document === "undefined") return true;
+    return route.name === "home";
+  });
+
+  /* Give non-home refreshes a calm breath for web fonts to settle before revealing (prevents FOUT jump) */
+  useEffect(() => {
+    if (fontsReady || typeof document === "undefined") return;
+    let cancelled = false;
+    const finish = () => {
+      if (!cancelled) setFontsReady(true);
+    };
+    const cap = window.setTimeout(finish, 260);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        window.setTimeout(finish, 40);
+      });
+    } else {
+      window.setTimeout(finish, 80);
+    }
+    return () => {
+      cancelled = true;
+      window.clearTimeout(cap);
+    };
+  }, [fontsReady]);
   const [copied, setCopied] = useState(false);
   const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
 
@@ -2218,7 +2244,6 @@ export function App() {
       <main className="about-main">
         <AnimatePresence
           mode="wait"
-          initial={false}
           onExitComplete={() => {
             if (pendingScrollTopRef.current !== null) {
               const top = pendingScrollTopRef.current;
@@ -2230,11 +2255,12 @@ export function App() {
           <motion.div
             key={getTabKey(route)}
             variants={isReduced ? tabReducedVariants : tabVariants}
-            initial="enter"
-            animate="center"
+            initial={route.name === "home" ? false : "enter"}
+            animate={fontsReady ? "center" : "enter"}
             exit="exit"
-            style={{ width: "100%", willChange: "opacity, transform" }}
+            style={{ width: "100%", minHeight: "calc(100dvh - 72px)", willChange: "opacity, transform" }}
           >
+            <Suspense fallback={<div style={{ minHeight: "calc(100dvh - 72px)" }} aria-hidden="true" />}>
             {route.name === "work" && project ? (
           <article className="about-article" style={{ viewTransitionName: "article-content" }}>
             <ScrollSectionNav sections={sectionItems} />
@@ -2362,48 +2388,36 @@ export function App() {
             </div>
           </article>
         ) : route.name === "about" ? (
-          <Suspense fallback={null}>
-            <AboutView
-              copied={copied}
-              onCopyEmail={copyEmail}
-              onOpenProject={(slug) => open(slug)}
-              onOpenPlayground={goPlayground}
-              onOpenContact={goContact}
-              onOpenWork={goWork}
-              onPlayClick={playClick}
-            />
-          </Suspense>
+          <AboutView
+            copied={copied}
+            onCopyEmail={copyEmail}
+            onOpenProject={(slug) => open(slug)}
+            onOpenPlayground={goPlayground}
+            onOpenContact={goContact}
+            onOpenWork={goWork}
+            onPlayClick={playClick}
+          />
         ) : route.name === "writing" ? (
-          <Suspense fallback={null}>
-            <WritingView onSelectNote={openNote} />
-          </Suspense>
+          <WritingView onSelectNote={openNote} />
         ) : route.name === "note" ? (
-          <Suspense fallback={null}>
-            <NoteView
-              slug={(route as { name: "note"; slug: string }).slug}
-              onBack={goBackToWriting}
-              onSelectNote={(slug) => openNote(slug, { replace: true })}
-            />
-          </Suspense>
+          <NoteView
+            slug={(route as { name: "note"; slug: string }).slug}
+            onBack={goBackToWriting}
+            onSelectNote={(slug) => openNote(slug, { replace: true })}
+          />
         ) : route.name === "playground" ? (
-          <Suspense fallback={null}>
-            <PlaygroundView />
-          </Suspense>
+          <PlaygroundView />
         ) : route.name === "contact" ? (
-          <Suspense fallback={null}>
-            <ContactView />
-          </Suspense>
+          <ContactView />
         ) : route.name === "privacy" || route.name === "terms" ? (
-          <Suspense fallback={null}>
-            <LegalView
-              mode={route.name}
-              onBackHome={() => {
-                playClick();
-                goHome();
-              }}
-              onOpenContact={goContact}
-            />
-          </Suspense>
+          <LegalView
+            mode={route.name}
+            onBackHome={() => {
+              playClick();
+              goHome();
+            }}
+            onOpenContact={goContact}
+          />
         ) : (
           <>
             <section
@@ -2519,6 +2533,7 @@ export function App() {
           </>
         )}
             {route.name !== "home" ? <StudioFooter onNavigate={handleFooterNavigate} /> : null}
+            </Suspense>
           </motion.div>
         </AnimatePresence>
       </main>
