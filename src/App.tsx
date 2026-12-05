@@ -1087,31 +1087,9 @@ export function App() {
   const pendingScrollTopRef = useRef<number | null>(null);
   const [tabDirNum, setTabDirNum] = useState<number>(1);
 
-  useLayoutEffect(() => {
-    if (pendingScrollTopRef.current !== null) {
-      const top = pendingScrollTopRef.current;
-      pendingScrollTopRef.current = null;
-      window.scrollTo({ top, behavior: "instant" });
-    }
-  }, [route]);
-
-  /* Coming back from an article, reset to the top of the page. Otherwise the scroll
-     is wherever you left it, which can be far enough down that the about state never
-     returns and the rectangle keeps the shape you left behind. */
   const prevRouteName = useRef<string | null>(null);
   useEffect(() => {
-    const name = route.name;
-    const prev = prevRouteName.current;
-    if (prev && prev !== name && name === "home") {
-      if ((route as { initialPhase?: "intro" | "projects" }).initialPhase === "projects" || prev === "work") {
-        setPhase("projects");
-        window.scrollTo({ top: 120, behavior: "instant" });
-      } else {
-        setPhase("intro");
-        window.scrollTo({ top: 0, behavior: "instant" });
-      }
-    }
-    prevRouteName.current = name;
+    prevRouteName.current = route.name;
   }, [route]);
   const [phase, setPhase] = useState<"intro" | "projects">(() => {
     if (typeof window === "undefined") return "intro";
@@ -1263,7 +1241,21 @@ export function App() {
         }
       };
 
-      apply();
+      if (isBack) {
+        runViewTransition({
+          isBack: true,
+          isScrolled,
+          apply,
+        });
+      } else if (isTab) {
+        wheelCooldownRef.current = performance.now() + 500;
+        apply();
+      } else {
+        runViewTransition({
+          isLateral: current.name === "work" && target.name === "work",
+          apply,
+        });
+      }
     };
 
     window.addEventListener("popstate", onPopState);
@@ -1278,6 +1270,9 @@ export function App() {
 
     const update = () => {
       frame = 0;
+      if (performance.now() < wheelCooldownRef.current || pendingScrollTopRef.current !== null) {
+        return;
+      }
       const y = window.scrollY;
       setPhase((curr) => {
         if (curr === "intro" && y > 52) return "projects";
@@ -1290,7 +1285,6 @@ export function App() {
       if (!frame) frame = window.requestAnimationFrame(update);
     };
 
-    update();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
@@ -1392,38 +1386,53 @@ export function App() {
       setReturningSlug(null);
     }
 
-    pendingScrollTopRef.current = 120;
-    setPhase("projects");
-    setRoute({ name: "home" });
-    currentRouteRef.current = { name: "home" };
-    workScrollYRef.current = 0;
+    runViewTransition({
+      isBack: true,
+      isScrolled,
+      apply: () => {
+        wheelCooldownRef.current = performance.now() + 500;
+        setPhase("projects");
+        setRoute({ name: "home" });
+        currentRouteRef.current = { name: "home" };
+        window.scrollTo({ top: 120, behavior: "instant" });
+        workScrollYRef.current = 0;
 
-    const state = window.history.state;
-    if (state && typeof state.idx === "number" && state.idx > 0) {
-      historyIndexRef.current = Math.max(0, historyIndexRef.current - 1);
-      isInternalBack.current = true;
-      window.history.back();
-    } else {
-      window.history.replaceState({ idx: 0, fromApp: true }, "", "#/");
-      historyIndexRef.current = 0;
-    }
+        const state = window.history.state;
+        if (state && typeof state.idx === "number" && state.idx > 0) {
+          historyIndexRef.current = Math.max(0, historyIndexRef.current - 1);
+          isInternalBack.current = true;
+          window.history.back();
+        } else {
+          window.history.replaceState({ idx: 0, fromApp: true }, "", "#/");
+          historyIndexRef.current = 0;
+        }
+      },
+    });
   }, []);
 
   const goBackToWriting = useCallback(() => {
     playClick();
-    pendingScrollTopRef.current = 0;
-    setRoute({ name: "writing" });
-    currentRouteRef.current = { name: "writing" };
+    const isScrolled = window.scrollY > 100;
 
-    const state = window.history.state;
-    if (state && typeof state.idx === "number" && state.idx > 0) {
-      historyIndexRef.current = Math.max(0, historyIndexRef.current - 1);
-      isInternalBack.current = true;
-      window.history.back();
-    } else {
-      window.history.replaceState({ idx: 0, fromApp: true }, "", "#/writing");
-      historyIndexRef.current = 0;
-    }
+    runViewTransition({
+      isBack: true,
+      isScrolled,
+      apply: () => {
+        setRoute({ name: "writing" });
+        currentRouteRef.current = { name: "writing" };
+        window.scrollTo({ top: 0, behavior: "instant" });
+
+        const state = window.history.state;
+        if (state && typeof state.idx === "number" && state.idx > 0) {
+          historyIndexRef.current = Math.max(0, historyIndexRef.current - 1);
+          isInternalBack.current = true;
+          window.history.back();
+        } else {
+          window.history.replaceState({ idx: 0, fromApp: true }, "", "#/writing");
+          historyIndexRef.current = 0;
+        }
+      },
+    });
   }, []);
 
   const navigateTo = useCallback(
@@ -1461,27 +1470,50 @@ export function App() {
         window.history.pushState({ idx: nextIdx, fromApp: true }, "", hash);
       }
 
+      const isLateral = target.name === "work" && current.name === "work";
+      const isTab = getTabKey(current) !== getTabKey(target);
+
       const apply = () => {
         workScrollYRef.current = 0;
         if (target.name === "work") {
           setReturningSlug(null);
         }
         if (target.name === "home") {
+          wheelCooldownRef.current = performance.now() + 500;
           if (targetPhase === "projects") {
             setPhase("projects");
-            pendingScrollTopRef.current = 120;
+            if (isTab) {
+              pendingScrollTopRef.current = 120;
+            } else {
+              window.scrollTo({ top: 120, behavior: "instant" });
+            }
           } else {
             setPhase("intro");
-            pendingScrollTopRef.current = 0;
+            if (isTab) {
+              pendingScrollTopRef.current = 0;
+            } else {
+              window.scrollTo({ top: 0, behavior: "instant" });
+            }
           }
         } else {
-          pendingScrollTopRef.current = 0;
+          if (isTab) {
+            pendingScrollTopRef.current = 0;
+          } else {
+            window.scrollTo({ top: 0, behavior: "instant" });
+          }
         }
         setRoute(target);
         currentRouteRef.current = target;
       };
 
-      apply();
+      if (isTab) {
+        apply();
+      } else {
+        runViewTransition({
+          isLateral,
+          apply,
+        });
+      }
     },
     [],
   );
@@ -1836,13 +1868,15 @@ export function App() {
           mode="wait"
           initial={false}
           onExitComplete={() => {
-            const top = pendingScrollTopRef.current ?? 0;
-            pendingScrollTopRef.current = null;
-            window.scrollTo({ top, behavior: "instant" });
+            if (pendingScrollTopRef.current !== null) {
+              const top = pendingScrollTopRef.current;
+              pendingScrollTopRef.current = null;
+              window.scrollTo({ top, behavior: "instant" });
+            }
           }}
         >
           <motion.div
-            key={getPageKey(route)}
+            key={getTabKey(route)}
             variants={isReduced ? tabReducedVariants : tabVariants}
             initial="enter"
             animate="center"
