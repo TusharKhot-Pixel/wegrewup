@@ -1938,19 +1938,6 @@ export function App() {
                   ))}
                 </div>
 
-                {project.highlights && project.highlights.length > 0 ? (
-                  <div className="about-article-specs">
-                    <p className="about-article-specs-label">Key details</p>
-                    <ul className="about-article-specs-list">
-                      {project.highlights.map((item) => (
-                        <li key={item} className="about-article-specs-item">
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
-
                 <div className="about-article-divider" aria-hidden="true" />
 
                 {project.sections.map((section, index) => {

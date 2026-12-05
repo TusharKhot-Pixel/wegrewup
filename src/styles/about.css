@@ -1621,53 +1621,6 @@ html[data-theme="dark"] .about-retro-tv-outer {
   color: var(--ab-ink);
 }
 
-.about-article-specs {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-}
-
-.about-article-specs-label {
-  margin: 0;
-  font-family: var(--ab-mono);
-  font-size: 0.75rem;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ab-faint);
-}
-
-.about-article-specs-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.about-article-specs-item {
-  position: relative;
-  padding-left: 1.15rem;
-  font-family: var(--ab-display);
-  font-size: 1rem;
-  font-weight: 400;
-  line-height: 1.65;
-  color: var(--ab-muted);
-}
-
-.about-article-specs-item::before {
-  content: "";
-  position: absolute;
-  left: 0.15rem;
-  top: 0.72em;
-  width: 4px;
-  height: 4px;
-  border-radius: 9999px;
-  background-color: var(--ab-faint);
-}
-
 .about-article-divider {
   width: 100%;
   height: 1px;
