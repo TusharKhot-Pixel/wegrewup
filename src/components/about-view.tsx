@@ -265,73 +265,60 @@ export function AboutView({
         <section id="support" className="about-editorial-section" aria-labelledby="about-support-heading">
           <div className="about-support-head">
             <h2 id="about-support-heading" className="about-subhead">
-              Support the studio
+              Support the work
             </h2>
             <p className="about-support-lede">
-              DOTe, NTO, and GUTe are built independently with no ads, no trackers, and no venture
-              investors. If our software has earned a quiet place on your screen, you can help keep
-              the studio independent.
+              Everything here is built independently — no ads, no trackers, no investors. If our
+              apps have been useful to you, you can help keep the studio going.
             </p>
           </div>
 
-          <div className="about-support-grid">
+          <div className="about-support-actions">
             <a
               href={ABOUT.support.buyMeCoffeeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="about-support-btn is-primary"
+              className="about-support-pill is-accent"
               onClick={onPlayClick}
               data-cursor="Coffee"
             >
-              <span className="about-support-btn-top">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
-                  <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
-                  <line x1="6" y1="2" x2="6" y2="4" />
-                  <line x1="10" y1="2" x2="10" y2="4" />
-                  <line x1="14" y1="2" x2="14" y2="4" />
-                </svg>
-                <span className="about-support-arrow" aria-hidden="true">↗</span>
-              </span>
-              <span className="about-support-btn-title">Buy me a coffee</span>
-              <span className="about-support-btn-sub">One-time · Fuel a late-night build</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+                <line x1="6" y1="2" x2="6" y2="4" />
+                <line x1="10" y1="2" x2="10" y2="4" />
+                <line x1="14" y1="2" x2="14" y2="4" />
+              </svg>
+              <span>Buy me a coffee</span>
+              <span className="about-support-arrow" aria-hidden="true">↗</span>
             </a>
 
             <a
               href={ABOUT.support.githubSponsorsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="about-support-btn"
+              className="about-support-pill"
               onClick={onPlayClick}
               data-cursor="Sponsor"
             >
-              <span className="about-support-btn-top">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-                </svg>
-                <span className="about-support-arrow" aria-hidden="true">↗</span>
-              </span>
-              <span className="about-support-btn-title">Sponsor the build</span>
-              <span className="about-support-btn-sub">Monthly · Back independent releases</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+              </svg>
+              <span>Sponsor</span>
+              <span className="about-support-arrow" aria-hidden="true">↗</span>
             </a>
 
             <button
               type="button"
-              className="about-support-btn"
+              className="about-support-pill"
               onClick={() => {
                 onPlayClick();
                 onOpenContact();
               }}
               data-cursor="Support"
             >
-              <span className="about-support-btn-top">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
-                </svg>
-                <span className="about-support-arrow" aria-hidden="true">→</span>
-              </span>
-              <span className="about-support-btn-title">Direct support</span>
-              <span className="about-support-btn-sub">Patronage · Studio &amp; team backing</span>
+              <span>Support directly</span>
+              <span className="about-support-arrow" aria-hidden="true">→</span>
             </button>
           </div>
         </section>

@@ -5264,89 +5264,63 @@ body,
   color: var(--ab-muted);
 }
 
-.about-support-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.85rem;
-}
-
-@media (max-width: 640px) {
-  .about-support-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.about-support-btn {
+.about-support-actions {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.35rem;
-  padding: 1.05rem 1.1rem;
-  border-radius: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.about-support-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  height: 40px;
+  padding: 0 1.15rem;
+  border-radius: 9999px;
   border: 0.5px solid var(--ab-hair);
-  background-color: color-mix(in srgb, var(--ab-ink) 2.5%, transparent);
+  background-color: color-mix(in srgb, var(--ab-ink) 3%, transparent);
   color: var(--ab-ink);
+  font-family: var(--ab-body);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   text-decoration: none;
-  text-align: left;
   cursor: pointer;
   transition:
-    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 180ms ease,
     background-color 180ms ease;
 }
 
-.about-support-btn:hover,
-.about-support-btn:focus-visible {
-  transform: translateY(-2px);
+.about-support-pill:hover,
+.about-support-pill:focus-visible {
+  transform: translateY(-1px);
   border-color: color-mix(in srgb, var(--ab-ink) 32%, transparent);
-  background-color: color-mix(in srgb, var(--ab-ink) 5%, transparent);
+  background-color: color-mix(in srgb, var(--ab-ink) 7%, transparent);
 }
 
-.about-support-btn.is-primary {
-  background-color: var(--ab-ink);
-  border-color: var(--ab-ink);
-  color: var(--ab-plate);
+.about-support-pill.is-accent {
+  border-color: color-mix(in srgb, var(--ab-ink) 22%, transparent);
+  background-color: color-mix(in srgb, var(--ab-ink) 9%, transparent);
 }
 
-.about-support-btn.is-primary:hover,
-.about-support-btn.is-primary:focus-visible {
-  opacity: 0.92;
-  background-color: var(--ab-ink);
-  border-color: var(--ab-ink);
-}
-
-.about-support-btn-top {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.45rem;
-  opacity: 0.85;
+.about-support-pill.is-accent:hover,
+.about-support-pill.is-accent:focus-visible {
+  border-color: color-mix(in srgb, var(--ab-ink) 42%, transparent);
+  background-color: color-mix(in srgb, var(--ab-ink) 14%, transparent);
 }
 
 .about-support-arrow {
   font-family: var(--ab-mono);
-  font-size: 0.8rem;
-  transition: transform 180ms ease;
+  font-size: 0.78rem;
+  opacity: 0.6;
+  transition: transform 180ms ease, opacity 180ms ease;
 }
 
-.about-support-btn:hover .about-support-arrow {
-  transform: translate(2px, -2px);
-}
-
-.about-support-btn-title {
-  font-family: var(--ab-display);
-  font-size: 1.0625rem;
-  font-weight: 500;
-  line-height: 1.3;
-}
-
-.about-support-btn-sub {
-  font-family: var(--ab-mono);
-  font-size: 0.68rem;
-  line-height: 1.4;
-  letter-spacing: 0.02em;
-  opacity: 0.65;
+.about-support-pill:hover .about-support-arrow {
+  opacity: 1;
+  transform: translate(1.5px, -1.5px);
 }
 
 /* Quiet 1-line support strip at bottom of Project case studies */
