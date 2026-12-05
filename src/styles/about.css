@@ -6,9 +6,8 @@
 
 :root,
 .about {
-  --ab-ground: #f9f9f9;
-  /* One clear step off the #f9f9f9 page ground, so the middle column reads as its
-     own surface the way the reference's does. */
+  --ab-ground: #f4f4f4;
+  /* Crisp industrial #f4f4f4 ground with #fcfcfc surface plates */
   --ab-plate: #fcfcfc;
   --ab-ink: #161618;
   --ab-muted: #55555d;
@@ -119,53 +118,72 @@ html[data-theme="dark"]::view-transition {
   position: sticky;
   top: 0;
   z-index: 40;
-  /* The full width line under the bar. It is also the outer rectangle's top edge. */
-  border-bottom: 0.5px solid var(--ab-hair);
-  background-color: var(--ab-ground);
-  transition:
-    background-color 0.25s var(--ab-ease),
-    border-color 0.25s var(--ab-ease);
-}
-
-.about-header.is-scrolled {
-  background-color: color-mix(in srgb, var(--ab-ground) 64%, transparent);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border-bottom-color: color-mix(in srgb, var(--ab-hair) 75%, transparent);
-}
-
-.about-header::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  height: 22px;
+  padding: 12px clamp(0.75rem, 2.5vw, 1.5rem) 4px;
+  background-color: transparent;
+  border-bottom: none;
   pointer-events: none;
-  opacity: 0;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--ab-ground) 42%, transparent) 0%,
-    transparent 100%
-  );
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
-  transition: opacity 0.25s var(--ab-ease);
 }
-
-.about-header.is-scrolled::after {
-  opacity: 1;
-}
-
 
 .about-header-row {
+  pointer-events: auto;
   display: flex;
-  height: 64px;
+  width: min(840px, 100%);
+  max-width: 840px;
+  height: 50px;
+  margin: 0 auto;
+  padding: 0 0.75rem 0 1rem;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: 1rem;
+  border-radius: 6px;
+  border: 0.5px solid color-mix(in srgb, var(--ab-ink) 12%, transparent);
+  background-color: color-mix(in srgb, var(--ab-plate) 82%, transparent);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  box-shadow:
+    0 4px 20px rgb(0 0 0 / 0.05),
+    0 1px 2px rgb(0 0 0 / 0.04);
+  transition:
+    background-color 0.25s var(--ab-ease),
+    border-color 0.25s var(--ab-ease),
+    box-shadow 0.25s var(--ab-ease);
+}
+
+.about-header.is-scrolled .about-header-row {
+  background-color: color-mix(in srgb, var(--ab-plate) 74%, transparent);
+  border-color: color-mix(in srgb, var(--ab-ink) 18%, transparent);
+  box-shadow:
+    0 10px 30px rgb(0 0 0 / 0.09),
+    0 1px 3px rgb(0 0 0 / 0.06);
+}
+
+:root[data-theme="dark"] .about-header-row,
+html[data-theme="dark"] .about-header-row,
+.about[data-theme="dark"] .about-header-row {
+  background-color: rgba(20, 20, 22, 0.76);
+  border-color: rgba(255, 255, 255, 0.11);
+  box-shadow:
+    0 8px 28px rgb(0 0 0 / 0.36),
+    0 1px 2px rgb(0 0 0 / 0.24);
+}
+
+:root[data-theme="dark"] .about-header.is-scrolled .about-header-row,
+html[data-theme="dark"] .about-header.is-scrolled .about-header-row,
+.about[data-theme="dark"] .about-header.is-scrolled .about-header-row {
+  background-color: rgba(16, 16, 18, 0.68);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+@media (max-width: 640px) {
+  .about-header {
+    padding: 8px 10px 4px;
+  }
+
+  .about-header-row {
+    height: 46px;
+    padding: 0 0.65rem;
+    gap: 0.5rem;
+  }
 }
 
 .about-monogram {
@@ -3024,7 +3042,7 @@ body,
   position: absolute;
   inset: 0;
   z-index: 0;
-  border-radius: 9999px;
+  border-radius: 4px;
   background-color: color-mix(in srgb, var(--ab-ink) 7.5%, transparent);
   box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--ab-ink) 12%, transparent);
   pointer-events: none;
@@ -5312,21 +5330,23 @@ body,
 }
 
 .about-support-pill.is-accent {
-  border-color: color-mix(in srgb, var(--ab-ink) 26%, transparent);
-  background-color: color-mix(in srgb, var(--ab-ink) 9%, transparent);
+  border-color: var(--ab-signal-yellow);
+  background-color: var(--ab-signal-yellow);
+  color: #111113;
 }
 
 .about-support-pill.is-accent:hover,
 .about-support-pill.is-accent:focus-visible {
-  border-color: color-mix(in srgb, var(--ab-ink) 45%, transparent);
-  background-color: color-mix(in srgb, var(--ab-ink) 14%, transparent);
+  border-color: var(--ab-signal-yellow);
+  background-color: #f2be00;
+  color: #111113;
 }
 
 .about-support-dot {
   width: 6px;
   height: 6px;
-  border-radius: 9999px;
-  background-color: var(--ab-signal-yellow);
+  border-radius: 0;
+  background-color: #111113;
   flex-shrink: 0;
 }
 
