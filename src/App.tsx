@@ -663,6 +663,7 @@ function Stage({
   const isReduced = useReducedMotion();
   const trRef = useRef<HTMLDivElement | null>(null);
   const [originSize, setOriginSize] = useState<{ w: number; h: number }>({ w: 320, h: 160 });
+  const [teamSound, setTeamSound] = useState(false);
 
   const handleOpen = () => {
     const rect = trRef.current?.getBoundingClientRect();
@@ -755,10 +756,16 @@ function Stage({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.38, delay: isReduced ? 0 : 0.12 }}
             >
-              <img
-                src="/team-studio.jpg"
-                alt="Tushar Khot typing on a laptop — the one-person team behind wegrewup"
+              <video
+                src="/team-studio.mp4"
+                poster="/team-studio.jpg"
+                autoPlay
+                loop
+                muted={!teamSound}
+                playsInline
+                preload="auto"
                 className="team-stage-artwork"
+                aria-label="Tushar Khot typing on a laptop — the one-person team behind wegrewup"
               />
               <div className="team-stage-vignette" aria-hidden="true" />
             </motion.div>
@@ -791,15 +798,28 @@ function Stage({
                   </span>
                 </div>
 
-                <button
-                  type="button"
-                  className="team-stage-close"
-                  onClick={onCloseTeam}
-                  aria-label="Close team view"
-                >
-                  <span>Close</span>
-                  <span aria-hidden="true">×</span>
-                </button>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                  <button
+                    type="button"
+                    className="team-stage-close"
+                    onClick={() => setTeamSound((s) => !s)}
+                    aria-label={teamSound ? "Mute typing audio" : "Unmute typing audio"}
+                  >
+                    <span>{teamSound ? "Sound on" : "Sound off"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="team-stage-close"
+                    onClick={() => {
+                      setTeamSound(false);
+                      onCloseTeam?.();
+                    }}
+                    aria-label="Close team view"
+                  >
+                    <span>Close</span>
+                    <span aria-hidden="true">×</span>
+                  </button>
+                </div>
               </div>
 
               <div className="team-stage-hero">
