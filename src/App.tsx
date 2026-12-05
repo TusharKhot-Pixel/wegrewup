@@ -470,18 +470,6 @@ function ProjectsList({
   }, [initialIndex, updateAnchor]);
 
   useEffect(() => {
-    if (initialIndex !== null) {
-      const timer = window.setTimeout(() => {
-        const isHovered = ulRef.current?.matches(":hover");
-        if (!isHovered) {
-          setActiveIndex(null);
-        }
-      }, 550);
-      return () => window.clearTimeout(timer);
-    }
-  }, [initialIndex]);
-
-  useEffect(() => {
     if (activeIndex !== null) {
       updateAnchor(activeIndex);
     }
@@ -1209,7 +1197,7 @@ export function App() {
         ? checkIsScrolled(workScrollYRef.current)
         : window.scrollY > 60;
 
-      if (isBackFromWork && !isScrolled) {
+      if (isBackFromWork) {
         setReturningSlug(current.slug);
       } else {
         setReturningSlug(null);
@@ -1386,7 +1374,7 @@ export function App() {
     const slug = current.name === "work" ? current.slug : lastWorkSlugRef.current;
     const isScrolled = checkIsScrolled(workScrollYRef.current);
 
-    if (slug && !isScrolled) {
+    if (slug) {
       setReturningSlug(slug);
     } else {
       setReturningSlug(null);
