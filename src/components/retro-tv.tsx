@@ -249,10 +249,10 @@ export const PROJECT_SVGS: Record<string, string> = {
     <circle cx="36" cy="64" r="3.5" fill="#202020"/>
   </svg>`,
 
-  gute: `<svg width="88" height="64" viewBox="0 0 88 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect x="4" y="4" width="80" height="56" rx="6" stroke="#202020" stroke-width="4.5" fill="none"/>
-    <path d="M20 22L34 32L20 42" stroke="#202020" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="42" y="38" width="24" height="5" rx="1.5" fill="#202020"/>
+  gute: `<svg width="68" height="68" viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M54 14C34 14 16 24 14 48C14 51 16 54 20 54C42 52 54 34 54 14Z" stroke="#202020" stroke-width="4.5" stroke-linejoin="round" fill="none"/>
+    <path d="M16 52C26 42 36 33 48 22" stroke="#202020" stroke-width="4" stroke-linecap="round"/>
+    <path d="M28 40H39M34 32V23" stroke="#202020" stroke-width="3.5" stroke-linecap="round"/>
   </svg>`,
 
   reader: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -396,21 +396,22 @@ const PROJECT_CRT_PRESETS: Record<string, Partial<RetroTvConfig>> = {
   },
   nto: {
     shape: "nto",
-    iconScale: 0.66,
     screen: "#121215",
     phosphor: "#f2f2f2",
-    gridDarken: -2.4,
-    bloom: 0.6,
-    baseLit: 1.08,
-    chroma: "rgbSplit",
-    splitCells: 1.2,
-    scene: "none",
+    gridDarken: -2.0,
+    bloom: 0.45,
+    baseLit: 1.06,
+    chroma: "spectrum",
+    hueSpeed: 0.16,
+    hueSpread: 1.25,
+    hueContour: 0.3,
+    scene: "soundWave",
   },
   gute: {
     shape: "gute",
-    iconScale: 0.64,
+    iconScale: 0.66,
     screen: "#24140a",
-    phosphor: "#ff7242",
+    phosphor: "#ff8c52",
     gridDarken: -2.4,
     bloom: 0.62,
     baseLit: 1.12,

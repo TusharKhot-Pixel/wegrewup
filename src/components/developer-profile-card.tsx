@@ -74,7 +74,7 @@ export function DeveloperProfileCard({
               >
                 <span className="about-hover-card-top">
                   <span className="about-hover-dot" />
-                  <span>DOTe · Dot-Matrix Companion</span>
+                  <span>DOTe · Android File Manager</span>
                 </span>
                 <span className="about-hover-card-chart">
                   <i style={{ height: "42%" }} />
@@ -84,7 +84,7 @@ export function DeveloperProfileCard({
                   <i style={{ height: "72%" }} />
                 </span>
                 <span className="about-hover-card-foot">
-                  Nothing OS & Android · 100% offline
+                  Local, cloud &amp; network · Private vault
                 </span>
               </motion.span>
             ) : null}
