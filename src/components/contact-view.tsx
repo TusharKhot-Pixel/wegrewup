@@ -308,9 +308,11 @@ export function ContactView() {
         <div className="intro-left">
           <div className="intro-head-block">
             <h1 className="intro-title">
-              Tell us what you’re <span className="font-serif-italic">building</span>. A few
-              sentences is enough — if it’s a fit, we reply within two working days.
+              Tell us what you’re <span className="font-serif-italic">building</span>.
             </h1>
+            <p className="intro-lede">
+              A few sentences is enough — if it’s a fit, we reply within two working days.
+            </p>
           </div>
 
           <div
