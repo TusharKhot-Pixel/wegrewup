@@ -686,43 +686,80 @@ function Stage({
 
   return (
     <div data-layer="Stage" className="about-stage">
-      <div className="about-stage-cell-tl" aria-hidden="true" />
-      <div className="about-stage-cell-tc" aria-hidden="true" />
-      <div ref={trRef} className="about-stage-cell-tr">
-        {showTeamTrigger && !teamOpen ? (
-          <button
-            type="button"
-            className="team-cell-trigger"
-            onClick={handleOpen}
-            aria-label="Meet the team — Tushar Khot"
-            data-cursor="Team"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+      {/* Underlying 3x3 hairline grid that scales down toward the bottom-left corner when Team expands */}
+      <motion.div
+        className="about-stage-grid"
+        animate={
+          teamOpen
+            ? isReduced
+              ? { opacity: 0 }
+              : {
+                  scale: 0.84,
+                  x: -28,
+                  y: 24,
+                  opacity: 0,
+                  filter: "blur(3px)",
+                }
+            : isReduced
+              ? { opacity: 1 }
+              : {
+                  scale: 1,
+                  x: 0,
+                  y: 0,
+                  opacity: 1,
+                  filter: "blur(0px)",
+                }
+        }
+        transition={
+          isReduced
+            ? { duration: 0.16 }
+            : teamOpen
+              ? { duration: 0.58, ease: [0.22, 1, 0.36, 1] }
+              : { duration: 0.52, delay: 0.08, ease: [0.22, 1, 0.36, 1] }
+        }
+        style={{
+          transformOrigin: "0% 100%",
+          pointerEvents: teamOpen ? "none" : "auto",
+        }}
+      >
+        <div className="about-stage-cell-tl" aria-hidden="true" />
+        <div className="about-stage-cell-tc" aria-hidden="true" />
+        <div ref={trRef} className="about-stage-cell-tr">
+          {showTeamTrigger && !teamOpen ? (
+            <button
+              type="button"
+              className="team-cell-trigger"
+              onClick={handleOpen}
+              aria-label="Meet the team — Tushar Khot"
+              data-cursor="Team"
             >
-              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-            </svg>
-            <span className="team-cell-label">Team</span>
-          </button>
-        ) : null}
-      </div>
-      <div className="about-stage-cell-ml" aria-hidden="true" />
-      <div className="about-stage-cell-center">{children}</div>
-      <div className="about-stage-cell-mr" aria-hidden="true" />
-      <div className="about-stage-cell-bl" aria-hidden="true" />
-      <div className="about-stage-cell-bc">{bottomSlot}</div>
-      <div className="about-stage-cell-br" aria-hidden="true" />
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+              <span className="team-cell-label">Team</span>
+            </button>
+          ) : null}
+        </div>
+        <div className="about-stage-cell-ml" aria-hidden="true" />
+        <div className="about-stage-cell-center">{children}</div>
+        <div className="about-stage-cell-mr" aria-hidden="true" />
+        <div className="about-stage-cell-bl" aria-hidden="true" />
+        <div className="about-stage-cell-bc">{bottomSlot}</div>
+        <div className="about-stage-cell-br" aria-hidden="true" />
+      </motion.div>
 
       <AnimatePresence>
         {teamOpen ? (
@@ -735,26 +772,62 @@ function Stage({
             initial={
               isReduced
                 ? { width: "100%", height: "100%", opacity: 0 }
-                : { width: originSize.w, height: originSize.h, opacity: 0.9 }
+                : {
+                    width: originSize.w,
+                    height: originSize.h,
+                    opacity: 1,
+                    backgroundColor: "var(--ab-plate)",
+                  }
             }
-            animate={{ width: "100%", height: "100%", opacity: 1 }}
+            animate={{
+              width: "100%",
+              height: "100%",
+              opacity: 1,
+              backgroundColor: "#e8decb",
+            }}
             exit={
               isReduced
                 ? { opacity: 0 }
-                : { width: originSize.w, height: originSize.h, opacity: 0 }
+                : {
+                    width: originSize.w,
+                    height: originSize.h,
+                    opacity: 0,
+                    backgroundColor: "var(--ab-plate)",
+                  }
             }
             transition={
               isReduced
                 ? { duration: 0.16 }
-                : { duration: 0.54, ease: [0.22, 1, 0.36, 1] }
+                : {
+                    width: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+                    height: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+                    backgroundColor: { duration: 0.55, delay: 0.18, ease: [0.22, 1, 0.36, 1] },
+                    opacity: { duration: 0.32, ease: [0.22, 1, 0.36, 1] },
+                  }
             }
           >
+            {/* Beat 2: subtle pause after rectangle finishes expanding, then calm video reveal */}
             <motion.div
               className="team-stage-artwork-wrap"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.38, delay: isReduced ? 0 : 0.12 }}
+              initial={
+                isReduced
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 1.035, filter: "blur(8px)" }
+              }
+              animate={
+                isReduced
+                  ? { opacity: 1 }
+                  : { opacity: 1, scale: 1, filter: "blur(0px)" }
+              }
+              exit={{
+                opacity: 0,
+                transition: { duration: 0.16, ease: [0.4, 0, 1, 1] },
+              }}
+              transition={
+                isReduced
+                  ? { duration: 0.2 }
+                  : { duration: 0.68, delay: 0.7, ease: [0.22, 1, 0.36, 1] }
+              }
             >
               <video
                 src="/team-studio.mp4"
@@ -774,20 +847,25 @@ function Stage({
               className="team-stage-telemetry"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.35, delay: isReduced ? 0 : 0.24 }}
+              exit={{ opacity: 0, transition: { duration: 0.14 } }}
+              transition={{ duration: 0.42, delay: isReduced ? 0 : 0.92 }}
               aria-hidden="true"
             >
               <span>TEAM_SIZE · 01 / 01</span>
               <span>LOC · 19.0760° N, 72.8777° E</span>
             </motion.div>
 
+            {/* Beat 3: editorial typography glides in right behind the video reveal */}
             <motion.div
               className="team-stage-content"
-              initial={isReduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
+              initial={isReduced ? { opacity: 0 } : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.34, delay: isReduced ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
+              exit={{ opacity: 0, transition: { duration: 0.15 } }}
+              transition={{
+                duration: 0.46,
+                delay: isReduced ? 0 : 0.84,
+                ease: [0.22, 1, 0.36, 1],
+              }}
             >
               <div className="team-stage-top">
                 <div className="team-stage-brand">

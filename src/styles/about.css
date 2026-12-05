@@ -333,9 +333,6 @@ html[data-theme="dark"]::view-transition {
 
 .about-stage {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  grid-template-rows: minmax(22px, 1fr) minmax(0, auto) minmax(44px, 1fr);
   width: clamp(320px, calc(100% - (clamp(0.75rem, 2.5vw, 3.25rem) * 2)), 1760px);
   height: 100%;
   max-height: 100%;
@@ -343,6 +340,15 @@ html[data-theme="dark"]::view-transition {
   overflow: hidden;
   border-left: 0.5px solid var(--ab-hair);
   border-right: 0.5px solid var(--ab-hair);
+}
+
+.about-stage-grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: minmax(22px, 1fr) minmax(0, auto) minmax(44px, 1fr);
+  will-change: transform, opacity, filter;
 }
 
 .about-stage-cell-tl {
@@ -1468,6 +1474,12 @@ html[data-theme="dark"]::view-transition {
     border-right: none;
     padding: 0 0.75rem;
     box-sizing: border-box;
+  }
+
+  .about-stage-grid {
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .about-stage-cell-tl,
