@@ -648,24 +648,181 @@ const tabReducedVariants = {
 function Stage({
   children,
   bottomSlot,
+  showTeamTrigger = false,
+  teamOpen = false,
+  onOpenTeam,
+  onCloseTeam,
 }: {
   children: React.ReactNode;
   bottomSlot?: React.ReactNode;
+  showTeamTrigger?: boolean;
+  teamOpen?: boolean;
+  onOpenTeam?: () => void;
+  onCloseTeam?: () => void;
 }) {
+  const isReduced = useReducedMotion();
+  const trRef = useRef<HTMLDivElement | null>(null);
+  const [originSize, setOriginSize] = useState<{ w: number; h: number }>({ w: 320, h: 160 });
+
+  const handleOpen = () => {
+    const rect = trRef.current?.getBoundingClientRect();
+    if (rect && rect.width > 0 && rect.height > 0) {
+      setOriginSize({ w: Math.round(rect.width), h: Math.round(rect.height) });
+    }
+    onOpenTeam?.();
+  };
+
+  useEffect(() => {
+    if (!teamOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onCloseTeam?.();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [teamOpen, onCloseTeam]);
+
   return (
-    <div
-      data-layer="Stage"
-      className="about-stage"
-    >
+    <div data-layer="Stage" className="about-stage">
       <div className="about-stage-cell-tl" aria-hidden="true" />
       <div className="about-stage-cell-tc" aria-hidden="true" />
-      <div className="about-stage-cell-tr" aria-hidden="true" />
+      <div ref={trRef} className="about-stage-cell-tr">
+        {showTeamTrigger && !teamOpen ? (
+          <button
+            type="button"
+            className="team-cell-trigger"
+            onClick={handleOpen}
+            aria-label="Meet the team — Tushar Khot"
+            data-cursor="Team"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span className="team-cell-label">Team</span>
+          </button>
+        ) : null}
+      </div>
       <div className="about-stage-cell-ml" aria-hidden="true" />
       <div className="about-stage-cell-center">{children}</div>
       <div className="about-stage-cell-mr" aria-hidden="true" />
       <div className="about-stage-cell-bl" aria-hidden="true" />
       <div className="about-stage-cell-bc">{bottomSlot}</div>
       <div className="about-stage-cell-br" aria-hidden="true" />
+
+      <AnimatePresence>
+        {teamOpen ? (
+          <motion.div
+            key="team-stage-overlay"
+            className="team-stage-overlay"
+            role="dialog"
+            aria-modal="false"
+            aria-label="Team — Tushar Khot"
+            initial={
+              isReduced
+                ? { width: "100%", height: "100%", opacity: 0 }
+                : { width: originSize.w, height: originSize.h, opacity: 0.9 }
+            }
+            animate={{ width: "100%", height: "100%", opacity: 1 }}
+            exit={
+              isReduced
+                ? { opacity: 0 }
+                : { width: originSize.w, height: originSize.h, opacity: 0 }
+            }
+            transition={
+              isReduced
+                ? { duration: 0.16 }
+                : { duration: 0.54, ease: [0.22, 1, 0.36, 1] }
+            }
+          >
+            <motion.div
+              className="team-stage-artwork-wrap"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.38, delay: isReduced ? 0 : 0.12 }}
+            >
+              <img
+                src="/team-studio.jpg"
+                alt="Tushar Khot typing on a laptop — the one-person team behind wegrewup"
+                className="team-stage-artwork"
+              />
+              <div className="team-stage-vignette" aria-hidden="true" />
+            </motion.div>
+
+            <motion.div
+              className="team-stage-telemetry"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.35, delay: isReduced ? 0 : 0.24 }}
+              aria-hidden="true"
+            >
+              <span>TEAM_SIZE · 01 / 01</span>
+              <span>LOC · 19.0760° N, 72.8777° E</span>
+            </motion.div>
+
+            <motion.div
+              className="team-stage-content"
+              initial={isReduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.34, delay: isReduced ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="team-stage-top">
+                <div className="team-stage-brand">
+                  <span>wegrewup</span>
+                  <span className="team-stage-badge">
+                    <span className="team-stage-dot" aria-hidden="true" />
+                    Team · 01
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  className="team-stage-close"
+                  onClick={onCloseTeam}
+                  aria-label="Close team view"
+                >
+                  <span>Close</span>
+                  <span aria-hidden="true">×</span>
+                </button>
+              </div>
+
+              <div className="team-stage-hero">
+                <h2 className="team-stage-title">
+                  A one-person
+                  <br />
+                  team behind{" "}
+                  <span className="team-stage-title-muted">
+                    every
+                    <br />
+                    single pixel.
+                  </span>
+                </h2>
+
+                <div className="team-stage-member">
+                  <p className="team-stage-name">{ABOUT.name}</p>
+                  <p className="team-stage-role">Design · Engineering · Direction — Solo Team</p>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }
@@ -1057,6 +1214,11 @@ export function App() {
   }, [route]);
   const [returningSlug, setReturningSlug] = useState<string | null>(null);
   const [returningScrolled, setReturningScrolled] = useState(false);
+  const [teamOpen, setTeamOpen] = useState(false);
+  const teamOpenRef = useRef(false);
+  useEffect(() => {
+    teamOpenRef.current = teamOpen;
+  }, [teamOpen]);
   const lastWorkSlugRef = useRef<string | null>(null);
   const workScrollYRef = useRef(0);
   const isInternalBack = useRef(false);
@@ -1114,6 +1276,11 @@ export function App() {
   useEffect(() => {
     phaseRef.current = phase;
   }, [phase]);
+  useEffect(() => {
+    if (route.name !== "home" || phase !== "intro") {
+      setTeamOpen(false);
+    }
+  }, [route.name, phase]);
   const isReduced = useReducedMotion();
   const [ready, setReady] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -1316,6 +1483,7 @@ export function App() {
     if (route.name !== "home") return;
 
     const onWheel = (event: WheelEvent) => {
+      if (teamOpenRef.current) return;
       if (Math.abs(event.deltaY) < 12) return;
       const now = performance.now();
       if (now < wheelCooldownRef.current) return;
@@ -2043,6 +2211,16 @@ export function App() {
                 <div className="relative h-full w-full">
                   <Stage
                     bottomSlot={<ScrollHint phase={phase} onScrollDown={togglePhase} />}
+                    showTeamTrigger={phase === "intro"}
+                    teamOpen={teamOpen}
+                    onOpenTeam={() => {
+                      playClick();
+                      setTeamOpen(true);
+                    }}
+                    onCloseTeam={() => {
+                      playClick();
+                      setTeamOpen(false);
+                    }}
                   >
                     <StageContainer state={phase}>
                       <AnimatePresence mode="wait" initial={false}>
