@@ -80,10 +80,17 @@ export function AboutView({
 
   return (
     <article className="about-article about-editorial-page">
+      <svg className="stage-crosshair is-tl" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <path d="M6 0V12M12 6H0" stroke="currentColor" strokeWidth="1" />
+      </svg>
+      <svg className="stage-crosshair is-tr" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <path d="M6 0V12M12 6H0" stroke="currentColor" strokeWidth="1" />
+      </svg>
       <div className="about-editorial-col">
         {/* Calm editorial header */}
         <header className="about-editorial-head">
           <div className="about-eyebrow">
+            <span className="signal-sq is-live" aria-hidden="true" />
             <span className="about-category">About</span>
             <span className="about-meta-divider" aria-hidden="true" />
             <span className="about-date">{ABOUT.location}</span>
@@ -282,13 +289,7 @@ export function AboutView({
               onClick={onPlayClick}
               data-cursor="Coffee"
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
-                <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
-                <line x1="6" y1="2" x2="6" y2="4" />
-                <line x1="10" y1="2" x2="10" y2="4" />
-                <line x1="14" y1="2" x2="14" y2="4" />
-              </svg>
+              <span className="about-support-dot" aria-hidden="true" />
               <span>Buy me a coffee</span>
               <span className="about-support-arrow" aria-hidden="true">↗</span>
             </a>

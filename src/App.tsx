@@ -760,8 +760,20 @@ function Stage({
         style={{
           transformOrigin: "0% 100%",
           pointerEvents: teamOpen ? "none" : "auto",
+          position: "relative",
         }}
       >
+        {(["is-tl", "is-tr", "is-bl", "is-br"] as const).map((pos) => (
+          <svg
+            key={pos}
+            className={`stage-crosshair ${pos}`}
+            viewBox="0 0 12 12"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M6 0V12M12 6H0" stroke="currentColor" strokeWidth="1" />
+          </svg>
+        ))}
         <div className="about-stage-cell-tl" aria-hidden="true" />
         <div className="about-stage-cell-tc" aria-hidden="true" />
         <div ref={trRef} className="about-stage-cell-tr">
@@ -2036,6 +2048,7 @@ export function App() {
 
       <span ref={dotRef} className="about-cursor-dot" aria-hidden="true" />
       <span ref={ringRef} className="about-cursor-ring" aria-hidden="true" />
+      <div className="about-dot-grid" aria-hidden="true" />
       <div className="about-grain" aria-hidden="true" />
 
       <header className={`about-header${isPageScrolled ? " is-scrolled" : ""}`}>
