@@ -53,15 +53,127 @@ export type AboutProject = {
 
 export const ABOUT_PROJECTS: AboutProject[] = [
   {
+    slug: "dote",
+    title: "Dot-Matrix Interface Companion",
+    company: "DOTe",
+    year: "2026",
+    period: "2026 · v2.4.1",
+    tone: 384,
+    figures: 2,
+    platforms: ["Android", "Nothing OS", "Rust NDK"],
+    status: "Active Release · v2.4.1",
+    highlights: [
+      "Authentic 5x7 and 8x8 dot-matrix font engine with physical phosphor decay",
+      "Real-time OLED battery health, temperature, charging wattage, and ping meters",
+      "Under 0.8% 24h battery footprint with reactive threads that sleep screen-off",
+      "100% offline with zero network permissions, zero trackers, and zero analytics",
+    ],
+    intro: [
+      "DOTe is a minimal, tactile dot-matrix interface companion and live battery telemetry suite for Nothing OS and Android. Inspired by physical LED matrices, classic flip-clocks, and precision industrial meters, it brings calm, high-density information architecture to your home screen.",
+      "Every glyph, number, and status gauge is rendered with custom sub-pixel geometry calibrated specifically for high-contrast OLED displays, running completely offline with zero telemetry.",
+    ],
+    sections: [
+      {
+        heading: "Sub-pixel OLED dot-matrix engine",
+        body: [
+          "Modern phone widgets have become miniature notification banners fighting for attention. DOTe was built to feel like a calibrated cockpit instrument or a classic travel clock: crisp, purposeful, and calm.",
+          "In v2.4, we rebuilt the graphics buffer in Rust via Android NDK so the 5x7 and 8x8 dot-matrix renderer computes sub-pixel rasterization at 120Hz while sleeping cleanly between frame intervals.",
+        ],
+        figure: "8x8 dot-matrix typography, phosphor decay, and OLED calibration",
+      },
+      {
+        heading: "Live glance telemetry without battery drain",
+        body: [
+          "Plug in your charger to watch dynamic wattage curves, battery temperature, and voltage stabilization rendered as a dot-matrix oscilloscope. Reactive worker threads suspend whenever the display is off, keeping 24-hour battery usage under 0.8%.",
+        ],
+        figure: "Live charging oscilloscope, battery health, and offline sensor meters",
+      },
+    ],
+  },
+  {
+    slug: "nto",
+    title: "Nothing Translucent OS Suite",
+    company: "NTO",
+    year: "2026",
+    period: "2026 · v2.0.8-master",
+    tone: 385,
+    figures: 2,
+    platforms: ["Android", "Nothing OS 2.5+", "Vulkan / Skia"],
+    status: "Master Branch Ready",
+    highlights: [
+      "Multi-channel 8-bit PWM Glyph Matrix sequencer for rear LED choreography",
+      "32+ monochrome quick settings tiles with dual-stage haptic detents",
+      "Hardware-accelerated Skia & Vulkan frosted glass and scanline shaders",
+      "Modular Apache 2.0 open-source architecture with reproducible builds",
+    ],
+    intro: [
+      "NTO-V2 (NTO-V2-master) is a next-generation translucent system overlay and glyph sequence engine built for monochrome and glyph-illuminated Android hardware.",
+      "Rather than treating rear LEDs as binary flashers, NTO-V2 integrates custom LED light choreography, tactile haptic detents on quick toggles, and dynamic runtime frosted glass filters calibrated for Nothing aesthetics.",
+    ],
+    sections: [
+      {
+        heading: "Glyph matrix choreography",
+        body: [
+          "NTO-V2 exposes an 8-bit pulse-width modulation sequencer that maps physical rear LEDs to custom notification priority thresholds, ambient charging breathing curves, and contact-specific glyph signatures.",
+        ],
+        figure: "Multi-channel glyph sequencer and priority curve editor",
+      },
+      {
+        heading: "Adaptive translucent glass shaders",
+        body: [
+          "We decoupled blur generation from the standard Android window compositor using Skia runtime effects and precomputed downsampled mipmaps, delivering 60fps frosted glass, subtle scanlines, and dot grids with zero frame drops.",
+        ],
+        figure: "32 monochrome quick tiles and runtime glass compositor",
+      },
+    ],
+  },
+  {
+    slug: "gute",
+    title: "Glance Utility Terminal & Editor",
+    company: "GUTe",
+    year: "2026",
+    period: "2026 · v1.8.0",
+    tone: 386,
+    figures: 2,
+    platforms: ["Android", "Web", "Local-First"],
+    status: "Production Stable · v1.8.0",
+    highlights: [
+      "Sub-120ms cold launch straight into typing mode with zero splash screens",
+      "Pure UTF-8 .md files stored locally — compatible with Obsidian and git",
+      "Hardware-backed Android Keystore AES-256-GCM biometric journal vault",
+      "Calibrated micro-haptics and optional soft mechanical audio clicks",
+    ],
+    intro: [
+      "GUTe is an ultra-fast, local-first Markdown scratchpad and distraction-free thought journal engineered around a single metric: time from tap to cursor focus.",
+      "Cold-starting in under 120 milliseconds straight into typing mode, GUTe stores every note as a plain UTF-8 Markdown file on your device with optional hardware-backed biometric encryption.",
+    ],
+    sections: [
+      {
+        heading: "Instant capture buffer",
+        body: [
+          "When an idea arrives, the last thing you want is a login screen or cloud sync spinner. GUTe opens directly into an empty or active buffer in ~98ms on mid-tier hardware, paired with calibrated mechanical micro-haptics.",
+        ],
+        figure: "Zero-latency launch buffer and tactile markdown toolbar",
+      },
+      {
+        heading: "Local files & biometric vault",
+        body: [
+          "Zero proprietary lock-in: every note is a standard .md file in your local storage. Sensitive journals can be locked behind fingerprint or face unlock using hardware-backed AES-256-GCM encryption that purges keys from memory on lock.",
+        ],
+        figure: "Biometric vault lock and local Markdown folder sync",
+      },
+    ],
+  },
+  {
     slug: "wegrewup",
     title: "An annotated index of interface craft",
     company: "wegrewup",
     year: "2026",
     period: "2025 – 2026",
-    tone: 384,
+    tone: 387,
     figures: 2,
     platforms: ["Web", "WebGL", "Design Systems"],
-    status: "Live Studio Product",
+    status: "Live Studio Archive",
     highlights: [
       "48 curated entries organized across 5 tactile archive shelves",
       "Real-time WebGL CRT shader specimens built without static mockups",
@@ -85,180 +197,6 @@ export const ABOUT_PROJECTS: AboutProject[] = [
           "Rather than relying on static images, every interactive specimen is drawn in code with WebGL CRT shaders, scanlines, and fluid spring curves that respond immediately to user gestures.",
         ],
         figure: "Retro CRT TV shader and interactive specimen canvas",
-      },
-    ],
-  },
-  {
-    slug: "aspora",
-    title: "Building an identity through design",
-    company: "Aspora",
-    year: "2026",
-    period: "2025 – 2026",
-    tone: 384,
-    figures: 2,
-    platforms: ["iOS", "Android", "Web"],
-    status: "Shipped · 1M+ users",
-    highlights: [
-      "Unified product identity across cross-border transfers and cards",
-      "Atomic multi-platform design tokens cutting handoff time in half",
-      "Tactile balance reveals, exchange guarantees, and freeze controls",
-    ],
-    intro: [
-      "Aspora is a rapidly growing fintech company with 1M+ users that enables its users to manage, send, and spend money across borders. Over the past couple of months, I helped them craft a personality for some of their existing core products and leverage that to shape new ones.",
-      "The company did a speed run when it went from a product built around sending money to letting users spend and manage it as they move across borders. Somewhere in that, the experience missed out on some much-deserved love: a cohesive language and a core personality that makes it memorable.",
-      "With that as our north star, we set out to build an identity that Aspora could call its own.",
-    ],
-    sections: [
-      {
-        heading: "Crafting distinct identities",
-        body: [
-          "Since the product line and capabilities were still expanding, we honed our focus on unifying the core identity elements that could carry across all the apps. We added visual elements, streamlined the information on each screen to reduce cognitive load, and tied it together with interactions that could scale.",
-          "Certain journeys, like onboarding or sending money, are anchored around a promise that motivated the user to start them in the first place. A reward or zero transaction fees for getting onboarded, or the best possible exchange rate while sending money. We arranged the information to keep that promise front and center.",
-        ],
-        figure: "Identity system, typography scale, and card surfaces",
-      },
-      {
-        heading: "Unifying through interactions",
-        body: [
-          "To support rapid product development across iOS, Android, and web, we crafted an atomic token system. Typography, color hierarchies, and motion primitives were codified into shared libraries, cutting design-to-production turnaround in half.",
-        ],
-        figure: "Component library and token architecture",
-      },
-      {
-        heading: "Tightening the details",
-        body: [
-          "Financial applications often feel transactional and cold. We injected subtle tactile feedback into balance reveals, transfer swipes, and card freezing toggles, turning mundane tasks into moments of quiet satisfaction.",
-        ],
-      },
-    ],
-  },
-  {
-    slug: "CRED",
-    title: "Rewarding good financial behavior",
-    company: "CRED",
-    year: "2025",
-    period: "2022 – 2025",
-    tone: 385,
-    figures: 2,
-    platforms: ["iOS", "Android"],
-    status: "Shipped · 17M+ members",
-    highlights: [
-      "Tactile bill-pay flows with custom springs and celebratory audio",
-      "Velocity-calibrated card stacks and drawers for high-trust surfaces",
-      "Interaction architecture spanning rewards, bills, and wealth views",
-    ],
-    intro: [
-      "CRED is a members-only ecosystem crafting premium fintech experiences for 17M+ high-trust individuals. Over several years, I led interface and interaction design across core bill payment journeys, rewards, and wealth management.",
-      "The product's DNA has always been bold, tactile, and uncompromising. Our challenge was pushing that sensory experience further while streamlining high-stakes transactions.",
-    ],
-    sections: [
-      {
-        heading: "Elevating everyday transactions",
-        body: [
-          "Paying a credit card bill isn't inherently exciting. We re-imagined the bill pay flow as a satisfying tactile ceremony: layered depth, custom spring curves, and rewarding audio cues that celebrate financial responsibility.",
-        ],
-        figure: "Bill payment ceremony and payment success states",
-      },
-      {
-        heading: "Tactile micro-surfaces",
-        body: [
-          "Every card, carousel, and drawer was tuned to feel physical. By calibrating gesture response and velocity tracking, the interface responds directly to finger speed, creating an effortless sense of weight and momentum.",
-        ],
-        figure: "Layered surfaces, spring gestures, and tactile controls",
-      },
-    ],
-  },
-  {
-    slug: "pocket",
-    title: "Designing a thought companion",
-    company: "Pocket",
-    year: "2025",
-    period: "2024 – 2025",
-    tone: 386,
-    figures: 2,
-    platforms: ["Hardware", "AI", "iOS"],
-    status: "Shipped",
-    highlights: [
-      "Screen-free LED, haptic, and auditory sensory feedback language",
-      "Automatic semantic clustering across voice thoughts and notes",
-      "Paired companion app with calm chronological timeline retrieval",
-    ],
-    intro: [
-      "Pocket is a personal AI companion capturing your mind in motion. It records passing thoughts, meetings, or ambient observations, transforming them into structured summaries, reminders, and action items.",
-      "With no distracting screens or notifications, the hardware and software pair together seamlessly to preserve deep focus and thought flow.",
-    ],
-    sections: [
-      {
-        heading: "Designing without a screen",
-        body: [
-          "When the device has no display, every single LED blink, haptic pulse, and auditory chime becomes the entire communication layer. We developed a sensory grammar that signals listening, processing, and storage states with zero ambiguity.",
-        ],
-        figure: "Sensory language and companion app thought timeline",
-      },
-      {
-        heading: "The thought timeline",
-        body: [
-          "Traditional notes apps organize by folders. Pocket organizes by time and conceptual clustering, using vector embeddings to surface connections between thoughts recorded weeks apart.",
-        ],
-        figure: "Automatic clustering and conceptual graph visualization",
-      },
-    ],
-  },
-  {
-    slug: "reader",
-    title: "A reading app that gets out of the way",
-    company: "Reader",
-    year: "2026",
-    period: "2025 – 2026",
-    tone: 387,
-    figures: 2,
-    platforms: ["iOS", "Android"],
-    status: "Shipped",
-    highlights: [
-      "Zero-glare dark reading surface tuned for late-night mobile sessions",
-      "Thumb-zone controls replacing ten years of accumulated chrome",
-      "Single coherent typographic scale and page-turn motion grammar",
-    ],
-    intro: [
-      "Reader is a long-form reading app used by a few hundred thousand people who mostly read on their phones, late, in short bursts. The product worked. The experience around it had quietly accumulated a decade of small decisions that no longer agreed with each other.",
-      "My job was to give it a single point of view again: one type scale, one motion language, one idea about what the app should feel like when you open it at 11pm.",
-    ],
-    sections: [
-      {
-        heading: "Designing for the eleventh hour",
-        body: [
-          "Almost everyone we spoke to read in the dark, in bed, one-handed. That one fact rewrote most of the interface: the chrome had to disappear, the targets had to sit inside the thumb's reach, and nothing could ever flash white at the moment of a page turn.",
-        ],
-        figure: "Reading surface, light and dark, before and after",
-      },
-    ],
-  },
-  {
-    slug: "city-noise",
-    title: "Mapping a city's noise, hour by hour",
-    company: "Data",
-    year: "2025",
-    period: "2024 – 2025",
-    tone: 388,
-    figures: 2,
-    platforms: ["Web", "Data Visualization"],
-    status: "Published Study",
-    highlights: [
-      "Hourly urban acoustic traces scannable from a single street day",
-      "Zoomable day, week, and seasonal windows preserving daily shape",
-      "Legible public visualizations built for everyday route choices",
-    ],
-    intro: [
-      "A public data project that turns a year of urban sound measurements into something a resident can actually read: how loud their street is, when, and why.",
-      "The hard part was never the data — it was making a chart that changes how someone chooses a route home.",
-    ],
-    sections: [
-      {
-        heading: "A day is the only unit that matters",
-        body: [
-          "Annual averages told nobody anything. Every view starts from a single day, then lets you widen the window — a week, a season — without ever losing the shape of the day underneath.",
-        ],
-        figure: "Day trace and acoustic heatmaps",
       },
     ],
   },

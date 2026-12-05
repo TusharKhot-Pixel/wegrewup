@@ -224,6 +224,37 @@ const makeCircleGrid = (cols: number, circleRadius: number) => {
 /* ------------------------------------------------------ Built-in SVG logos */
 
 export const PROJECT_SVGS: Record<string, string> = {
+  dote: `<svg width="210" height="64" viewBox="0 0 210 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="14" cy="14" r="5" fill="#202020"/><circle cx="28" cy="14" r="5" fill="#202020"/><circle cx="42" cy="14" r="5" fill="#202020"/>
+    <circle cx="14" cy="28" r="5" fill="#202020"/><circle cx="42" cy="28" r="5" fill="#202020"/><circle cx="56" cy="28" r="5" fill="#202020"/>
+    <circle cx="14" cy="42" r="5" fill="#202020"/><circle cx="42" cy="42" r="5" fill="#202020"/><circle cx="56" cy="42" r="5" fill="#202020"/>
+    <circle cx="14" cy="54" r="5" fill="#202020"/><circle cx="28" cy="54" r="5" fill="#202020"/><circle cx="42" cy="54" r="5" fill="#202020"/>
+    <circle cx="82" cy="14" r="5" fill="#202020"/><circle cx="96" cy="14" r="5" fill="#202020"/><circle cx="110" cy="14" r="5" fill="#202020"/>
+    <circle cx="82" cy="28" r="5" fill="#202020"/><circle cx="110" cy="28" r="5" fill="#202020"/>
+    <circle cx="82" cy="42" r="5" fill="#202020"/><circle cx="110" cy="42" r="5" fill="#202020"/>
+    <circle cx="82" cy="54" r="5" fill="#202020"/><circle cx="96" cy="54" r="5" fill="#202020"/><circle cx="110" cy="54" r="5" fill="#202020"/>
+    <circle cx="132" cy="14" r="5" fill="#202020"/><circle cx="146" cy="14" r="5" fill="#202020"/><circle cx="160" cy="14" r="5" fill="#202020"/>
+    <circle cx="146" cy="28" r="5" fill="#202020"/><circle cx="146" cy="42" r="5" fill="#202020"/><circle cx="146" cy="54" r="5" fill="#202020"/>
+    <circle cx="182" cy="28" r="5" fill="#202020"/><circle cx="196" cy="28" r="5" fill="#202020"/>
+    <circle cx="182" cy="42" r="5" fill="#202020"/><circle cx="196" cy="42" r="5" fill="#202020"/>
+    <circle cx="182" cy="54" r="5" fill="#202020"/><circle cx="196" cy="54" r="5" fill="#202020"/>
+  </svg>`,
+
+  nto: `<svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M36 7C20 7 7 20 7 36C7 48.2 14.5 58.6 25.2 62.9" stroke="#202020" stroke-width="5" stroke-linecap="round"/>
+    <path d="M65 36C65 20 52 7 36 7" stroke="#202020" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 0"/>
+    <path d="M58 53C62.4 48.3 65 42.4 65 36" stroke="#202020" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="36" cy="36" r="14" stroke="#202020" stroke-width="4.5" stroke-dasharray="28 10"/>
+    <circle cx="36" cy="36" r="4.5" fill="#202020"/>
+    <circle cx="36" cy="64" r="3.5" fill="#202020"/>
+  </svg>`,
+
+  gute: `<svg width="88" height="64" viewBox="0 0 88 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="4" y="4" width="80" height="56" rx="6" stroke="#202020" stroke-width="4.5" fill="none"/>
+    <path d="M20 22L34 32L20 42" stroke="#202020" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="42" y="38" width="24" height="5" rx="1.5" fill="#202020"/>
+  </svg>`,
+
   reader: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <mask id="r-mask">
@@ -352,6 +383,40 @@ export const DEFAULT_CRT_CONFIG: Required<RetroTvConfig> = {
 };
 
 const PROJECT_CRT_PRESETS: Record<string, Partial<RetroTvConfig>> = {
+  dote: {
+    shape: "dote",
+    iconScale: 0.74,
+    screen: "#071711",
+    phosphor: "#00e599",
+    gridDarken: -2.4,
+    bloom: 0.64,
+    baseLit: 1.14,
+    chroma: "single",
+    scene: "none",
+  },
+  nto: {
+    shape: "nto",
+    iconScale: 0.66,
+    screen: "#121215",
+    phosphor: "#f2f2f2",
+    gridDarken: -2.4,
+    bloom: 0.6,
+    baseLit: 1.08,
+    chroma: "rgbSplit",
+    splitCells: 1.2,
+    scene: "none",
+  },
+  gute: {
+    shape: "gute",
+    iconScale: 0.64,
+    screen: "#24140a",
+    phosphor: "#ff7242",
+    gridDarken: -2.4,
+    bloom: 0.62,
+    baseLit: 1.12,
+    chroma: "single",
+    scene: "none",
+  },
   wegrewup: {
     shape: "wegrewup",
     iconScale: 0.68,

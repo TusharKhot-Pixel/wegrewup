@@ -45,7 +45,7 @@ export function DeveloperProfileCard({
             className="about-curious"
             onFocus={() => setHoverCard("products")}
             onBlur={() => setHoverCard(null)}
-            onClick={() => onOpenProject("aspora")}
+            onClick={() => onOpenProject("dote")}
             data-cursor="Preview"
           >
             products
@@ -74,7 +74,7 @@ export function DeveloperProfileCard({
               >
                 <span className="about-hover-card-top">
                   <span className="about-hover-dot" />
-                  <span>Aspora · Product Systems</span>
+                  <span>DOTe · Dot-Matrix Companion</span>
                 </span>
                 <span className="about-hover-card-chart">
                   <i style={{ height: "42%" }} />
@@ -84,7 +84,7 @@ export function DeveloperProfileCard({
                   <i style={{ height: "72%" }} />
                 </span>
                 <span className="about-hover-card-foot">
-                  Cross-border transfers · 1M+ users
+                  Nothing OS & Android · 100% offline
                 </span>
               </motion.span>
             ) : null}
