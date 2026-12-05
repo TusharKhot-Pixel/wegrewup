@@ -888,79 +888,71 @@ function Stage({
               <div className="team-stage-vignette" aria-hidden="true" />
             </motion.div>
 
-            <motion.div
-              className="team-stage-telemetry"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0, transition: { duration: 0.14 } }}
-              transition={{ duration: 0.42, delay: isReduced ? 0 : 0.92 }}
-              aria-hidden="true"
-            >
-              <span>TEAM_SIZE · 01 / 01</span>
-              <span>LOC · 19.0760° N, 72.8777° E</span>
-            </motion.div>
-
-            {/* Beat 3: editorial typography glides in right behind the video reveal */}
+            {/* Beat 3: minimal editorial typography + bare icon controls */}
             <motion.div
               className="team-stage-content"
-              initial={isReduced ? { opacity: 0 } : { opacity: 0, y: 14 }}
+              initial={isReduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, transition: { duration: 0.15 } }}
+              exit={{ opacity: 0, transition: { duration: 0.14 } }}
               transition={{
-                duration: 0.46,
-                delay: isReduced ? 0 : 0.84,
+                duration: 0.44,
+                delay: isReduced ? 0 : 0.78,
                 ease: [0.22, 1, 0.36, 1],
               }}
             >
               <div className="team-stage-top">
-                <div className="team-stage-brand">
-                  <span>wegrewup</span>
-                  <span className="team-stage-badge">
-                    <span className="team-stage-dot" aria-hidden="true" />
-                    Team · 01
-                  </span>
-                </div>
+                <span className="team-stage-brand">wegrewup</span>
 
-                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                <div className="team-stage-controls">
                   <button
                     type="button"
-                    className="team-stage-close"
+                    className="team-stage-icon-btn"
                     onClick={() => setTeamSound((s) => !s)}
                     aria-label={teamSound ? "Mute typing audio" : "Unmute typing audio"}
+                    title={teamSound ? "Mute sound" : "Enable sound"}
                   >
-                    <span>{teamSound ? "Sound on" : "Sound off"}</span>
+                    {teamSound ? (
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                      </svg>
+                    ) : (
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                        <line x1="23" y1="9" x2="17" y2="15" />
+                        <line x1="17" y1="9" x2="23" y2="15" />
+                      </svg>
+                    )}
                   </button>
                   <button
                     type="button"
-                    className="team-stage-close"
+                    className="team-stage-icon-btn"
                     onClick={() => {
                       setTeamSound(false);
                       onCloseTeam?.();
                     }}
                     aria-label="Close team view"
+                    title="Close (Esc)"
                   >
-                    <span>Close</span>
-                    <span aria-hidden="true">×</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
                   </button>
                 </div>
               </div>
 
               <div className="team-stage-hero">
                 <h2 className="team-stage-title">
-                  A one-person
+                  {ABOUT.name}
                   <br />
-                  team behind{" "}
                   <span className="team-stage-title-muted">
-                    every
+                    is the entire
                     <br />
-                    single pixel.
+                    team.
                   </span>
                 </h2>
-
-                <div className="team-stage-member">
-                  <p className="team-stage-name">{ABOUT.name}</p>
-                  <p className="team-stage-role">Design · Engineering · Direction — Solo Team</p>
-                </div>
               </div>
             </motion.div>
           </motion.div>
