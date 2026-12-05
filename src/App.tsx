@@ -25,11 +25,22 @@ const PlaygroundView = lazy(() => loadPlaygroundView().then((m) => ({ default: m
 const ContactView = lazy(() => loadContactView().then((m) => ({ default: m.ContactView })));
 const LegalView = lazy(() => loadLegalView().then((m) => ({ default: m.LegalView })));
 
-let teamVideoPreloaded = false;
-function warmTeamVideo() {
-  if (teamVideoPreloaded || typeof window === "undefined") return;
-  teamVideoPreloaded = true;
-  fetch("/team-studio.mp4", { priority: "low" } as RequestInit).catch(() => {});
+let teamVideoBlobUrl: string | null = null;
+let teamVideoPromise: Promise<string | null> | null = null;
+
+function warmTeamVideo(): Promise<string | null> {
+  if (teamVideoBlobUrl) return Promise.resolve(teamVideoBlobUrl);
+  if (teamVideoPromise) return teamVideoPromise;
+  if (typeof window === "undefined") return Promise.resolve(null);
+  teamVideoPromise = fetch("/team-studio.mp4")
+    .then((res) => (res.ok ? res.blob() : null))
+    .then((blob) => {
+      if (!blob) return null;
+      teamVideoBlobUrl = URL.createObjectURL(blob);
+      return teamVideoBlobUrl;
+    })
+    .catch(() => null);
+  return teamVideoPromise;
 }
 
 function playClick() {
@@ -681,10 +692,15 @@ function Stage({
   const [originSize, setOriginSize] = useState<{ w: number; h: number }>({ w: 320, h: 160 });
   const [teamSound, setTeamSound] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
+  const [videoSrc, setVideoSrc] = useState<string>(() => teamVideoBlobUrl || "/team-studio.mp4");
 
   useEffect(() => {
     if (!teamOpen) {
       setVideoReady(false);
+      return;
+    }
+    if (teamVideoBlobUrl) {
+      setVideoSrc(teamVideoBlobUrl);
     }
   }, [teamOpen]);
 
@@ -858,14 +874,14 @@ function Stage({
               }
             >
               <video
-                src="/team-studio.mp4"
+                key={videoSrc}
+                src={videoSrc}
                 autoPlay
                 loop
                 muted={!teamSound}
                 playsInline
                 preload="auto"
-                onCanPlay={() => setVideoReady(true)}
-                onLoadedData={() => setVideoReady(true)}
+                onPlaying={() => setVideoReady(true)}
                 className="team-stage-artwork"
                 aria-label="Tushar Khot typing on a laptop — the one-person team behind wegrewup"
               />
