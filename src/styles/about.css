@@ -1779,13 +1779,9 @@ html[data-theme="dark"] .about-retro-tv-outer {
   transform: translateZ(0);
 }
 
-/* ------------------------------------------------------ theme wipe (view)
-   Sayan Sengupta's exact circular radial theme wipe originating from toggle button
-   --------------------------------------------------------------------------- */
-
 /* ----------------------------------------------------------- theme transition
    Global simultaneous color cross-fade across surfaces, typography, borders,
-   shadows, and SVGs (matching sayansengupta.com without viewport wipes).
+   shadows, and SVGs.
    --------------------------------------------------------------------------- */
 
 :where(*, *::before, *::after) {
@@ -1820,7 +1816,7 @@ body,
 }
 
 /* ----------------------------------------------------------- view transitions
-   Sayan Sengupta's exact view transition keyframes, curves, and layering.
+   Smooth view transition keyframes, curves, and layering.
    --------------------------------------------------------------------------- */
 
 @keyframes vt-fade-out {
@@ -2212,7 +2208,7 @@ body,
 
 
 /* ----------------------------------------------------------------- startup reveal
-   5-stage VoidwareLabs-style boot reveal: center orb morphs step-by-step from
+   5-stage studio boot reveal: center orb morphs step-by-step from
    compact pill -> card -> wide frame -> full viewport, flanked by a 3D spinning
    brand mark on the left and a character-by-character blurred roll on the right.
    ------------------------------------------------------------------------------- */
@@ -3746,7 +3742,7 @@ body,
   font-size: 0.9rem;
 }
 
-/* --- Contact Intro Split (designment.co/intro style) ---------------------- */
+/* --- Contact Intro Split Layout ------------------------------------------- */
 .intro-shell {
   padding-top: clamp(2.25rem, 4.5vw, 4rem);
   padding-bottom: clamp(3rem, 6vw, 5rem);
@@ -4297,7 +4293,7 @@ body,
   font-weight: 500;
 }
 
-/* Vermilion thanks state (matching designment.co/intro) */
+/* Confirmation state */
 .intro-thanks {
   padding: 36px 28px;
   background-color: #ff5a26;
@@ -4493,7 +4489,7 @@ body,
   margin-top: 0;
 }
 
-/* --- Studio Footer (Architectural Colophon Grid) -------------------------- */
+/* --- Studio Footer (Architectural Grid) ----------------------------------- */
 .studio-footer {
   padding-top: clamp(0.5rem, 2vw, 1.5rem);
   padding-bottom: clamp(2.2rem, 4vw, 3.25rem);

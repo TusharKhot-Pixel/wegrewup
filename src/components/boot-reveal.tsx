@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { BrandIcon } from "./brand-icon";
 
 /* ------------------------------------------------------------------ startup
-   5-stage VoidwareLabs-style boot reveal:
+   5-stage studio boot reveal:
    - Center aperture grows step-by-step from a compact rounded orb to full-bleed
    - Left side displays our BrandIcon performing a 3D Y-axis spin synced to each step
-   - Right side performs VoidwareLabs's blurred character-by-character vertical roll
+   - Right side performs a blurred character-by-character vertical roll
    --------------------------------------------------------------------------- */
 
 function RollingLabel({ text }: { text: string }) {
@@ -96,7 +96,7 @@ export function BootReveal({ onDone }: { onDone: () => void }) {
     const push = (fn: () => void, ms: number) =>
       timers.current.push(window.setTimeout(fn, ms));
 
-    // Exact VoidwareLabs timing rhythm (1.0s, 1.9s, 2.7s, 3.45s, 4.4s -> fade out)
+    // 5-stage timing rhythm (1.0s, 1.9s, 2.7s, 3.45s, 4.35s -> fade out)
     push(() => setStage(2), 1000);
     push(() => setStage(3), 1900);
     push(() => setStage(4), 2700);

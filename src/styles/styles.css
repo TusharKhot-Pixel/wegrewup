@@ -8,7 +8,7 @@
 @source "..";
 
 /* Template-owned component styles kept on this Tailwind entry. */
-@import "./voidware-fonts.css";
+@import "./studio-fonts.css";
 @import "./about.css";
 
 @import "tw-animate-css";
@@ -1272,9 +1272,7 @@ html.dark,
   }
 
   /* ------------------------------------------------------------------ *
-   * VOIDWARE LABS REFINED DESIGN SYSTEM & INTERACTION TOKENS
-   * Authentic Chillax typography, spotlight mouse physics, word-by-word
-   * scroll lighting, continuous marquee, and device chassis.
+   * WEGREWUP DESIGN SYSTEM & INTERACTION TOKENS
    * ------------------------------------------------------------------ */
 
   /* Typography */
@@ -1314,7 +1312,7 @@ html.dark,
     transform: none;
   }
 
-  /* Voidware Split-Flap / Character Slot Roll Animation (.rl, .ra, .rb, .go) */
+  /* Split-Flap / Character Slot Roll Animation (.rl, .ra, .rb, .go) */
   .rl {
     display: inline-grid;
     overflow: hidden;
