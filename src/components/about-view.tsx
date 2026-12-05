@@ -1,14 +1,7 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import {
-  STUDIO_CAPABILITIES,
-  STUDIO_FAQS,
-  STUDIO_PROCESS,
-  type FaqCategory,
-} from "../content/about";
-import { PageHead } from "./page-head";
+import { ABOUT, STUDIO_FAQS, STUDIO_PROCESS } from "../content/about";
 import { DeveloperProfileCard } from "./developer-profile-card";
-import { BrandIcon } from "./brand-icon";
 
 function buildFlowerPath(
   cx = 32,
@@ -48,6 +41,13 @@ function buildFlowerPath(
 
 const FLOWER_AVATAR_PATH = buildFlowerPath();
 
+const ESSENTIAL_FAQ_IDS = new Set([
+  "what-is-wegrewup",
+  "which-platforms",
+  "ai-privacy",
+  "client-engagements",
+]);
+
 interface AboutViewProps {
   copied: boolean;
   onCopyEmail: () => void;
@@ -57,13 +57,6 @@ interface AboutViewProps {
   onOpenWork: () => void;
   onPlayClick: () => void;
 }
-
-const FAQ_CATEGORIES: Array<"All" | FaqCategory> = [
-  "All",
-  "Studio",
-  "Platforms & AI",
-  "Working Together",
-];
 
 export function AboutView({
   copied,
@@ -76,116 +69,99 @@ export function AboutView({
 }: AboutViewProps) {
   const isReduced = useReducedMotion();
   const [devOpen, setDevOpen] = useState(false);
-  const [faqCategory, setFaqCategory] = useState<"All" | FaqCategory>("All");
-  const [faqQuery, setFaqQuery] = useState("");
-  const [openFaqId, setOpenFaqId] = useState<string>(STUDIO_FAQS[0]?.id ?? "");
+  const [openFaqId, setOpenFaqId] = useState<string>("");
+
+  const faqs = STUDIO_FAQS.filter((item) => ESSENTIAL_FAQ_IDS.has(item.id));
 
   const toggleDeveloper = () => {
     onPlayClick();
     setDevOpen((prev) => !prev);
   };
 
-  const filteredFaqs = useMemo(() => {
-    const q = faqQuery.trim().toLowerCase();
-    return STUDIO_FAQS.filter((item) => {
-      if (faqCategory !== "All" && item.category !== faqCategory) return false;
-      if (!q) return true;
-      return (
-        item.question.toLowerCase().includes(q) ||
-        item.answer.toLowerCase().includes(q) ||
-        item.category.toLowerCase().includes(q)
-      );
-    });
-  }, [faqCategory, faqQuery]);
-
-  const categoryCounts = useMemo(() => {
-    const counts: Record<"All" | FaqCategory, number> = {
-      All: STUDIO_FAQS.length,
-      Studio: 0,
-      "Platforms & AI": 0,
-      "Working Together": 0,
-    };
-    for (const item of STUDIO_FAQS) {
-      counts[item.category] += 1;
-    }
-    return counts;
-  }, []);
-
   return (
-    <div className="about-shell page-shell">
-      <PageHead
-        eyebrow="About wegrewup"
-        title={
-          <>
-            Software you don’t{" "}
-            <span className="font-serif-italic">outgrow</span>.
-          </>
-        }
-        lede="wegrewup builds its own products and partners with founders on apps, interfaces, and systems made to stay sharp, calm, and worth keeping."
-      />
-
-      <div className="page-body">
-        {/* Studio pillars */}
-        <div className="contact-grid">
-          <div className="contact-card">
-            <p className="contact-label">Studio</p>
-            <p className="contact-value">wegrewup</p>
-            <p className="contact-note">
-              Independent product &amp; software design studio rooted in craft, clarity, and tactile detail.
-            </p>
+    <article className="about-article about-editorial-page">
+      <div className="about-editorial-col">
+        {/* Calm editorial header */}
+        <header className="about-editorial-head">
+          <div className="about-eyebrow">
+            <span className="about-category">About</span>
+            <span className="about-meta-divider" aria-hidden="true" />
+            <span className="about-date">{ABOUT.location}</span>
           </div>
+          <h1 className="about-article-title">
+            Software you don’t <span className="font-serif-italic">outgrow</span>.
+          </h1>
+        </header>
 
-          <div className="contact-card">
-            <p className="contact-label">Practice</p>
-            <p className="contact-value">Products &amp; Systems</p>
-            <p className="contact-note">
-              From zero-to-one product architecture to motion grammar, WebGL shaders, and design engineering.
-            </p>
-          </div>
+        {/* Quiet essay prose */}
+        <section className="about-editorial-prose" aria-label="Story">
+          <p>
+            <span className="about-company-link">wegrewup</span> is an independent product studio in
+            Mumbai led by Tushar Khot. We design and engineer quiet mobile apps and interfaces meant
+            to feel calm on day one and stay sharp years later.
+          </p>
+          <p>
+            Right now we are building{" "}
+            <button
+              type="button"
+              className="about-inline-link"
+              onClick={() => onOpenProject("dote")}
+            >
+              DOTe
+            </button>{" "}
+            (a monochrome dot-matrix file manager),{" "}
+            <button
+              type="button"
+              className="about-inline-link"
+              onClick={() => onOpenProject("nto")}
+            >
+              NTO
+            </button>{" "}
+            (a local and cloud music player with AGSL liquid glass), and{" "}
+            <button
+              type="button"
+              className="about-inline-link"
+              onClick={() => onOpenProject("gute")}
+            >
+              GUTe
+            </button>{" "}
+            (a calm daily companion for gut health) — alongside partnering with early-stage founders
+            on two focused engagements each quarter.
+          </p>
+          <p>
+            No ad SDKs, no dark patterns, and no visual noise. Just honest hierarchy, local-first
+            speed, and tactile details tuned directly in code.
+          </p>
+        </section>
 
-          <div className="contact-card">
-            <p className="contact-label">Ethos</p>
-            <p className="contact-value">Interactive First</p>
-            <p className="contact-note">
-              Every surface should respond with physical weight, calm hierarchy, and quiet delight.
-            </p>
-          </div>
-        </div>
-
-        {/* Developer showcase trigger with 8-petal flower shape */}
-        <section className="about-dev-section" aria-label="Developer">
+        {/* Minimal founder row (quietly expands interactive workstation on demand) */}
+        <section className="about-founder-wrap" aria-label="Founder">
           <button
             type="button"
-            className={`about-dev-trigger${devOpen ? " is-open" : ""}`}
+            className={`about-founder-row${devOpen ? " is-open" : ""}`}
             onClick={toggleDeveloper}
             aria-expanded={devOpen}
             data-cursor={devOpen ? "Close" : "Inspect"}
           >
-            <span className="about-avatar" aria-hidden="true">
-              <svg
-                className="about-avatar-shape"
-                viewBox="0 0 64 64"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path d={FLOWER_AVATAR_PATH} vectorEffect="non-scaling-stroke" />
-              </svg>
-              <span className="about-avatar-label">TK</span>
-            </span>
-
-            <span className="about-dev-meta">
-              <span className="about-dev-eyebrow">Developer &amp; Founder</span>
-              <span className="about-dev-name">Tushar Khot</span>
-              <span className="about-dev-sub">
-                {devOpen
-                  ? "Click flower profile to close workstation"
-                  : "Click to open interactive workstation & bio"}
+            <span className="about-founder-left">
+              <span className="about-avatar about-avatar-sm" aria-hidden="true">
+                <svg
+                  className="about-avatar-shape"
+                  viewBox="0 0 64 64"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path d={FLOWER_AVATAR_PATH} vectorEffect="non-scaling-stroke" />
+                </svg>
+                <span className="about-avatar-label">TK</span>
+              </span>
+              <span className="about-founder-meta">
+                <span className="about-founder-name">{ABOUT.name}</span>
+                <span className="about-founder-role">Founder &amp; Design Engineer</span>
               </span>
             </span>
-
-            <span className="about-dev-pill">
-              <span>{devOpen ? "Close" : "Open card"}</span>
-              <BrandIcon size={14} />
+            <span className="about-founder-toggle">
+              {devOpen ? "Close card" : "Open card"}
             </span>
           </button>
 
@@ -193,25 +169,11 @@ export function AboutView({
             {devOpen ? (
               <motion.div
                 key="developer-workstation"
-                initial={
-                  isReduced
-                    ? { opacity: 0 }
-                    : { opacity: 0, height: 0, y: -8 }
-                }
-                animate={
-                  isReduced
-                    ? { opacity: 1 }
-                    : { opacity: 1, height: "auto", y: 0 }
-                }
-                exit={
-                  isReduced
-                    ? { opacity: 0 }
-                    : { opacity: 0, height: 0, y: -6 }
-                }
+                initial={isReduced ? { opacity: 0 } : { opacity: 0, height: 0, y: -6 }}
+                animate={isReduced ? { opacity: 1 } : { opacity: 1, height: "auto", y: 0 }}
+                exit={isReduced ? { opacity: 0 } : { opacity: 0, height: 0, y: -4 }}
                 transition={
-                  isReduced
-                    ? { duration: 0.12 }
-                    : { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
+                  isReduced ? { duration: 0.12 } : { duration: 0.3, ease: [0.22, 1, 0.36, 1] }
                 }
                 className="about-dev-expand"
               >
@@ -229,174 +191,91 @@ export function AboutView({
           </AnimatePresence>
         </section>
 
-        {/* What we build / Capabilities */}
-        <section className="studio-section" aria-labelledby="studio-cap-heading">
-          <div className="studio-section-head">
-            <div>
-              <p className="page-eyebrow">What we build</p>
-              <h2 id="studio-cap-heading" className="studio-section-title">
-                Software across mobile, web, and tactile systems.
-              </h2>
-            </div>
-            <button
-              type="button"
-              className="studio-inline-action"
-              onClick={onOpenWork}
-              data-cursor="Work"
-            >
-              See selected work →
-            </button>
-          </div>
+        <div className="about-article-divider" aria-hidden="true" />
 
-          <div className="studio-grid-2">
-            {STUDIO_CAPABILITIES.map((cap) => (
-              <div key={cap.index} className="studio-cell">
-                <h3 className="studio-cell-title">{cap.title}</h3>
-                <p className="studio-cell-body">{cap.description}</p>
-                <div className="studio-tag-list">
-                  {cap.tags.map((tag) => (
-                    <span key={tag} className="studio-tag">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* How we build things */}
-        <section className="studio-section" aria-labelledby="studio-process-heading">
-          <div className="studio-section-head">
-            <div>
-              <p className="page-eyebrow">How we build things</p>
-              <h2 id="studio-process-heading" className="studio-section-title">
-                Small steps, simple rules, and uncommon care.
-              </h2>
-            </div>
-          </div>
-
-          <div className="studio-grid-4">
+        {/* Quiet 4-principle editorial list */}
+        <section className="about-editorial-section" aria-labelledby="about-principles-heading">
+          <h2 id="about-principles-heading" className="about-subhead">
+            How we build
+          </h2>
+          <div className="about-principles-grid">
             {STUDIO_PROCESS.map((item) => (
-              <div key={item.step} className="studio-cell">
-                <h3 className="studio-cell-title">{item.title}</h3>
-                <p className="studio-cell-body">{item.body}</p>
+              <div key={item.step} className="about-principle-item">
+                <span className="about-principle-num">{item.step}</span>
+                <h3 className="about-principle-title">{item.title}</h3>
+                <p className="about-principle-body">{item.body}</p>
               </div>
             ))}
           </div>
         </section>
 
-        {/* Searchable, categorized FAQ */}
-        <section className="studio-section" aria-labelledby="studio-faq-heading">
-          <div className="studio-section-head">
-            <div>
-              <p className="page-eyebrow">FAQ</p>
-              <h2 id="studio-faq-heading" className="studio-section-title">
-                Frequently asked questions.
-              </h2>
-            </div>
-            <div className="studio-head-actions">
-              <button
-                type="button"
-                className="studio-inline-action"
-                onClick={onOpenContact}
-                data-cursor="Contact"
-              >
-                Start a project →
-              </button>
-            </div>
-          </div>
+        <div className="about-article-divider" aria-hidden="true" />
 
-          <div className="faq-controls">
-            <div className="faq-pills" role="tablist" aria-label="FAQ categories">
-              {FAQ_CATEGORIES.map((category) => {
-                const isActive = faqCategory === category;
-                return (
+        {/* Calm, uncluttered 4-question FAQ */}
+        <section className="about-editorial-section" aria-labelledby="about-faq-heading">
+          <h2 id="about-faq-heading" className="about-subhead">
+            Common questions
+          </h2>
+          <div className="about-calm-faq">
+            {faqs.map((item) => {
+              const isOpen = openFaqId === item.id;
+              return (
+                <div key={item.id} className="about-calm-faq-row">
                   <button
-                    key={category}
                     type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    className={`faq-pill${isActive ? " is-active" : ""}`}
+                    className="about-calm-faq-trigger"
+                    aria-expanded={isOpen}
                     onClick={() => {
                       onPlayClick();
-                      setFaqCategory(category);
+                      setOpenFaqId((prev) => (prev === item.id ? "" : item.id));
                     }}
                   >
-                    {category} ({categoryCounts[category]})
+                    <span className="about-calm-faq-q">{item.question}</span>
+                    <span className="about-calm-faq-icon" aria-hidden="true">
+                      {isOpen ? "−" : "+"}
+                    </span>
                   </button>
-                );
-              })}
-            </div>
-
-            <div className="faq-search-wrap">
-              <input
-                type="search"
-                className="faq-search"
-                value={faqQuery}
-                onChange={(e) => setFaqQuery(e.target.value)}
-                placeholder="Search questions..."
-                aria-label="Search frequently asked questions"
-              />
-            </div>
+                  <AnimatePresence initial={false}>
+                    {isOpen ? (
+                      <motion.div
+                        key="ans"
+                        initial={isReduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                        animate={isReduced ? { opacity: 1 } : { opacity: 1, height: "auto" }}
+                        exit={isReduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                        transition={
+                          isReduced
+                            ? { duration: 0.1 }
+                            : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
+                        }
+                        style={{ overflow: "hidden" }}
+                      >
+                        <p className="about-calm-faq-a">{item.answer}</p>
+                      </motion.div>
+                    ) : null}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
           </div>
-
-          {filteredFaqs.length > 0 ? (
-            <div className="faq-list">
-              {filteredFaqs.map((item) => {
-                const isOpen = openFaqId === item.id;
-                return (
-                  <div key={item.id} className={`faq-item${isOpen ? " is-open" : ""}`}>
-                    <button
-                      type="button"
-                      className="faq-question"
-                      aria-expanded={isOpen}
-                      onClick={() => {
-                        onPlayClick();
-                        setOpenFaqId((prev) => (prev === item.id ? "" : item.id));
-                      }}
-                    >
-                      <span className="faq-q-left">
-                        <span className="faq-q-cat">{item.category}</span>
-                        <span className="faq-q-text">{item.question}</span>
-                      </span>
-                      <span className="faq-q-icon" aria-hidden="true">
-                        {isOpen ? "−" : "+"}
-                      </span>
-                    </button>
-
-                    <AnimatePresence initial={false}>
-                      {isOpen ? (
-                        <motion.div
-                          key="faq-body"
-                          initial={isReduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                          animate={isReduced ? { opacity: 1 } : { opacity: 1, height: "auto" }}
-                          exit={isReduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                          transition={
-                            isReduced
-                              ? { duration: 0.1 }
-                              : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
-                          }
-                          className="faq-answer-clip"
-                        >
-                          <p className="faq-answer">{item.answer}</p>
-                        </motion.div>
-                      ) : null}
-                    </AnimatePresence>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="faq-empty">
-              <p>No matching questions found. Write to us directly with your question.</p>
-              <button type="button" className="contact-copy" onClick={onOpenContact}>
-                Go to Contact
-              </button>
-            </div>
-          )}
         </section>
+
+        <div className="about-article-divider" aria-hidden="true" />
+
+        {/* Gentle closing links */}
+        <footer className="about-editorial-foot">
+          <p>
+            Taking on two client projects this quarter.{" "}
+            <button type="button" className="about-inline-link" onClick={onOpenContact}>
+              Start a conversation
+            </button>{" "}
+            or{" "}
+            <button type="button" className="about-inline-link" onClick={onOpenWork}>
+              explore selected work
+            </button>
+            .
+          </p>
+        </footer>
       </div>
-    </div>
+    </article>
   );
 }

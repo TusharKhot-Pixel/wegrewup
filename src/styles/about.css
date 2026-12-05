@@ -4838,3 +4838,233 @@ body,
   letter-spacing: 0.08em;
   color: var(--ab-muted);
 }
+
+/* ==========================================================================
+   Calm Editorial About Page
+   ========================================================================== */
+
+.about-editorial-col {
+  width: 100%;
+  max-width: 43.75rem;
+  margin: 0 auto;
+  padding: 0 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2rem, 4.5vw, 3.25rem);
+  text-align: left;
+}
+
+.about-editorial-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.about-editorial-prose {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.about-editorial-prose p,
+.about-editorial-foot p {
+  margin: 0;
+  font-family: var(--ab-display);
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.7647;
+  font-optical-sizing: auto;
+  color: var(--ab-ink);
+}
+
+.about-inline-link {
+  display: inline;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  color: var(--ab-muted);
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+  text-decoration-thickness: calc(1em / 10);
+  text-decoration-skip-ink: auto;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.about-inline-link:hover,
+.about-inline-link:focus-visible {
+  color: var(--ab-ink);
+}
+
+.about-founder-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.about-founder-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.05rem;
+  border-radius: 0.75rem;
+  border: 0.5px solid var(--ab-hair);
+  background-color: color-mix(in srgb, var(--ab-ink) 2%, transparent);
+  color: var(--ab-ink);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.about-founder-row:hover,
+.about-founder-row:focus-visible {
+  border-color: color-mix(in srgb, var(--ab-ink) 28%, transparent);
+  background-color: color-mix(in srgb, var(--ab-ink) 4%, transparent);
+}
+
+.about-founder-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.about-avatar-sm {
+  width: 40px;
+  height: 40px;
+}
+
+.about-founder-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.about-founder-name {
+  font-family: var(--ab-display);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ab-ink);
+}
+
+.about-founder-role {
+  font-family: var(--ab-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--ab-muted);
+}
+
+.about-founder-toggle {
+  font-family: var(--ab-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ab-muted);
+}
+
+.about-editorial-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.about-principles-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 2.25rem;
+}
+
+@media (max-width: 600px) {
+  .about-principles-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+
+.about-principle-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.about-principle-num {
+  font-family: var(--ab-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--ab-faint);
+}
+
+.about-principle-title {
+  margin: 0;
+  font-family: var(--ab-display);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ab-ink);
+}
+
+.about-principle-body {
+  margin: 0;
+  font-family: var(--ab-display);
+  font-size: 0.975rem;
+  line-height: 1.65;
+  color: var(--ab-muted);
+}
+
+.about-calm-faq {
+  display: flex;
+  flex-direction: column;
+}
+
+.about-calm-faq-row {
+  border-bottom: 0.5px solid var(--ab-hair);
+}
+
+.about-calm-faq-row:first-child {
+  border-top: 0.5px solid var(--ab-hair);
+}
+
+.about-calm-faq-trigger {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ab-ink);
+}
+
+.about-calm-faq-q {
+  font-family: var(--ab-display);
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ab-ink);
+}
+
+.about-calm-faq-icon {
+  font-family: var(--ab-mono);
+  font-size: 0.95rem;
+  color: var(--ab-muted);
+  flex-shrink: 0;
+}
+
+.about-calm-faq-a {
+  margin: 0 0 1.1rem;
+  font-family: var(--ab-display);
+  font-size: 0.985rem;
+  line-height: 1.7;
+  color: var(--ab-muted);
+}
+
+.about-editorial-foot p {
+  color: var(--ab-muted);
+}
