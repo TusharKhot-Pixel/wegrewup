@@ -668,9 +668,7 @@ function ProjectsList({
             <span className="project-dock-sep" aria-hidden="true">·</span>
             <span className="project-dock-title">{focusedProject.title}</span>
           </>
-        ) : (
-          <span className="project-dock-hint">Hover a capsule to preview · click to open</span>
-        )}
+        ) : null}
       </div>
 
       <FloatingProjectPreview
