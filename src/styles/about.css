@@ -5625,6 +5625,167 @@ body,
   }
 }
 
+/* ==========================================================================
+   Projects Pill Capsule Dock (with floating CRT TV above hovered capsule)
+   ========================================================================== */
+
+.project-dock-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 2.5rem 0 0.5rem;
+}
+
+.project-dock-row {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+}
+
+.project-dock-item {
+  display: flex;
+}
+
+.project-capsule {
+  position: relative;
+  width: 118px;
+  height: 70px;
+  border-radius: 9999px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  text-decoration: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 6px 20px rgba(0, 0, 0, 0.12);
+  opacity: 0.72;
+  filter: saturate(0.75);
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms ease,
+    filter 280ms ease,
+    box-shadow 280ms ease;
+}
+
+.project-capsule.is-active {
+  opacity: 1;
+  filter: saturate(1.18);
+  transform: scale(1.06);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.28),
+    0 14px 34px rgba(0, 0, 0, 0.24);
+}
+
+.project-capsule.is-dimmed {
+  opacity: 0.36;
+  filter: saturate(0.45);
+  transform: scale(0.97);
+}
+
+.project-capsule-art {
+  position: absolute;
+  inset: 0;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.project-capsule.is-active .project-capsule-art {
+  transform: scale(1.08);
+}
+
+/* Bespoke atmospheric backdrops per project */
+.project-capsule.is-dote .project-capsule-art {
+  background:
+    radial-gradient(circle at 25% 25%, rgba(167, 243, 208, 0.55), transparent 55%),
+    radial-gradient(circle at 80% 80%, rgba(15, 23, 42, 0.92), transparent 65%),
+    linear-gradient(135deg, #2b4c42 0%, #11181c 100%);
+}
+
+.project-capsule.is-nto .project-capsule-art {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(253, 186, 116, 0.62), transparent 52%),
+    radial-gradient(circle at 75% 78%, rgba(88, 28, 135, 0.85), transparent 62%),
+    linear-gradient(135deg, #9f2d38 0%, #1b1426 100%);
+}
+
+.project-capsule.is-gute .project-capsule-art {
+  background:
+    radial-gradient(circle at 30% 22%, rgba(254, 240, 199, 0.72), transparent 54%),
+    radial-gradient(circle at 76% 82%, rgba(45, 74, 58, 0.9), transparent 64%),
+    linear-gradient(135deg, #8c6d52 0%, #26362c 100%);
+}
+
+.project-capsule.is-wegrewup .project-capsule-art {
+  background:
+    radial-gradient(circle at 28% 25%, rgba(226, 232, 240, 0.65), transparent 52%),
+    radial-gradient(circle at 76% 80%, rgba(15, 23, 42, 0.9), transparent 64%),
+    linear-gradient(135deg, #64748b 0%, #111318 100%);
+}
+
+.project-capsule-glyph {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+}
+
+.project-dock-caption {
+  min-height: 1.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.45rem;
+  text-align: center;
+  padding: 0 0.75rem;
+}
+
+.project-dock-company {
+  font-family: var(--ab-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ab-ink);
+}
+
+.project-dock-sep {
+  color: var(--ab-muted);
+  opacity: 0.5;
+}
+
+.project-dock-title {
+  font-family: var(--ab-display);
+  font-size: 1rem;
+  color: var(--ab-muted);
+}
+
+.project-dock-hint {
+  font-family: var(--ab-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ab-faint);
+}
+
+@media (max-width: 560px) {
+  .project-capsule {
+    width: 96px;
+    height: 60px;
+  }
+}
+
 .pg-float-item {
   display: flex;
   flex-direction: column;

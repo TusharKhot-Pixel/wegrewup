@@ -341,6 +341,59 @@ function Cover({
 
 /* ------------------------------------------------------------------- rows */
 
+function ProjectCapsuleGlyph({ slug }: { slug: string }) {
+  if (slug === "dote") {
+    return (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="4.5" r="1.5" fill="currentColor" />
+        <circle cx="17.3" cy="6.7" r="1.5" fill="currentColor" />
+        <circle cx="19.5" cy="12" r="1.5" fill="currentColor" />
+        <circle cx="17.3" cy="17.3" r="1.5" fill="currentColor" />
+        <circle cx="12" cy="19.5" r="1.5" fill="currentColor" />
+        <circle cx="6.7" cy="17.3" r="1.5" fill="currentColor" fillOpacity="0.45" />
+        <circle cx="4.5" cy="12" r="1.5" fill="currentColor" fillOpacity="0.45" />
+        <circle cx="6.7" cy="6.7" r="1.5" fill="currentColor" fillOpacity="0.45" />
+        <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+      </svg>
+    );
+  }
+  if (slug === "nto") {
+    return (
+      <svg width="24" height="24" viewBox="-12 -12 24 24" aria-hidden="true">
+        <g fill="currentColor">
+          {[0, 60, 120, 180, 240, 300].map((deg) => (
+            <ellipse key={deg} rx="2.7" ry="4.6" cy="-4.5" transform={`rotate(${deg})`} />
+          ))}
+        </g>
+        <circle r="2" fill="rgba(0,0,0,0.28)" />
+      </svg>
+    );
+  }
+  if (slug === "gute") {
+    return (
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M12 3.5C8.5 7.5 6 10.7 6 14a6 6 0 1 0 12 0c0-3.3-2.5-6.5-6-10.5Z"
+          fill="currentColor"
+        />
+        <path
+          d="M12 10.5v6"
+          stroke="rgba(0,0,0,0.26)"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+  return (
+    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="4" y="5" width="16" height="4" rx="2" fill="currentColor" />
+      <rect x="4" y="10.5" width="16" height="4" rx="2" fill="currentColor" fillOpacity="0.82" />
+      <rect x="4" y="16" width="10" height="3.5" rx="1.75" fill="currentColor" fillOpacity="0.62" />
+    </svg>
+  );
+}
+
 function FloatingProjectPreview({
   projects,
   activeIndex,
@@ -355,8 +408,10 @@ function FloatingProjectPreview({
   instantReveal?: boolean;
 }) {
   const isReduced = useReducedMotion();
+  const motionX = useMotionValue(anchor?.x ?? 0);
   const motionY = useMotionValue(anchor?.y ?? 0);
-  const springY = useSpring(motionY, { stiffness: 300, damping: 30, mass: 0.7 });
+  const springX = useSpring(motionX, { stiffness: 320, damping: 32, mass: 0.7 });
+  const springY = useSpring(motionY, { stiffness: 320, damping: 32, mass: 0.7 });
   const lastIndex = useRef(0);
   const isFirst = useRef(true);
 
@@ -367,6 +422,8 @@ function FloatingProjectPreview({
   const isHidden = activeIndex === null;
 
   if (anchor && !isHidden && isFirst.current) {
+    motionX.jump(anchor.x);
+    springX.jump(anchor.x);
     motionY.jump(anchor.y);
     springY.jump(anchor.y);
     isFirst.current = false;
@@ -375,16 +432,19 @@ function FloatingProjectPreview({
   useLayoutEffect(() => {
     if (anchor && !isHidden) {
       if (isFirst.current) {
+        motionX.jump(anchor.x);
+        springX.jump(anchor.x);
         motionY.jump(anchor.y);
         springY.jump(anchor.y);
         isFirst.current = false;
       } else {
+        motionX.set(anchor.x);
         motionY.set(anchor.y);
       }
     } else if (isHidden) {
       isFirst.current = true;
     }
-  }, [anchor, isHidden, motionY, springY]);
+  }, [anchor, isHidden, motionX, springX, motionY, springY]);
 
   // Synchronous guard: only render once anchor exists
   if (typeof document === "undefined" || !anchor) return null;
@@ -400,8 +460,9 @@ function FloatingProjectPreview({
       <motion.div
         className="absolute"
         style={{
-          left: anchor.x,
+          left: 0,
           top: 0,
+          x: isReduced ? motionX : springX,
           y: isReduced ? motionY : springY,
           marginLeft: -102.5,
           marginTop: -60,
@@ -490,22 +551,12 @@ function ProjectsList({
   const liRefs = useRef<(HTMLLIElement | null)[]>([]);
 
   const updateAnchor = useCallback((index: number | null) => {
-    const ulEl = ulRef.current;
-    if (!ulEl) return;
     const activeLi = index !== null ? liRefs.current[index] : null;
     if (!activeLi) return;
-
-    const stageContainer =
-      ulEl.closest('[data-layer="Stage / Container"]') || ulEl.closest(".about-cell");
-    const containerRect = stageContainer?.getBoundingClientRect();
-    const x = containerRect
-      ? containerRect.left + containerRect.width / 2
-      : ulEl.getBoundingClientRect().left + ulEl.offsetWidth / 2;
     const liRect = activeLi.getBoundingClientRect();
-    let y = liRect.top + liRect.height / 2;
-    if (containerRect) {
-      y = Math.min(Math.max(y, containerRect.top + 70), containerRect.bottom - 70);
-    }
+    const x = liRect.left + liRect.width / 2;
+    /* Position CRT TV smoothly above the hovered capsule */
+    const y = Math.max(132, liRect.top - 78);
     setAnchor({ x, y });
   }, []);
 
@@ -535,12 +586,14 @@ function ProjectsList({
     };
   }, [activeIndex, updateAnchor]);
 
+  const focusedProject = activeIndex !== null ? ABOUT_PROJECTS[activeIndex] : null;
+
   return (
-    <div className="about-column">
-      <h2 className="about-projects-title">Projects</h2>
+    <div className="project-dock-wrap">
       <ul
         ref={ulRef}
-        className="about-project-list"
+        className="project-dock-row"
+        aria-label="Projects"
         onPointerLeave={() => setActiveIndex(null)}
       >
         {ABOUT_PROJECTS.map((item, idx) => {
@@ -553,13 +606,17 @@ function ProjectsList({
               ref={(el) => {
                 liRefs.current[idx] = el;
               }}
-              className="about-project-item"
+              className="project-dock-item"
             >
               <a
                 href={`#/work/${item.slug}`}
-                className={`about-row ${isActive ? "is-active" : isDimmed ? "is-dimmed" : ""}`}
-                data-cursor="Open"
+                aria-label={`${item.company} — ${item.title}`}
+                className={`project-capsule is-${item.slug}${isActive ? " is-active" : isDimmed ? " is-dimmed" : ""}`}
                 onPointerEnter={() => {
+                  setActiveIndex(idx);
+                  updateAnchor(idx);
+                }}
+                onFocus={() => {
                   setActiveIndex(idx);
                   updateAnchor(idx);
                 }}
@@ -570,19 +627,27 @@ function ProjectsList({
                   onOpen(item.slug);
                 }}
               >
-                <span className="about-row-name">{item.title}</span>
-                <span className="about-row-meta">
-                  <span className="about-row-company">{item.company}</span>
-                  <span className="about-row-dot" aria-hidden="true">
-                    ·
-                  </span>
-                  <span className="about-row-year">{item.year}</span>
+                <span className="project-capsule-art" aria-hidden="true" />
+                <span className="project-capsule-glyph">
+                  <ProjectCapsuleGlyph slug={item.slug} />
                 </span>
               </a>
             </li>
           );
         })}
       </ul>
+
+      <div className="project-dock-caption" aria-live="polite">
+        {focusedProject ? (
+          <>
+            <span className="project-dock-company">{focusedProject.company}</span>
+            <span className="project-dock-sep" aria-hidden="true">·</span>
+            <span className="project-dock-title">{focusedProject.title}</span>
+          </>
+        ) : (
+          <span className="project-dock-hint">Select a project</span>
+        )}
+      </div>
 
       <FloatingProjectPreview
         projects={ABOUT_PROJECTS}
