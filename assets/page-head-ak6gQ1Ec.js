@@ -1,0 +1,1 @@
+import{j as e}from"./vendor-motion-mqM-5zg1.js";function c({eyebrow:s,title:r,lede:a}){return e.jsxs("header",{className:"page-head",children:[e.jsx("p",{className:"page-eyebrow",children:s}),e.jsx("h1",{className:"page-title",children:r}),a?e.jsx("p",{className:"page-lede",children:a}):null]})}export{c as P};

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, minimum-scale=0.85, maximum-scale=1.25, user-scalable=no"
+    />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("tk-theme") || localStorage.getItem("about-theme");
+          if (!t) {
+            t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
+          document.documentElement.setAttribute("data-theme", t);
+          document.documentElement.style.colorScheme = t;
+          var bg = t === "dark" ? "#141414" : "#f9f9f9";
+          var fg = t === "dark" ? "#eeeeee" : "#202020";
+          document.documentElement.style.backgroundColor = bg;
+          document.documentElement.style.color = fg;
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        min-height: 100dvh;
+      }
+      html[data-theme="dark"], html[data-theme="dark"] body {
+        background-color: #141414 !important;
+        color: #eeeeee !important;
+      }
+      html[data-theme="light"], html[data-theme="light"] body {
+        background-color: #f9f9f9 !important;
+        color: #202020 !important;
+      }
+      #root {
+        min-height: 100dvh;
+      }
+      html[data-theme="dark"] #root {
+        background-color: #141414;
+      }
+      html[data-theme="light"] #root {
+        background-color: #f9f9f9;
+      }
+    </style>
+    <title>wegrewup — Software you don’t outgrow.</title>
+    <meta
+      name="description"
+      content="wegrewup — Software you don’t outgrow. Quiet, thoughtful apps and interfaces meant to age well."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="wegrewup" />
+    <meta
+      property="og:description"
+      content="Software you don’t outgrow. Quiet, thoughtful apps and interfaces meant to age well."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="wegrewup" />
+    <meta
+      name="twitter:description"
+      content="Software you don’t outgrow. Quiet, thoughtful apps and interfaces meant to age well."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Fonts -->
+    <link rel="dns-prefetch" href="https://api.fontshare.com" />
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://api.fontshare.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link
+      rel="stylesheet"
+      href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@500,700&f[]=satoshi@400,500,700&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Silkscreen:wght@400&display=swap"
+    />
+    <script type="module" crossorigin src="/assets/index-BEuRKwqp.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-motion-mqM-5zg1.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-react-CN7xm_tH.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-C4GSqIeI.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
