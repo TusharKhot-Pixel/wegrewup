@@ -1483,9 +1483,7 @@ export function App() {
     };
   }, [fontsReady]);
   const [copied, setCopied] = useState(false);
-  const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
 
-  const socialRef = useRef<HTMLDivElement | null>(null);
   const heroRef = useRef<HTMLElement | null>(null);
 
   const project = route.name === "work" ? findAboutProject(route.slug) : null;
@@ -2116,50 +2114,6 @@ export function App() {
                 ))}
               </nav>
             </LayoutGroup>
-
-            <span className="about-divider" aria-hidden="true" />
-
-            <div className="about-socials" ref={socialRef}>
-              {pill ? (
-                <span
-                  className="about-pill"
-                  aria-hidden="true"
-                  style={{ width: `${pill.w}px`, transform: `translateX(${pill.x}px)` }}
-                />
-              ) : null}
-              {ABOUT.socials.map((social) => (
-                <a
-                  key={social.label}
-                  className="about-social"
-                  href={social.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  onPointerEnter={(event) => {
-                    const box = event.currentTarget.getBoundingClientRect();
-                    const nav = socialRef.current?.getBoundingClientRect();
-                    if (nav) setPill({ x: box.left - nav.left, w: box.width });
-                  }}
-                  onPointerLeave={() => setPill(null)}
-                >
-                  {social.label}
-                </a>
-              ))}
-              <button
-                type="button"
-                className="about-email"
-                onClick={copyEmail}
-                aria-label={copied ? "Email address copied" : `Copy email address ${ABOUT.email}`}
-                data-cursor="Copy"
-                onPointerEnter={(event) => {
-                  const box = event.currentTarget.getBoundingClientRect();
-                  const nav = socialRef.current?.getBoundingClientRect();
-                  if (nav) setPill({ x: box.left - nav.left, w: box.width });
-                }}
-                onPointerLeave={() => setPill(null)}
-              >
-                {copied ? "Copied" : "Email"}
-              </button>
-            </div>
 
             <span className="about-divider" aria-hidden="true" />
 

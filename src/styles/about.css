@@ -144,8 +144,8 @@ html[data-theme="dark"]::view-transition {
 .about-header-row {
   pointer-events: auto;
   display: flex;
-  width: min(840px, 100%);
-  max-width: 840px;
+  width: min(640px, 100%);
+  max-width: 640px;
   height: 50px;
   margin: 0 auto;
   padding: 0 0.75rem 0 1rem;
