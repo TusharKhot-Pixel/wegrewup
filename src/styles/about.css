@@ -56,9 +56,27 @@
   -ms-overflow-style: none !important;
 }
 
+html,
+body,
+#root {
+  max-width: 100%;
+  overflow-x: clip;
+  box-sizing: border-box;
+}
+
+.about,
+.about * ,
+.about *::before,
+.about *::after {
+  box-sizing: border-box;
+}
+
 .about {
   display: flex;
   flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 .about-main {
@@ -346,10 +364,11 @@ html[data-theme="dark"] .about-header.is-scrolled .about-header-row,
   padding-right: clamp(1rem, 3.5vw, 2.5rem);
 }
 
-.about-header > .about-shell {
-  max-width: none;
-  padding-left: clamp(1rem, 2.5vw, 2rem);
-  padding-right: clamp(1rem, 2.5vw, 2rem);
+.about-header > .about-shell.about-header-row {
+  width: min(640px, 100%);
+  max-width: 640px;
+  padding-left: 1rem;
+  padding-right: 0.75rem;
 }
 
 .about-hero {
@@ -5991,7 +6010,102 @@ html[data-theme="dark"] .project-monitor-screen,
   padding: 0.25rem;
 }
 
+.project-mobile-card {
+  display: none;
+}
+
 @media (max-width: 768px) {
+  .project-monitor-screen {
+    border: none;
+    background: transparent;
+    aspect-ratio: auto;
+    padding: 0.25rem 0 0.5rem;
+  }
+
+  .project-monitor-cam,
+  .project-monitor-stand,
+  .project-dock-caption {
+    display: none;
+  }
+
+  .project-dock-row {
+    gap: 10px;
+  }
+
+  .project-capsule {
+    width: 68px;
+    opacity: 0.52;
+    filter: grayscale(0.4);
+  }
+
+  .project-capsule.is-mobile-active {
+    opacity: 1;
+    filter: none;
+    transform: scale(1.07);
+  }
+
+  .project-mobile-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    width: 100%;
+    padding: 1.25rem 1.25rem 1.35rem;
+    border-radius: 16px;
+    border: 0.5px solid var(--ab-hair);
+    background-color: var(--ab-plate);
+    text-align: left;
+  }
+
+  .project-mobile-desc {
+    margin: 0;
+    font-family: var(--ab-display);
+    font-size: 0.98rem;
+    line-height: 1.65;
+    color: var(--ab-muted);
+  }
+
+  .project-mobile-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .project-mobile-name {
+    margin: 0;
+    font-family: var(--ab-display);
+    font-size: 1.45rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--ab-ink);
+  }
+
+  .project-mobile-meta {
+    font-family: var(--ab-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ab-muted);
+  }
+
+  .project-mobile-open {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    padding: 0 1.05rem;
+    border-radius: 6px;
+    border: 0.5px solid var(--ab-hair);
+    background-color: color-mix(in srgb, var(--ab-ink) 7%, transparent);
+    color: var(--ab-ink);
+    font-family: var(--ab-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
   /* Collapse desktop topbar tabs into the slide-in sidebar drawer */
   .about-nav-tabs,
   .about-nav-divider {
@@ -6000,6 +6114,39 @@ html[data-theme="dark"] .project-monitor-screen,
 
   .mobile-menu-trigger {
     display: inline-flex;
+  }
+
+  .about-header {
+    width: 100%;
+    max-width: 100%;
+    padding: 10px 12px 4px;
+  }
+
+  .about-header-row {
+    width: 100%;
+    max-width: 100%;
+    height: 48px;
+    padding: 0 0.65rem 0 0.85rem;
+  }
+
+  /* Clean mobile/tablet article padding & wrapping */
+  .about-article {
+    width: 100%;
+    max-width: 100%;
+    border-left: none;
+    border-right: none;
+    padding: 1.5rem 1rem 3.5rem;
+  }
+
+  .about-article-head,
+  .about-article-body,
+  .about-article-tv-hero,
+  .about-others,
+  .about-project-support,
+  .about-editorial-col {
+    padding-left: 0;
+    padding-right: 0;
+    max-width: 100%;
   }
 
   /* Keep Team video & typography razor-sharp on mobile/tablet */
@@ -6017,15 +6164,61 @@ html[data-theme="dark"] .project-monitor-screen,
     );
   }
 
-  /* Scale dual clay iPhone preview plates cleanly on mobile without clipping */
-  .about-figure-frame:not(.is-demo-pair) > div > div:last-child {
-    transform: scale(0.68);
+  /* Keep Clay iPhone figures strictly inside 100% width without horizontal blowout */
+  .about-figure-frame:not(.is-demo-pair) {
+    width: 100%;
+    max-width: 100%;
+    height: 320px;
+    aspect-ratio: auto;
+    overflow: hidden;
+  }
+
+  .clay-phone-pair {
+    transform: scale(0.62);
     transform-origin: bottom center;
   }
 
   .about-project-support {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  /* Playground: fit 5-card CardDeck cleanly inside mobile/tablet viewport */
+  .pg-fullscreen-stage {
+    padding: 1.25rem 1rem 3rem;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .pg-deck-stage {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+  }
+
+  .pg-deck-stage > * {
+    transform: scale(0.68);
+    transform-origin: top center;
+    margin-bottom: -110px;
+  }
+}
+
+@media (max-width: 480px) {
+  .pg-deck-stage > * {
+    transform: scale(0.56);
+    transform-origin: top center;
+    margin-bottom: -155px;
+  }
+
+  .about-figure-frame:not(.is-demo-pair) {
+    height: 280px;
+  }
+
+  .clay-phone-pair {
+    transform: scale(0.54);
+    transform-origin: bottom center;
   }
 }
 

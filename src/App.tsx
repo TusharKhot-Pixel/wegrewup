@@ -553,6 +553,7 @@ function ProjectsList({
   }, [initialSlug]);
 
   const [activeIndex, setActiveIndex] = useState<number | null>(initialIndex);
+  const [mobileIndex, setMobileIndex] = useState<number>(initialIndex ?? 0);
   const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
   const ulRef = useRef<HTMLUListElement | null>(null);
   const liRefs = useRef<(HTMLLIElement | null)[]>([]);
@@ -594,6 +595,7 @@ function ProjectsList({
   }, [activeIndex, updateAnchor]);
 
   const focusedProject = activeIndex !== null ? ABOUT_PROJECTS[activeIndex] : null;
+  const mobileProject = ABOUT_PROJECTS[mobileIndex] ?? ABOUT_PROJECTS[0];
 
   return (
     <div className="project-dock-wrap">
@@ -609,6 +611,7 @@ function ProjectsList({
           >
             {ABOUT_PROJECTS.map((item, idx) => {
               const isActive = activeIndex === idx;
+              const isMobileSelected = mobileIndex === idx;
               const media = PILL_MEDIA[item.slug] ?? PILL_MEDIA.wegrewup;
 
               return (
@@ -623,20 +626,29 @@ function ProjectsList({
                   <a
                     href={`#/work/${item.slug}`}
                     role="tab"
-                    aria-selected={isActive}
+                    aria-selected={isActive || isMobileSelected}
                     title={item.company}
                     aria-label={`${item.company} — ${item.title}`}
-                    className={`project-capsule${isActive ? " is-active" : ""}`}
+                    className={`project-capsule${isActive ? " is-active" : ""}${isMobileSelected ? " is-mobile-active" : ""}`}
                     onPointerEnter={() => {
                       setActiveIndex(idx);
+                      setMobileIndex(idx);
                       updateAnchor(idx);
                     }}
                     onFocus={() => {
                       setActiveIndex(idx);
+                      setMobileIndex(idx);
                       updateAnchor(idx);
                     }}
                     onClick={(event) => {
                       event.preventDefault();
+                      const isCompactTouch =
+                        typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches;
+                      if (isCompactTouch && mobileIndex !== idx) {
+                        playClick();
+                        setMobileIndex(idx);
+                        return;
+                      }
                       setActiveIndex(idx);
                       updateAnchor(idx);
                       onOpen(item.slug);
@@ -659,6 +671,25 @@ function ProjectsList({
           </ul>
         </div>
         <div className="project-monitor-stand" aria-hidden="true" />
+      </div>
+
+      {/* Tablet & Mobile clean app preview card (mirrors voidwarelabs.in/apps mobile layout) */}
+      <div className="project-mobile-card">
+        <p className="project-mobile-desc">{mobileProject.intro[0]}</p>
+        <div className="project-mobile-row">
+          <div>
+            <h3 className="project-mobile-name">{mobileProject.company}</h3>
+            <span className="project-mobile-meta">{mobileProject.period || mobileProject.year}</span>
+          </div>
+          <button
+            type="button"
+            className="project-mobile-open"
+            onClick={() => onOpen(mobileProject.slug)}
+            aria-label={`Open ${mobileProject.company}`}
+          >
+            Open ↗
+          </button>
+        </div>
       </div>
 
       <div className="project-dock-caption" aria-live="polite">

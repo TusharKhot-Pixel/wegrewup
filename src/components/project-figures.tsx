@@ -353,7 +353,7 @@ function DoteOverviewFigure() {
         lineHeight={26}
       />
 
-      <div style={{ display: "flex", gap: 30, alignItems: "flex-end", padding: "0 18px" }}>
+      <div className="clay-phone-pair" style={{ display: "flex", gap: 30, alignItems: "flex-end", padding: "0 18px" }}>
         {/* Left Clay iPhone: DOTe Home (Interactive Categories + Ring) */}
         <ClayIphone screenTheme="dark">
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
@@ -756,7 +756,7 @@ function NtoNowPlayingFigure() {
         lineHeight={26}
       />
 
-      <div style={{ display: "flex", gap: 30, alignItems: "flex-end", padding: "0 18px" }}>
+      <div className="clay-phone-pair" style={{ display: "flex", gap: 30, alignItems: "flex-end", padding: "0 18px" }}>
         {/* Left Clay iPhone: Interactive Now Playing */}
         <ClayIphone screenTheme="dark">
           <div
@@ -1224,7 +1224,7 @@ function GuteBodyMapFigure() {
         lineHeight={26}
       />
 
-      <div style={{ display: "flex", gap: 30, alignItems: "flex-end", padding: "0 18px" }}>
+      <div className="clay-phone-pair" style={{ display: "flex", gap: 30, alignItems: "flex-end", padding: "0 18px" }}>
         <ClayIphone screenTheme="light">
           <div style={{ fontFamily: SERIF, fontSize: 15, fontWeight: 500, marginBottom: 2 }}>How does it feel?</div>
           <div style={{ fontFamily: MONO, fontSize: 7.5, color: "#71717a", marginBottom: 9 }}>TAP A REGION TO PIN</div>
