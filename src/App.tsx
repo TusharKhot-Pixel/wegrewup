@@ -1453,18 +1453,28 @@ export function App() {
   const [returningSlug, setReturningSlug] = useState<string | null>(null);
   const [returningScrolled, setReturningScrolled] = useState(false);
   const [teamOpen, setTeamOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const teamOpenRef = useRef(false);
   const lenisRef = useRef<Lenis | null>(null);
   useEffect(() => {
     teamOpenRef.current = teamOpen;
     const lenis = lenisRef.current;
     if (!lenis) return;
-    if (teamOpen) {
+    if (teamOpen || mobileMenuOpen) {
       lenis.stop();
     } else {
       lenis.start();
     }
-  }, [teamOpen]);
+  }, [teamOpen, mobileMenuOpen]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileMenuOpen]);
 
   /* Silky inertial smooth scroll (Lenis) across all pages */
   useEffect(() => {
@@ -1540,6 +1550,7 @@ export function App() {
     phaseRef.current = phase;
   }, [phase]);
   useEffect(() => {
+    setMobileMenuOpen(false);
     if (route.name !== "home" || phase !== "intro") {
       setTeamOpen(false);
     }
@@ -2105,6 +2116,39 @@ export function App() {
     [project],
   );
 
+  const navTabs = [
+    {
+      label: "Work",
+      href: "#/work",
+      active: route.name === "work" || (route.name === "home" && phase === "projects"),
+      onClick: goWork,
+    },
+    {
+      label: "About",
+      href: "#/about",
+      active: route.name === "about",
+      onClick: goAbout,
+    },
+    {
+      label: "Writing",
+      href: "#/writing",
+      active: route.name === "writing" || route.name === "note",
+      onClick: goWriting,
+    },
+    {
+      label: "Playground",
+      href: "#/playground",
+      active: route.name === "playground",
+      onClick: goPlayground,
+    },
+    {
+      label: "Contact",
+      href: "#/contact",
+      active: route.name === "contact",
+      onClick: goContact,
+    },
+  ] as const;
+
   return (
     <div
       className="about"
@@ -2135,40 +2179,7 @@ export function App() {
           <div className="about-actions">
             <LayoutGroup id="navbar-tabs">
               <nav className="about-nav-tabs" aria-label="Sections">
-                {(
-                  [
-                    {
-                      label: "Work",
-                      href: "#/work",
-                      active: route.name === "work" || (route.name === "home" && phase === "projects"),
-                      onClick: goWork,
-                    },
-                    {
-                      label: "About",
-                      href: "#/about",
-                      active: route.name === "about",
-                      onClick: goAbout,
-                    },
-                    {
-                      label: "Writing",
-                      href: "#/writing",
-                      active: route.name === "writing" || route.name === "note",
-                      onClick: goWriting,
-                    },
-                    {
-                      label: "Playground",
-                      href: "#/playground",
-                      active: route.name === "playground",
-                      onClick: goPlayground,
-                    },
-                    {
-                      label: "Contact",
-                      href: "#/contact",
-                      active: route.name === "contact",
-                      onClick: goContact,
-                    },
-                  ] as const
-                ).map((tab) => (
+                {navTabs.map((tab) => (
                   <a
                     key={tab.label}
                     href={tab.href}
@@ -2204,7 +2215,7 @@ export function App() {
               </nav>
             </LayoutGroup>
 
-            <span className="about-divider" aria-hidden="true" />
+            <span className="about-divider about-nav-divider" aria-hidden="true" />
 
             <motion.button
               type="button"
@@ -2273,9 +2284,158 @@ export function App() {
                 )}
               </AnimatePresence>
             </motion.button>
+
+            <button
+              type="button"
+              className="mobile-menu-trigger"
+              onClick={() => {
+                playClick();
+                setMobileMenuOpen((v) => !v);
+              }}
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              ) : (
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <circle cx="3" cy="5.5" r="1.1" />
+                  <circle cx="6.3" cy="5.5" r="1.1" />
+                  <circle cx="9.6" cy="5.5" r="1.1" />
+                  <circle cx="13" cy="5.5" r="1.1" />
+                  <circle cx="3" cy="10.5" r="1.1" />
+                  <circle cx="6.3" cy="10.5" r="1.1" />
+                  <circle cx="9.6" cy="10.5" r="1.1" />
+                  <circle cx="13" cy="10.5" r="1.1" />
+                </svg>
+              )}
+            </button>
           </div>
         </div>
       </header>
+
+      {/* Tablet & Mobile Slide-In Sidebar Navigation Drawer */}
+      <AnimatePresence>
+        {mobileMenuOpen ? (
+          <motion.div
+            key="mobile-drawer-backdrop"
+            className="mobile-drawer-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            <motion.aside
+              className="mobile-drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Navigation menu"
+              initial={isReduced ? { opacity: 0 } : { x: "100%" }}
+              animate={isReduced ? { opacity: 1 } : { x: 0 }}
+              exit={isReduced ? { opacity: 0 } : { x: "100%" }}
+              transition={
+                isReduced
+                  ? { duration: 0.16 }
+                  : { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
+              }
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mobile-drawer-head">
+                <span className="mobile-drawer-brand">wegrewup</span>
+                <button
+                  type="button"
+                  className="mobile-drawer-close"
+                  onClick={() => {
+                    playClick();
+                    setMobileMenuOpen(false);
+                  }}
+                  aria-label="Close navigation menu"
+                >
+                  ×
+                </button>
+              </div>
+
+              <nav className="mobile-drawer-nav" aria-label="Mobile sections">
+                {navTabs.map((tab) => (
+                  <a
+                    key={tab.label}
+                    href={tab.href}
+                    className={`mobile-drawer-link${tab.active ? " is-active" : ""}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setMobileMenuOpen(false);
+                      tab.onClick();
+                    }}
+                  >
+                    <span className="mobile-drawer-link-left">
+                      {tab.active ? <span className="signal-sq" aria-hidden="true" /> : null}
+                      <span>{tab.label}</span>
+                    </span>
+                    <span className="mobile-drawer-arrow" aria-hidden="true">↗</span>
+                  </a>
+                ))}
+                <button
+                  type="button"
+                  className="mobile-drawer-link"
+                  onClick={() => {
+                    playClick();
+                    setMobileMenuOpen(false);
+                    if (route.name !== "home" || phase !== "intro") {
+                      goHome();
+                      window.setTimeout(() => setTeamOpen(true), 260);
+                    } else {
+                      setTeamOpen(true);
+                    }
+                  }}
+                >
+                  <span className="mobile-drawer-link-left">
+                    <span>Team</span>
+                  </span>
+                  <span className="mobile-drawer-arrow" aria-hidden="true">01</span>
+                </button>
+              </nav>
+
+              <div className="mobile-drawer-foot">
+                <button
+                  type="button"
+                  className="mobile-drawer-email"
+                  onClick={() => {
+                    playClick();
+                    copyEmail();
+                  }}
+                >
+                  {copied ? "COPIED EMAIL" : ABOUT.email.toUpperCase()}
+                </button>
+                <div className="mobile-drawer-legal">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      handleFooterNavigate("privacy");
+                    }}
+                  >
+                    Privacy
+                  </button>
+                  <span aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      handleFooterNavigate("terms");
+                    }}
+                  >
+                    Terms
+                  </button>
+                </div>
+              </div>
+            </motion.aside>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
       <main className="about-main">
         <AnimatePresence
           mode="wait"

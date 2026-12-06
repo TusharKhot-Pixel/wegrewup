@@ -5832,6 +5832,203 @@ html[data-theme="dark"] .project-monitor-screen,
   }
 }
 
+/* ==========================================================================
+   Tablet & Mobile Sidebar Drawer + Responsive UI Polish (<= 768px)
+   ========================================================================== */
+
+.mobile-menu-trigger {
+  display: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  border: 0.5px solid color-mix(in srgb, var(--ab-ink) 14%, transparent);
+  background-color: color-mix(in srgb, var(--ab-ink) 4%, transparent);
+  color: var(--ab-ink);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.mobile-menu-trigger:hover {
+  background-color: color-mix(in srgb, var(--ab-ink) 9%, transparent);
+}
+
+.mobile-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background-color: rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.mobile-drawer {
+  width: min(320px, 86vw);
+  height: 100dvh;
+  background-color: var(--ab-plate);
+  color: var(--ab-ink);
+  border-left: 0.5px solid var(--ab-hair);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.25rem 1.35rem 1.75rem;
+  box-shadow: -16px 0 48px rgba(0, 0, 0, 0.22);
+  overflow-y: auto;
+}
+
+.mobile-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 1rem;
+  border-bottom: 0.5px solid var(--ab-hair);
+}
+
+.mobile-drawer-brand {
+  font-family: var(--ab-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ab-ink);
+}
+
+.mobile-drawer-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  border: 0.5px solid var(--ab-hair);
+  background: transparent;
+  color: var(--ab-ink);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mobile-drawer-nav {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.75rem;
+  margin-bottom: auto;
+}
+
+.mobile-drawer-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 0.25rem;
+  border: none;
+  border-bottom: 0.5px solid var(--ab-hair);
+  background: transparent;
+  color: var(--ab-ink);
+  font-family: var(--ab-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 160ms ease;
+}
+
+.mobile-drawer-link.is-active {
+  font-weight: 500;
+}
+
+.mobile-drawer-link-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.mobile-drawer-arrow {
+  font-family: var(--ab-mono);
+  font-size: 0.75rem;
+  color: var(--ab-muted);
+}
+
+.mobile-drawer-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding-top: 1.25rem;
+}
+
+.mobile-drawer-email {
+  width: 100%;
+  height: 44px;
+  border-radius: 6px;
+  border: 0.5px solid var(--ab-hair);
+  background-color: color-mix(in srgb, var(--ab-ink) 4%, transparent);
+  color: var(--ab-ink);
+  font-family: var(--ab-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.mobile-drawer-legal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  font-family: var(--ab-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ab-muted);
+}
+
+.mobile-drawer-legal button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 0.25rem;
+}
+
+@media (max-width: 768px) {
+  /* Collapse desktop topbar tabs into the slide-in sidebar drawer */
+  .about-nav-tabs,
+  .about-nav-divider {
+    display: none !important;
+  }
+
+  .mobile-menu-trigger {
+    display: inline-flex;
+  }
+
+  /* Keep Team video & typography razor-sharp on mobile/tablet */
+  .team-stage-artwork {
+    object-position: 78% center;
+  }
+
+  .team-stage-vignette {
+    background: linear-gradient(
+      180deg,
+      rgba(232, 222, 203, 0.94) 0%,
+      rgba(232, 222, 203, 0.72) 42%,
+      rgba(232, 222, 203, 0.06) 72%,
+      rgba(232, 222, 203, 0) 100%
+    );
+  }
+
+  /* Scale dual clay iPhone preview plates cleanly on mobile without clipping */
+  .about-figure-frame:not(.is-demo-pair) > div > div:last-child {
+    transform: scale(0.68);
+    transform-origin: bottom center;
+  }
+
+  .about-project-support {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
 .pg-float-item {
   display: flex;
   flex-direction: column;
