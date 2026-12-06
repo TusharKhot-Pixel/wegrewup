@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { motion, AnimatePresence, LayoutGroup, useReducedMotion, useMotionValue, useSpring } from "framer-motion";
+import Lenis from "lenis";
 
 import { BootReveal } from "./components/boot-reveal";
 import { ABOUT, ABOUT_PROJECTS, findAboutProject, type AboutProject } from "./content/about";
@@ -1364,9 +1365,34 @@ export function App() {
   const [returningScrolled, setReturningScrolled] = useState(false);
   const [teamOpen, setTeamOpen] = useState(false);
   const teamOpenRef = useRef(false);
+  const lenisRef = useRef<Lenis | null>(null);
   useEffect(() => {
     teamOpenRef.current = teamOpen;
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (teamOpen) {
+      lenis.stop();
+    } else {
+      lenis.start();
+    }
   }, [teamOpen]);
+
+  /* Silky inertial smooth scroll (Lenis) across all pages */
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const lenis = new Lenis({
+      lerp: 0.085,
+      wheelMultiplier: 0.95,
+      smoothWheel: true,
+      autoRaf: true,
+    });
+    lenisRef.current = lenis;
+    return () => {
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
   const lastWorkSlugRef = useRef<string | null>(null);
   const workScrollYRef = useRef(0);
   const isInternalBack = useRef(false);
@@ -2261,7 +2287,11 @@ export function App() {
             if (pendingScrollTopRef.current !== null) {
               const top = pendingScrollTopRef.current;
               pendingScrollTopRef.current = null;
-              window.scrollTo({ top, behavior: "instant" });
+              if (lenisRef.current) {
+                lenisRef.current.scrollTo(top, { immediate: true });
+              } else {
+                window.scrollTo({ top, behavior: "instant" });
+              }
             }
           }}
         >
