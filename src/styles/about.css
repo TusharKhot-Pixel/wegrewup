@@ -2084,41 +2084,6 @@ html[data-theme="dark"] .about-retro-tv-outer {
 
 /* ----------------------------------------------------------------- cursor */
 
-.about-cursor-dot,
-.about-cursor-ring {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 90;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 220ms ease, width 260ms cubic-bezier(0.2, 0.7, 0.2, 1),
-    height 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.about-cursor-dot {
-  width: 5px;
-  height: 5px;
-  margin: -2.5px 0 0 -2.5px;
-  background-color: var(--ab-accent);
-}
-
-.about-cursor-ring {
-  width: 26px;
-  height: 26px;
-  margin: -13px 0 0 -13px;
-  border: 1px solid var(--ab-muted);
-  border-radius: 50%;
-}
-
-.about-cursor-ring.is-hot {
-  width: 46px;
-  height: 46px;
-  margin: -23px 0 0 -23px;
-  border-color: var(--ab-accent);
-}
-
-
 /* ------------------------------------------------------------------ grain */
 
 .about-grain {

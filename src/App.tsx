@@ -1487,8 +1487,6 @@ export function App() {
 
   const socialRef = useRef<HTMLDivElement | null>(null);
   const heroRef = useRef<HTMLElement | null>(null);
-  const dotRef = useRef<HTMLSpanElement | null>(null);
-  const ringRef = useRef<HTMLSpanElement | null>(null);
 
   const project = route.name === "work" ? findAboutProject(route.slug) : null;
 
@@ -1735,49 +1733,6 @@ export function App() {
       }
     }, 1400);
     return () => window.clearTimeout(timer);
-  }, []);
-
-  /* the cursor: a dot that tracks and a ring that trails it */
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let frame = 0;
-    let mx = window.innerWidth / 2;
-    let my = window.innerHeight / 2;
-    let rx = mx;
-    let ry = my;
-    let live = false;
-    const onMove = (event: PointerEvent) => {
-      mx = event.clientX;
-      my = event.clientY;
-      live = true;
-    };
-    const onOver = (event: PointerEvent) => {
-      const target = event.target as Element | null;
-      const hot = target?.closest?.("a[href], button, .about-row") ?? null;
-      ringRef.current?.classList.toggle("is-hot", Boolean(hot));
-    };
-    const loop = () => {
-      frame = window.requestAnimationFrame(loop);
-      rx += (mx - rx) * 0.18;
-      ry += (my - ry) * 0.18;
-      const dot = dotRef.current;
-      const ring = ringRef.current;
-      if (!dot || !ring) return;
-      dot.style.opacity = live ? "1" : "0";
-      ring.style.opacity = live ? "1" : "0";
-      dot.style.transform = `translate(${mx}px, ${my}px)`;
-      ring.style.transform = `translate(${rx}px, ${ry}px)`;
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("pointerover", onOver);
-    frame = window.requestAnimationFrame(loop);
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerover", onOver);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
   }, []);
 
   const goBackToProjects = useCallback(() => {
@@ -2072,8 +2027,6 @@ export function App() {
     >
       {!booted && route.name === "home" ? <BootReveal onDone={handleBooted} /> : null}
 
-      <span ref={dotRef} className="about-cursor-dot" aria-hidden="true" />
-      <span ref={ringRef} className="about-cursor-ring" aria-hidden="true" />
       <div className="about-dot-grid" aria-hidden="true" />
       <div className="about-grain" aria-hidden="true" />
 
