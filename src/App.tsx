@@ -341,6 +341,13 @@ function Cover({
 
 /* ------------------------------------------------------------------- rows */
 
+const PILL_MEDIA: Record<string, { src: string; pos?: string }> = {
+  dote: { src: "/pills/dote.jpg", pos: "center" },
+  nto: { src: "/pills/nto.jpg", pos: "center" },
+  gute: { src: "/team-studio.jpg", pos: "82% 78%" },
+  wegrewup: { src: "/pills/wegrewup.jpg", pos: "center" },
+};
+
 function ProjectCapsuleGlyph({ slug }: { slug: string }) {
   if (slug === "dote") {
     return (
@@ -590,52 +597,69 @@ function ProjectsList({
 
   return (
     <div className="project-dock-wrap">
-      <ul
-        ref={ulRef}
-        className="project-dock-row"
-        aria-label="Projects"
-        onPointerLeave={() => setActiveIndex(null)}
-      >
-        {ABOUT_PROJECTS.map((item, idx) => {
-          const isActive = activeIndex === idx;
-          const isDimmed = activeIndex !== null && !isActive;
+      <div className="project-monitor">
+        <div className="project-monitor-screen">
+          <span className="project-monitor-cam" aria-hidden="true" />
+          <ul
+            ref={ulRef}
+            className="project-dock-row"
+            role="tablist"
+            aria-label="Projects"
+            onPointerLeave={() => setActiveIndex(null)}
+          >
+            {ABOUT_PROJECTS.map((item, idx) => {
+              const isActive = activeIndex === idx;
+              const media = PILL_MEDIA[item.slug] ?? PILL_MEDIA.wegrewup;
 
-          return (
-            <li
-              key={item.slug}
-              ref={(el) => {
-                liRefs.current[idx] = el;
-              }}
-              className="project-dock-item"
-            >
-              <a
-                href={`#/work/${item.slug}`}
-                aria-label={`${item.company} — ${item.title}`}
-                className={`project-capsule is-${item.slug}${isActive ? " is-active" : isDimmed ? " is-dimmed" : ""}`}
-                onPointerEnter={() => {
-                  setActiveIndex(idx);
-                  updateAnchor(idx);
-                }}
-                onFocus={() => {
-                  setActiveIndex(idx);
-                  updateAnchor(idx);
-                }}
-                onClick={(event) => {
-                  event.preventDefault();
-                  setActiveIndex(idx);
-                  updateAnchor(idx);
-                  onOpen(item.slug);
-                }}
-              >
-                <span className="project-capsule-art" aria-hidden="true" />
-                <span className="project-capsule-glyph">
-                  <ProjectCapsuleGlyph slug={item.slug} />
-                </span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+              return (
+                <li
+                  key={item.slug}
+                  ref={(el) => {
+                    liRefs.current[idx] = el;
+                  }}
+                  className="project-dock-item"
+                  style={{ ["--k" as string]: idx }}
+                >
+                  <a
+                    href={`#/work/${item.slug}`}
+                    role="tab"
+                    aria-selected={isActive}
+                    title={item.company}
+                    aria-label={`${item.company} — ${item.title}`}
+                    className={`project-capsule${isActive ? " is-active" : ""}`}
+                    onPointerEnter={() => {
+                      setActiveIndex(idx);
+                      updateAnchor(idx);
+                    }}
+                    onFocus={() => {
+                      setActiveIndex(idx);
+                      updateAnchor(idx);
+                    }}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      setActiveIndex(idx);
+                      updateAnchor(idx);
+                      onOpen(item.slug);
+                    }}
+                  >
+                    <img
+                      src={media.src}
+                      alt=""
+                      className="project-capsule-img"
+                      style={{ objectPosition: media.pos ?? "center" }}
+                      decoding="async"
+                    />
+                    <span className="project-capsule-glyph">
+                      <ProjectCapsuleGlyph slug={item.slug} />
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        <div className="project-monitor-stand" aria-hidden="true" />
+      </div>
 
       <div className="project-dock-caption" aria-live="polite">
         {focusedProject ? (
@@ -645,7 +669,7 @@ function ProjectsList({
             <span className="project-dock-title">{focusedProject.title}</span>
           </>
         ) : (
-          <span className="project-dock-hint">Select a project</span>
+          <span className="project-dock-hint">Hover a capsule to preview · click to open</span>
         )}
       </div>
 
