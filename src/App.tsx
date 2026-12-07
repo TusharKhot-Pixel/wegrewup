@@ -621,7 +621,7 @@ function ProjectsList({
         <div className="project-monitor-stand" aria-hidden="true" />
       </div>
 
-      {/* Tablet & Mobile clean app preview card (mirrors voidwarelabs.in/apps mobile layout) */}
+      {/* Tablet & Mobile clean app preview card */}
       <div className="project-mobile-card">
         <p className="project-mobile-desc">{mobileProject.intro[0]}</p>
         <div className="project-mobile-row">
