@@ -7532,19 +7532,25 @@ html[data-theme="dark"] .mobile-drawer,
    ========================================================================== */
 
 .about-article.is-project-page {
+  --prod-px: clamp(18px, 3.8vw, 60px);
   width: 100%;
   max-width: none;
   margin: 0;
   border-left: none;
   border-right: none;
   background-color: var(--ab-plate);
-  padding: 0 0 clamp(3rem, 7vw, 5rem);
+  padding: 0 0 clamp(3.5rem, 7vw, 5.5rem);
+  overflow-x: clip;
+}
+
+.about-article.is-project-page .scroll-section-nav {
+  display: none !important;
 }
 
 .prod-hero-stage {
   width: 100%;
   background-color: #0c0c0d;
-  padding: clamp(2rem, 4.5vw, 3.5rem) clamp(16px, 3.5vw, 56px);
+  padding: clamp(2.25rem, 5vw, 4rem) var(--prod-px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -7552,7 +7558,7 @@ html[data-theme="dark"] .mobile-drawer,
 }
 
 .prod-hero-tv-inner {
-  width: min(740px, 100%);
+  width: min(720px, 100%);
   margin: 0 auto;
 }
 
@@ -7561,18 +7567,62 @@ html[data-theme="dark"] .mobile-drawer,
   max-width: 1480px;
   margin-left: auto;
   margin-right: auto;
-  padding: clamp(2rem, 4.5vw, 3.75rem) clamp(16px, 3.5vw, 56px) 0;
+  padding: clamp(2.5rem, 5vw, 4.5rem) var(--prod-px) 0;
+  gap: clamp(3.25rem, 7.5vh, 6rem);
   box-sizing: border-box;
 }
 
-.about-article.is-project-page .about-article-section > h2,
+.about-article.is-project-page .appstore-showcase {
+  gap: clamp(3.25rem, 7.5vh, 6rem);
+  margin-bottom: 0;
+}
+
+.about-article.is-project-page .about-article-divider {
+  display: none;
+}
+
+.about-article.is-project-page .about-article-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.about-article.is-project-page .about-subhead {
+  margin: 0;
+  font-family: var(--ab-body);
+  font-size: clamp(1.4rem, 2.3vw, 2rem);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: var(--ab-ink);
+  max-width: 34ch;
+}
+
 .about-article.is-project-page .about-article-section > p {
-  max-width: 64ch;
+  font-family: var(--ab-body);
+  font-size: clamp(0.98rem, 1.15vw, 1.08rem);
+  line-height: 1.65;
+  color: var(--ab-muted);
+  max-width: 60ch;
 }
 
 .about-article.is-project-page .about-figure {
   width: 100%;
   max-width: 100%;
+  margin: clamp(1.25rem, 2.5vw, 2rem) 0 0;
+}
+
+.about-article.is-project-page .about-figure-frame:not(.is-demo-pair) {
+  border-radius: 22px;
+  border: 0.5px solid var(--ab-hair);
+}
+
+.about-article.is-project-page .about-figure-caption {
+  font-family: var(--ab-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--ab-muted);
+  margin-top: 0.85rem;
 }
 
 .about-article.is-project-page .prod-gallery-section {
@@ -7580,6 +7630,7 @@ html[data-theme="dark"] .mobile-drawer,
   max-width: 100vw;
   margin-left: calc(50% - 50vw);
   margin-right: calc(50% - 50vw);
+  gap: 1.35rem;
 }
 
 .about-article.is-project-page .prod-gallery-section .appstore-carousel-bar {
@@ -7587,13 +7638,13 @@ html[data-theme="dark"] .mobile-drawer,
   max-width: 1480px;
   margin-left: auto;
   margin-right: auto;
-  padding: 0 clamp(16px, 3.5vw, 56px);
+  padding: 0 var(--prod-px);
   box-sizing: border-box;
 }
 
 .about-article.is-project-page .prod-gallery-section .appstore-carousel-track {
-  padding-left: clamp(16px, 3.5vw, 56px);
-  padding-right: clamp(16px, 3.5vw, 56px);
+  padding: 0.25rem var(--prod-px) 0.5rem;
+  gap: 16px;
   box-sizing: border-box;
 }
 
@@ -7609,26 +7660,46 @@ html[data-theme="dark"] .mobile-drawer,
 .about-article.is-project-page .about-project-support {
   width: 100%;
   max-width: 1480px;
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: clamp(16px, 3.5vw, 56px);
-  padding-right: clamp(16px, 3.5vw, 56px);
+  margin: clamp(3rem, 6vh, 5rem) auto 0;
+  padding: 1.75rem var(--prod-px);
+  border-top: 0.5px solid var(--ab-hair);
   box-sizing: border-box;
+}
+
+.about-article.is-project-page .about-project-support-text {
+  font-family: var(--ab-body);
+  font-size: 0.94rem;
 }
 
 .about-article.is-project-page .prod-next-banner {
   width: 100%;
   max-width: 1480px;
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: clamp(16px, 3.5vw, 56px);
-  padding-right: clamp(16px, 3.5vw, 56px);
+  margin: 0 auto;
+  padding: clamp(2.25rem, 5vw, 3.5rem) var(--prod-px);
   box-sizing: border-box;
 }
 
 @media (max-width: 768px) {
   .about-article.is-project-page {
+    --prod-px: 16px;
     padding: 0 0 3rem;
+  }
+
+  .prod-hero-stage {
+    padding: 1.5rem var(--prod-px);
+  }
+
+  .about-article.is-project-page .about-article-body {
+    padding-top: 1.75rem;
+    gap: 2.5rem;
+  }
+
+  .about-article.is-project-page .appstore-showcase {
+    gap: 2.5rem;
+  }
+
+  .about-article.is-project-page .prod-gallery-section .appstore-carousel-track {
+    gap: 10px;
   }
 
   .about-article.is-project-page .appstore-slide-card {
