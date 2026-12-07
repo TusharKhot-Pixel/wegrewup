@@ -621,21 +621,33 @@ function ProjectsList({
         <div className="project-monitor-stand" aria-hidden="true" />
       </div>
 
-      {/* Tablet & Mobile clean app preview card */}
+      {/* Tablet & Mobile clean app preview */}
       <div className="project-mobile-card">
-        <p className="project-mobile-desc">{mobileProject.intro[0]}</p>
-        <div className="project-mobile-row">
-          <div>
-            <h3 className="project-mobile-name">{mobileProject.company}</h3>
-            <span className="project-mobile-meta">{mobileProject.period || mobileProject.year}</span>
+        <div className="project-mobile-top">
+          <div className="project-mobile-kicker">
+            <span>{String(mobileIndex + 1).padStart(2, "0")} / {String(ABOUT_PROJECTS.length).padStart(2, "0")}</span>
+            <span>{mobileProject.period || mobileProject.year}</span>
           </div>
+          <h3 className="project-mobile-name">{mobileProject.company}</h3>
+          <p className="project-mobile-desc">{mobileProject.title}</p>
+        </div>
+        <div className="project-mobile-foot">
           <button
             type="button"
             className="project-mobile-open"
             onClick={() => onOpen(mobileProject.slug)}
             aria-label={`Open ${mobileProject.company}`}
           >
-            Open ↗
+            <span>Open {mobileProject.company}</span>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M3.5 8h9m0 0-3.5-3.5M12.5 8 9 11.5"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </button>
         </div>
       </div>
