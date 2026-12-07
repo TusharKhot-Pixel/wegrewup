@@ -5394,37 +5394,6 @@ body,
   background-position: -43px -43px;
 }
 
-/* Technical corner registration crosshairs */
-.stage-crosshair {
-  position: absolute;
-  width: 11px;
-  height: 11px;
-  color: var(--ab-muted);
-  opacity: 0.45;
-  pointer-events: none;
-  z-index: 4;
-}
-
-.stage-crosshair.is-tl {
-  top: 10px;
-  left: 10px;
-}
-
-.stage-crosshair.is-tr {
-  top: 10px;
-  right: 10px;
-}
-
-.stage-crosshair.is-bl {
-  bottom: 10px;
-  left: 10px;
-}
-
-.stage-crosshair.is-br {
-  bottom: 10px;
-  right: 10px;
-}
-
 /* Surgical Signal Red square indicator */
 .signal-sq {
   display: inline-block;

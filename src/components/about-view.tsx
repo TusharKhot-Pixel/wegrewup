@@ -80,12 +80,6 @@ export function AboutView({
 
   return (
     <article className="about-article about-editorial-page">
-      <svg className="stage-crosshair is-tl" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-        <path d="M6 0V12M12 6H0" stroke="currentColor" strokeWidth="1" />
-      </svg>
-      <svg className="stage-crosshair is-tr" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-        <path d="M6 0V12M12 6H0" stroke="currentColor" strokeWidth="1" />
-      </svg>
       <div className="about-editorial-col">
         {/* Calm editorial header */}
         <header className="about-editorial-head">
