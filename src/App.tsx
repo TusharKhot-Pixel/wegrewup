@@ -641,7 +641,7 @@ function ProjectsList({
             <span>Open {mobileProject.company}</span>
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path
-                d="M3.5 8h9m0 0-3.5-3.5M12.5 8 9 11.5"
+                d="M4.5 11.5 11.5 4.5m0 0H6m5.5 0V10"
                 stroke="currentColor"
                 strokeWidth="1.5"
                 strokeLinecap="round"

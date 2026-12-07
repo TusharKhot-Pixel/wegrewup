@@ -6090,7 +6090,7 @@ html[data-theme="dark"] .mobile-drawer,
     border-radius: 999px;
     border: none;
     background-color: var(--ab-ink);
-    color: var(--ab-bg);
+    color: var(--ab-plate);
     font-family: var(--ab-body);
     font-size: 0.86rem;
     font-weight: 500;
