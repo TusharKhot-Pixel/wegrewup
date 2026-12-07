@@ -9,6 +9,7 @@ import { getProjectCrtConfig, RetroTv } from "./components/retro-tv";
 import { StudioFooter } from "./components/studio-footer";
 import { ScrollSectionNav, type SectionItem } from "./components/scroll-section-nav";
 import { BrandIcon } from "./components/brand-icon";
+import { getVisitorTimeParts, useVisitorLocation } from "./utils/visitor-clock";
 
 const loadAboutView = () => import("./components/about-view");
 const loadProjectFigures = () => import("./components/project-figures");
@@ -134,70 +135,15 @@ function Reel({ char }: { char: string }) {
   );
 }
 
-function getCityTime() {
-  const zone = ABOUT.cityTimeZone;
-  const now = new Date();
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: zone,
-    hourCycle: "h23",
-    hour: "2-digit",
-    minute: "2-digit",
-  })
-    .formatToParts(now)
-    .reduce<Record<string, string>>((acc, part) => {
-      acc[part.type] = part.value;
-      return acc;
-    }, {});
-  const zoneMinutes = (() => {
-    const local = new Intl.DateTimeFormat("en-US", {
-      timeZone: zone,
-      hourCycle: "h23",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    })
-      .formatToParts(now)
-      .reduce<Record<string, string>>((acc, part) => {
-        acc[part.type] = part.value;
-        return acc;
-      }, {});
-    const asUTC = Date.UTC(
-      Number(local.year),
-      Number(local.month) - 1,
-      Number(local.day),
-      Number(local.hour),
-      Number(local.minute),
-      Number(local.second),
-    );
-    return Math.round((asUTC - now.getTime()) / 60000);
-  })();
-  const diff = zoneMinutes + now.getTimezoneOffset();
-  let offset = "same time";
-  if (diff !== 0) {
-    const abs = Math.abs(diff);
-    const bits: string[] = [];
-    if (Math.floor(abs / 60)) bits.push(`${Math.floor(abs / 60)}hr`);
-    if (abs % 60) bits.push(`${abs % 60}min`);
-    offset = `${bits.join(" ")}${diff > 0 ? " ahead" : " behind"}`;
-  }
-  return {
-    h: (parts.hour || "00").slice(-2),
-    m: (parts.minute || "00").slice(-2),
-    offset,
-  };
-}
-
 function Clock() {
-  const [time, setTime] = useState<{ h: string; m: string; offset: string } | null>(() =>
-    typeof window !== "undefined" ? getCityTime() : null
+  const [time, setTime] = useState<{ h: string; m: string; tz: string } | null>(() =>
+    typeof window !== "undefined" ? getVisitorTimeParts() : null
   );
+  const location = useVisitorLocation();
 
   useEffect(() => {
     const tick = () => {
-      setTime(getCityTime());
+      setTime(getVisitorTimeParts());
     };
     const timer = window.setInterval(tick, 1000);
     return () => window.clearInterval(timer);
@@ -216,7 +162,7 @@ function Clock() {
         </span>
         <span className="about-clock-label">
           {" "}
-          in {ABOUT.city} | {time?.offset ?? "same time"}
+          in {location}
         </span>
       </span>
     </div>

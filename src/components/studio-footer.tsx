@@ -1,26 +1,11 @@
 import { useEffect, useState } from "react";
 import { ABOUT } from "../content/about";
+import { getVisitorTimeParts, useVisitorLocation } from "../utils/visitor-clock";
 
 interface StudioFooterProps {
   onNavigate: (
     target: "home" | "work" | "about" | "writing" | "playground" | "contact" | "privacy" | "terms",
   ) => void;
-}
-
-function getMumbaiTime(): string {
-  try {
-    const parts = new Intl.DateTimeFormat("en-GB", {
-      timeZone: ABOUT.cityTimeZone,
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    }).formatToParts(new Date());
-    const h = parts.find((p) => p.type === "hour")?.value ?? "00";
-    const m = parts.find((p) => p.type === "minute")?.value ?? "00";
-    return `${h}:${m} IST · ${ABOUT.city.toUpperCase()}`;
-  } catch {
-    return ABOUT.city.toUpperCase();
-  }
 }
 
 /** Crisp 16×16 dot-matrix SVG icons built from tiny circular dot primitives */
@@ -87,14 +72,17 @@ function DotIcon({ kind }: { kind: "question" | "mail" | "pin" | "heart" | "coff
 
 export function StudioFooter({ onNavigate }: StudioFooterProps) {
   const [copied, setCopied] = useState(false);
-  const [clockLabel, setClockLabel] = useState<string>(() =>
-    typeof window !== "undefined" ? getMumbaiTime() : ABOUT.city.toUpperCase(),
+  const [time, setTime] = useState(() =>
+    typeof window !== "undefined" ? getVisitorTimeParts() : { h: "00", m: "00", tz: "" },
   );
+  const location = useVisitorLocation();
 
   useEffect(() => {
-    const id = window.setInterval(() => setClockLabel(getMumbaiTime()), 15000);
+    const id = window.setInterval(() => setTime(getVisitorTimeParts()), 15000);
     return () => window.clearInterval(id);
   }, []);
+
+  const clockLabel = `${time.h}:${time.m}${time.tz ? ` ${time.tz}` : ""} · ${location.toUpperCase()}`;
 
   const copyEmail = async () => {
     try {
