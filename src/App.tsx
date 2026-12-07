@@ -644,9 +644,11 @@ function ProjectsList({
                       event.preventDefault();
                       const isCompactTouch =
                         typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches;
-                      if (isCompactTouch && mobileIndex !== idx) {
-                        playClick();
-                        setMobileIndex(idx);
+                      if (isCompactTouch) {
+                        if (mobileIndex !== idx) {
+                          playClick();
+                          setMobileIndex(idx);
+                        }
                         return;
                       }
                       setActiveIndex(idx);
@@ -1635,11 +1637,7 @@ export function App() {
     if (typeof document !== "undefined") {
       document.documentElement.setAttribute("data-theme", theme);
       document.documentElement.style.colorScheme = theme;
-      if (theme === "dark") {
-        document.documentElement.style.backgroundColor = "#141414";
-      } else {
-        document.documentElement.style.backgroundColor = "#f9f9f9";
-      }
+      document.documentElement.style.backgroundColor = theme === "dark" ? "#141414" : "#f4f4f4";
     }
   }, [theme]);
 
@@ -1648,11 +1646,7 @@ export function App() {
     if (typeof document !== "undefined") {
       document.documentElement.setAttribute("data-theme", next);
       document.documentElement.style.colorScheme = next;
-      if (next === "dark") {
-        document.documentElement.style.backgroundColor = "#141414";
-      } else {
-        document.documentElement.style.backgroundColor = "#f9f9f9";
-      }
+      document.documentElement.style.backgroundColor = next === "dark" ? "#141414" : "#f4f4f4";
     }
     try {
       window.localStorage.setItem("tk-theme", next);
@@ -1665,7 +1659,36 @@ export function App() {
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
     playClick();
+
+    const doc = document as unknown as {
+      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+    };
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (doc.startViewTransition && !reduced) {
+      document.documentElement.setAttribute("data-vt-theme", "true");
+      try {
+        const vt = doc.startViewTransition(() => {
+          flushSync(() => {
+            applyTheme(next);
+          });
+        });
+        vt.finished.finally(() => {
+          document.documentElement.removeAttribute("data-vt-theme");
+        });
+        return;
+      } catch {
+        document.documentElement.removeAttribute("data-vt-theme");
+      }
+    }
+
+    document.documentElement.classList.add("is-theme-transitioning");
     applyTheme(next);
+    window.setTimeout(() => {
+      document.documentElement.classList.remove("is-theme-transitioning");
+    }, 360);
   };
 
   /* No elastic overscroll on this page */

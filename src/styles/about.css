@@ -141,12 +141,42 @@ html[data-theme="dark"] body {
 }
 
 ::view-transition {
-  background-color: var(--ab-ground, #f9f9f9);
+  background-color: var(--ab-ground, #f4f4f4);
 }
 
 :root[data-theme="dark"]::view-transition,
 html[data-theme="dark"]::view-transition {
   background-color: #141414 !important;
+}
+
+/* Smooth GPU crossfade for Light <-> Dark theme toggle (zero flash) */
+:root[data-vt-theme] [data-vt-thumb],
+:root[data-vt-theme] [data-vt-morph],
+:root[data-vt-theme] [data-vt-stage],
+:root[data-vt-theme] .about-article,
+:root[data-vt-theme] .about-hero {
+  view-transition-name: none !important;
+}
+
+:root[data-vt-theme]::view-transition-old(root),
+:root[data-vt-theme]::view-transition-new(root) {
+  animation-duration: 0.38s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  mix-blend-mode: normal;
+}
+
+html.is-theme-transitioning,
+html.is-theme-transitioning body,
+html.is-theme-transitioning .about,
+html.is-theme-transitioning .about-header-row,
+html.is-theme-transitioning .about-article,
+html.is-theme-transitioning .about-cell-surface,
+html.is-theme-transitioning .project-mobile-card,
+html.is-theme-transitioning .footer-tile {
+  transition:
+    background-color 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 .about-header {
