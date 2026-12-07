@@ -2346,7 +2346,7 @@ export function App() {
         </div>
       </header>
 
-      {/* Tablet & Mobile Slide-In Sidebar Navigation Drawer */}
+      {/* Tablet & Mobile Floating Drop-Panel Menu (below floating topbar) */}
       <AnimatePresence>
         {mobileMenuOpen ? (
           <motion.div
@@ -2355,7 +2355,7 @@ export function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.2 }}
             onClick={() => setMobileMenuOpen(false)}
           >
             <motion.aside
@@ -2363,31 +2363,16 @@ export function App() {
               role="dialog"
               aria-modal="true"
               aria-label="Navigation menu"
-              initial={isReduced ? { opacity: 0 } : { x: "100%" }}
-              animate={isReduced ? { opacity: 1 } : { x: 0 }}
-              exit={isReduced ? { opacity: 0 } : { x: "100%" }}
+              initial={isReduced ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.99 }}
+              animate={isReduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+              exit={isReduced ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.99 }}
               transition={
                 isReduced
-                  ? { duration: 0.16 }
-                  : { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
+                  ? { duration: 0.14 }
+                  : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
               }
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="mobile-drawer-head">
-                <span className="mobile-drawer-brand">wegrewup</span>
-                <button
-                  type="button"
-                  className="mobile-drawer-close"
-                  onClick={() => {
-                    playClick();
-                    setMobileMenuOpen(false);
-                  }}
-                  aria-label="Close navigation menu"
-                >
-                  ×
-                </button>
-              </div>
-
               <nav className="mobile-drawer-nav" aria-label="Mobile sections">
                 {navTabs.map((tab) => (
                   <a
@@ -2400,11 +2385,18 @@ export function App() {
                       tab.onClick();
                     }}
                   >
-                    <span className="mobile-drawer-link-left">
-                      {tab.active ? <span className="signal-sq" aria-hidden="true" /> : null}
-                      <span>{tab.label}</span>
-                    </span>
-                    <span className="mobile-drawer-arrow" aria-hidden="true">↗</span>
+                    <span>{tab.label}</span>
+                    {tab.label === "Work" ? (
+                      <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                        <circle cx="4" cy="2.5" r="1" />
+                        <circle cx="6.2" cy="4.2" r="1" />
+                        <circle cx="8.2" cy="6" r="1" />
+                        <circle cx="6.2" cy="7.8" r="1" />
+                        <circle cx="4" cy="9.5" r="1" />
+                      </svg>
+                    ) : tab.active ? (
+                      <span className="signal-sq" aria-hidden="true" />
+                    ) : null}
                   </a>
                 ))}
                 <button
@@ -2421,10 +2413,7 @@ export function App() {
                     }
                   }}
                 >
-                  <span className="mobile-drawer-link-left">
-                    <span>Team</span>
-                  </span>
-                  <span className="mobile-drawer-arrow" aria-hidden="true">01</span>
+                  <span>Team</span>
                 </button>
               </nav>
 

@@ -152,7 +152,7 @@ html[data-theme="dark"]::view-transition {
 .about-header {
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: 90;
   padding: 12px clamp(0.75rem, 2.5vw, 1.5rem) 4px;
   background-color: transparent;
   border-bottom: none;
@@ -5877,96 +5877,70 @@ html[data-theme="dark"] .project-monitor-screen,
   position: fixed;
   inset: 0;
   z-index: 80;
-  background-color: rgba(0, 0, 0, 0.42);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background-color: rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  padding: 64px 12px 12px;
   display: flex;
-  justify-content: flex-end;
+  align-items: stretch;
+  justify-content: center;
 }
 
 .mobile-drawer {
-  width: min(320px, 86vw);
-  height: 100dvh;
-  background-color: var(--ab-plate);
+  width: min(640px, 100%);
+  height: 100%;
+  border-radius: 6px;
+  background-color: color-mix(in srgb, var(--ab-plate) 94%, transparent);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
   color: var(--ab-ink);
-  border-left: 0.5px solid var(--ab-hair);
+  border: 0.5px solid color-mix(in srgb, var(--ab-ink) 12%, transparent);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 1.25rem 1.35rem 1.75rem;
-  box-shadow: -16px 0 48px rgba(0, 0, 0, 0.22);
+  padding: 1.75rem 1.5rem 1.5rem;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.18);
   overflow-y: auto;
 }
 
-.mobile-drawer-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 1rem;
-  border-bottom: 0.5px solid var(--ab-hair);
-}
-
-.mobile-drawer-brand {
-  font-family: var(--ab-body);
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--ab-ink);
-}
-
-.mobile-drawer-close {
-  width: 34px;
-  height: 34px;
-  border-radius: 6px;
-  border: 0.5px solid var(--ab-hair);
-  background: transparent;
-  color: var(--ab-ink);
-  font-size: 1.15rem;
-  line-height: 1;
-  cursor: pointer;
+:root[data-theme="dark"] .mobile-drawer,
+html[data-theme="dark"] .mobile-drawer,
+.about[data-theme="dark"] .mobile-drawer {
+  background-color: rgba(20, 20, 22, 0.94);
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 .mobile-drawer-nav {
   display: flex;
   flex-direction: column;
-  margin-top: 0.75rem;
+  align-items: flex-start;
+  gap: 0.65rem;
   margin-bottom: auto;
 }
 
 .mobile-drawer-link {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-height: 52px;
-  padding: 0 0.25rem;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
   border: none;
-  border-bottom: 0.5px solid var(--ab-hair);
   background: transparent;
   color: var(--ab-ink);
-  font-family: var(--ab-display);
-  font-size: 1.25rem;
+  font-family: var(--ab-pixel);
+  font-size: 1.35rem;
   font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   text-decoration: none;
   text-align: left;
   cursor: pointer;
-  transition: opacity 160ms ease;
+  transition: opacity 160ms ease, transform 160ms ease;
 }
 
-.mobile-drawer-link.is-active {
-  font-weight: 500;
-}
-
-.mobile-drawer-link-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.mobile-drawer-arrow {
-  font-family: var(--ab-mono);
-  font-size: 0.75rem;
-  color: var(--ab-muted);
+.mobile-drawer-link:hover,
+.mobile-drawer-link:active {
+  opacity: 0.65;
 }
 
 .mobile-drawer-foot {
