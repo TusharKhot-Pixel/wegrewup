@@ -1,0 +1,859 @@
+import { useEffect, useRef, useState } from "react";
+import type { AboutProject } from "../content/about";
+
+interface AppStoreShowcaseProps {
+  project: AboutProject;
+}
+
+interface PromoSlide {
+  kicker: string;
+  headline: string;
+  accent: string;
+  surface: string;
+  ink: string;
+  muted: string;
+  kind: string;
+}
+
+const APP_ICON_MEDIA: Record<string, { src: string; pos?: string }> = {
+  dote: { src: "/pills/dote.jpg", pos: "center 52%" },
+  nto: { src: "/pills/nto.jpg", pos: "center 45%" },
+  gute: { src: "/team-studio.jpg", pos: "82% 78%" },
+  wegrewup: { src: "/pills/wegrewup.jpg", pos: "center 42%" },
+};
+
+const SLIDES_BY_SLUG: Record<string, PromoSlide[]> = {
+  dote: [
+    {
+      kicker: "STORAGE",
+      headline: "Dot-matrix clarity at a glance.",
+      accent: "#c6102e",
+      surface: "#121214",
+      ink: "#f4f4f6",
+      muted: "#9a9aa3",
+      kind: "dote-ring",
+    },
+    {
+      kicker: "UNIFIED",
+      headline: "Local, cloud, and SMB in one surface.",
+      accent: "#e4e4e7",
+      surface: "#f5f5f7",
+      ink: "#161618",
+      muted: "#63636c",
+      kind: "dote-drives",
+    },
+    {
+      kicker: "MULTI-TAB",
+      headline: "Instant Room-cached browsing.",
+      accent: "#c6102e",
+      surface: "#18181b",
+      ink: "#f4f4f6",
+      muted: "#9a9aa3",
+      kind: "dote-tabs",
+    },
+    {
+      kicker: "PRIVACY",
+      headline: "Built-in vault. Zero trackers.",
+      accent: "#f4f4f6",
+      surface: "#0d0d0f",
+      ink: "#f4f4f6",
+      muted: "#8e8e98",
+      kind: "dote-vault",
+    },
+  ],
+  nto: [
+    {
+      kicker: "NOW PLAYING",
+      headline: "Halftone art & liquid glass.",
+      accent: "#ffc700",
+      surface: "#13151a",
+      ink: "#f5f6fa",
+      muted: "#9aa0ae",
+      kind: "nto-player",
+    },
+    {
+      kicker: "DOT EQ",
+      headline: "Sculpt every band with precision.",
+      accent: "#c6102e",
+      surface: "#111113",
+      ink: "#f4f4f6",
+      muted: "#93939e",
+      kind: "nto-eq",
+    },
+    {
+      kicker: "CLOUD QUEUE",
+      headline: "Local FLAC meets Drive & Telegram.",
+      accent: "#3f8ef7",
+      surface: "#f4f5f8",
+      ink: "#161618",
+      muted: "#61646f",
+      kind: "nto-cloud",
+    },
+    {
+      kicker: "CONTEXT & CAST",
+      headline: "Artist liner notes & Chromecast.",
+      accent: "#ffc700",
+      surface: "#1a1918",
+      ink: "#f7f5f0",
+      muted: "#a8a39a",
+      kind: "nto-cast",
+    },
+  ],
+  gute: [
+    {
+      kicker: "BODY MAP",
+      headline: "Pinpoint sensations in seconds.",
+      accent: "#b85d3b",
+      surface: "#f5efe6",
+      ink: "#221d18",
+      muted: "#6f6559",
+      kind: "gute-body",
+    },
+    {
+      kicker: "DAILY DIARY",
+      headline: "Meals, hydration & supplements.",
+      accent: "#4d7c5b",
+      surface: "#f6f5f0",
+      ink: "#1c1f1c",
+      muted: "#636b63",
+      kind: "gute-diary",
+    },
+    {
+      kicker: "PROTOCOLS",
+      headline: "Guided elimination & reintroduction.",
+      accent: "#b85d3b",
+      surface: "#1c1917",
+      ink: "#f5f0e8",
+      muted: "#a69c90",
+      kind: "gute-protocol",
+    },
+    {
+      kicker: "INSIGHTS",
+      headline: "Calm trends with AI pattern notes.",
+      accent: "#4d7c5b",
+      surface: "#161a17",
+      ink: "#f0f4f1",
+      muted: "#94a398",
+      kind: "gute-insights",
+    },
+  ],
+  wegrewup: [
+    {
+      kicker: "INDEX",
+      headline: "48 curated entries across 5 shelves.",
+      accent: "#c6102e",
+      surface: "#f5f5f5",
+      ink: "#161618",
+      muted: "#64646c",
+      kind: "wgu-index",
+    },
+    {
+      kicker: "CRT SPECIMEN",
+      headline: "Real-time WebGL phosphor shaders.",
+      accent: "#ffc700",
+      surface: "#101113",
+      ink: "#f4f4f6",
+      muted: "#9696a0",
+      kind: "wgu-crt",
+    },
+    {
+      kicker: "PHYSICS",
+      headline: "Spring choreography & audio chimes.",
+      accent: "#3f8ef7",
+      surface: "#16161a",
+      ink: "#f4f4f8",
+      muted: "#9a9aa8",
+      kind: "wgu-motion",
+    },
+    {
+      kicker: "TOKENS",
+      headline: "Ink-and-bone light & dark parity.",
+      accent: "#c6102e",
+      surface: "#ecebe8",
+      ink: "#161618",
+      muted: "#615f5a",
+      kind: "wgu-tokens",
+    },
+  ],
+};
+
+function AppGlyph({ slug }: { slug: string }) {
+  switch (slug) {
+    case "dote":
+      return (
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <circle cx="12" cy="5" r="1.7" />
+          <circle cx="17" cy="7" r="1.7" />
+          <circle cx="19" cy="12" r="1.7" />
+          <circle cx="17" cy="17" r="1.7" />
+          <circle cx="12" cy="19" r="1.7" />
+          <circle cx="7" cy="17" r="1.7" />
+          <circle cx="5" cy="12" r="1.7" />
+          <circle cx="7" cy="7" r="1.7" />
+        </svg>
+      );
+    case "nto":
+      return (
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <circle cx="12" cy="6.2" r="3" />
+          <circle cx="17" cy="9.2" r="3" />
+          <circle cx="17" cy="14.8" r="3" />
+          <circle cx="12" cy="17.8" r="3" />
+          <circle cx="7" cy="14.8" r="3" />
+          <circle cx="7" cy="9.2" r="3" />
+          <circle cx="12" cy="12" r="2.2" fill="rgba(0,0,0,0.32)" />
+        </svg>
+      );
+    case "gute":
+      return (
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <path d="M12 3.5c-3.8 4.4-6.2 7.5-6.2 10.6a6.2 6.2 0 1 0 12.4 0c0-3.1-2.4-6.2-6.2-10.6Z" />
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <rect x="4.5" y="6" width="15" height="2.4" rx="1.2" />
+          <rect x="4.5" y="10.8" width="11.5" height="2.4" rx="1.2" />
+          <rect x="4.5" y="15.6" width="13.5" height="2.4" rx="1.2" />
+        </svg>
+      );
+  }
+}
+
+/** Crisp miniature phone screen artwork tailored to each App Store slide */
+function SlideScreen({ slide }: { slide: PromoSlide }) {
+  const isLight = slide.surface.startsWith("#f") || slide.surface.startsWith("#e");
+  const phoneBg = isLight ? "#ffffff" : "#1c1c20";
+  const phoneBorder = isLight ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.12)";
+  const chipBg = isLight ? "rgba(0,0,0,0.05)" : "rgba(255,255,255,0.07)";
+  const hair = isLight ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.09)";
+
+  return (
+    <div
+      className="appstore-phone-shell"
+      style={{
+        backgroundColor: phoneBg,
+        borderColor: phoneBorder,
+        color: slide.ink,
+      }}
+    >
+      <div className="appstore-phone-notch" style={{ backgroundColor: isLight ? "#161618" : "#0a0a0c" }} />
+
+      {slide.kind === "dote-ring" && (
+        <div className="appstore-ui-col">
+          <div className="appstore-ui-top">
+            <span className="appstore-ui-mono">STORAGE</span>
+            <span className="appstore-ui-mono" style={{ color: slide.accent }}>64%</span>
+          </div>
+          <div className="appstore-ring-wrap">
+            <svg viewBox="0 0 120 120" width="96" height="96" aria-hidden="true">
+              {Array.from({ length: 20 }).map((_, i) => {
+                const angle = (i / 20) * Math.PI * 2 - Math.PI / 2;
+                const x = 60 + Math.cos(angle) * 42;
+                const y = 60 + Math.sin(angle) * 42;
+                const active = i < 13;
+                return (
+                  <circle
+                    key={i}
+                    cx={x}
+                    cy={y}
+                    r={active ? 3.2 : 2.1}
+                    fill={active ? (i === 12 ? slide.accent : slide.ink) : slide.muted}
+                    opacity={active ? 1 : 0.35}
+                  />
+                );
+              })}
+              <text x="60" y="58" textAnchor="middle" fill={slide.ink} fontSize="14" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
+                82.4
+              </text>
+              <text x="60" y="72" textAnchor="middle" fill={slide.muted} fontSize="7" fontFamily="IBM Plex Mono, monospace">
+                GB OF 128 GB
+              </text>
+            </svg>
+          </div>
+          <div className="appstore-chip-grid">
+            {["Images", "Video", "Audio", "Docs", "Archives", "APKs"].map((cat) => (
+              <span key={cat} className="appstore-mini-chip" style={{ backgroundColor: chipBg }}>
+                {cat}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {slide.kind === "dote-drives" && (
+        <div className="appstore-ui-col">
+          <div className="appstore-ui-top">
+            <span className="appstore-ui-mono">LOCATIONS</span>
+            <span className="appstore-ui-mono" style={{ color: slide.muted }}>4 MOUNTED</span>
+          </div>
+          {[
+            { name: "Internal Storage", sub: "45.6 GB free", pct: "64%" },
+            { name: "Google Drive", sub: "11.2 GB / 15 GB", pct: "74%" },
+            { name: "Studio NAS · SMB", sub: "192.168.1.14", pct: "41%" },
+            { name: "Dropbox Archive", sub: "Synced · 2m ago", pct: "28%" },
+          ].map((row) => (
+            <div key={row.name} className="appstore-list-row" style={{ borderBottomColor: hair }}>
+              <div className="appstore-list-head">
+                <span className="appstore-list-title">{row.name}</span>
+                <span className="appstore-ui-mono" style={{ color: slide.muted }}>{row.pct}</span>
+              </div>
+              <span className="appstore-list-sub" style={{ color: slide.muted }}>{row.sub}</span>
+              <div className="appstore-bar-track" style={{ backgroundColor: chipBg }}>
+                <div className="appstore-bar-fill" style={{ width: row.pct, backgroundColor: slide.ink }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {slide.kind === "dote-tabs" && (
+        <div className="appstore-ui-col">
+          <div className="appstore-tab-strip" style={{ borderBottomColor: hair }}>
+            <span className="appstore-tab-pill is-on" style={{ backgroundColor: chipBg }}>Downloads</span>
+            <span className="appstore-tab-pill" style={{ color: slide.muted }}>DCIM</span>
+            <span className="appstore-tab-pill" style={{ color: slide.muted }}>Vault</span>
+          </div>
+          {[
+            { name: "field-recording.flac", meta: "48.2 MB · Today" },
+            { name: "dote-v2.4-release.apk", meta: "14.8 MB · Yesterday" },
+            { name: "grid-spec-sheet.pdf", meta: "2.1 MB · 3d ago" },
+            { name: "archive-2026.zip", meta: "112 MB · Apr 12" },
+            { name: "camera-rolls/", meta: "318 items" },
+          ].map((f) => (
+            <div key={f.name} className="appstore-file-row" style={{ borderBottomColor: hair }}>
+              <span className="appstore-dot-sq" style={{ backgroundColor: slide.accent }} />
+              <div className="appstore-file-meta">
+                <span className="appstore-list-title">{f.name}</span>
+                <span className="appstore-list-sub" style={{ color: slide.muted }}>{f.meta}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {slide.kind === "dote-vault" && (
+        <div className="appstore-ui-col appstore-ui-center">
+          <span className="appstore-ui-mono" style={{ color: slide.muted }}>PRIVATE VAULT</span>
+          <div className="appstore-pin-dots">
+            {[0, 1, 2, 3].map((d) => (
+              <span
+                key={d}
+                className="appstore-pin-dot"
+                style={{
+                  backgroundColor: d < 3 ? slide.ink : "transparent",
+                  borderColor: slide.muted,
+                }}
+              />
+            ))}
+          </div>
+          <div className="appstore-keypad">
+            {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((k) => (
+              <span key={k} className="appstore-key" style={{ backgroundColor: chipBg }}>
+                {k}
+              </span>
+            ))}
+          </div>
+          <span className="appstore-ui-mono" style={{ color: slide.muted, fontSize: "0.52rem" }}>
+            AES-256 · ON-DEVICE ONLY
+          </span>
+        </div>
+      )}
+
+      {slide.kind === "nto-player" && (
+        <div className="appstore-ui-col">
+          <div className="appstore-art-box">
+            <div className="appstore-halftone" />
+            <span className="appstore-art-badge">FLAC · 24-BIT</span>
+          </div>
+          <div className="appstore-track-meta">
+            <span className="appstore-list-title">Midnight Static</span>
+            <span className="appstore-list-sub" style={{ color: slide.muted }}>Hiroshi Yoshimura · Green</span>
+          </div>
+          <div className="appstore-bar-track" style={{ backgroundColor: chipBg }}>
+            <div className="appstore-bar-fill" style={{ width: "58%", backgroundColor: slide.accent }} />
+          </div>
+          <div className="appstore-transport">
+            <span style={{ color: slide.muted }}>⏮</span>
+            <span className="appstore-play-flower" style={{ backgroundColor: slide.ink, color: phoneBg }}>▶</span>
+            <span style={{ color: slide.muted }}>⏭</span>
+          </div>
+        </div>
+      )}
+
+      {slide.kind === "nto-eq" && (
+        <div className="appstore-ui-col">
+          <div className="appstore-ui-top">
+            <span className="appstore-ui-mono">DOT EQ</span>
+            <span className="appstore-ui-mono" style={{ color: slide.accent }}>WARM STUDIO</span>
+          </div>
+          <div className="appstore-eq-grid">
+            {[6, 8, 5, 4, 7, 9, 6].map((level, col) => (
+              <div key={col} className="appstore-eq-col">
+                {Array.from({ length: 10 }).map((_, row) => {
+                  const lit = 10 - row <= level;
+                  return (
+                    <span
+                      key={row}
+                      className="appstore-eq-dot"
+                      style={{
+                        backgroundColor: lit ? (row === 10 - level ? slide.accent : slide.ink) : chipBg,
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+          <div className="appstore-chip-grid">
+            <span className="appstore-mini-chip" style={{ backgroundColor: chipBg }}>Bass +4 dB</span>
+            <span className="appstore-mini-chip" style={{ backgroundColor: chipBg }}>Surround On</span>
+          </div>
+        </div>
+      )}
+
+      {slide.kind === "nto-cloud" && (
+        <div className="appstore-ui-col">
+          <div className="appstore-ui-top">
+            <span className="appstore-ui-mono">UNIFIED QUEUE</span>
+            <span className="appstore-ui-mono" style={{ color: slide.accent }}>STREAMING</span>
+          </div>
+          {[
+            { name: "Ambient Works II", src: "LOCAL FLAC", dur: "4:18" },
+            { name: "Tokyo Rain Tape", src: "GOOGLE DRIVE", dur: "6:02" },
+            { name: "Late Night Dubs", src: "TELEGRAM", dur: "3:49" },
+            { name: "Modular Sketches", src: "LOCAL MP3", dur: "5:11" },
+          ].map((t) => (
+            <div key={t.name} className="appstore-list-row" style={{ borderBottomColor: hair }}>
+              <div className="appstore-list-head">
+                <span className="appstore-list-title">{t.name}</span>
+                <span className="appstore-ui-mono" style={{ color: slide.muted }}>{t.dur}</span>
+              </div>
+              <span className="appstore-ui-mono" style={{ color: slide.accent, fontSize: "0.5rem" }}>{t.src}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {slide.kind === "nto-cast" && (
+        <div className="appstore-ui-col">
+          <div className="appstore-ui-top">
+            <span className="appstore-ui-mono">CAST OUTPUT</span>
+            <span className="appstore-ui-mono" style={{ color: slide.accent }}>CONNECTED</span>
+          </div>
+          <div className="appstore-card-inset" style={{ backgroundColor: chipBg }}>
+            <span className="appstore-list-title">Studio Monitors</span>
+            <span className="appstore-list-sub" style={{ color: slide.muted }}>Chromecast Audio · 96 kHz</span>
+          </div>
+          <div className="appstore-card-inset" style={{ backgroundColor: chipBg }}>
+            <span className="appstore-ui-mono" style={{ color: slide.muted, fontSize: "0.5rem" }}>ARTIST CONTEXT</span>
+            <span className="appstore-list-sub" style={{ color: slide.ink, marginTop: 4 }}>
+              Pioneering Japanese ambient composer known for environmental music for architecture.
+            </span>
+          </div>
+        </div>
+      )}
+
+      {slide.kind === "gute-body" && (
+        <div className="appstore-ui-col appstore-ui-center">
+          <div className="appstore-ui-top" style={{ width: "100%" }}>
+            <span className="appstore-ui-mono">BODY MAP</span>
+            <span className="appstore-ui-mono" style={{ color: slide.accent }}>CALM</span>
+          </div>
+          <svg viewBox="0 0 100 130" width="84" height="108" aria-hidden="true">
+            <circle cx="50" cy="20" r="11" fill="none" stroke={slide.muted} strokeWidth="1.2" />
+            <path
+              d="M32 40 C32 34, 68 34, 68 40 L72 86 C72 96, 64 114, 58 120 L42 120 C36 114, 28 96, 28 86 Z"
+              fill="none"
+              stroke={slide.muted}
+              strokeWidth="1.2"
+            />
+            <circle cx="50" cy="72" r="10" fill={slide.accent} opacity="0.2" />
+            <circle cx="50" cy="72" r="4.5" fill={slide.accent} />
+            <circle cx="40" cy="60" r="3" fill={slide.ink} opacity="0.35" />
+          </svg>
+          <span className="appstore-mini-chip" style={{ backgroundColor: chipBg }}>
+            Mild bloating · 14:20
+          </span>
+        </div>
+      )}
+
+      {slide.kind === "gute-diary" && (
+        <div className="appstore-ui-col">
+          <div className="appstore-ui-top">
+            <span className="appstore-ui-mono">TODAY</span>
+            <span className="appstore-ui-mono" style={{ color: slide.accent }}>1.8 / 2.2 L</span>
+          </div>
+          {[
+            { time: "08:30", meal: "Sourdough & avocado", tag: "Comfort 5/5" },
+            { time: "13:15", meal: "Warm miso & rice bowl", tag: "Comfort 5/5" },
+            { time: "16:00", meal: "Ginger tea + Magnesium", tag: "Supplement" },
+          ].map((m) => (
+            <div key={m.time} className="appstore-list-row" style={{ borderBottomColor: hair }}>
+              <div className="appstore-list-head">
+                <span className="appstore-list-title">{m.meal}</span>
+                <span className="appstore-ui-mono" style={{ color: slide.muted }}>{m.time}</span>
+              </div>
+              <span className="appstore-list-sub" style={{ color: slide.accent }}>{m.tag}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {slide.kind === "gute-protocol" && (
+        <div className="appstore-ui-col">
+          <div className="appstore-ui-top">
+            <span className="appstore-ui-mono">PROTOCOL</span>
+            <span className="appstore-ui-mono" style={{ color: slide.accent }}>DAY 09 / 14</span>
+          </div>
+          <div className="appstore-card-inset" style={{ backgroundColor: chipBg }}>
+            <span className="appstore-list-title">Phase 2 · Reintroduction</span>
+            <span className="appstore-list-sub" style={{ color: slide.muted }}>Testing fermented dairy · low dose</span>
+          </div>
+          <div className="appstore-step-dots">
+            {Array.from({ length: 14 }).map((_, i) => (
+              <span
+                key={i}
+                className="appstore-step-sq"
+                style={{ backgroundColor: i < 9 ? slide.accent : chipBg }}
+              />
+            ))}
+          </div>
+          <span className="appstore-list-sub" style={{ color: slide.muted }}>
+            Zero flare-ups logged over the last 72 hours.
+          </span>
+        </div>
+      )}
+
+      {slide.kind === "gute-insights" && (
+        <div className="appstore-ui-col">
+          <div className="appstore-ui-top">
+            <span className="appstore-ui-mono">7-DAY TREND</span>
+            <span className="appstore-ui-mono" style={{ color: slide.accent }}>+18% CALM</span>
+          </div>
+          <svg viewBox="0 0 160 64" width="100%" height="58" aria-hidden="true">
+            <polyline
+              fill="none"
+              stroke={slide.accent}
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              points="6,48 32,42 58,44 84,28 110,24 136,16 154,12"
+            />
+            {[6, 32, 58, 84, 110, 136, 154].map((x, idx) => {
+              const ys = [48, 42, 44, 28, 24, 16, 12];
+              return <circle key={x} cx={x} cy={ys[idx]} r="2.6" fill={slide.ink} />;
+            })}
+          </svg>
+          <div className="appstore-card-inset" style={{ backgroundColor: chipBg }}>
+            <span className="appstore-ui-mono" style={{ color: slide.accent, fontSize: "0.5rem" }}>PATTERN NOTE</span>
+            <span className="appstore-list-sub" style={{ color: slide.ink, marginTop: 3 }}>
+              Evening comfort peaks on days with early dinners before 19:30.
+            </span>
+          </div>
+        </div>
+      )}
+
+      {slide.kind === "wgu-index" && (
+        <div className="appstore-ui-col">
+          <div className="appstore-ui-top">
+            <span className="appstore-ui-mono">LEDGER</span>
+            <span className="appstore-ui-mono" style={{ color: slide.accent }}>48 ENTRIES</span>
+          </div>
+          {[
+            { num: "01", name: "Tactile Springs", cat: "MOTION" },
+            { num: "14", name: "Aperture Grille", cat: "SHADER" },
+            { num: "27", name: "Hairline Rules", cat: "LAYOUT" },
+            { num: "42", name: "Mechanical Chime", cat: "AUDIO" },
+          ].map((e) => (
+            <div key={e.num} className="appstore-list-row" style={{ borderBottomColor: hair }}>
+              <div className="appstore-list-head">
+                <span className="appstore-list-title">
+                  <span style={{ color: slide.muted, marginRight: 6 }}>{e.num}</span>
+                  {e.name}
+                </span>
+                <span className="appstore-ui-mono" style={{ color: slide.muted, fontSize: "0.5rem" }}>{e.cat}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {slide.kind === "wgu-crt" && (
+        <div className="appstore-ui-col appstore-ui-center">
+          <div className="appstore-crt-mini">
+            <div className="appstore-crt-scan" />
+            <span className="appstore-ui-mono" style={{ color: slide.accent, position: "relative", zIndex: 2 }}>
+              CH 03 · 60HZ
+            </span>
+          </div>
+          <span className="appstore-list-sub" style={{ color: slide.muted, textAlign: "center" }}>
+            Barrel distortion, phosphor bloom & RGB mask in GLSL.
+          </span>
+        </div>
+      )}
+
+      {slide.kind === "wgu-motion" && (
+        <div className="appstore-ui-col">
+          <div className="appstore-ui-top">
+            <span className="appstore-ui-mono">SPRING CURVE</span>
+            <span className="appstore-ui-mono" style={{ color: slide.accent }}>ζ = 0.78</span>
+          </div>
+          <svg viewBox="0 0 160 72" width="100%" height="68" aria-hidden="true">
+            <path
+              d="M6 62 C 32 62, 42 10, 68 16 C 92 22, 108 18, 154 18"
+              fill="none"
+              stroke={slide.accent}
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          </svg>
+          <div className="appstore-chip-grid">
+            <span className="appstore-mini-chip" style={{ backgroundColor: chipBg }}>Stiffness 320</span>
+            <span className="appstore-mini-chip" style={{ backgroundColor: chipBg }}>Damping 28</span>
+          </div>
+        </div>
+      )}
+
+      {slide.kind === "wgu-tokens" && (
+        <div className="appstore-ui-col">
+          <div className="appstore-ui-top">
+            <span className="appstore-ui-mono">SURFACE PARITY</span>
+            <span className="appstore-ui-mono" style={{ color: slide.accent }}>2 THEMES</span>
+          </div>
+          <div className="appstore-swatch-grid">
+            <div className="appstore-swatch" style={{ backgroundColor: "#f4f4f4", color: "#161618" }}>#F4F4F4</div>
+            <div className="appstore-swatch" style={{ backgroundColor: "#161618", color: "#f4f4f4" }}>#161618</div>
+            <div className="appstore-swatch" style={{ backgroundColor: "#c6102e", color: "#ffffff" }}>#C6102E</div>
+            <div className="appstore-swatch" style={{ backgroundColor: "#ffc700", color: "#161618" }}>#FFC700</div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function AppStoreShowcase({ project }: AppStoreShowcaseProps) {
+  const slides = SLIDES_BY_SLUG[project.slug] ?? SLIDES_BY_SLUG.wegrewup;
+  const media = APP_ICON_MEDIA[project.slug] ?? APP_ICON_MEDIA.wegrewup;
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    setActiveSlide(0);
+    setLightboxIdx(null);
+    if (trackRef.current) {
+      trackRef.current.scrollTo({ left: 0, behavior: "instant" as ScrollBehavior });
+    }
+  }, [project.slug]);
+
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxIdx(null);
+      if (e.key === "ArrowRight") setLightboxIdx((i) => (i === null ? null : (i + 1) % slides.length));
+      if (e.key === "ArrowLeft") setLightboxIdx((i) => (i === null ? null : (i - 1 + slides.length) % slides.length));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxIdx, slides.length]);
+
+  const scrollByCard = (dir: -1 | 1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * 280, behavior: "smooth" });
+  };
+
+  const handleScroll = () => {
+    const el = trackRef.current;
+    if (!el) return;
+    const cardWidth = 272;
+    const idx = Math.round(el.scrollLeft / cardWidth);
+    setActiveSlide(Math.max(0, Math.min(slides.length - 1, idx)));
+  };
+
+  const primaryPlatform = project.platforms?.[0] ?? "Android";
+  const stackSummary = project.platforms?.slice(1, 3).join(" · ") || "Native";
+
+  return (
+    <section className="appstore-showcase" aria-label={`${project.company} App Store preview`}>
+      {/* App Store App Header */}
+      <div className="appstore-app-head">
+        <div className="appstore-icon-tile">
+          <img
+            src={media.src}
+            alt=""
+            className="appstore-icon-img"
+            style={{ objectPosition: media.pos ?? "center" }}
+          />
+          <span className="appstore-icon-glyph">
+            <AppGlyph slug={project.slug} />
+          </span>
+        </div>
+        <div className="appstore-app-identity">
+          <div className="appstore-app-name-row">
+            <span className="appstore-app-name">{project.company}</span>
+            {project.status ? <span className="appstore-status-pill">{project.status}</span> : null}
+          </div>
+          <p className="appstore-app-sub">{project.title}</p>
+        </div>
+      </div>
+
+      {/* App Store Specs Strip */}
+      <div className="appstore-specs-strip" role="list" aria-label="App specifications">
+        <div className="appstore-spec" role="listitem">
+          <span className="appstore-spec-label">PLATFORM</span>
+          <span className="appstore-spec-val">{primaryPlatform}</span>
+        </div>
+        <div className="appstore-spec" role="listitem">
+          <span className="appstore-spec-label">STACK</span>
+          <span className="appstore-spec-val">{stackSummary}</span>
+        </div>
+        <div className="appstore-spec" role="listitem">
+          <span className="appstore-spec-label">RELEASE</span>
+          <span className="appstore-spec-val">{project.year}</span>
+        </div>
+        <div className="appstore-spec" role="listitem">
+          <span className="appstore-spec-label">PRIVACY</span>
+          <span className="appstore-spec-val">Zero Ads</span>
+        </div>
+      </div>
+
+      {/* Carousel Header + Controls */}
+      <div className="appstore-carousel-bar">
+        <span className="appstore-section-label">PREVIEW</span>
+        <div className="appstore-carousel-nav">
+          <button
+            type="button"
+            className="appstore-nav-btn"
+            onClick={() => scrollByCard(-1)}
+            aria-label="Previous screenshot"
+          >
+            ←
+          </button>
+          <button
+            type="button"
+            className="appstore-nav-btn"
+            onClick={() => scrollByCard(1)}
+            aria-label="Next screenshot"
+          >
+            →
+          </button>
+        </div>
+      </div>
+
+      {/* Horizontal App Store Screenshot Carousel */}
+      <div
+        ref={trackRef}
+        className="appstore-carousel-track"
+        onScroll={handleScroll}
+        role="region"
+        aria-label={`${project.company} screenshots`}
+      >
+        {slides.map((slide, idx) => (
+          <button
+            key={slide.kind}
+            type="button"
+            className="appstore-slide-card"
+            style={{
+              backgroundColor: slide.surface,
+              color: slide.ink,
+            }}
+            onClick={() => setLightboxIdx(idx)}
+            aria-label={`Inspect ${project.company} preview ${idx + 1}: ${slide.headline}`}
+          >
+            <div className="appstore-slide-copy">
+              <span className="appstore-slide-kicker" style={{ color: slide.accent }}>
+                {slide.kicker}
+              </span>
+              <span className="appstore-slide-headline">{slide.headline}</span>
+            </div>
+            <SlideScreen slide={slide} />
+          </button>
+        ))}
+      </div>
+
+      {/* Pagination Dots */}
+      <div className="appstore-dots" aria-hidden="true">
+        {slides.map((s, idx) => (
+          <span key={s.kind} className={`appstore-dot${idx === activeSlide ? " is-active" : ""}`} />
+        ))}
+      </div>
+
+      {/* Key Features / What's Inside */}
+      {project.highlights && project.highlights.length > 0 ? (
+        <div className="appstore-highlights">
+          <span className="appstore-section-label">WHAT&apos;S INSIDE</span>
+          <ul className="appstore-highlight-list">
+            {project.highlights.map((item) => (
+              <li key={item} className="appstore-highlight-item">
+                <span className="appstore-highlight-dot" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {/* Fullscreen Screenshot Lightbox */}
+      {lightboxIdx !== null ? (
+        <div
+          className="appstore-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${project.company} screenshot preview`}
+          onClick={() => setLightboxIdx(null)}
+        >
+          <div className="appstore-lightbox-inner" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="appstore-lightbox-close"
+              onClick={() => setLightboxIdx(null)}
+              aria-label="Close preview"
+            >
+              ×
+            </button>
+            <div
+              className="appstore-slide-card is-zoomed"
+              style={{
+                backgroundColor: slides[lightboxIdx].surface,
+                color: slides[lightboxIdx].ink,
+              }}
+            >
+              <div className="appstore-slide-copy">
+                <span className="appstore-slide-kicker" style={{ color: slides[lightboxIdx].accent }}>
+                  {slides[lightboxIdx].kicker}
+                </span>
+                <span className="appstore-slide-headline">{slides[lightboxIdx].headline}</span>
+              </div>
+              <SlideScreen slide={slides[lightboxIdx]} />
+            </div>
+            <div className="appstore-lightbox-controls">
+              <button
+                type="button"
+                className="appstore-nav-btn"
+                onClick={() => setLightboxIdx((lightboxIdx - 1 + slides.length) % slides.length)}
+                aria-label="Previous screenshot"
+              >
+                ←
+              </button>
+              <span className="appstore-lightbox-count">
+                {String(lightboxIdx + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}
+              </span>
+              <button
+                type="button"
+                className="appstore-nav-btn"
+                onClick={() => setLightboxIdx((lightboxIdx + 1) % slides.length)}
+                aria-label="Next screenshot"
+              >
+                →
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </section>
+  );
+}

@@ -13,6 +13,7 @@ import { getVisitorTimeParts, useVisitorLocation } from "./utils/visitor-clock";
 
 const loadAboutView = () => import("./components/about-view");
 const loadProjectFigures = () => import("./components/project-figures");
+const loadAppStoreShowcase = () => import("./components/app-store-showcase");
 const loadWritingView = () => import("./components/writing-view");
 const loadNoteView = () => import("./components/note-view");
 const loadPlaygroundView = () => import("./components/playground-view");
@@ -21,6 +22,7 @@ const loadLegalView = () => import("./components/legal-view");
 
 const AboutView = lazy(() => loadAboutView().then((m) => ({ default: m.AboutView })));
 const ProjectFigure = lazy(() => loadProjectFigures().then((m) => ({ default: m.ProjectFigure })));
+const AppStoreShowcase = lazy(() => loadAppStoreShowcase().then((m) => ({ default: m.AppStoreShowcase })));
 const WritingView = lazy(() => loadWritingView().then((m) => ({ default: m.WritingView })));
 const NoteView = lazy(() => loadNoteView().then((m) => ({ default: m.NoteView })));
 const PlaygroundView = lazy(() => loadPlaygroundView().then((m) => ({ default: m.PlaygroundView })));
@@ -2486,6 +2488,12 @@ export function App() {
               </div>
 
               <div className="about-article-body">
+                <Suspense fallback={null}>
+                  <AppStoreShowcase project={project} />
+                </Suspense>
+
+                <div className="about-article-divider" aria-hidden="true" />
+
                 <div id="section-tldr" className="about-article-tldr">
                   {project.intro.map((paragraph, idx) => (
                     <p key={paragraph}>
