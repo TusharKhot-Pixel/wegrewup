@@ -23,6 +23,7 @@ const loadLegalView = () => import("./components/legal-view");
 const AboutView = lazy(() => loadAboutView().then((m) => ({ default: m.AboutView })));
 const ProjectFigure = lazy(() => loadProjectFigures().then((m) => ({ default: m.ProjectFigure })));
 const AppStoreShowcase = lazy(() => loadAppStoreShowcase().then((m) => ({ default: m.AppStoreShowcase })));
+const NextProjectBanner = lazy(() => loadAppStoreShowcase().then((m) => ({ default: m.NextProjectBanner })));
 const WritingView = lazy(() => loadWritingView().then((m) => ({ default: m.WritingView })));
 const NoteView = lazy(() => loadNoteView().then((m) => ({ default: m.NoteView })));
 const PlaygroundView = lazy(() => loadPlaygroundView().then((m) => ({ default: m.PlaygroundView })));
@@ -2458,21 +2459,6 @@ export function App() {
           <article className="about-article" style={{ viewTransitionName: "article-content" }}>
             <ScrollSectionNav sections={sectionItems} />
             <div className="about-article-container">
-              <header className="about-article-head">
-                <div className="about-eyebrow">
-                  <span className="about-category">{project.company}</span>
-                  <span className="about-meta-divider" aria-hidden="true" />
-                  <span className="about-date">{project.period || project.year}</span>
-                  {project.status ? (
-                    <>
-                      <span className="about-meta-divider" aria-hidden="true" />
-                      <span className="about-date">{project.status}</span>
-                    </>
-                  ) : null}
-                </div>
-                <h1 className="about-article-title">{project.title}</h1>
-              </header>
-
               <div
                 className="about-article-tv-hero"
                 data-vt-thumb=""
@@ -2488,25 +2474,10 @@ export function App() {
               </div>
 
               <div className="about-article-body">
-                <Suspense fallback={null}>
-                  <AppStoreShowcase project={project} />
-                </Suspense>
-
-                <div className="about-article-divider" aria-hidden="true" />
-
-                <div id="section-tldr" className="about-article-tldr">
-                  {project.intro.map((paragraph, idx) => (
-                    <p key={paragraph}>
-                      {idx === 0 && paragraph.startsWith(project.company) ? (
-                        <>
-                          <span className="about-company-link">{project.company}</span>
-                          {paragraph.slice(project.company.length)}
-                        </>
-                      ) : (
-                        paragraph
-                      )}
-                    </p>
-                  ))}
+                <div id="section-tldr">
+                  <Suspense fallback={null}>
+                    <AppStoreShowcase project={project} onBackAll={goWork} />
+                  </Suspense>
                 </div>
 
                 <div className="about-article-divider" aria-hidden="true" />
@@ -2563,27 +2534,14 @@ export function App() {
                 </div>
               </div>
 
-              <section className="about-others">
-                <h2 className="about-others-title">Other projects</h2>
-                <ul className="about-others-list">
-                  {others.map((item) => (
-                    <li key={item.slug}>
-                      <a
-                        href={`#/work/${item.slug}`}
-                        className="about-other-row"
-                        data-cursor="Open"
-                        onClick={(event) => {
-                          event.preventDefault();
-                          open(item.slug, { replace: true });
-                        }}
-                      >
-                        <span className="about-other-name">{item.title}</span>
-                        <span className="about-other-company">{item.company}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+              {others[0] ? (
+                <Suspense fallback={null}>
+                  <NextProjectBanner
+                    nextProject={others[0]}
+                    onOpen={(slug) => open(slug, { replace: true })}
+                  />
+                </Suspense>
+              ) : null}
             </div>
           </article>
         ) : route.name === "about" ? (

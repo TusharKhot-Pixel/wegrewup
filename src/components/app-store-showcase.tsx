@@ -3,16 +3,28 @@ import type { AboutProject } from "../content/about";
 
 interface AppStoreShowcaseProps {
   project: AboutProject;
+  onBackAll: () => void;
+}
+
+interface NextProjectBannerProps {
+  nextProject: AboutProject;
+  onOpen: (slug: string) => void;
 }
 
 interface PromoSlide {
   kicker: string;
   headline: string;
+  captionPosition: "top" | "bottom";
   accent: string;
   surface: string;
   ink: string;
   muted: string;
   kind: string;
+}
+
+interface FeatureRow {
+  title: string;
+  desc: string;
 }
 
 const APP_ICON_MEDIA: Record<string, { src: string; pos?: string }> = {
@@ -22,40 +34,119 @@ const APP_ICON_MEDIA: Record<string, { src: string; pos?: string }> = {
   wegrewup: { src: "/pills/wegrewup.jpg", pos: "center 42%" },
 };
 
+const FEATURES_BY_SLUG: Record<string, FeatureRow[]> = {
+  dote: [
+    {
+      title: "Dot-matrix clarity",
+      desc: "An animated dot-matrix storage ring and monochrome categories replace cluttered dashboards.",
+    },
+    {
+      title: "Local, network & cloud unified",
+      desc: "Browse internal storage alongside Google Drive, Dropbox, FTP, SFTP, and SMB shares in one surface.",
+    },
+    {
+      title: "Instant Room-cached tabs",
+      desc: "Built natively in Kotlin with baseline profiles so multi-tab directories open without stutter.",
+    },
+    {
+      title: "Private by default",
+      desc: "On-device private vault, app lock, recycle bin, and zero ads, trackers, or noisy upsells.",
+    },
+  ],
+  nto: [
+    {
+      title: "Liquid glass & halftone art",
+      desc: "Custom AGSL runtime shaders turn album covers into tactile halftone textures behind frosted controls.",
+    },
+    {
+      title: "Local library & cloud queue",
+      desc: "Play lossless FLAC/MP3 tracks alongside streams straight from Google Drive and Telegram channels.",
+    },
+    {
+      title: "Precision dot equalizer",
+      desc: "Shape every frequency with a dot-matrix EQ, bass boost, surround sound, and Chromecast output.",
+    },
+    {
+      title: "Rich artist context",
+      desc: "Liner notes, discographies, and artist bios pulled seamlessly from Last.fm, Deezer, and Wikipedia.",
+    },
+  ],
+  gute: [
+    {
+      title: "Interactive body map",
+      desc: "Pinpoint daily digestive sensations and comfort zones in seconds without clinical checkboxes.",
+    },
+    {
+      title: "Calm daily diary",
+      desc: "Log meals, hydration rings, vitality, and supplements in an editorial interface built for rhythm.",
+    },
+    {
+      title: "Guided protocols",
+      desc: "Follow structured elimination phases and calm food reintroduction timelines with zero guesswork.",
+    },
+    {
+      title: "Pattern insights & AI notes",
+      desc: "Spot personal meal-to-symptom trends over time with quiet visual analytics and AI guidance.",
+    },
+  ],
+  wegrewup: [
+    {
+      title: "48 curated craft entries",
+      desc: "An annotated archival ledger organized across five tactile shelves for working designers and engineers.",
+    },
+    {
+      title: "Real-time WebGL CRT shaders",
+      desc: "Live phosphor scanlines, barrel curvature, and aperture grille textures rendered directly in code.",
+    },
+    {
+      title: "Tactile motion & audio",
+      desc: "Spring physics, hairline registration rules, and subtle synthesized chimes make browsing feel physical.",
+    },
+    {
+      title: "Ink-and-bone theme parity",
+      desc: "Unified light and dark surface tokens with smooth GPU crossfades and zero visual clutter.",
+    },
+  ],
+};
+
 const SLIDES_BY_SLUG: Record<string, PromoSlide[]> = {
   dote: [
     {
       kicker: "STORAGE",
-      headline: "Dot-matrix clarity at a glance.",
+      headline: "DOT-MATRIX CLARITY AT A GLANCE.",
+      captionPosition: "top",
       accent: "#c6102e",
-      surface: "#121214",
+      surface: "#0d0d0f",
       ink: "#f4f4f6",
       muted: "#9a9aa3",
       kind: "dote-ring",
     },
     {
-      kicker: "UNIFIED",
-      headline: "Local, cloud, and SMB in one surface.",
-      accent: "#e4e4e7",
-      surface: "#f5f5f7",
+      kicker: "UNIFIED DRIVES",
+      headline: "LOCAL, CLOUD & SMB IN ONE PLACE.",
+      captionPosition: "bottom",
+      accent: "#161618",
+      surface: "#f2f2f0",
       ink: "#161618",
       muted: "#63636c",
       kind: "dote-drives",
     },
     {
       kicker: "MULTI-TAB",
-      headline: "Instant Room-cached browsing.",
+      headline: "INSTANT ROOM-CACHED BROWSING.",
+      captionPosition: "top",
       accent: "#c6102e",
-      surface: "#18181b",
+      surface: "#121215",
       ink: "#f4f4f6",
       muted: "#9a9aa3",
       kind: "dote-tabs",
     },
     {
-      kicker: "PRIVACY",
-      headline: "Built-in vault. Zero trackers.",
+      kicker: "PRIVATE VAULT",
+      headline: "ENCRYPTED ON DEVICE. ZERO TRACKERS.",
+      captionPosition: "bottom",
       accent: "#f4f4f6",
-      surface: "#0d0d0f",
+      surface: "#0b0b0d",
       ink: "#f4f4f6",
       muted: "#8e8e98",
       kind: "dote-vault",
@@ -64,36 +155,40 @@ const SLIDES_BY_SLUG: Record<string, PromoSlide[]> = {
   nto: [
     {
       kicker: "NOW PLAYING",
-      headline: "Halftone art & liquid glass.",
+      headline: "HALFTONE ART & LIQUID GLASS.",
+      captionPosition: "top",
       accent: "#ffc700",
-      surface: "#13151a",
+      surface: "#0f1116",
       ink: "#f5f6fa",
       muted: "#9aa0ae",
       kind: "nto-player",
     },
     {
       kicker: "DOT EQ",
-      headline: "Sculpt every band with precision.",
+      headline: "SCULPT EVERY BAND WITH PRECISION.",
+      captionPosition: "bottom",
       accent: "#c6102e",
-      surface: "#111113",
+      surface: "#0d0d10",
       ink: "#f4f4f6",
       muted: "#93939e",
       kind: "nto-eq",
     },
     {
       kicker: "CLOUD QUEUE",
-      headline: "Local FLAC meets Drive & Telegram.",
+      headline: "LOCAL FLAC MEETS DRIVE & TELEGRAM.",
+      captionPosition: "top",
       accent: "#3f8ef7",
-      surface: "#f4f5f8",
+      surface: "#f2f3f6",
       ink: "#161618",
       muted: "#61646f",
       kind: "nto-cloud",
     },
     {
       kicker: "CONTEXT & CAST",
-      headline: "Artist liner notes & Chromecast.",
+      headline: "ARTIST LINER NOTES & CHROMECAST.",
+      captionPosition: "bottom",
       accent: "#ffc700",
-      surface: "#1a1918",
+      surface: "#141312",
       ink: "#f7f5f0",
       muted: "#a8a39a",
       kind: "nto-cast",
@@ -102,36 +197,40 @@ const SLIDES_BY_SLUG: Record<string, PromoSlide[]> = {
   gute: [
     {
       kicker: "BODY MAP",
-      headline: "Pinpoint sensations in seconds.",
+      headline: "PINPOINT SENSATIONS IN SECONDS.",
+      captionPosition: "top",
       accent: "#b85d3b",
-      surface: "#f5efe6",
+      surface: "#f4eee5",
       ink: "#221d18",
       muted: "#6f6559",
       kind: "gute-body",
     },
     {
       kicker: "DAILY DIARY",
-      headline: "Meals, hydration & supplements.",
+      headline: "MEALS, HYDRATION & SUPPLEMENTS.",
+      captionPosition: "bottom",
       accent: "#4d7c5b",
-      surface: "#f6f5f0",
+      surface: "#f3f2ec",
       ink: "#1c1f1c",
       muted: "#636b63",
       kind: "gute-diary",
     },
     {
       kicker: "PROTOCOLS",
-      headline: "Guided elimination & reintroduction.",
+      headline: "GUIDED ELIMINATION & REINTRO.",
+      captionPosition: "top",
       accent: "#b85d3b",
-      surface: "#1c1917",
+      surface: "#171412",
       ink: "#f5f0e8",
       muted: "#a69c90",
       kind: "gute-protocol",
     },
     {
       kicker: "INSIGHTS",
-      headline: "Calm trends with AI pattern notes.",
+      headline: "CALM TRENDS WITH AI NOTES.",
+      captionPosition: "bottom",
       accent: "#4d7c5b",
-      surface: "#161a17",
+      surface: "#121613",
       ink: "#f0f4f1",
       muted: "#94a398",
       kind: "gute-insights",
@@ -139,35 +238,39 @@ const SLIDES_BY_SLUG: Record<string, PromoSlide[]> = {
   ],
   wegrewup: [
     {
-      kicker: "INDEX",
-      headline: "48 curated entries across 5 shelves.",
+      kicker: "LEDGER",
+      headline: "48 ENTRIES ACROSS 5 SHELVES.",
+      captionPosition: "top",
       accent: "#c6102e",
-      surface: "#f5f5f5",
+      surface: "#f3f3f1",
       ink: "#161618",
       muted: "#64646c",
       kind: "wgu-index",
     },
     {
       kicker: "CRT SPECIMEN",
-      headline: "Real-time WebGL phosphor shaders.",
+      headline: "REAL-TIME WEBGL PHOSPHOR SHADERS.",
+      captionPosition: "bottom",
       accent: "#ffc700",
-      surface: "#101113",
+      surface: "#0d0e10",
       ink: "#f4f4f6",
       muted: "#9696a0",
       kind: "wgu-crt",
     },
     {
       kicker: "PHYSICS",
-      headline: "Spring choreography & audio chimes.",
+      headline: "SPRING MOTION & AUDIO CHIMES.",
+      captionPosition: "top",
       accent: "#3f8ef7",
-      surface: "#16161a",
+      surface: "#121216",
       ink: "#f4f4f8",
       muted: "#9a9aa8",
       kind: "wgu-motion",
     },
     {
       kicker: "TOKENS",
-      headline: "Ink-and-bone light & dark parity.",
+      headline: "INK-AND-BONE LIGHT & DARK PARITY.",
+      captionPosition: "bottom",
       accent: "#c6102e",
       surface: "#ecebe8",
       ink: "#161618",
@@ -221,24 +324,23 @@ function AppGlyph({ slug }: { slug: string }) {
   }
 }
 
-/** Crisp miniature phone screen artwork tailored to each App Store slide */
 function SlideScreen({ slide }: { slide: PromoSlide }) {
   const isLight = slide.surface.startsWith("#f") || slide.surface.startsWith("#e");
-  const phoneBg = isLight ? "#ffffff" : "#1c1c20";
-  const phoneBorder = isLight ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.12)";
+  const phoneBg = isLight ? "#ffffff" : "#151518";
+  const phoneBorder = isLight ? "rgba(0,0,0,0.16)" : "rgba(255,255,255,0.18)";
   const chipBg = isLight ? "rgba(0,0,0,0.05)" : "rgba(255,255,255,0.07)";
   const hair = isLight ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.09)";
 
   return (
     <div
-      className="appstore-phone-shell"
+      className={`appstore-phone-shell${slide.captionPosition === "bottom" ? " is-top-edge" : ""}`}
       style={{
         backgroundColor: phoneBg,
         borderColor: phoneBorder,
         color: slide.ink,
       }}
     >
-      <div className="appstore-phone-notch" style={{ backgroundColor: isLight ? "#161618" : "#0a0a0c" }} />
+      <div className="appstore-phone-notch" style={{ backgroundColor: isLight ? "#161618" : "#070709" }} />
 
       {slide.kind === "dote-ring" && (
         <div className="appstore-ui-col">
@@ -247,7 +349,7 @@ function SlideScreen({ slide }: { slide: PromoSlide }) {
             <span className="appstore-ui-mono" style={{ color: slide.accent }}>64%</span>
           </div>
           <div className="appstore-ring-wrap">
-            <svg viewBox="0 0 120 120" width="96" height="96" aria-hidden="true">
+            <svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
               {Array.from({ length: 20 }).map((_, i) => {
                 const angle = (i / 20) * Math.PI * 2 - Math.PI / 2;
                 const x = 60 + Math.cos(angle) * 42;
@@ -461,7 +563,7 @@ function SlideScreen({ slide }: { slide: PromoSlide }) {
             <span className="appstore-ui-mono">BODY MAP</span>
             <span className="appstore-ui-mono" style={{ color: slide.accent }}>CALM</span>
           </div>
-          <svg viewBox="0 0 100 130" width="84" height="108" aria-hidden="true">
+          <svg viewBox="0 0 100 130" width="88" height="114" aria-hidden="true">
             <circle cx="50" cy="20" r="11" fill="none" stroke={slide.muted} strokeWidth="1.2" />
             <path
               d="M32 40 C32 34, 68 34, 68 40 L72 86 C72 96, 64 114, 58 120 L42 120 C36 114, 28 96, 28 86 Z"
@@ -532,7 +634,7 @@ function SlideScreen({ slide }: { slide: PromoSlide }) {
             <span className="appstore-ui-mono">7-DAY TREND</span>
             <span className="appstore-ui-mono" style={{ color: slide.accent }}>+18% CALM</span>
           </div>
-          <svg viewBox="0 0 160 64" width="100%" height="58" aria-hidden="true">
+          <svg viewBox="0 0 160 64" width="100%" height="62" aria-hidden="true">
             <polyline
               fill="none"
               stroke={slide.accent}
@@ -634,19 +736,37 @@ function SlideScreen({ slide }: { slide: PromoSlide }) {
   );
 }
 
-export function AppStoreShowcase({ project }: AppStoreShowcaseProps) {
+export function AppStoreShowcase({ project, onBackAll }: AppStoreShowcaseProps) {
   const slides = SLIDES_BY_SLUG[project.slug] ?? SLIDES_BY_SLUG.wegrewup;
+  const features = FEATURES_BY_SLUG[project.slug] ?? [];
   const media = APP_ICON_MEDIA[project.slug] ?? APP_ICON_MEDIA.wegrewup;
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const [activeSlide, setActiveSlide] = useState(0);
+  const [progress, setProgress] = useState({ width: 35, offset: 0 });
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const dragState = useRef({ down: false, startX: 0, scrollLeft: 0, moved: false });
+
+  const updateProgress = () => {
+    const el = trackRef.current;
+    if (!el) return;
+    const maxScroll = Math.max(1, el.scrollWidth - el.clientWidth);
+    const thumbRatio = Math.min(100, Math.max(22, (el.clientWidth / Math.max(1, el.scrollWidth)) * 100));
+    const scrollRatio = el.scrollLeft / maxScroll;
+    const maxOffset = 100 - thumbRatio;
+    setProgress({ width: thumbRatio, offset: scrollRatio * maxOffset });
+  };
 
   useEffect(() => {
-    setActiveSlide(0);
     setLightboxIdx(null);
     if (trackRef.current) {
       trackRef.current.scrollTo({ left: 0, behavior: "instant" as ScrollBehavior });
     }
+    const frame = window.requestAnimationFrame(updateProgress);
+    window.addEventListener("resize", updateProgress);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("resize", updateProgress);
+    };
   }, [project.slug]);
 
   useEffect(() => {
@@ -663,139 +783,179 @@ export function AppStoreShowcase({ project }: AppStoreShowcaseProps) {
   const scrollByCard = (dir: -1 | 1) => {
     const el = trackRef.current;
     if (!el) return;
-    el.scrollBy({ left: dir * 280, behavior: "smooth" });
+    el.scrollBy({ left: dir * 284, behavior: "smooth" });
   };
 
-  const handleScroll = () => {
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "touch") return;
     const el = trackRef.current;
     if (!el) return;
-    const cardWidth = 272;
-    const idx = Math.round(el.scrollLeft / cardWidth);
-    setActiveSlide(Math.max(0, Math.min(slides.length - 1, idx)));
+    dragState.current = { down: true, startX: e.clientX, scrollLeft: el.scrollLeft, moved: false };
+    setDragging(true);
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragState.current.down) return;
+    const el = trackRef.current;
+    if (!el) return;
+    const dx = e.clientX - dragState.current.startX;
+    if (Math.abs(dx) > 6) dragState.current.moved = true;
+    el.scrollLeft = dragState.current.scrollLeft - dx;
+  };
+
+  const onPointerUp = () => {
+    dragState.current.down = false;
+    setDragging(false);
   };
 
   const primaryPlatform = project.platforms?.[0] ?? "Android";
-  const stackSummary = project.platforms?.slice(1, 3).join(" · ") || "Native";
 
   return (
-    <section className="appstore-showcase" aria-label={`${project.company} App Store preview`}>
-      {/* App Store App Header */}
-      <div className="appstore-app-head">
-        <div className="appstore-icon-tile">
-          <img
-            src={media.src}
-            alt=""
-            className="appstore-icon-img"
-            style={{ objectPosition: media.pos ?? "center" }}
-          />
-          <span className="appstore-icon-glyph">
-            <AppGlyph slug={project.slug} />
-          </span>
+    <section className="appstore-showcase" aria-label={`${project.company} product overview`}>
+      {/* Product Identity Lockup */}
+      <div className="prod-head">
+        <div className="prod-crumb">
+          <button type="button" className="prod-crumb-link" onClick={onBackAll}>
+            PROJECTS
+          </button>
+          <span aria-hidden="true">/</span>
+          <span>{project.company.toUpperCase()}</span>
         </div>
-        <div className="appstore-app-identity">
-          <div className="appstore-app-name-row">
-            <span className="appstore-app-name">{project.company}</span>
-            {project.status ? <span className="appstore-status-pill">{project.status}</span> : null}
+
+        <div className="prod-brand-lockup">
+          <div className="appstore-icon-tile">
+            <img
+              src={media.src}
+              alt=""
+              className="appstore-icon-img"
+              style={{ objectPosition: media.pos ?? "center" }}
+            />
+            <span className="appstore-icon-glyph">
+              <AppGlyph slug={project.slug} />
+            </span>
           </div>
-          <p className="appstore-app-sub">{project.title}</p>
+          <h1 className="prod-display-title">{project.company}</h1>
         </div>
-      </div>
 
-      {/* App Store Specs Strip */}
-      <div className="appstore-specs-strip" role="list" aria-label="App specifications">
-        <div className="appstore-spec" role="listitem">
-          <span className="appstore-spec-label">PLATFORM</span>
-          <span className="appstore-spec-val">{primaryPlatform}</span>
-        </div>
-        <div className="appstore-spec" role="listitem">
-          <span className="appstore-spec-label">STACK</span>
-          <span className="appstore-spec-val">{stackSummary}</span>
-        </div>
-        <div className="appstore-spec" role="listitem">
-          <span className="appstore-spec-label">RELEASE</span>
-          <span className="appstore-spec-val">{project.year}</span>
-        </div>
-        <div className="appstore-spec" role="listitem">
-          <span className="appstore-spec-label">PRIVACY</span>
-          <span className="appstore-spec-val">Zero Ads</span>
-        </div>
-      </div>
+        <p className="prod-tagline">{project.title}.</p>
 
-      {/* Carousel Header + Controls */}
-      <div className="appstore-carousel-bar">
-        <span className="appstore-section-label">PREVIEW</span>
-        <div className="appstore-carousel-nav">
-          <button
-            type="button"
-            className="appstore-nav-btn"
-            onClick={() => scrollByCard(-1)}
-            aria-label="Previous screenshot"
-          >
-            ←
-          </button>
-          <button
-            type="button"
-            className="appstore-nav-btn"
-            onClick={() => scrollByCard(1)}
-            aria-label="Next screenshot"
-          >
-            →
+        <div className="prod-action-row">
+          <span className="prod-platform-pill">{primaryPlatform}</span>
+          {project.status ? <span className="prod-status-pill">{project.status}</span> : null}
+          <button type="button" className="prod-ghost-pill" onClick={onBackAll}>
+            All projects
           </button>
         </div>
       </div>
 
-      {/* Horizontal App Store Screenshot Carousel */}
-      <div
-        ref={trackRef}
-        className="appstore-carousel-track"
-        onScroll={handleScroll}
-        role="region"
-        aria-label={`${project.company} screenshots`}
-      >
-        {slides.map((slide, idx) => (
-          <button
-            key={slide.kind}
-            type="button"
-            className="appstore-slide-card"
-            style={{
-              backgroundColor: slide.surface,
-              color: slide.ink,
-            }}
-            onClick={() => setLightboxIdx(idx)}
-            aria-label={`Inspect ${project.company} preview ${idx + 1}: ${slide.headline}`}
-          >
-            <div className="appstore-slide-copy">
-              <span className="appstore-slide-kicker" style={{ color: slide.accent }}>
-                {slide.kicker}
-              </span>
-              <span className="appstore-slide-headline">{slide.headline}</span>
-            </div>
-            <SlideScreen slide={slide} />
-          </button>
-        ))}
+      {/* (OVERVIEW) Editorial Statement */}
+      <div className="prod-section">
+        <span className="prod-section-kicker">(OVERVIEW)</span>
+        <p className="prod-overview-text">{project.intro[0]}</p>
       </div>
 
-      {/* Pagination Dots */}
-      <div className="appstore-dots" aria-hidden="true">
-        {slides.map((s, idx) => (
-          <span key={s.kind} className={`appstore-dot${idx === activeSlide ? " is-active" : ""}`} />
-        ))}
-      </div>
-
-      {/* Key Features / What's Inside */}
-      {project.highlights && project.highlights.length > 0 ? (
-        <div className="appstore-highlights">
-          <span className="appstore-section-label">WHAT&apos;S INSIDE</span>
-          <ul className="appstore-highlight-list">
-            {project.highlights.map((item) => (
-              <li key={item} className="appstore-highlight-item">
-                <span className="appstore-highlight-dot" aria-hidden="true" />
-                <span>{item}</span>
+      {/* (FEATURES) Numbered Hairline Feature List */}
+      {features.length > 0 ? (
+        <div className="prod-section">
+          <span className="prod-section-kicker">(FEATURES)</span>
+          <ol className="prod-feature-list">
+            {features.map((feat, idx) => (
+              <li key={feat.title} className="prod-feature-row">
+                <span className="prod-feature-num">{String(idx + 1).padStart(2, "0")}</span>
+                <div className="prod-feature-copy">
+                  <strong className="prod-feature-title">{feat.title}</strong>
+                  <p className="prod-feature-desc">{feat.desc}</p>
+                </div>
               </li>
             ))}
-          </ul>
+          </ol>
         </div>
       ) : null}
+
+      {/* (GALLERY) App Store Screenshot Carousel with Live Progress Bar */}
+      <div className="prod-section prod-gallery-section">
+        <div className="appstore-carousel-bar">
+          <span className="prod-section-kicker">(GALLERY)</span>
+          <div className="prod-gallery-controls">
+            <div className="prod-gbar" aria-hidden="true">
+              <span
+                className="prod-gbar-thumb"
+                style={{
+                  width: `${progress.width}%`,
+                  transform: `translateX(${(progress.offset / progress.width) * 100}%)`,
+                }}
+              />
+            </div>
+            <div className="appstore-carousel-nav">
+              <button
+                type="button"
+                className="appstore-nav-btn"
+                onClick={() => scrollByCard(-1)}
+                aria-label="Previous screenshot"
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                className="appstore-nav-btn"
+                onClick={() => scrollByCard(1)}
+                aria-label="Next screenshot"
+              >
+                →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          ref={trackRef}
+          className={`appstore-carousel-track${dragging ? " is-dragging" : ""}`}
+          onScroll={updateProgress}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          onPointerLeave={onPointerUp}
+          role="region"
+          aria-label={`${project.company} screenshots`}
+        >
+          {slides.map((slide, idx) => {
+            const isLight = slide.surface.startsWith("#f") || slide.surface.startsWith("#e");
+            return (
+              <button
+                key={slide.kind}
+                type="button"
+                className={`appstore-slide-card${slide.captionPosition === "bottom" ? " is-caption-bottom" : ""}${isLight ? " is-light-poster" : " is-dark-poster"}`}
+                style={{
+                  backgroundColor: slide.surface,
+                  color: slide.ink,
+                }}
+                onClick={() => {
+                  if (dragState.current.moved) return;
+                  setLightboxIdx(idx);
+                }}
+                aria-label={`Inspect ${project.company} preview ${idx + 1}: ${slide.headline}`}
+              >
+                {slide.captionPosition === "top" ? (
+                  <>
+                    <div className="appstore-slide-copy">
+                      <span className="appstore-slide-headline">{slide.headline}</span>
+                    </div>
+                    <SlideScreen slide={slide} />
+                  </>
+                ) : (
+                  <>
+                    <SlideScreen slide={slide} />
+                    <div className="appstore-slide-copy is-bottom">
+                      <span className="appstore-slide-headline">{slide.headline}</span>
+                    </div>
+                  </>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Fullscreen Screenshot Lightbox */}
       {lightboxIdx !== null ? (
@@ -816,19 +976,27 @@ export function AppStoreShowcase({ project }: AppStoreShowcaseProps) {
               ×
             </button>
             <div
-              className="appstore-slide-card is-zoomed"
+              className={`appstore-slide-card is-zoomed${slides[lightboxIdx].captionPosition === "bottom" ? " is-caption-bottom" : ""}`}
               style={{
                 backgroundColor: slides[lightboxIdx].surface,
                 color: slides[lightboxIdx].ink,
               }}
             >
-              <div className="appstore-slide-copy">
-                <span className="appstore-slide-kicker" style={{ color: slides[lightboxIdx].accent }}>
-                  {slides[lightboxIdx].kicker}
-                </span>
-                <span className="appstore-slide-headline">{slides[lightboxIdx].headline}</span>
-              </div>
-              <SlideScreen slide={slides[lightboxIdx]} />
+              {slides[lightboxIdx].captionPosition === "top" ? (
+                <>
+                  <div className="appstore-slide-copy">
+                    <span className="appstore-slide-headline">{slides[lightboxIdx].headline}</span>
+                  </div>
+                  <SlideScreen slide={slides[lightboxIdx]} />
+                </>
+              ) : (
+                <>
+                  <SlideScreen slide={slides[lightboxIdx]} />
+                  <div className="appstore-slide-copy is-bottom">
+                    <span className="appstore-slide-headline">{slides[lightboxIdx].headline}</span>
+                  </div>
+                </>
+              )}
             </div>
             <div className="appstore-lightbox-controls">
               <button
@@ -855,5 +1023,48 @@ export function AppStoreShowcase({ project }: AppStoreShowcaseProps) {
         </div>
       ) : null}
     </section>
+  );
+}
+
+export function NextProjectBanner({ nextProject, onOpen }: NextProjectBannerProps) {
+  const media = APP_ICON_MEDIA[nextProject.slug] ?? APP_ICON_MEDIA.wegrewup;
+
+  return (
+    <a
+      href={`#/work/${nextProject.slug}`}
+      className="prod-next-banner"
+      onClick={(e) => {
+        e.preventDefault();
+        onOpen(nextProject.slug);
+      }}
+    >
+      <div className="prod-next-left">
+        <span className="prod-next-kicker">NEXT PROJECT</span>
+        <div className="prod-next-title-row">
+          <span className="prod-next-name">{nextProject.company}</span>
+          <span className="prod-next-pill">
+            <img
+              src={media.src}
+              alt=""
+              style={{ objectPosition: media.pos ?? "center" }}
+            />
+            <span className="prod-next-pill-glyph">
+              <AppGlyph slug={nextProject.slug} />
+            </span>
+          </span>
+        </div>
+      </div>
+      <span className="prod-next-arrow" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
+          <path
+            d="M4.5 11.5 11.5 4.5m0 0H6m5.5 0V10"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </span>
+    </a>
   );
 }
