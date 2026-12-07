@@ -7615,6 +7615,27 @@ html[data-theme="dark"] .mobile-drawer,
 .about-article.is-project-page .about-figure-frame:not(.is-demo-pair) {
   border-radius: 22px;
   border: 0.5px solid var(--ab-hair);
+  height: 520px;
+  aspect-ratio: auto;
+}
+
+.about-article.is-project-page .demo-pair-grid .demo-card {
+  height: 490px;
+  aspect-ratio: auto;
+  border-radius: 22px;
+  border: 0.5px solid var(--ab-hair);
+}
+
+:root[data-theme="dark"] .about-article.is-project-page,
+html[data-theme="dark"] .about-article.is-project-page,
+.about[data-theme="dark"] .about-article.is-project-page {
+  --ab-figure-bg: #161619;
+}
+
+:root[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-card,
+html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-card,
+.about[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-card {
+  background-color: #161619 !important;
 }
 
 .about-article.is-project-page .about-figure-caption {
@@ -7643,7 +7664,9 @@ html[data-theme="dark"] .mobile-drawer,
 }
 
 .about-article.is-project-page .prod-gallery-section .appstore-carousel-track {
-  padding: 0.25rem var(--prod-px) 0.5rem;
+  padding: 0.25rem max(var(--prod-px), calc((100vw - 1480px) / 2 + var(--prod-px))) 0.5rem;
+  scroll-padding-left: max(var(--prod-px), calc((100vw - 1480px) / 2 + var(--prod-px)));
+  scroll-padding-right: max(var(--prod-px), calc((100vw - 1480px) / 2 + var(--prod-px)));
   gap: 16px;
   box-sizing: border-box;
 }
@@ -7699,7 +7722,30 @@ html[data-theme="dark"] .mobile-drawer,
   }
 
   .about-article.is-project-page .prod-gallery-section .appstore-carousel-track {
+    padding: 0.25rem var(--prod-px) 0.5rem;
+    scroll-padding-left: var(--prod-px);
+    scroll-padding-right: var(--prod-px);
     gap: 10px;
+  }
+
+  .about-article.is-project-page .about-figure-frame:not(.is-demo-pair) {
+    height: 384px;
+  }
+
+  .about-article.is-project-page .demo-pair-grid .demo-card {
+    height: 410px;
+  }
+
+  .about-article.is-project-page .figure-leader-callout {
+    max-width: 44%;
+  }
+
+  .about-article.is-project-page .figure-leader-label {
+    font-size: 7.5px !important;
+    letter-spacing: 0.05em !important;
+    white-space: normal !important;
+    text-align: center;
+    line-height: 1.3;
   }
 
   .about-article.is-project-page .appstore-slide-card {

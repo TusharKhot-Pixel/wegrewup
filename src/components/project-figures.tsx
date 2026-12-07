@@ -73,12 +73,13 @@ const SANS = '"Satoshi", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont,
 function GalleryCanvas({ children }: { children: React.ReactNode }) {
   return (
     <div
+      className="gallery-canvas-plate"
       style={{
         position: "relative",
         width: "100%",
         height: "100%",
-        backgroundColor: "#f9f9fa",
-        color: "#18181b",
+        backgroundColor: "var(--ab-figure-bg, #f9f9fa)",
+        color: "var(--ab-ink, #18181b)",
         fontFamily: SANS,
         overflow: "hidden",
         display: "flex",
@@ -107,6 +108,7 @@ function LeaderCallout({
 }) {
   return (
     <div
+      className="figure-leader-callout"
       style={{
         position: "absolute",
         display: "flex",
@@ -119,13 +121,14 @@ function LeaderCallout({
     >
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <span
+          className="figure-leader-label"
           style={{
             fontFamily: MONO,
             fontSize: 9.5,
             fontWeight: 500,
             letterSpacing: "0.09em",
             textTransform: "uppercase",
-            color: "#52525b",
+            color: "var(--ab-muted, #52525b)",
             whiteSpace: "nowrap",
           }}
         >
