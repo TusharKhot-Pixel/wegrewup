@@ -2325,20 +2325,27 @@ export function App() {
               aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <circle cx="4" cy="4" r="1.05" />
+                  <circle cx="6" cy="6" r="1.05" />
+                  <circle cx="8" cy="8" r="1.05" />
+                  <circle cx="10" cy="10" r="1.05" />
+                  <circle cx="12" cy="12" r="1.05" />
+                  <circle cx="12" cy="4" r="1.05" />
+                  <circle cx="10" cy="6" r="1.05" />
+                  <circle cx="6" cy="10" r="1.05" />
+                  <circle cx="4" cy="12" r="1.05" />
                 </svg>
               ) : (
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                  <circle cx="3" cy="5.5" r="1.1" />
-                  <circle cx="6.3" cy="5.5" r="1.1" />
-                  <circle cx="9.6" cy="5.5" r="1.1" />
-                  <circle cx="13" cy="5.5" r="1.1" />
-                  <circle cx="3" cy="10.5" r="1.1" />
-                  <circle cx="6.3" cy="10.5" r="1.1" />
-                  <circle cx="9.6" cy="10.5" r="1.1" />
-                  <circle cx="13" cy="10.5" r="1.1" />
+                  <circle cx="3" cy="5.5" r="1.05" />
+                  <circle cx="6.3" cy="5.5" r="1.05" />
+                  <circle cx="9.6" cy="5.5" r="1.05" />
+                  <circle cx="13" cy="5.5" r="1.05" />
+                  <circle cx="3" cy="10.5" r="1.05" />
+                  <circle cx="6.3" cy="10.5" r="1.05" />
+                  <circle cx="9.6" cy="10.5" r="1.05" />
+                  <circle cx="13" cy="10.5" r="1.05" />
                 </svg>
               )}
             </button>
@@ -2346,7 +2353,7 @@ export function App() {
         </div>
       </header>
 
-      {/* Tablet & Mobile Floating Drop-Panel Menu (below floating topbar) */}
+      {/* Tablet & Mobile Floating Frosted Menu Panel (exact Nothing pure-opacity fade directly below topbar) */}
       <AnimatePresence>
         {mobileMenuOpen ? (
           <motion.div
@@ -2355,7 +2362,7 @@ export function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
             onClick={() => setMobileMenuOpen(false)}
           >
             <motion.aside
@@ -2363,14 +2370,11 @@ export function App() {
               role="dialog"
               aria-modal="true"
               aria-label="Navigation menu"
-              initial={isReduced ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.99 }}
-              animate={isReduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-              exit={isReduced ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.99 }}
-              transition={
-                isReduced
-                  ? { duration: 0.14 }
-                  : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
-              }
+              data-lenis-prevent="true"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
               onClick={(e) => e.stopPropagation()}
             >
               <nav className="mobile-drawer-nav" aria-label="Mobile sections">
