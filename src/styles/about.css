@@ -7525,3 +7525,118 @@ html[data-theme="dark"] .mobile-drawer,
     width: 82px;
   }
 }
+
+
+/* ==========================================================================
+   Full-Bleed Edge-to-Edge Project Page Layout
+   ========================================================================== */
+
+.about-article.is-project-page {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  border-left: none;
+  border-right: none;
+  background-color: var(--ab-plate);
+  padding: 0 0 clamp(3rem, 7vw, 5rem);
+}
+
+.prod-hero-stage {
+  width: 100%;
+  background-color: #0c0c0d;
+  padding: clamp(2rem, 4.5vw, 3.5rem) clamp(16px, 3.5vw, 56px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.prod-hero-tv-inner {
+  width: min(740px, 100%);
+  margin: 0 auto;
+}
+
+.about-article.is-project-page .about-article-body {
+  width: 100%;
+  max-width: 1480px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: clamp(2rem, 4.5vw, 3.75rem) clamp(16px, 3.5vw, 56px) 0;
+  box-sizing: border-box;
+}
+
+.about-article.is-project-page .about-article-section > h2,
+.about-article.is-project-page .about-article-section > p {
+  max-width: 64ch;
+}
+
+.about-article.is-project-page .about-figure {
+  width: 100%;
+  max-width: 100%;
+}
+
+.about-article.is-project-page .prod-gallery-section {
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+}
+
+.about-article.is-project-page .prod-gallery-section .appstore-carousel-bar {
+  width: 100%;
+  max-width: 1480px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 clamp(16px, 3.5vw, 56px);
+  box-sizing: border-box;
+}
+
+.about-article.is-project-page .prod-gallery-section .appstore-carousel-track {
+  padding-left: clamp(16px, 3.5vw, 56px);
+  padding-right: clamp(16px, 3.5vw, 56px);
+  box-sizing: border-box;
+}
+
+.about-article.is-project-page .appstore-slide-card {
+  flex: 0 0 288px;
+  height: 496px;
+}
+
+.about-article.is-project-page .appstore-phone-shell {
+  height: 364px;
+}
+
+.about-article.is-project-page .about-project-support {
+  width: 100%;
+  max-width: 1480px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(16px, 3.5vw, 56px);
+  padding-right: clamp(16px, 3.5vw, 56px);
+  box-sizing: border-box;
+}
+
+.about-article.is-project-page .prod-next-banner {
+  width: 100%;
+  max-width: 1480px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(16px, 3.5vw, 56px);
+  padding-right: clamp(16px, 3.5vw, 56px);
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .about-article.is-project-page {
+    padding: 0 0 3rem;
+  }
+
+  .about-article.is-project-page .appstore-slide-card {
+    flex: 0 0 228px;
+    height: 392px;
+  }
+
+  .about-article.is-project-page .appstore-phone-shell {
+    height: 282px;
+  }
+}

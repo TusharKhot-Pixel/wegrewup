@@ -2456,21 +2456,23 @@ export function App() {
           >
             <Suspense fallback={<div style={{ minHeight: "calc(100dvh - 72px)" }} aria-hidden="true" />}>
             {route.name === "work" && project ? (
-          <article className="about-article" style={{ viewTransitionName: "article-content" }}>
+          <article className="about-article is-project-page" style={{ viewTransitionName: "article-content" }}>
             <ScrollSectionNav sections={sectionItems} />
             <div className="about-article-container">
               <div
-                className="about-article-tv-hero"
+                className="prod-hero-stage"
                 data-vt-thumb=""
                 style={{ viewTransitionName: "project-thumb" }}
               >
-                <RetroTv
-                  mode="scan"
-                  bezel="full"
-                  revealKey={project.slug}
-                  config={getProjectCrtConfig(project.slug, { revealMs: 1100 })}
-                  label={project.title}
-                />
+                <div className="prod-hero-tv-inner">
+                  <RetroTv
+                    mode="scan"
+                    bezel="full"
+                    revealKey={project.slug}
+                    config={getProjectCrtConfig(project.slug, { revealMs: 1100 })}
+                    label={project.title}
+                  />
+                </div>
               </div>
 
               <div className="about-article-body">
