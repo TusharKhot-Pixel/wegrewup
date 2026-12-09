@@ -1286,11 +1286,11 @@ type Route =
 
 function parseHash(hash?: string): Route {
   const h = hash || (typeof window !== "undefined" ? window.location.hash : "") || "#/";
-  const workMatch = /^#\/work\/(.+)$/.exec(h);
-  if (workMatch) return { name: "work", slug: workMatch[1] };
+  const appsMatch = /^#\/(?:apps|work)\/(.+)$/.exec(h);
+  if (appsMatch) return { name: "work", slug: appsMatch[1] };
   const noteMatch = /^#\/writing\/(.+)$/.exec(h);
   if (noteMatch) return { name: "note", slug: noteMatch[1] };
-  if (h === "#/work" || h === "#/projects") return { name: "home", initialPhase: "projects" };
+  if (h === "#/apps" || h === "#/work" || h === "#/projects") return { name: "home", initialPhase: "projects" };
   if (h === "#/about" || h.startsWith("#/about")) return { name: "about" };
   if (h === "#/writing" || h.startsWith("#/writing")) return { name: "writing" };
   if (h === "#/playground" || h.startsWith("#/playground")) return { name: "playground" };
@@ -1301,7 +1301,7 @@ function parseHash(hash?: string): Route {
 }
 
 function getRouteHash(route: Route): string {
-  if (route.name === "work") return `#/work/${route.slug}`;
+  if (route.name === "work") return `#/apps/${route.slug}`;
   if (route.name === "note") return `#/writing/${route.slug}`;
   if (route.name === "about") return "#/about";
   if (route.name === "writing") return "#/writing";
@@ -1309,7 +1309,7 @@ function getRouteHash(route: Route): string {
   if (route.name === "contact") return "#/contact";
   if (route.name === "privacy") return "#/privacy";
   if (route.name === "terms") return "#/terms";
-  if (route.name === "home" && route.initialPhase === "projects") return "#/work";
+  if (route.name === "home" && route.initialPhase === "projects") return "#/apps";
   return "#/";
 }
 
@@ -2077,10 +2077,64 @@ export function App() {
     [],
   );
 
+  const projectSwitchTimerRef = useRef<number | null>(null);
+  const projectBlurEndTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (projectSwitchTimerRef.current) window.clearTimeout(projectSwitchTimerRef.current);
+      if (projectBlurEndTimerRef.current) window.clearTimeout(projectBlurEndTimerRef.current);
+    };
+  }, []);
+
   const open = useCallback(
     (slug: string, options?: { replace?: boolean }) =>
       navigateTo({ name: "work", slug }, options),
     [navigateTo],
+  );
+
+  // Smooth Gaussian-blur scroll-up transition when tapping Next App at bottom of a project page
+  const openNextProject = useCallback(
+    (slug: string) => {
+      playClick();
+      const reduced =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced || typeof window === "undefined") {
+        open(slug, { replace: true });
+        return;
+      }
+
+      if (projectSwitchTimerRef.current) window.clearTimeout(projectSwitchTimerRef.current);
+      if (projectBlurEndTimerRef.current) window.clearTimeout(projectBlurEndTimerRef.current);
+
+      const rootEl = document.documentElement;
+      rootEl.setAttribute("data-project-blur", "out");
+
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(0, { duration: 0.62 });
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      projectSwitchTimerRef.current = window.setTimeout(() => {
+        const nextRoute: Route = { name: "work", slug };
+        const hash = getRouteHash(nextRoute);
+        window.history.replaceState({ idx: historyIndexRef.current, fromApp: true }, "", hash);
+        workScrollYRef.current = 0;
+        lenisRef.current?.scrollTo(0, { immediate: true, force: true });
+        window.scrollTo({ top: 0, behavior: "instant" });
+
+        rootEl.setAttribute("data-project-blur", "in");
+        setRoute(nextRoute);
+        currentRouteRef.current = nextRoute;
+
+        projectBlurEndTimerRef.current = window.setTimeout(() => {
+          rootEl.removeAttribute("data-project-blur");
+        }, 560);
+      }, 360);
+    },
+    [open],
   );
   const openNote = useCallback(
     (slug: string, options?: { replace?: boolean }) =>
@@ -2222,8 +2276,8 @@ export function App() {
 
   const navTabs = [
     {
-      label: "Work",
-      href: "#/work",
+      label: "Apps",
+      href: "#/apps",
       active: route.name === "work" || (route.name === "home" && phase === "projects"),
       onClick: goWork,
     },
@@ -2293,7 +2347,7 @@ export function App() {
                       else if (tab.label === "Writing") loadWritingView().catch(() => {});
                       else if (tab.label === "Playground") loadPlaygroundView().catch(() => {});
                       else if (tab.label === "Contact") loadContactView().catch(() => {});
-                      else if (tab.label === "Work") loadProjectFigures().catch(() => {});
+                      else if (tab.label === "Apps") loadProjectFigures().catch(() => {});
                     }}
                     onClick={(e) => {
                       e.preventDefault();
@@ -2465,7 +2519,7 @@ export function App() {
                     }}
                   >
                     <span>{tab.label}</span>
-                    {tab.label === "Work" ? (
+                    {tab.label === "Apps" ? (
                       <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
                         <circle cx="4" cy="2.5" r="1" />
                         <circle cx="6.2" cy="4.2" r="1" />
@@ -2639,7 +2693,7 @@ export function App() {
               {others[0] ? (
                 <NextProjectBanner
                   nextProject={others[0]}
-                  onOpen={(slug) => open(slug, { replace: true })}
+                  onOpen={openNextProject}
                 />
               ) : null}
             </div>
@@ -2696,7 +2750,7 @@ export function App() {
                   className="mobile-cta-solid"
                   onClick={goWork}
                 >
-                  Explore work
+                  Explore apps
                 </button>
                 <button
                   type="button"
@@ -2710,7 +2764,7 @@ export function App() {
 
             <section id="mobile-home-projects" className="mobile-home-section mobile-home-projects">
               <div className="mobile-eyebrow-rule">
-                <span>(PROJECTS)</span>
+                <span>(APPS)</span>
               </div>
 
               <h2 className="mobile-section-heading">
@@ -2797,7 +2851,7 @@ export function App() {
                                   className="about-curious"
                                   onClick={goWork}
                                 >
-                                  Explore work
+                                  Explore apps
                                 </button>{" "}
                                 or learn more{" "}
                                 <button

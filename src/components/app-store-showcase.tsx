@@ -816,7 +816,7 @@ export function AppStoreShowcase({ project, onBackAll }: AppStoreShowcaseProps) 
       <div className="prod-head">
         <div className="prod-crumb">
           <button type="button" className="prod-crumb-link" onClick={onBackAll}>
-            PROJECTS
+            APPS
           </button>
           <span aria-hidden="true">/</span>
           <span>{project.company.toUpperCase()}</span>
@@ -843,7 +843,7 @@ export function AppStoreShowcase({ project, onBackAll }: AppStoreShowcaseProps) 
           <span className="prod-platform-pill">{primaryPlatform}</span>
           {project.status ? <span className="prod-status-pill">{project.status}</span> : null}
           <button type="button" className="prod-ghost-pill" onClick={onBackAll}>
-            All projects
+            All apps
           </button>
         </div>
       </div>
@@ -1031,7 +1031,7 @@ export function NextProjectBanner({ nextProject, onOpen }: NextProjectBannerProp
 
   return (
     <a
-      href={`#/work/${nextProject.slug}`}
+      href={`#/apps/${nextProject.slug}`}
       className="prod-next-banner"
       onClick={(e) => {
         e.preventDefault();
@@ -1039,7 +1039,7 @@ export function NextProjectBanner({ nextProject, onOpen }: NextProjectBannerProp
       }}
     >
       <div className="prod-next-left">
-        <span className="prod-next-kicker">NEXT PROJECT</span>
+        <span className="prod-next-kicker">NEXT APP</span>
         <div className="prod-next-title-row">
           <span className="prod-next-name">{nextProject.company}</span>
           <span className="prod-next-pill">
