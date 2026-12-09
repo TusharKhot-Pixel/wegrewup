@@ -7637,6 +7637,10 @@ html[data-theme="dark"] .prod-hero-stage,
   aspect-ratio: auto;
 }
 
+.about-article.is-project-page .about-figure-frame.is-demo-pair {
+  min-height: 490px;
+}
+
 .about-article.is-project-page .demo-pair-grid .demo-card {
   height: 490px;
   aspect-ratio: auto;
@@ -7872,22 +7876,22 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
 
 :root[data-vt-mobile="forward"]::view-transition-old(root) {
   z-index: 1;
-  animation: vt-mobile-push-out 0.34s cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: vt-mobile-push-out 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 :root[data-vt-mobile="forward"]::view-transition-new(root) {
   z-index: 2;
   box-shadow: -12px 0 32px rgba(0, 0, 0, 0.14);
-  animation: vt-mobile-push-in 0.34s cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: vt-mobile-push-in 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 :root[data-vt-mobile="back"]::view-transition-old(root) {
   z-index: 2;
   box-shadow: -12px 0 32px rgba(0, 0, 0, 0.14);
-  animation: vt-mobile-pop-out 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: vt-mobile-pop-out 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 :root[data-vt-mobile="back"]::view-transition-new(root) {
   z-index: 1;
-  animation: vt-mobile-pop-in 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: vt-mobile-pop-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

@@ -9,11 +9,11 @@ import { getProjectCrtConfig, RetroTv } from "./components/retro-tv";
 import { StudioFooter } from "./components/studio-footer";
 import { ScrollSectionNav, type SectionItem } from "./components/scroll-section-nav";
 import { BrandIcon } from "./components/brand-icon";
+import { AppStoreShowcase, NextProjectBanner } from "./components/app-store-showcase";
 import { getVisitorTimeParts, useVisitorLocation } from "./utils/visitor-clock";
 
 const loadAboutView = () => import("./components/about-view");
 const loadProjectFigures = () => import("./components/project-figures");
-const loadAppStoreShowcase = () => import("./components/app-store-showcase");
 const loadWritingView = () => import("./components/writing-view");
 const loadNoteView = () => import("./components/note-view");
 const loadPlaygroundView = () => import("./components/playground-view");
@@ -22,8 +22,6 @@ const loadLegalView = () => import("./components/legal-view");
 
 const AboutView = lazy(() => loadAboutView().then((m) => ({ default: m.AboutView })));
 const ProjectFigure = lazy(() => loadProjectFigures().then((m) => ({ default: m.ProjectFigure })));
-const AppStoreShowcase = lazy(() => loadAppStoreShowcase().then((m) => ({ default: m.AppStoreShowcase })));
-const NextProjectBanner = lazy(() => loadAppStoreShowcase().then((m) => ({ default: m.NextProjectBanner })));
 const WritingView = lazy(() => loadWritingView().then((m) => ({ default: m.WritingView })));
 const NoteView = lazy(() => loadNoteView().then((m) => ({ default: m.NoteView })));
 const PlaygroundView = lazy(() => loadPlaygroundView().then((m) => ({ default: m.PlaygroundView })));
@@ -1837,7 +1835,6 @@ export function App() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const warmAll = () => {
-      loadAppStoreShowcase().catch(() => {});
       loadProjectFigures().catch(() => {});
       loadAboutView().catch(() => {});
       loadWritingView().catch(() => {});
@@ -2505,9 +2502,7 @@ export function App() {
 
               <div className="about-article-body">
                 <div id="section-tldr">
-                  <Suspense fallback={null}>
-                    <AppStoreShowcase project={project} onBackAll={goWork} />
-                  </Suspense>
+                  <AppStoreShowcase project={project} onBackAll={goWork} />
                 </div>
 
                 <div className="about-article-divider" aria-hidden="true" />
@@ -2565,12 +2560,10 @@ export function App() {
               </div>
 
               {others[0] ? (
-                <Suspense fallback={null}>
-                  <NextProjectBanner
-                    nextProject={others[0]}
-                    onOpen={(slug) => open(slug, { replace: true })}
-                  />
-                </Suspense>
+                <NextProjectBanner
+                  nextProject={others[0]}
+                  onOpen={(slug) => open(slug, { replace: true })}
+                />
               ) : null}
             </div>
           </article>
