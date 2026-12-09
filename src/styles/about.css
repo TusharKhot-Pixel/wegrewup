@@ -7549,7 +7549,7 @@ html[data-theme="dark"] .mobile-drawer,
 
 .prod-hero-stage {
   width: 100%;
-  background-color: var(--ab-ground);
+  background: linear-gradient(180deg, #ebebed 0%, #e3e4e7 100%);
   border-bottom: 0.5px solid var(--ab-hair);
   padding: clamp(2.25rem, 5vw, 4rem) var(--prod-px);
   display: flex;
@@ -7561,7 +7561,7 @@ html[data-theme="dark"] .mobile-drawer,
 :root[data-theme="dark"] .prod-hero-stage,
 html[data-theme="dark"] .prod-hero-stage,
 .about[data-theme="dark"] .prod-hero-stage {
-  background-color: #0c0c0d;
+  background: linear-gradient(180deg, #1b1b1f 0%, #141417 100%);
 }
 
 .prod-hero-tv-inner {
