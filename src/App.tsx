@@ -540,6 +540,10 @@ function ProjectsList({
 
   useEffect(() => {
     const handleScrollOrResize = () => {
+      if (window.scrollY > 220) {
+        setActiveIndex(null);
+        return;
+      }
       if (activeIndex !== null) {
         updateAnchor(activeIndex);
       }
