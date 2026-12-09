@@ -2579,17 +2579,35 @@ body,
    ------------------------------------------------------------------------------- */
 
 .about-boot {
-  --boot-dur: 0.8s;
-  --boot-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --boot-dur: 0.68s;
+  --boot-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --boot-lobe-color: #f7f8fa;
+  --boot-lobe-sheen: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.08) 55%,
+    rgba(0, 0, 0, 0.14) 100%
+  );
+  --boot-lobe-shadow:
+    0 20px 52px rgba(0, 0, 0, 0.14),
+    inset 0 1px 1px rgba(255, 255, 255, 0.96),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.06);
+  --boot-aura: rgba(255, 255, 255, 0.55);
   position: fixed;
   inset: 0;
   z-index: 90;
   display: grid;
   place-items: center;
-  background-color: var(--ab-ground, #f9f9f9);
+  background-color: #f2f2f5;
   transition:
-    opacity 0.7s ease,
-    visibility 0.7s;
+    opacity 0.65s ease,
+    visibility 0.65s;
+}
+
+:root[data-theme="dark"] .about-boot,
+html[data-theme="dark"] .about-boot,
+.about[data-theme="dark"] .about-boot {
+  background-color: #08080a;
 }
 
 .about-boot.is-leaving {
@@ -2599,234 +2617,218 @@ body,
 }
 
 .about-boot-box {
-  --boot-w: clamp(150px, 20vw, 290px);
-  --boot-gap: calc(var(--boot-w) * 0.3);
+  --boot-gap: clamp(18px, 3vw, 36px);
   position: relative;
-  width: calc(var(--boot-w) / 5.6);
-  height: calc(var(--boot-w) / 5.6);
-  border-radius: calc(var(--boot-w) / 11.2);
-  will-change: width, height, border-radius;
+  /* Stage 1: Pure Pearl-White Circle */
+  width: clamp(68px, 8vw, 84px);
+  height: clamp(68px, 8vw, 84px);
+  border-radius: 999px;
+  will-change: width, height, border-radius, transform;
   transition:
     width var(--boot-dur) var(--boot-ease),
     height var(--boot-dur) var(--boot-ease),
     border-radius var(--boot-dur) var(--boot-ease);
-  animation: about-boot-orb 0.8s var(--boot-ease) backwards;
+  animation: about-boot-orb 0.65s var(--boot-ease) backwards;
 }
 
-.about-boot-clip {
+/* Dual sculptural lobes: merged for Circle/Pill/Square/Rect, split cleanly for Stacked Twin Pills */
+.about-boot-lobe {
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
   border-radius: inherit;
+  background-color: var(--boot-lobe-color);
+  background-image: var(--boot-lobe-sheen);
+  box-shadow: var(--boot-lobe-shadow);
   overflow: hidden;
-  isolation: isolate;
-  contain: strict;
-  transform: translateZ(0);
-  background-color: var(--ab-plate, #fcfcfc);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ab-ink, #202020) 10%, transparent);
+  will-change: top, bottom, height, border-radius, transform, background-color;
   transition:
-    background-color 0.85s ease,
-    box-shadow 0.85s ease;
+    top var(--boot-dur) var(--boot-ease),
+    bottom var(--boot-dur) var(--boot-ease),
+    height var(--boot-dur) var(--boot-ease),
+    border-radius var(--boot-dur) var(--boot-ease),
+    background-color var(--boot-dur) var(--boot-ease),
+    box-shadow var(--boot-dur) var(--boot-ease),
+    opacity 0.55s ease;
 }
 
-.about-boot-backdrop {
+.about-boot-lobe.is-top {
+  top: 0;
+}
+
+.about-boot-lobe.is-bottom {
+  bottom: 0;
+}
+
+/* Specular diagonal light-trace beam that sweeps across the surface on every shape/color morph */
+.about-boot-light-trace {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 100vw;
-  height: 100dvh;
-  transform: translate(-50%, -50%) translateZ(0);
-  overflow: hidden;
-  background: radial-gradient(
-    ellipse 95% 85% at 50% 50%,
-    #f9f9f9 0%,
-    #ededf0 56%,
-    #e2e5ea 100%
+  inset: -25% -60%;
+  background: linear-gradient(
+    112deg,
+    transparent 28%,
+    rgba(255, 255, 255, 0.14) 40%,
+    rgba(255, 255, 255, 0.88) 50%,
+    rgba(255, 255, 255, 0.18) 58%,
+    transparent 70%
   );
-  transition: opacity 0.9s ease;
-}
-
-[data-theme="dark"] .about-boot-clip {
-  background-color: #0d0d0d;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-}
-
-[data-theme="dark"] .about-boot-backdrop {
-  background: radial-gradient(
-    ellipse 95% 85% at 50% 50%,
-    #1c1e22 0%,
-    #131417 56%,
-    #0b0b0d 100%
-  );
-}
-
-.about-boot-grad {
-  position: absolute;
-  --grad-size: clamp(440px, 68vw, 980px);
-  width: var(--grad-size);
-  height: var(--grad-size);
-  margin-left: calc(var(--grad-size) * -0.5);
-  margin-top: calc(var(--grad-size) * -0.5);
-  border-radius: 50%;
   pointer-events: none;
-  will-change: transform;
-  mix-blend-mode: multiply;
+  mix-blend-mode: overlay;
+  animation: about-boot-light-sweep 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.about-boot-grad.is-a {
-  left: 38%;
-  top: 46%;
-  --grad-size: clamp(440px, 66vw, 960px);
-  background: radial-gradient(
-    circle,
-    rgba(63, 142, 247, 0.24) 0%,
-    rgba(63, 142, 247, 0.1) 42%,
-    transparent 70%
-  );
-  animation: about-boot-drift-a 6.5s ease-in-out infinite alternate;
-}
-
-.about-boot-grad.is-b {
-  left: 62%;
-  top: 54%;
-  --grad-size: clamp(480px, 74vw, 1080px);
-  background: radial-gradient(
-    circle,
-    rgba(141, 148, 162, 0.28) 0%,
-    rgba(187, 190, 198, 0.14) 44%,
-    transparent 70%
-  );
-  animation: about-boot-drift-b 7.8s ease-in-out infinite alternate;
-}
-
-.about-boot-grad.is-c {
-  left: 50%;
-  top: 60%;
-  --grad-size: clamp(420px, 64vw, 920px);
-  background: radial-gradient(
-    circle,
-    rgba(32, 32, 32, 0.12) 0%,
-    rgba(96, 114, 142, 0.08) 46%,
-    transparent 68%
-  );
-  animation: about-boot-drift-c 5.8s ease-in-out infinite alternate;
-}
-
-[data-theme="dark"] .about-boot-grad {
-  mix-blend-mode: screen;
-}
-
-[data-theme="dark"] .about-boot-grad.is-a {
-  background: radial-gradient(
-    circle,
-    rgba(63, 142, 247, 0.34) 0%,
-    rgba(63, 142, 247, 0.14) 42%,
-    rgba(36, 78, 142, 0.04) 62%,
-    transparent 70%
-  );
-}
-
-[data-theme="dark"] .about-boot-grad.is-b {
-  background: radial-gradient(
-    circle,
-    rgba(238, 238, 238, 0.22) 0%,
-    rgba(180, 180, 180, 0.1) 44%,
-    transparent 70%
-  );
-}
-
-[data-theme="dark"] .about-boot-grad.is-c {
-  background: radial-gradient(
-    circle,
-    rgba(142, 164, 196, 0.18) 0%,
-    rgba(92, 106, 128, 0.08) 46%,
-    transparent 68%
-  );
-}
-
-@keyframes about-boot-drift-a {
+@keyframes about-boot-light-sweep {
   0% {
-    transform: translate3d(-12%, -8%, 0) scale(0.95);
+    transform: translate3d(-110%, 0, 0);
+    opacity: 0;
   }
-  50% {
-    transform: translate3d(8%, 10%, 0) scale(1.08);
+  20% {
+    opacity: 1;
   }
   100% {
-    transform: translate3d(16%, -6%, 0) scale(1.02);
+    transform: translate3d(115%, 0, 0);
+    opacity: 0;
   }
 }
 
-@keyframes about-boot-drift-b {
+/* Luminous perimeter light-trace aura pulse */
+.about-boot-trace-aura {
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 1.5px var(--boot-aura),
+    0 0 34px 2px var(--boot-aura);
+  animation: about-boot-aura-pulse 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes about-boot-aura-pulse {
   0% {
-    transform: translate3d(14%, 10%, 0) scale(1.04);
+    opacity: 0;
+    transform: scale(0.96);
   }
-  50% {
-    transform: translate3d(-10%, -12%, 0) scale(0.94);
+  32% {
+    opacity: 0.9;
+    transform: scale(1.02);
   }
   100% {
-    transform: translate3d(-14%, 8%, 0) scale(1.08);
+    opacity: 0;
+    transform: scale(1.07);
   }
 }
 
-@keyframes about-boot-drift-c {
-  0% {
-    transform: translate3d(-6%, 14%, 0) scale(1);
-  }
-  100% {
-    transform: translate3d(12%, -10%, 0) scale(1.1);
-  }
-}
-
-.about-boot[data-stage="2"] .about-boot-box,
-.about-boot[data-stage="3"] .about-boot-box {
-  --boot-gap: calc(var(--boot-w) * 0.05);
+/* Stage 2: Graphite-Obsidian Single Pill */
+.about-boot[data-stage="2"] {
+  --boot-lobe-color: #3a3c42;
+  --boot-lobe-shadow:
+    0 22px 54px rgba(0, 0, 0, 0.28),
+    inset 0 1px 1px rgba(255, 255, 255, 0.32),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.45);
+  --boot-aura: rgba(180, 186, 198, 0.5);
 }
 
 .about-boot[data-stage="2"] .about-boot-box {
-  width: var(--boot-w);
-  height: calc(var(--boot-w) / 4.87);
-  border-radius: calc(var(--boot-w) / 9.74);
+  width: clamp(144px, 18vw, 184px);
+  height: clamp(56px, 6.8vw, 68px);
+  border-radius: 999px;
+}
+
+/* Stage 3: Coral-Rose Twin Stacked Pills (sculptural figure-8 silhouette) */
+.about-boot[data-stage="3"] {
+  --boot-lobe-color: #f9686a;
+  --boot-lobe-shadow:
+    0 24px 58px rgba(230, 73, 80, 0.34),
+    inset 0 1px 1.5px rgba(255, 224, 220, 0.7),
+    inset 0 -2px 5px rgba(155, 32, 42, 0.25);
+  --boot-aura: rgba(255, 118, 114, 0.65);
 }
 
 .about-boot[data-stage="3"] .about-boot-box {
-  width: var(--boot-w);
-  height: calc(var(--boot-w) / 2.5);
-  border-radius: calc(var(--boot-w) / 14);
+  width: clamp(142px, 17vw, 174px);
+  height: clamp(114px, 13.5vw, 140px);
+  border-radius: 44px;
+}
+
+.about-boot[data-stage="3"] .about-boot-lobe.is-top {
+  top: 0;
+  height: 55%;
+  border-radius: 999px;
+}
+
+.about-boot[data-stage="3"] .about-boot-lobe.is-bottom {
+  bottom: 0;
+  height: 55%;
+  border-radius: 999px;
+}
+
+/* Stage 4: Pearl-White Rounded Square (Squircle) */
+.about-boot[data-stage="4"] {
+  --boot-lobe-color: #f7f8fa;
+  --boot-lobe-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.14),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.06);
+  --boot-aura: rgba(255, 255, 255, 0.65);
 }
 
 .about-boot[data-stage="4"] .about-boot-box {
-  width: 82%;
-  height: 52dvh;
-  border-radius: 18px;
+  width: clamp(128px, 15vw, 156px);
+  height: clamp(128px, 15vw, 156px);
+  border-radius: clamp(28px, 3.4vw, 36px);
+}
+
+/* Stage 5: Wide Architectural Rectangle */
+.about-boot[data-stage="5"] {
+  --boot-lobe-color: #2c2e33;
+  --boot-lobe-shadow:
+    0 28px 72px rgba(0, 0, 0, 0.28),
+    inset 0 1px 1px rgba(255, 255, 255, 0.24);
+  --boot-aura: rgba(255, 255, 255, 0.35);
 }
 
 .about-boot[data-stage="5"] .about-boot-box {
+  width: min(82%, 860px);
+  height: 46dvh;
+  border-radius: 22px;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .about-boot[data-stage="5"] .about-boot-box {
+    width: 88%;
+    height: 34dvh;
+  }
+}
+
+/* Stage 6: Full-Bleed Dissolve Into Live Site Ground */
+.about-boot[data-stage="6"] {
+  --boot-lobe-color: var(--ab-ground, #f4f4f4);
+  --boot-lobe-sheen: none;
+  --boot-lobe-shadow: none;
+  --boot-aura: transparent;
+}
+
+.about-boot[data-stage="6"] .about-boot-box {
   width: 100%;
   height: 100dvh;
   border-radius: 0;
 }
 
-@media (max-aspect-ratio: 1/1) {
-  .about-boot[data-stage="4"] .about-boot-box {
-    width: 88%;
-    height: 36dvh;
-  }
-}
-
-.about-boot[data-stage="5"] .about-boot-clip {
-  background-color: var(--ab-ground, #f9f9f9);
-  box-shadow: inset 0 0 0 0 transparent;
-}
-
-.about-boot[data-stage="5"] .about-boot-backdrop {
-  opacity: 0;
-  transition-duration: 1.2s;
-  transition-timing-function: cubic-bezier(0.3, 0.6, 0.2, 1);
+.about-boot[data-stage="6"] .about-boot-lobe {
+  background-color: var(--ab-ground, #f4f4f4);
+  background-image: none;
+  box-shadow: none;
 }
 
 @keyframes about-boot-orb {
   from {
     opacity: 0;
-    scale: 0.5;
+    transform: scale(0.58);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
@@ -2930,8 +2932,8 @@ body,
   opacity: 0 !important;
 }
 
-.about-boot[data-stage="4"] .about-boot-label,
-.about-boot[data-stage="5"] .about-boot-label {
+.about-boot[data-stage="5"] .about-boot-label,
+.about-boot[data-stage="6"] .about-boot-label {
   opacity: 0 !important;
 }
 
