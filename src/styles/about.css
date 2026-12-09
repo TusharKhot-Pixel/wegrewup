@@ -7795,6 +7795,7 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
   background-color: var(--ab-plate);
   padding: 2.5rem 20px 5rem;
   box-sizing: border-box;
+  overflow-x: clip;
 }
 
 .mobile-home-section {
@@ -7974,4 +7975,304 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
 :root[data-vt-mobile="back"]::view-transition-new(root) {
   z-index: 1;
   animation: vt-mobile-pop-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+
+/* ==========================================================================
+   Extended Mobile Home Chapters (Process, Capabilities, Ticker, Notes, FAQ)
+   ========================================================================== */
+
+.mobile-home-chapter {
+  margin-top: 4.5rem;
+}
+
+.mobile-process-track {
+  display: flex;
+  gap: 12px;
+  margin-left: -20px;
+  margin-right: -20px;
+  padding: 0 20px 4px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 20px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.mobile-process-track::-webkit-scrollbar {
+  display: none;
+}
+
+.mobile-process-card {
+  flex: 0 0 82%;
+  scroll-snap-align: start;
+  border-radius: 22px;
+  background-color: color-mix(in srgb, var(--ab-ink) 4.5%, var(--ab-plate));
+  padding: 1.35rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  box-sizing: border-box;
+}
+
+.mobile-process-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  border: 0.5px solid var(--ab-hair);
+  font-family: var(--ab-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--ab-ink);
+}
+
+.mobile-process-title {
+  margin: 0.25rem 0 0;
+  font-family: var(--ab-body);
+  font-size: 1.32rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--ab-ink);
+}
+
+.mobile-process-body {
+  margin: 0;
+  font-family: var(--ab-body);
+  font-size: 0.92rem;
+  line-height: 1.52;
+  color: var(--ab-muted);
+}
+
+.mobile-cap-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ab-hair);
+}
+
+.mobile-cap-row {
+  display: grid;
+  grid-template-columns: 2.4ch minmax(0, 1fr);
+  gap: 14px;
+  padding: 1.35rem 0;
+  border-bottom: 1px solid var(--ab-hair);
+  align-items: baseline;
+}
+
+.mobile-cap-num {
+  font-family: var(--ab-mono);
+  font-size: 0.75rem;
+  color: var(--ab-muted);
+}
+
+.mobile-cap-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.mobile-cap-title {
+  font-family: var(--ab-body);
+  font-size: 1.18rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ab-ink);
+}
+
+.mobile-cap-desc {
+  margin: 0;
+  font-family: var(--ab-body);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--ab-muted);
+}
+
+.mobile-cap-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 0.25rem;
+}
+
+.mobile-cap-tag {
+  font-family: var(--ab-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ab-muted);
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  border: 0.5px solid var(--ab-hair);
+}
+
+/* Full-bleed hairline values marquee */
+@keyframes mobile-ticker-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.mobile-ticker {
+  margin: 4rem -20px 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--ab-hair);
+  border-bottom: 1px solid var(--ab-hair);
+  overflow: hidden;
+  user-select: none;
+}
+
+.mobile-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: mobile-ticker-scroll 26s linear infinite;
+}
+
+.mobile-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  padding-right: 18px;
+  font-family: var(--ab-body);
+  font-size: 1.65rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ab-ink);
+  white-space: nowrap;
+}
+
+.mobile-ticker-plus {
+  color: var(--ab-muted);
+  font-weight: 300;
+}
+
+/* Writing notes list */
+.mobile-notes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ab-hair);
+}
+
+.mobile-note-item {
+  border-bottom: 1px solid var(--ab-hair);
+}
+
+.mobile-note-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.35rem 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.mobile-note-meta {
+  font-family: var(--ab-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ab-muted);
+}
+
+.mobile-note-title {
+  font-family: var(--ab-body);
+  font-size: 1.18rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--ab-ink);
+}
+
+.mobile-note-excerpt {
+  font-family: var(--ab-body);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--ab-muted);
+}
+
+.mobile-inline-more {
+  margin-top: 1.25rem;
+}
+
+/* FAQ accordion */
+.mobile-faq-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--ab-hair);
+}
+
+.mobile-faq-item {
+  border-bottom: 1px solid var(--ab-hair);
+}
+
+.mobile-faq-item.is-open {
+  border-bottom-color: var(--ab-ink);
+}
+
+.mobile-faq-trigger {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ab-ink);
+}
+
+.mobile-faq-q {
+  font-family: var(--ab-body);
+  font-size: 1.06rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.mobile-faq-icon {
+  font-family: var(--ab-mono);
+  font-size: 1.15rem;
+  line-height: 1.1;
+  color: var(--ab-muted);
+  flex-shrink: 0;
+}
+
+.mobile-faq-a {
+  margin: 0 0 1.35rem;
+  font-family: var(--ab-body);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--ab-muted);
+}
+
+/* Closing CTA */
+.mobile-home-closing {
+  padding-bottom: 1.5rem;
+}
+
+.mobile-cta-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 1.2rem;
+  border-radius: 999px;
+  border: none;
+  background-color: color-mix(in srgb, var(--ab-ink) 7%, transparent);
+  color: var(--ab-ink);
+  font-family: var(--ab-body);
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
 }

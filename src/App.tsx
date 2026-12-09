@@ -10,6 +10,7 @@ import { StudioFooter } from "./components/studio-footer";
 import { ScrollSectionNav, type SectionItem } from "./components/scroll-section-nav";
 import { BrandIcon } from "./components/brand-icon";
 import { AppStoreShowcase, NextProjectBanner } from "./components/app-store-showcase";
+import { MobileHomeSections } from "./components/mobile-home-sections";
 import { getVisitorTimeParts, useVisitorLocation } from "./utils/visitor-clock";
 
 const loadAboutView = () => import("./components/about-view");
@@ -2654,6 +2655,14 @@ export function App() {
                 returningScrolled={returningScrolled}
               />
             </section>
+
+            <MobileHomeSections
+              onOpenNote={(slug) => openNote(slug)}
+              onOpenWriting={goWriting}
+              onOpenContact={goContact}
+              onCopyEmail={copyEmail}
+              copied={copied}
+            />
           </div>
         ) : (
           <>
