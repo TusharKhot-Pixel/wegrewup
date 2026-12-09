@@ -2,14 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { BrandIcon } from "./brand-icon";
 
 /* ------------------------------------------------------------------ startup
-   6-stage sculptural studio boot reveal:
-   1. Pearl-White Circle
-   2. Graphite-Obsidian Pill
-   3. Coral-Rose Twin Stacked Pills
-   4. Pearl-White Rounded Square (Squircle)
-   5. Wide Architectural Rectangle
-   6. Full-bleed dissolve into the live canvas
-   Each morph fires a diagonal specular light-trace sweep & edge aura.
+   5-stage studio boot reveal:
+   - Center aperture grows step-by-step from a compact rounded orb to full-bleed
+   - Left side displays our BrandIcon performing a 3D Y-axis spin synced to each step
+   - Right side performs a blurred character-by-character vertical roll
    --------------------------------------------------------------------------- */
 
 function RollingLabel({ text }: { text: string }) {
@@ -50,7 +46,7 @@ function RollingLabel({ text }: { text: string }) {
             <i
               key={`a-${idx}`}
               className={sameMask[idx] ? "is-same" : undefined}
-              style={{ "--d": `${idx * 20}ms` } as React.CSSProperties}
+              style={{ "--d": `${idx * 22}ms` } as React.CSSProperties}
             >
               {ch}
             </i>
@@ -61,7 +57,7 @@ function RollingLabel({ text }: { text: string }) {
             <i
               key={`b-${idx}`}
               className={sameMask[idx] ? "is-same" : undefined}
-              style={{ "--d": `${idx * 20}ms` } as React.CSSProperties}
+              style={{ "--d": `${idx * 22}ms` } as React.CSSProperties}
             >
               {ch}
             </i>
@@ -72,7 +68,7 @@ function RollingLabel({ text }: { text: string }) {
   );
 }
 
-const RIGHT_WORDS = ["Software", "Aesthetic", "Tactile", "Design", "wegrewup", "wegrewup"];
+const RIGHT_WORDS = ["Software", "Aesthetic", "Design", "Design", "Design"];
 
 export function BootReveal({ onDone }: { onDone: () => void }) {
   const [stage, setStage] = useState(1);
@@ -100,14 +96,13 @@ export function BootReveal({ onDone }: { onDone: () => void }) {
     const push = (fn: () => void, ms: number) =>
       timers.current.push(window.setTimeout(fn, ms));
 
-    // 6-stage rhythmic morph: Circle -> Pill -> Stacked Pills -> Square -> Rectangle -> Fullscreen
-    push(() => setStage(2), 780);
-    push(() => setStage(3), 1560);
-    push(() => setStage(4), 2380);
-    push(() => setStage(5), 3160);
-    push(() => setStage(6), 3920);
-    push(() => setLeaving(true), 4560);
-    push(() => onDone(), 5220);
+    // 5-stage timing rhythm (1.0s, 1.9s, 2.7s, 3.45s, 4.35s -> fade out)
+    push(() => setStage(2), 1000);
+    push(() => setStage(3), 1900);
+    push(() => setStage(4), 2700);
+    push(() => setStage(5), 3450);
+    push(() => setLeaving(true), 4350);
+    push(() => onDone(), 5080);
 
     return () => {
       timers.current.forEach((id) => window.clearTimeout(id));
@@ -127,20 +122,17 @@ export function BootReveal({ onDone }: { onDone: () => void }) {
       aria-hidden="true"
     >
       <div className="about-boot-box">
-        {/* Dual sculptural lobes that fuse for Circle/Pill/Square/Rect and split cleanly for Stacked Twin Pills */}
-        <div className="about-boot-lobe is-top">
-          <span key={`trace-top-${stage}`} className="about-boot-light-trace" />
+        <div className="about-boot-clip">
+          <div className="about-boot-backdrop" aria-hidden="true">
+            <span className="about-boot-grad is-a" />
+            <span className="about-boot-grad is-b" />
+            <span className="about-boot-grad is-c" />
+          </div>
         </div>
-        <div className="about-boot-lobe is-bottom">
-          <span key={`trace-bot-${stage}`} className="about-boot-light-trace" />
-        </div>
-
-        {/* Luminous perimeter light-trace aura pulse on every morph */}
-        <span key={`aura-${stage}`} className="about-boot-trace-aura" />
 
         <span className="about-boot-label is-left">
-          <span className="about-boot-logo-mark">
-            <BrandIcon size={22} />
+          <span className="about-boot-logo-3d">
+            <BrandIcon size={32} />
           </span>
         </span>
 
