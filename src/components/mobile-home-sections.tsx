@@ -170,10 +170,15 @@ export function MobileHomeSections({
                   >
                     <span className="mobile-faq-q">{item.question}</span>
                     <span className="mobile-faq-icon" aria-hidden="true">
-                      {isOpen ? "−" : "+"}
+                      <span className="ed-plus-h" />
+                      <span className="ed-plus-v" />
                     </span>
                   </button>
-                  {isOpen ? <p className="mobile-faq-a">{item.answer}</p> : null}
+                  <div className="mobile-faq-grid" aria-hidden={!isOpen}>
+                    <div className="mobile-faq-grid-inner">
+                      <p className="mobile-faq-a">{item.answer}</p>
+                    </div>
+                  </div>
                 </div>
               );
             })}

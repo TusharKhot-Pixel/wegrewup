@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ABOUT } from "../content/about";
 import { DeveloperProfileCard } from "./developer-profile-card";
 
@@ -61,7 +60,6 @@ export function AboutView({
   onOpenContact,
   onPlayClick,
 }: AboutViewProps) {
-  const isReduced = useReducedMotion();
   const [founderOpen, setFounderOpen] = useState(false);
 
   const toggleFounder = () => {
@@ -169,7 +167,10 @@ export function AboutView({
         </section>
 
         {/* 4. Expandable About Me / Founder Drawer in clean open-canvas editorial style */}
-        <section className="about-v2-founder-section" aria-label="About the founder">
+        <section
+          className={`about-v2-founder-section${founderOpen ? " is-open" : ""}`}
+          aria-label="About the founder"
+        >
           <button
             type="button"
             className={`about-v2-founder-toggle${founderOpen ? " is-open" : ""}`}
@@ -183,59 +184,30 @@ export function AboutView({
               </span>
             </div>
             <span className="about-v2-founder-plus" aria-hidden="true">
-              {founderOpen ? "−" : "+"}
+              <span className="ed-plus-h" />
+              <span className="ed-plus-v" />
             </span>
           </button>
 
-          <AnimatePresence initial={false}>
-            {founderOpen ? (
-              <motion.div
-                key="founder-drawer"
-                className="about-v2-founder-drawer"
-                initial={isReduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                animate={
-                  isReduced
-                    ? { opacity: 1 }
-                    : {
-                        opacity: 1,
-                        height: "auto",
-                        transition: {
-                          height: { duration: 0.42, ease: [0.22, 1, 0.36, 1] },
-                          opacity: { duration: 0.28, delay: 0.1 },
-                        },
-                      }
-                }
-                exit={
-                  isReduced
-                    ? { opacity: 0 }
-                    : {
-                        opacity: 0,
-                        height: 0,
-                        transition: {
-                          opacity: { duration: 0.16 },
-                          height: { duration: 0.32, ease: [0.4, 0, 0.2, 1] },
-                        },
-                      }
-                }
-              >
-                <div className="about-v2-founder-inner">
-                  <div className="about-v2-founder-aside">
-                    <span className="about-v2-label">TUSHAR KHOT</span>
-                    <span className="about-v2-founder-loc">{ABOUT.location}</span>
-                  </div>
-                  <div className="about-v2-founder-content">
-                    <DeveloperProfileCard
-                      copied={copied}
-                      onCopyEmail={onCopyEmail}
-                      onOpenProject={onOpenProject}
-                      onOpenPlayground={onOpenPlayground}
-                      onPlayClick={onPlayClick}
-                    />
-                  </div>
+          <div className="about-v2-founder-drawer" aria-hidden={!founderOpen}>
+            <div className="about-v2-founder-drawer-mask">
+              <div className="about-v2-founder-inner">
+                <div className="about-v2-founder-aside">
+                  <span className="about-v2-label">TUSHAR KHOT</span>
+                  <span className="about-v2-founder-loc">{ABOUT.location}</span>
                 </div>
-              </motion.div>
-            ) : null}
-          </AnimatePresence>
+                <div className="about-v2-founder-content">
+                  <DeveloperProfileCard
+                    copied={copied}
+                    onCopyEmail={onCopyEmail}
+                    onOpenProject={onOpenProject}
+                    onOpenPlayground={onOpenPlayground}
+                    onPlayClick={onPlayClick}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
       </div>
 

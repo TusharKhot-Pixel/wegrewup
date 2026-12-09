@@ -160,9 +160,11 @@ export function DeveloperProfileCard({
         </button>
       </p>
 
-      {curious ? (
-        <span className="about-curious-note">{ABOUT.intro.curiousNote}</span>
-      ) : null}
+      <div className={`about-curious-grid${curious ? " is-open" : ""}`} aria-hidden={!curious}>
+        <div className="about-curious-grid-inner">
+          <span className="about-curious-note">{ABOUT.intro.curiousNote}</span>
+        </div>
+      </div>
 
       <div className="about-intro-social-row" aria-label="Connect">
         <a
