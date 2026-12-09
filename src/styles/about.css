@@ -7793,9 +7793,22 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
   width: 100%;
   min-height: calc(100dvh - 64px);
   background-color: var(--ab-plate);
-  padding: 2.5rem 20px 5rem;
+  padding: 0 20px 5rem;
   box-sizing: border-box;
   overflow-x: clip;
+}
+
+.mobile-home-intro {
+  min-height: calc(100dvh - 108px);
+  justify-content: center;
+  padding: 1.5rem 0 3.5rem;
+  box-sizing: border-box;
+}
+
+.mobile-home-projects {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  scroll-margin-top: 72px;
 }
 
 .mobile-home-section {
@@ -7885,11 +7898,6 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
   font-weight: 500;
   color: var(--ab-ink);
   cursor: pointer;
-}
-
-.mobile-home-projects {
-  margin-top: 4.25rem;
-  scroll-margin-top: 72px;
 }
 
 .mobile-section-heading {
