@@ -1543,6 +1543,13 @@ export function App() {
       setTeamOpen(false);
     }
   }, [route.name, phase]);
+
+  // Always reset both Lenis and native scroll to exact top (0) when opening a project
+  useLayoutEffect(() => {
+    if (route.name !== "work") return;
+    lenisRef.current?.scrollTo(0, { immediate: true, force: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [route.name, route.name === "work" ? route.slug : ""]);
   const [isCompactHome, setIsCompactHome] = useState(() =>
     typeof window !== "undefined" ? window.matchMedia("(max-width: 768px)").matches : false,
   );
@@ -1981,6 +1988,7 @@ export function App() {
           if (isTab) {
             pendingScrollTopRef.current = 0;
           } else {
+            lenisRef.current?.scrollTo(0, { immediate: true, force: true });
             window.scrollTo({ top: 0, behavior: "instant" });
           }
         }
