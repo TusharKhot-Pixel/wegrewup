@@ -36,8 +36,8 @@ export function MobileHomeSections({
   const [openFaqId, setOpenFaqId] = useState<string | null>(STUDIO_FAQS[0]?.id ?? null);
 
   return (
-    <>
-      {/* (HOW WE BUILD) — Swipeable principle cards */}
+    <div className="home-editorial-wrap">
+      {/* (HOW WE BUILD) — 4-up desktop grid / swipeable mobile track */}
       <section className="mobile-home-section mobile-home-chapter">
         <div className="mobile-eyebrow-rule">
           <span>(HOW WE BUILD)</span>
@@ -56,32 +56,39 @@ export function MobileHomeSections({
         </div>
       </section>
 
-      {/* (CAPABILITIES) — Hairline-divided studio capabilities */}
+      {/* (CAPABILITIES) — 2-column desktop split with hairline-divided rows */}
       <section className="mobile-home-section mobile-home-chapter">
         <div className="mobile-eyebrow-rule">
           <span>(CAPABILITIES)</span>
         </div>
-        <h2 className="mobile-section-heading">
-          What we design and ship.
-        </h2>
-        <ol className="mobile-cap-list">
-          {STUDIO_CAPABILITIES.map((cap) => (
-            <li key={cap.index} className="mobile-cap-row">
-              <span className="mobile-cap-num">{cap.index}</span>
-              <div className="mobile-cap-copy">
-                <strong className="mobile-cap-title">{cap.title}</strong>
-                <p className="mobile-cap-desc">{cap.description}</p>
-                <div className="mobile-cap-tags">
-                  {cap.tags.map((tag) => (
-                    <span key={tag} className="mobile-cap-tag">
-                      {tag}
-                    </span>
-                  ))}
+        <div className="home-ed-split">
+          <div className="home-ed-split-left">
+            <h2 className="mobile-section-heading">
+              What we design and ship.
+            </h2>
+            <p className="home-ed-split-sub">
+              Independent apps, tactile product systems, and quiet software engineered end-to-end.
+            </p>
+          </div>
+          <ol className="mobile-cap-list">
+            {STUDIO_CAPABILITIES.map((cap) => (
+              <li key={cap.index} className="mobile-cap-row">
+                <span className="mobile-cap-num">{cap.index}</span>
+                <div className="mobile-cap-copy">
+                  <strong className="mobile-cap-title">{cap.title}</strong>
+                  <p className="mobile-cap-desc">{cap.description}</p>
+                  <div className="mobile-cap-tags">
+                    {cap.tags.map((tag) => (
+                      <span key={tag} className="mobile-cap-tag">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            </li>
-          ))}
-        </ol>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
       {/* Full-bleed Hairline Marquee Ticker */}
@@ -96,14 +103,19 @@ export function MobileHomeSections({
         </div>
       </div>
 
-      {/* (WRITING) — Latest studio notes */}
+      {/* (WRITING) — 3-column desktop editorial grid / stacked mobile list */}
       <section className="mobile-home-section mobile-home-chapter">
         <div className="mobile-eyebrow-rule">
           <span>(WRITING)</span>
         </div>
-        <h2 className="mobile-section-heading">
-          Notes on craft and restraint.
-        </h2>
+        <div className="home-ed-head-row">
+          <h2 className="mobile-section-heading">
+            Notes on craft and restraint.
+          </h2>
+          <button type="button" className="mobile-cta-link home-ed-head-action" onClick={onOpenWriting}>
+            Read all notes →
+          </button>
+        </div>
         <ul className="mobile-notes-list">
           {NOTES.slice(0, 3).map((note) => (
             <li key={note.slug} className="mobile-note-item">
@@ -131,34 +143,41 @@ export function MobileHomeSections({
         </div>
       </section>
 
-      {/* (FAQ) — Clean hairline accordion */}
+      {/* (FAQ) — 2-column desktop split + clean hairline accordion */}
       <section className="mobile-home-section mobile-home-chapter">
         <div className="mobile-eyebrow-rule">
           <span>(FAQ)</span>
         </div>
-        <h2 className="mobile-section-heading">
-          Frequently asked questions.
-        </h2>
-        <div className="mobile-faq-list">
-          {STUDIO_FAQS.slice(0, 5).map((item) => {
-            const isOpen = openFaqId === item.id;
-            return (
-              <div key={item.id} className={`mobile-faq-item${isOpen ? " is-open" : ""}`}>
-                <button
-                  type="button"
-                  className="mobile-faq-trigger"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpenFaqId(isOpen ? null : item.id)}
-                >
-                  <span className="mobile-faq-q">{item.question}</span>
-                  <span className="mobile-faq-icon" aria-hidden="true">
-                    {isOpen ? "−" : "+"}
-                  </span>
-                </button>
-                {isOpen ? <p className="mobile-faq-a">{item.answer}</p> : null}
-              </div>
-            );
-          })}
+        <div className="home-ed-split">
+          <div className="home-ed-split-left">
+            <h2 className="mobile-section-heading">
+              Frequently asked questions.
+            </h2>
+            <p className="home-ed-split-sub">
+              Clear answers on how we work, platforms we ship on, and privacy defaults.
+            </p>
+          </div>
+          <div className="mobile-faq-list">
+            {STUDIO_FAQS.slice(0, 5).map((item) => {
+              const isOpen = openFaqId === item.id;
+              return (
+                <div key={item.id} className={`mobile-faq-item${isOpen ? " is-open" : ""}`}>
+                  <button
+                    type="button"
+                    className="mobile-faq-trigger"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaqId(isOpen ? null : item.id)}
+                  >
+                    <span className="mobile-faq-q">{item.question}</span>
+                    <span className="mobile-faq-icon" aria-hidden="true">
+                      {isOpen ? "−" : "+"}
+                    </span>
+                  </button>
+                  {isOpen ? <p className="mobile-faq-a">{item.answer}</p> : null}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
@@ -167,21 +186,25 @@ export function MobileHomeSections({
         <div className="mobile-eyebrow-rule">
           <span>(WORK WITH US)</span>
         </div>
-        <h2 className="mobile-section-heading">
-          Have an idea worth building?
-        </h2>
-        <p className="mobile-hero-lead">
-          We take on focused product, app, and interface engagements out of {ABOUT.city}.
-        </p>
-        <div className="mobile-hero-actions">
-          <button type="button" className="mobile-cta-solid" onClick={onOpenContact}>
-            Start a conversation
-          </button>
-          <button type="button" className="mobile-cta-ghost" onClick={onCopyEmail}>
-            {copied ? "Copied email" : ABOUT.email}
-          </button>
+        <div className="home-ed-closing-row">
+          <div>
+            <h2 className="mobile-section-heading">
+              Have an idea worth building?
+            </h2>
+            <p className="mobile-hero-lead">
+              We take on focused product, app, and interface engagements out of {ABOUT.city}.
+            </p>
+          </div>
+          <div className="mobile-hero-actions">
+            <button type="button" className="mobile-cta-solid" onClick={onOpenContact}>
+              Start a conversation
+            </button>
+            <button type="button" className="mobile-cta-ghost" onClick={onCopyEmail}>
+              {copied ? "Copied email" : ABOUT.email}
+            </button>
+          </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

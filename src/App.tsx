@@ -141,6 +141,7 @@ function Clock() {
   const [time, setTime] = useState<{ h: string; m: string; tz: string } | null>(() =>
     typeof window !== "undefined" ? getVisitorTimeParts() : null
   );
+  const [hidden, setHidden] = useState(false);
   const location = useVisitorLocation();
 
   useEffect(() => {
@@ -151,8 +152,17 @@ function Clock() {
     return () => window.clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    const onScroll = () => {
+      setHidden(window.scrollY > 240);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
-    <div className="about-timebar">
+    <div className={`about-timebar${hidden ? " is-hidden-below-hero" : ""}`}>
       <span className="about-timebar-inner">
         <PixelClockIcon />
         <span className="about-clock">
@@ -2776,9 +2786,19 @@ export function App() {
                 </div>
               </div>
             </section>
+
+            <div className="desktop-home-below">
+              <MobileHomeSections
+                onOpenNote={(slug) => openNote(slug)}
+                onOpenWriting={goWriting}
+                onOpenContact={goContact}
+                onCopyEmail={copyEmail}
+                copied={copied}
+              />
+            </div>
           </>
         )}
-            {route.name !== "home" ? <StudioFooter onNavigate={handleFooterNavigate} /> : null}
+            <StudioFooter onNavigate={handleFooterNavigate} />
             </Suspense>
           </motion.div>
         </AnimatePresence>

@@ -8276,3 +8276,188 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
   font-weight: 500;
   cursor: pointer;
 }
+
+
+/* ==========================================================================
+   Desktop & Tablet Editorial Showcase Below Home Hero Stage
+   ========================================================================== */
+
+.about-timebar {
+  transition: opacity 240ms ease, transform 240ms ease;
+}
+
+.about-timebar.is-hidden-below-hero {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+}
+
+.desktop-home-below {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  background-color: var(--ab-plate);
+  border-top: 0.5px solid var(--ab-hair);
+  overflow-x: clip;
+}
+
+.desktop-home-below .home-editorial-wrap {
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: clamp(3rem, 6vw, 5.5rem) clamp(24px, 4vw, 60px) clamp(3.5rem, 7vw, 6rem);
+  box-sizing: border-box;
+}
+
+.desktop-home-below .mobile-home-chapter:first-child {
+  margin-top: 0;
+}
+
+.home-ed-split {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.home-ed-split-sub {
+  margin: 0;
+  font-family: var(--ab-body);
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--ab-muted);
+  max-width: 34ch;
+}
+
+.home-ed-head-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.home-ed-head-action {
+  display: none;
+  margin-bottom: 1.65rem;
+  flex-shrink: 0;
+}
+
+.home-ed-closing-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+@media (min-width: 769px) {
+  .about-hero {
+    height: calc(100dvh + 220px);
+    min-height: calc(100dvh + 220px);
+  }
+
+  .desktop-home-below .mobile-home-chapter {
+    margin-top: clamp(4.5rem, 9vh, 7.5rem);
+  }
+
+  .desktop-home-below .mobile-section-heading {
+    font-size: clamp(2rem, 3.2vw, 3rem);
+    margin-bottom: 1.75rem;
+  }
+
+  .desktop-home-below .mobile-process-track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .desktop-home-below .mobile-process-card {
+    flex: none;
+    padding: 1.75rem 1.6rem;
+    min-height: 220px;
+    justify-content: space-between;
+  }
+
+  .desktop-home-below .mobile-ticker {
+    width: 100vw;
+    margin: clamp(4.5rem, 9vh, 7rem) 0 0 calc(50% - 50vw);
+    padding: 20px 0;
+  }
+
+  .desktop-home-below .mobile-ticker-item {
+    font-size: clamp(2rem, 3.4vw, 2.85rem);
+    gap: 28px;
+    padding-right: 28px;
+  }
+
+  .desktop-home-below .home-ed-head-action {
+    display: inline-flex;
+  }
+
+  .desktop-home-below .mobile-inline-more {
+    display: none;
+  }
+
+  .desktop-home-below .mobile-notes-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .desktop-home-below .mobile-note-item {
+    border-right: 1px solid var(--ab-hair);
+  }
+
+  .desktop-home-below .mobile-note-item:last-child {
+    border-right: none;
+  }
+
+  .desktop-home-below .mobile-note-link {
+    padding: 1.75rem 1.5rem;
+    height: 100%;
+    box-sizing: border-box;
+    transition: background-color 180ms ease;
+  }
+
+  .desktop-home-below .mobile-note-item:first-child .mobile-note-link {
+    padding-left: 0;
+  }
+
+  .desktop-home-below .mobile-note-link:hover {
+    background-color: color-mix(in srgb, var(--ab-ink) 3%, transparent);
+  }
+
+  .desktop-home-below .home-ed-closing-row {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .desktop-home-below .home-ed-closing-row .mobile-hero-actions {
+    margin-top: 0;
+    flex-shrink: 0;
+  }
+}
+
+@media (min-width: 1080px) {
+  .desktop-home-below .mobile-process-track {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .desktop-home-below .home-ed-split {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.9fr) minmax(0, 1.35fr);
+    gap: clamp(2.5rem, 5vw, 5rem);
+    align-items: start;
+  }
+
+  .desktop-home-below .home-ed-split-left {
+    position: sticky;
+    top: 92px;
+  }
+
+  .desktop-home-below .home-ed-split-left .mobile-section-heading {
+    margin-bottom: 0.85rem;
+  }
+}
