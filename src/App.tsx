@@ -1539,6 +1539,17 @@ export function App() {
       setTeamOpen(false);
     }
   }, [route.name, phase]);
+  const [isCompactHome, setIsCompactHome] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(max-width: 768px)").matches : false,
+  );
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(max-width: 768px)");
+    const sync = () => setIsCompactHome(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
   const isReduced = useReducedMotion();
   const [ready, setReady] = useState(false);
   const [fontsReady, setFontsReady] = useState(() => {
@@ -2015,12 +2026,19 @@ export function App() {
     }
     if (current.name === "home") {
       playClick();
+      if (isCompactHome) {
+        const el = document.getElementById("mobile-home-projects");
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+      }
       setPhase("projects");
       window.scrollTo({ top: 120, behavior: "smooth" });
       return;
     }
     navigateTo({ name: "home", initialPhase: "projects" }, { targetPhase: "projects" });
-  }, [goBackToProjects, navigateTo]);
+  }, [goBackToProjects, isCompactHome, navigateTo]);
 
   const goAbout = useCallback(() => {
     const current = currentRouteRef.current;
@@ -2580,6 +2598,57 @@ export function App() {
             }}
             onOpenContact={goContact}
           />
+        ) : isCompactHome ? (
+          <div className="mobile-home-flow" style={{ viewTransitionName: "home-content" }}>
+            <section className="mobile-home-card mobile-home-intro">
+              <div className="about-intro about-home-tagline-wrap">
+                <span className="about-home-mark" aria-hidden="true">
+                  <BrandIcon size={34} />
+                </span>
+
+                <h2 className="about-stage-heading about-signature-heading">
+                  wegrewup.
+                </h2>
+
+                <p className="about-home-tagline">
+                  Software you don’t{" "}
+                  <span className="font-serif-italic">outgrow</span>.
+                </p>
+
+                <p>
+                  We build quiet, thoughtful apps and interfaces meant to age well — made with care from the first screen to the last interaction.{" "}
+                  <button
+                    type="button"
+                    className="about-curious"
+                    onClick={goWork}
+                  >
+                    Explore work
+                  </button>{" "}
+                  or learn more{" "}
+                  <button
+                    type="button"
+                    className="about-curious"
+                    onClick={goAbout}
+                  >
+                    about us
+                  </button>
+                  .
+                </p>
+              </div>
+            </section>
+
+            <section id="mobile-home-projects" className="mobile-home-card mobile-home-projects">
+              <div className="mobile-home-section-head">
+                <span className="mobile-home-kicker">(PROJECTS)</span>
+                <span className="mobile-home-count">{String(ABOUT_PROJECTS.length).padStart(2, "0")} APPS</span>
+              </div>
+              <ProjectsList
+                onOpen={open}
+                initialSlug={returningSlug}
+                returningScrolled={returningScrolled}
+              />
+            </section>
+          </div>
         ) : (
           <>
             <section
