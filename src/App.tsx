@@ -2608,48 +2608,46 @@ export function App() {
           />
         ) : isCompactHome ? (
           <div className="mobile-home-flow" style={{ viewTransitionName: "home-content" }}>
-            <section className="mobile-home-card mobile-home-intro">
-              <div className="about-intro about-home-tagline-wrap">
-                <span className="about-home-mark" aria-hidden="true">
-                  <BrandIcon size={34} />
-                </span>
+            <section className="mobile-home-section mobile-home-intro">
+              <div className="mobile-eyebrow-rule">
+                <span>(WEGREWUP)</span>
+              </div>
 
-                <h2 className="about-stage-heading about-signature-heading">
-                  wegrewup.
-                </h2>
+              <h1 className="mobile-hero-statement">
+                Software you don’t <span className="font-serif-italic">outgrow</span>.
+              </h1>
 
-                <p className="about-home-tagline">
-                  Software you don’t{" "}
-                  <span className="font-serif-italic">outgrow</span>.
-                </p>
+              <p className="mobile-hero-lead">
+                We build quiet, thoughtful apps and interfaces meant to age well — made with care from the first screen to the last interaction.
+              </p>
 
-                <p>
-                  We build quiet, thoughtful apps and interfaces meant to age well — made with care from the first screen to the last interaction.{" "}
-                  <button
-                    type="button"
-                    className="about-curious"
-                    onClick={goWork}
-                  >
-                    Explore work
-                  </button>{" "}
-                  or learn more{" "}
-                  <button
-                    type="button"
-                    className="about-curious"
-                    onClick={goAbout}
-                  >
-                    about us
-                  </button>
-                  .
-                </p>
+              <div className="mobile-hero-actions">
+                <button
+                  type="button"
+                  className="mobile-cta-solid"
+                  onClick={goWork}
+                >
+                  Explore work
+                </button>
+                <button
+                  type="button"
+                  className="mobile-cta-link"
+                  onClick={goAbout}
+                >
+                  About us →
+                </button>
               </div>
             </section>
 
-            <section id="mobile-home-projects" className="mobile-home-card mobile-home-projects">
-              <div className="mobile-home-section-head">
-                <span className="mobile-home-kicker">(PROJECTS)</span>
-                <span className="mobile-home-count">{String(ABOUT_PROJECTS.length).padStart(2, "0")} APPS</span>
+            <section id="mobile-home-projects" className="mobile-home-section mobile-home-projects">
+              <div className="mobile-eyebrow-rule">
+                <span>(PROJECTS)</span>
               </div>
+
+              <h2 className="mobile-section-heading">
+                Apps you can open and feel.
+              </h2>
+
               <ProjectsList
                 onOpen={open}
                 initialSlug={returningSlug}
