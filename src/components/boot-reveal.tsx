@@ -139,8 +139,8 @@ export function BootReveal({ onDone }: { onDone: () => void }) {
         <span key={`aura-${stage}`} className="about-boot-trace-aura" />
 
         <span className="about-boot-label is-left">
-          <span className="about-boot-logo-3d">
-            <BrandIcon size={32} />
+          <span className="about-boot-logo-mark">
+            <BrandIcon size={22} />
           </span>
         </span>
 
