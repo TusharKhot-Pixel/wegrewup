@@ -1,71 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { ABOUT } from "../content/about";
+import { getVisitorTimeParts, useVisitorLocation } from "../utils/visitor-clock";
 
 type IntroTab = "call" | "write";
-
-type DeckCard = {
-  id: string;
-  tag: string;
-  title: string;
-  subtitle: string;
-  year: string;
-  bg: string;
-  edge: string;
-  fg: string;
-  accent: string;
-  motif: "archive" | "fintech" | "shield" | "notes" | "reader" | "sound";
-};
-
-const DECK_CARDS: DeckCard[] = [
-  {
-    id: "dote",
-    tag: "DOTe · FILE MANAGER",
-    title: "A file manager with the soul of a dot-matrix display",
-    subtitle: "Local, network (FTP/SFTP/SMB), and cloud storage in one calm monochrome Android interface.",
-    year: "2026",
-    bg: "linear-gradient(145deg, #0b2a1e 0%, #061811 100%)",
-    edge: "#00e599",
-    fg: "#e8fff6",
-    accent: "rgba(0, 229, 153, 0.28)",
-    motif: "archive",
-  },
-  {
-    id: "nto",
-    tag: "NTO V2 · MUSIC PLAYER",
-    title: "A music player for your library and your cloud",
-    subtitle: "Liquid-glass AGSL shaders, halftone art, Google Drive & Telegram streaming, Chromecast, and dot EQ.",
-    year: "2026",
-    bg: "linear-gradient(145deg, #1b1d24 0%, #101116 100%)",
-    edge: "#d4d7e0",
-    fg: "#f4f6fa",
-    accent: "rgba(244, 246, 250, 0.2)",
-    motif: "sound",
-  },
-  {
-    id: "gute",
-    tag: "GUTe · GUT HEALTH",
-    title: "A calm companion for gut health and daily rhythm",
-    subtitle: "Interactive body map, food diary, hydration & supplements, protocols, and AI pattern insights.",
-    year: "2026",
-    bg: "linear-gradient(145deg, #d85732 0%, #b83d1c 100%)",
-    edge: "#ff7a52",
-    fg: "#fff8f4",
-    accent: "rgba(255, 248, 244, 0.24)",
-    motif: "reader",
-  },
-  {
-    id: "wegrewup",
-    tag: "WEGREWUP · ARCHIVE",
-    title: "An annotated index of interface craft",
-    subtitle: "48 curated entries across 5 tactile shelves with real-time WebGL CRT shader specimens.",
-    year: "2026",
-    bg: "linear-gradient(145deg, #132245 0%, #0b1429 100%)",
-    edge: "#7cb8ff",
-    fg: "#eef5ff",
-    accent: "rgba(124, 184, 255, 0.24)",
-    motif: "shield",
-  },
-];
 
 const INQUIRY_TOPICS = [
   "Mobile App",
@@ -113,62 +50,55 @@ function getUpcomingWeekdays(count: number) {
   return days;
 }
 
-function DeckCardVisual({ card }: { card: DeckCard }) {
-  return (
-    <div className="intro-deck-canvas" style={{ background: card.bg, color: card.fg }}>
-      <div className="intro-deck-top">
-        <span className="intro-deck-tag">{card.tag}</span>
-        <span className="intro-deck-year">{card.year}</span>
-      </div>
+function getMumbaiClockParts(): { h: number; m: number; label: string } {
+  try {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: ABOUT.cityTimeZone,
+      hourCycle: "h23",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).formatToParts(new Date());
+    const hStr = parts.find((p) => p.type === "hour")?.value ?? "10";
+    const mStr = parts.find((p) => p.type === "minute")?.value ?? "00";
+    const h = Number(hStr);
+    const m = Number(mStr);
+    return {
+      h: Number.isNaN(h) ? 10 : h,
+      m: Number.isNaN(m) ? 0 : m,
+      label: `${hStr.padStart(2, "0")}:${mStr.padStart(2, "0")}`,
+    };
+  } catch {
+    return { h: 10, m: 0, label: "10:00" };
+  }
+}
 
-      <div className="intro-deck-middle">
-        <p className="intro-deck-card-title">{card.title}</p>
-        <p className="intro-deck-card-sub">{card.subtitle}</p>
-      </div>
-
-      <div className="intro-deck-preview" style={{ borderColor: card.accent }}>
-        {card.motif === "sound" ? (
-          <div className="intro-deck-bars" aria-hidden="true">
-            {[36, 68, 92, 54, 84, 100, 72, 46, 88, 62, 40, 76].map((h, i) => (
-              <span
-                key={i}
-                style={{
-                  height: `${h}%`,
-                  background: card.fg,
-                  opacity: 0.45 + (i % 3) * 0.18,
-                }}
-              />
-            ))}
-          </div>
-        ) : card.motif === "reader" ? (
-          <div className="intro-deck-lines" aria-hidden="true">
-            <span style={{ width: "62%", background: card.fg, opacity: 0.8 }} />
-            <span style={{ width: "92%", background: card.fg, opacity: 0.35 }} />
-            <span style={{ width: "86%", background: card.fg, opacity: 0.35 }} />
-            <span style={{ width: "74%", background: card.fg, opacity: 0.35 }} />
-          </div>
-        ) : (
-          <div className="intro-deck-wire" aria-hidden="true">
-            <div className="intro-deck-wire-bar" style={{ background: card.accent }}>
-              <span style={{ background: card.fg }} />
-              <span style={{ background: card.fg }} />
-              <span style={{ background: card.fg }} />
-            </div>
-            <div className="intro-deck-wire-grid">
-              <div style={{ background: card.accent }} />
-              <div style={{ background: card.accent }} />
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
+function formatHourDiffLabel(studioHour: number, currentStudioHour: number): string {
+  const delta = studioHour - currentStudioHour;
+  const target = new Date(Date.now() + delta * 3600000);
+  const localH = String(target.getHours()).padStart(2, "0");
+  const studioH = String(studioHour).padStart(2, "0");
+  return `${studioH}:00 IST → ${localH}:00 YOUR TIME`;
 }
 
 export function ContactView() {
   const [activeTab, setActiveTab] = useState<IntroTab>("write");
-  const [deckIndex, setDeckIndex] = useState(0);
-  const [deckPaused, setDeckPaused] = useState(false);
+
+  // Studio & visitor live clocks for the interactive 24h overlap matrix
+  const [studioClock, setStudioClock] = useState(() => getMumbaiClockParts());
+  const [visitorClock, setVisitorClock] = useState(() =>
+    typeof window !== "undefined" ? getVisitorTimeParts() : { h: "00", m: "00", tz: "" },
+  );
+  const [inspectHour, setInspectHour] = useState<number | null>(null);
+  const visitorLocation = useVisitorLocation();
+
+  useEffect(() => {
+    const tick = () => {
+      setStudioClock(getMumbaiClockParts());
+      setVisitorClock(getVisitorTimeParts());
+    };
+    const id = window.setInterval(tick, 15000);
+    return () => window.clearInterval(id);
+  }, []);
 
   // Original wegrewup form state
   const [topic, setTopic] = useState<(typeof INQUIRY_TOPICS)[number]>("Mobile App");
@@ -190,26 +120,9 @@ export function ContactView() {
   const [callError, setCallError] = useState("");
   const [callSent, setCallSent] = useState(false);
 
-  useEffect(() => {
-    if (deckPaused) return;
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-    const timer = window.setInterval(() => {
-      setDeckIndex((prev) => (prev + 1) % DECK_CARDS.length);
-    }, 3400);
-    return () => window.clearInterval(timer);
-  }, [deckPaused]);
-
-  const orderedDeck = useMemo(() => {
-    return DECK_CARDS.map((_, offset) => {
-      const idx = (deckIndex + offset) % DECK_CARDS.length;
-      return { card: DECK_CARDS[idx], offset };
-    });
-  }, [deckIndex]);
+  const selectedDayObj = upcomingDays.find((d) => d.id === selectedDay);
+  const deskOpen = studioClock.h >= 10 && studioClock.h < 21;
+  const activeHour = inspectHour ?? studioClock.h;
 
   const buildBriefText = () =>
     [
@@ -264,8 +177,7 @@ export function ContactView() {
       return;
     }
     setCallError("");
-    const dayObj = upcomingDays.find((d) => d.id === selectedDay);
-    const slotText = `${dayObj?.full ?? selectedDay} at ${selectedTime} IST`;
+    const slotText = `${selectedDayObj?.full ?? selectedDay} at ${selectedTime} IST`;
     const subject = `[wegrewup] Intro call — ${slotText}`;
     const body = [
       `Hi wegrewup,`,
@@ -277,6 +189,16 @@ export function ContactView() {
     window.location.href = `mailto:${ABOUT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setCallSent(true);
   };
+
+  const liveSubject =
+    activeTab === "write"
+      ? `[wegrewup] ${topic} — ${scope}`
+      : `[wegrewup] Intro call — ${selectedDayObj?.dayName ?? ""} ${selectedDayObj?.dateLabel ?? ""}, ${selectedTime}`;
+
+  const liveSender =
+    activeTab === "write"
+      ? name.trim() || senderEmail.trim() || "Waiting for your details"
+      : callName.trim() || callEmail.trim() || "Waiting for your details";
 
   return (
     <article className="about-v2-page contact-v2-page">
@@ -308,307 +230,373 @@ export function ContactView() {
         </section>
 
         <section className="intro-page contact-v2-grid" aria-label="Contact wegrewup">
-          <div className="intro-left">
-            <div className="contact-v2-col-label about-v2-label">(SELECTED WORK)</div>
-            <div
-              className="intro-deck-wrap"
-              onMouseEnter={() => setDeckPaused(true)}
-              onMouseLeave={() => setDeckPaused(false)}
-            >
-              <button
-                type="button"
-                className="intro-deck"
-                onClick={() => setDeckIndex((prev) => (prev + 1) % DECK_CARDS.length)}
-                aria-label="Cycle featured project stack"
-                data-cursor="Next"
+          {/* Creative Open-Canvas Studio Desk & Live Dispatch Ledger */}
+          <div className="contact-desk-col">
+            {/* 1. Interactive 24h Studio Overlap Dot Matrix */}
+            <div className="contact-desk-block">
+              <div className="contact-desk-head">
+                <span className="about-v2-label">(STUDIO DESK)</span>
+                <span className={`contact-desk-badge${deskOpen ? " is-open" : ""}`}>
+                  <span className="contact-desk-dot" aria-hidden="true" />
+                  {deskOpen ? "DESK OPEN · MUMBAI" : "ASYNC · REPLIES NEXT MORNING"}
+                </span>
+              </div>
+
+              <div className="contact-clocks-row">
+                <div className="contact-clock-cell">
+                  <span className="contact-clock-time">{studioClock.label}</span>
+                  <span className="contact-clock-city">MUMBAI · IST</span>
+                </div>
+                <span className="contact-clock-arrow" aria-hidden="true">↔</span>
+                <div className="contact-clock-cell">
+                  <span className="contact-clock-time">
+                    {visitorClock.h}:{visitorClock.m}
+                  </span>
+                  <span className="contact-clock-city">{visitorLocation.toUpperCase()}</span>
+                </div>
+              </div>
+
+              <div
+                className="contact-hour-matrix"
+                role="group"
+                aria-label="24-hour studio availability overlap"
+                onMouseLeave={() => setInspectHour(null)}
               >
-                {orderedDeck
-                  .slice(0, 6)
-                  .reverse()
-                  .map(({ card, offset }) => {
-                    const depth = offset;
-                    const scale = 1 - depth * 0.042;
-                    const translateY = -depth * 13;
-                    return (
-                      <div
-                        key={card.id}
-                        className={`intro-deck-card${depth === 0 ? " is-front" : ""}`}
-                        style={{
-                          zIndex: DECK_CARDS.length - depth,
-                          transform: `translateY(${translateY}px) scale(${scale})`,
-                          opacity: depth > 4 ? 0.6 : 1,
-                          borderTopColor: card.edge,
-                        }}
-                      >
-                        <DeckCardVisual card={card} />
-                      </div>
-                    );
-                  })}
-              </button>
+                {Array.from({ length: 24 }).map((_, hour) => {
+                  const isWorking = hour >= 10 && hour <= 20;
+                  const isCurrent = hour === studioClock.h;
+                  const isInspected = hour === inspectHour;
+                  return (
+                    <button
+                      key={hour}
+                      type="button"
+                      className={`contact-hour-pip${isWorking ? " is-work" : ""}${isCurrent ? " is-now" : ""}${isInspected ? " is-focus" : ""}`}
+                      onMouseEnter={() => setInspectHour(hour)}
+                      onFocus={() => setInspectHour(hour)}
+                      onClick={() => setInspectHour((h) => (h === hour ? null : hour))}
+                      aria-label={formatHourDiffLabel(hour, studioClock.h)}
+                    />
+                  );
+                })}
+              </div>
+              <p className="contact-hour-readout">
+                {formatHourDiffLabel(activeHour, studioClock.h)}
+              </p>
             </div>
-            <p className="contact-v2-deck-hint">Tap the stack to cycle recent studio builds.</p>
+
+            {/* 2. Live Architectural Dispatch Ledger (mirrors composer state in real time) */}
+            <div className="contact-desk-block contact-dispatch-block">
+              <div className="contact-desk-head">
+                <span className="about-v2-label">(LIVE DISPATCH)</span>
+                <span className="contact-dispatch-mode">
+                  {activeTab === "write" ? "BRIEF" : "CALL REQUEST"}
+                </span>
+              </div>
+              <dl className="contact-ledger">
+                <div className="contact-ledger-row">
+                  <dt>TO</dt>
+                  <dd>{ABOUT.email}</dd>
+                </div>
+                <div className="contact-ledger-row">
+                  <dt>SUBJECT</dt>
+                  <dd>{liveSubject}</dd>
+                </div>
+                <div className="contact-ledger-row">
+                  <dt>FROM</dt>
+                  <dd className={liveSender.startsWith("Waiting") ? "is-muted" : undefined}>
+                    {liveSender}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            {/* 3. Studio Cadence & Direct Links */}
+            <ol className="contact-notes-ol">
+              <li className="contact-notes-li">
+                <span className="contact-notes-num">01</span>
+                <span className="contact-notes-key">CADENCE</span>
+                <span className="contact-notes-val">4–12 weeks · founder-led</span>
+              </li>
+              <li className="contact-notes-li">
+                <span className="contact-notes-num">02</span>
+                <span className="contact-notes-key">REPLY</span>
+                <span className="contact-notes-val">Within two working days</span>
+              </li>
+              <li className="contact-notes-li">
+                <span className="contact-notes-num">03</span>
+                <span className="contact-notes-key">ELSEWHERE</span>
+                <span className="contact-notes-links">
+                  <a href="https://x.com/tusharkhot" target="_blank" rel="noreferrer">
+                    X / Twitter ↗
+                  </a>
+                  <a href="https://www.linkedin.com/in/tusharkhot/" target="_blank" rel="noreferrer">
+                    LinkedIn ↗
+                  </a>
+                </span>
+              </li>
+            </ol>
           </div>
 
           <div className="intro-right">
-          <div className="intro-tabs" role="tablist" aria-label="Contact mode">
-            <button
-              id="tab-call"
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "call"}
-              aria-controls="panel-call"
-              className={`intro-tab${activeTab === "call" ? " is-active" : ""}`}
-              onClick={() => setActiveTab("call")}
+            <div className="intro-tabs" role="tablist" aria-label="Contact mode">
+              <button
+                id="tab-call"
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "call"}
+                aria-controls="panel-call"
+                className={`intro-tab${activeTab === "call" ? " is-active" : ""}`}
+                onClick={() => setActiveTab("call")}
+              >
+                Book a call
+              </button>
+              <button
+                id="tab-write"
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "write"}
+                aria-controls="panel-write"
+                className={`intro-tab${activeTab === "write" ? " is-active" : ""}`}
+                onClick={() => setActiveTab("write")}
+              >
+                Write to us
+              </button>
+            </div>
+
+            <section
+              id="panel-write"
+              role="tabpanel"
+              aria-labelledby="tab-write"
+              hidden={activeTab !== "write"}
+              className="intro-panel"
             >
-              Book a call
-            </button>
-            <button
-              id="tab-write"
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "write"}
-              aria-controls="panel-write"
-              className={`intro-tab${activeTab === "write" ? " is-active" : ""}`}
-              onClick={() => setActiveTab("write")}
-            >
-              Write to us
-            </button>
-          </div>
-
-          <section
-            id="panel-write"
-            role="tabpanel"
-            aria-labelledby="tab-write"
-            hidden={activeTab !== "write"}
-            className="intro-panel"
-          >
-            {writeSent ? (
-              <div className="intro-thanks">
-                <p className="intro-thanks-1">Your email draft is ready.</p>
-                <p className="intro-thanks-2">
-                  Send it straight to <strong>{ABOUT.email}</strong> — if it’s a fit, we reply
-                  within two working days.
-                </p>
-                <div className="intro-thanks-actions">
-                  <button
-                    type="button"
-                    className="intro-thanks-btn"
-                    onClick={() => setWriteSent(false)}
-                  >
-                    Write another note
-                  </button>
-                  <button type="button" className="intro-thanks-ghost" onClick={copyBrief}>
-                    {briefCopied ? "Copied brief" : "Copy brief text"}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form className="intro-form" onSubmit={handleWriteSubmit} noValidate>
-                <label className="intro-label" htmlFor="f-topic">
-                  What is this about?
-                </label>
-                <div className="intro-select-wrap">
-                  <select
-                    id="f-topic"
-                    className="intro-input intro-select"
-                    value={topic}
-                    onChange={(e) => setTopic(e.target.value as (typeof INQUIRY_TOPICS)[number])}
-                  >
-                    {INQUIRY_TOPICS.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <label className="intro-label" htmlFor="f-scope">
-                  Engagement scope
-                </label>
-                <div className="intro-select-wrap">
-                  <select
-                    id="f-scope"
-                    className="intro-input intro-select"
-                    value={scope}
-                    onChange={(e) => setScope(e.target.value as (typeof INQUIRY_SCOPES)[number])}
-                  >
-                    {INQUIRY_SCOPES.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <label className="intro-label" htmlFor="f-name">
-                  Your name
-                </label>
-                <input
-                  id="f-name"
-                  type="text"
-                  className="intro-input"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Your name"
-                  required
-                />
-
-                <label className="intro-label" htmlFor="f-email">
-                  Reply email
-                </label>
-                <input
-                  id="f-email"
-                  type="email"
-                  className="intro-input"
-                  value={senderEmail}
-                  onChange={(e) => setSenderEmail(e.target.value)}
-                  placeholder="you@company.com"
-                  required
-                />
-
-                <label className="intro-label" htmlFor="f-notes">
-                  Project notes
-                </label>
-                <textarea
-                  id="f-notes"
-                  rows={5}
-                  className="intro-input intro-textarea"
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Platform (iOS, Android, Web), stage, target timeline, or link to what exists today..."
-                />
-
-                {writeError ? <p className="intro-error">{writeError}</p> : null}
-
-                <div className="intro-submit-row">
-                  <button type="submit" className="intro-submit" data-cursor="Send">
-                    Send via email app ↗
-                  </button>
-                  <button
-                    type="button"
-                    className="intro-copy-brief"
-                    onClick={copyBrief}
-                    data-cursor="Copy"
-                  >
-                    {briefCopied ? "Copied brief" : "Copy brief text"}
-                  </button>
-                </div>
-              </form>
-            )}
-          </section>
-
-          <section
-            id="panel-call"
-            role="tabpanel"
-            aria-labelledby="tab-call"
-            hidden={activeTab !== "call"}
-            className="intro-panel"
-          >
-            {callSent ? (
-              <div className="intro-thanks">
-                <p className="intro-thanks-1">Call request drafted.</p>
-                <p className="intro-thanks-2">
-                  Send it from your email app and we’ll follow up from{" "}
-                  <strong>{ABOUT.email}</strong>.
-                </p>
-                <div className="intro-thanks-actions">
-                  <button
-                    type="button"
-                    className="intro-thanks-btn"
-                    onClick={() => setCallSent(false)}
-                  >
-                    Pick another time
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form className="intro-form intro-booking" onSubmit={handleCallSubmit} noValidate>
-                <div className="intro-booking-head">
-                  <div>
-                    <p className="intro-booking-title">Intro call</p>
-                    <p className="intro-booking-meta">
-                      {ABOUT.location} · {ABOUT.status}
-                    </p>
+              {writeSent ? (
+                <div className="intro-thanks">
+                  <p className="intro-thanks-1">Your email draft is ready.</p>
+                  <p className="intro-thanks-2">
+                    Send it straight to <strong>{ABOUT.email}</strong> — if it’s a fit, we reply
+                    within two working days.
+                  </p>
+                  <div className="intro-thanks-actions">
+                    <button
+                      type="button"
+                      className="intro-thanks-btn"
+                      onClick={() => setWriteSent(false)}
+                    >
+                      Write another note
+                    </button>
+                    <button type="button" className="intro-thanks-ghost" onClick={copyBrief}>
+                      {briefCopied ? "Copied brief" : "Copy brief text"}
+                    </button>
                   </div>
                 </div>
+              ) : (
+                <form className="intro-form" onSubmit={handleWriteSubmit} noValidate>
+                  <label className="intro-label" htmlFor="f-topic">
+                    What is this about?
+                  </label>
+                  <div className="intro-select-wrap">
+                    <select
+                      id="f-topic"
+                      className="intro-input intro-select"
+                      value={topic}
+                      onChange={(e) => setTopic(e.target.value as (typeof INQUIRY_TOPICS)[number])}
+                    >
+                      {INQUIRY_TOPICS.map((item) => (
+                        <option key={item} value={item}>
+                          {item}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-                <p className="intro-label">Select a day</p>
-                <div className="intro-day-grid" role="radiogroup" aria-label="Select a day">
-                  {upcomingDays.map((day) => {
-                    const active = selectedDay === day.id;
-                    return (
-                      <button
-                        key={day.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        className={`intro-slot-btn${active ? " is-active" : ""}`}
-                        onClick={() => setSelectedDay(day.id)}
-                      >
-                        <span className="intro-slot-day">{day.dayName}</span>
-                        <span className="intro-slot-date">{day.dateLabel}</span>
-                      </button>
-                    );
-                  })}
+                  <label className="intro-label" htmlFor="f-scope">
+                    Engagement scope
+                  </label>
+                  <div className="intro-select-wrap">
+                    <select
+                      id="f-scope"
+                      className="intro-input intro-select"
+                      value={scope}
+                      onChange={(e) => setScope(e.target.value as (typeof INQUIRY_SCOPES)[number])}
+                    >
+                      {INQUIRY_SCOPES.map((item) => (
+                        <option key={item} value={item}>
+                          {item}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <label className="intro-label" htmlFor="f-name">
+                    Your name
+                  </label>
+                  <input
+                    id="f-name"
+                    type="text"
+                    className="intro-input"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your name"
+                    required
+                  />
+
+                  <label className="intro-label" htmlFor="f-email">
+                    Reply email
+                  </label>
+                  <input
+                    id="f-email"
+                    type="email"
+                    className="intro-input"
+                    value={senderEmail}
+                    onChange={(e) => setSenderEmail(e.target.value)}
+                    placeholder="you@company.com"
+                    required
+                  />
+
+                  <label className="intro-label" htmlFor="f-notes">
+                    Project notes
+                  </label>
+                  <textarea
+                    id="f-notes"
+                    rows={5}
+                    className="intro-input intro-textarea"
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Platform (iOS, Android, Web), stage, target timeline, or link to what exists today..."
+                  />
+
+                  {writeError ? <p className="intro-error">{writeError}</p> : null}
+
+                  <div className="intro-submit-row">
+                    <button type="submit" className="intro-submit" data-cursor="Send">
+                      Send via email app ↗
+                    </button>
+                    <button
+                      type="button"
+                      className="intro-copy-brief"
+                      onClick={copyBrief}
+                      data-cursor="Copy"
+                    >
+                      {briefCopied ? "Copied brief" : "Copy brief text"}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </section>
+
+            <section
+              id="panel-call"
+              role="tabpanel"
+              aria-labelledby="tab-call"
+              hidden={activeTab !== "call"}
+              className="intro-panel"
+            >
+              {callSent ? (
+                <div className="intro-thanks">
+                  <p className="intro-thanks-1">Call request drafted.</p>
+                  <p className="intro-thanks-2">
+                    Send it from your email app and we’ll follow up from{" "}
+                    <strong>{ABOUT.email}</strong>.
+                  </p>
+                  <div className="intro-thanks-actions">
+                    <button
+                      type="button"
+                      className="intro-thanks-btn"
+                      onClick={() => setCallSent(false)}
+                    >
+                      Pick another time
+                    </button>
+                  </div>
                 </div>
+              ) : (
+                <form className="intro-form intro-booking" onSubmit={handleCallSubmit} noValidate>
+                  <div className="intro-booking-head">
+                    <div>
+                      <p className="intro-booking-title">Intro call</p>
+                      <p className="intro-booking-meta">
+                        {ABOUT.location} · {ABOUT.status}
+                      </p>
+                    </div>
+                  </div>
 
-                <p className="intro-label">Select a time (IST)</p>
-                <div className="intro-time-grid" role="radiogroup" aria-label="Select a time">
-                  {CALL_TIMES.map((time) => {
-                    const active = selectedTime === time;
-                    return (
-                      <button
-                        key={time}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        className={`intro-slot-btn intro-time-btn${active ? " is-active" : ""}`}
-                        onClick={() => setSelectedTime(time)}
-                      >
-                        {time}
-                      </button>
-                    );
-                  })}
-                </div>
+                  <p className="intro-label">Select a day</p>
+                  <div className="intro-day-grid" role="radiogroup" aria-label="Select a day">
+                    {upcomingDays.map((day) => {
+                      const active = selectedDay === day.id;
+                      return (
+                        <button
+                          key={day.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          className={`intro-slot-btn${active ? " is-active" : ""}`}
+                          onClick={() => setSelectedDay(day.id)}
+                        >
+                          <span className="intro-slot-day">{day.dayName}</span>
+                          <span className="intro-slot-date">{day.dateLabel}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                <label className="intro-label" htmlFor="c-name">
-                  Your name
-                </label>
-                <input
-                  id="c-name"
-                  type="text"
-                  className="intro-input"
-                  value={callName}
-                  onChange={(e) => setCallName(e.target.value)}
-                  placeholder="Your name"
-                  required
-                />
+                  <p className="intro-label">Select a time (IST)</p>
+                  <div className="intro-time-grid" role="radiogroup" aria-label="Select a time">
+                    {CALL_TIMES.map((time) => {
+                      const active = selectedTime === time;
+                      return (
+                        <button
+                          key={time}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          className={`intro-slot-btn intro-time-btn${active ? " is-active" : ""}`}
+                          onClick={() => setSelectedTime(time)}
+                        >
+                          {time}
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                <label className="intro-label" htmlFor="c-email">
-                  Reply email
-                </label>
-                <input
-                  id="c-email"
-                  type="email"
-                  className="intro-input"
-                  value={callEmail}
-                  onChange={(e) => setCallEmail(e.target.value)}
-                  placeholder="you@company.com"
-                  required
-                />
+                  <label className="intro-label" htmlFor="c-name">
+                    Your name
+                  </label>
+                  <input
+                    id="c-name"
+                    type="text"
+                    className="intro-input"
+                    value={callName}
+                    onChange={(e) => setCallName(e.target.value)}
+                    placeholder="Your name"
+                    required
+                  />
 
-                {callError ? <p className="intro-error">{callError}</p> : null}
+                  <label className="intro-label" htmlFor="c-email">
+                    Reply email
+                  </label>
+                  <input
+                    id="c-email"
+                    type="email"
+                    className="intro-input"
+                    value={callEmail}
+                    onChange={(e) => setCallEmail(e.target.value)}
+                    placeholder="you@company.com"
+                    required
+                  />
 
-                <div className="intro-submit-row">
-                  <button type="submit" className="intro-submit" data-cursor="Send">
-                    Request slot ↗
-                  </button>
-                </div>
-              </form>
-            )}
-          </section>
-        </div>
-      </section>
+                  {callError ? <p className="intro-error">{callError}</p> : null}
+
+                  <div className="intro-submit-row">
+                    <button type="submit" className="intro-submit" data-cursor="Send">
+                      Request slot ↗
+                    </button>
+                  </div>
+                </form>
+              )}
+            </section>
+          </div>
+        </section>
       </div>
     </article>
   );

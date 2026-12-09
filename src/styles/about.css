@@ -9454,13 +9454,250 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
   box-shadow: none !important;
 }
 
+.contact-v2-page .intro-submit,
 .contact-v2-page .intro-submit-btn {
   border-radius: 999px !important;
   height: 46px !important;
+  padding: 0 1.6rem !important;
   background-color: var(--ab-ink) !important;
   color: var(--ab-plate) !important;
+  font-family: var(--ab-body) !important;
   font-size: 0.92rem !important;
   font-weight: 500 !important;
+}
+
+.contact-v2-page .intro-slot-btn {
+  border-radius: 10px !important;
+  border: 0.5px solid var(--ab-hair) !important;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.contact-v2-page .intro-slot-btn.is-active {
+  background-color: var(--ab-ink) !important;
+  color: var(--ab-plate) !important;
+  border-color: var(--ab-ink) !important;
+}
+
+/* Studio Desk & Live Dispatch Ledger (Replaces Boxed Card Carousel) */
+.contact-desk-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.contact-desk-block {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.contact-desk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.contact-desk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--ab-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ab-muted);
+}
+
+.contact-desk-dot {
+  width: 6px;
+  height: 6px;
+  background-color: var(--ab-faint);
+}
+
+.contact-desk-badge.is-open .contact-desk-dot {
+  background-color: #10b981;
+}
+
+.contact-clocks-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--ab-hair);
+  border-bottom: 1px solid var(--ab-hair);
+}
+
+.contact-clock-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.contact-clock-time {
+  font-family: var(--ab-mono);
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--ab-ink);
+}
+
+.contact-clock-city {
+  font-family: var(--ab-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ab-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.contact-clock-arrow {
+  font-family: var(--ab-mono);
+  font-size: 0.85rem;
+  color: var(--ab-faint);
+  flex-shrink: 0;
+}
+
+.contact-hour-matrix {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 4px;
+  padding-top: 0.15rem;
+}
+
+.contact-hour-pip {
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--ab-ink) 12%, transparent);
+  cursor: pointer;
+  transition: transform 140ms ease, background-color 140ms ease;
+}
+
+.contact-hour-pip.is-work {
+  background-color: color-mix(in srgb, var(--ab-ink) 38%, transparent);
+}
+
+.contact-hour-pip.is-now {
+  background-color: var(--ab-signal-red);
+  transform: scale(1.25);
+}
+
+.contact-hour-pip.is-focus,
+.contact-hour-pip:hover {
+  background-color: var(--ab-ink);
+  transform: scale(1.35);
+}
+
+.contact-hour-readout {
+  margin: -0.35rem 0 0;
+  font-family: var(--ab-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ab-muted);
+}
+
+.contact-dispatch-mode {
+  font-family: var(--ab-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  border: 0.5px solid var(--ab-hair);
+  color: var(--ab-ink);
+}
+
+.contact-ledger {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ab-hair);
+}
+
+.contact-ledger-row {
+  display: grid;
+  grid-template-columns: 9ch minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--ab-hair);
+  align-items: baseline;
+}
+
+.contact-ledger-row dt {
+  font-family: var(--ab-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  color: var(--ab-muted);
+}
+
+.contact-ledger-row dd {
+  margin: 0;
+  font-family: var(--ab-body);
+  font-size: 0.9rem;
+  color: var(--ab-ink);
+  overflow-wrap: anywhere;
+}
+
+.contact-ledger-row dd.is-muted {
+  color: var(--ab-muted);
+}
+
+.contact-notes-ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ab-hair);
+}
+
+.contact-notes-li {
+  display: grid;
+  grid-template-columns: 2.5ch 10ch minmax(0, 1fr);
+  gap: 0.65rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--ab-hair);
+  align-items: baseline;
+}
+
+.contact-notes-num,
+.contact-notes-key {
+  font-family: var(--ab-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  color: var(--ab-muted);
+}
+
+.contact-notes-val,
+.contact-notes-links {
+  font-family: var(--ab-body);
+  font-size: 0.9rem;
+  color: var(--ab-ink);
+}
+
+.contact-notes-links {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+}
+
+.contact-notes-links a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid var(--ab-hair);
+  padding-bottom: 1px;
+  transition: border-color 150ms ease;
+}
+
+.contact-notes-links a:hover {
+  border-bottom-color: var(--ab-ink);
 }
 
 @media (max-width: 800px) {
