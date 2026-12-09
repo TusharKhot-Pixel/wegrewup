@@ -279,17 +279,23 @@ export function ContactView() {
   };
 
   return (
-    <div className="about-shell intro-shell">
-      <section className="intro-page" aria-label="Contact wegrewup">
-        <div className="intro-left">
-          <div className="intro-head-block">
-            <h1 className="intro-title">
-              Tell us what you’re <span className="font-serif-italic">building</span>.
-            </h1>
-            <p className="intro-lede">
-              A few sentences is enough — if it’s a fit, we reply within two working days.
-            </p>
-          </div>
+    <div className="about-v2-page contact-v2-page">
+      <div className="about-v2-shell contact-v2-shell">
+        <header className="about-v2-hero contact-v2-hero">
+          <h1 className="about-v2-h1">Contact</h1>
+        </header>
+
+        <section className="intro-page contact-v2-grid" aria-label="Contact wegrewup">
+          <div className="intro-left">
+            <div className="intro-head-block">
+              <span className="about-v2-label">(WORK WITH US)</span>
+              <h2 className="contact-v2-statement">
+                Tell us what you’re <span className="font-serif-italic">building</span>.
+              </h2>
+              <p className="intro-lede contact-v2-lede">
+                A few sentences is enough — if it’s a fit, we reply within two working days.
+              </p>
+            </div>
 
           <div
             className="intro-deck-wrap"
@@ -649,6 +655,7 @@ export function ContactView() {
           </section>
         </div>
       </section>
+      </div>
     </div>
   );
 }

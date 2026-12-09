@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { PageHead } from "./page-head";
 import { CardDeck } from "./card-deck";
 import { EXPERIMENTS } from "../content/about";
 
@@ -277,18 +276,19 @@ export function PlaygroundView() {
           </motion.div>
         </div>
 
-        {/* Center stage: Header + existing CardDeck untouched */}
+        {/* Center stage: Unified editorial opener + interactive CardDeck */}
         <div className="pg-fullscreen-center">
-          <PageHead
-            eyebrow="PLAYGROUND"
-            title={
-              <>
-                Things built to find out{" "}
-                <span className="font-serif-italic">what happens</span>.
-              </>
-            }
-            lede="No briefs, no clients. Interactive models, physical systems, and free-floating experiments built from curiosity."
-          />
+          <header className="pg-v2-head">
+            <span className="about-v2-label">(PLAYGROUND)</span>
+            <h1 className="pg-v2-h1">
+              Things built to find out{" "}
+              <span className="font-serif-italic">what happens</span>.
+            </h1>
+            <p className="pg-v2-lede">
+              No briefs, no clients. Interactive models, physical systems, and free-floating
+              experiments built from curiosity.
+            </p>
+          </header>
 
           <div className="pg-deck-stage">
             <CardDeck />

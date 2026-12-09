@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import { NOTES, findNote } from "../content/about";
-import { PageHead } from "./page-head";
 
 export function NoteView({
   slug,
@@ -14,7 +13,6 @@ export function NoteView({
   const note = findNote(slug) ?? NOTES[0];
   const barRef = useRef<HTMLDivElement | null>(null);
 
-  // Reading progress along the top of the page
   useEffect(() => {
     let frame = 0;
     const update = () => {
@@ -44,58 +42,72 @@ export function NoteView({
     <>
       <div className="reading-progress" ref={barRef} aria-hidden="true" />
 
-      <div className="about-shell page-shell">
-        <div style={{ paddingTop: "2.5rem" }}>
-          <button
-            type="button"
-            className="about-article-back-pill"
-            onClick={onBack}
-            data-cursor="Back"
-          >
-            <span aria-hidden="true">←</span> BACK TO WRITING
-          </button>
-        </div>
+      <article className="about-v2-page">
+        <div className="about-v2-shell">
+          <div className="ed-note-crumb">
+            <button
+              type="button"
+              className="prod-crumb-link"
+              onClick={onBack}
+              data-cursor="Back"
+            >
+              ← WRITING
+            </button>
+            <span aria-hidden="true">/</span>
+            <span>{note.date.toUpperCase()}</span>
+          </div>
 
-        <PageHead
-          eyebrow={`${note.date} · ${note.reading}`}
-          title={note.title}
-          lede={note.excerpt}
-        />
+          <header className="ed-article-head">
+            <h1 className="ed-article-h1">{note.title}</h1>
+            <p className="ed-article-lede">{note.excerpt}</p>
+          </header>
 
-        <div className="page-body">
-          <article className="prose">
-            {note.body.map((paragraph: string) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </article>
+          <section className="about-v2-two ed-article-grid">
+            <aside className="ed-article-meta">
+              <span className="about-v2-label">PUBLISHED</span>
+              <span className="ed-meta-val">{note.date}</span>
+              <span className="about-v2-label" style={{ marginTop: "1.25rem" }}>READING TIME</span>
+              <span className="ed-meta-val">{note.reading}</span>
+            </aside>
 
-          <div style={{ marginTop: "4rem", borderTop: "0.5px solid var(--ab-hair)", paddingTop: "2.5rem" }}>
-            <p className="page-eyebrow" style={{ marginBottom: "1.5rem" }}>Keep reading</p>
-            <ul className="notes-list">
-              {others.map((item) => (
-                <li key={item.slug}>
+            <div className="ed-article-prose">
+              {note.body.map((paragraph: string) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </section>
+
+          <section className="ed-list-section" aria-label="Keep reading">
+            <div className="about-v2-label">(KEEP READING)</div>
+            <ul className="ed-notes-list">
+              {others.map((item, idx) => (
+                <li key={item.slug} className="ed-note-item">
                   <a
                     href={`#/writing/${item.slug}`}
-                    className="note-row"
+                    className="ed-note-row"
                     onClick={(event) => {
                       event.preventDefault();
                       onSelectNote(item.slug);
                     }}
                     data-cursor="Read"
                   >
-                    <span className="note-date">{item.date}</span>
-                    <span>
-                      <span className="note-title">{item.title}</span>
-                      <p className="note-excerpt">{item.excerpt}</p>
-                    </span>
-                    <span className="note-reading">{item.reading}</span>
+                    <span className="ed-note-num">{String(idx + 1).padStart(2, "0")}</span>
+                    <div className="ed-note-main">
+                      <span className="ed-note-title">{item.title}</span>
+                      <p className="ed-note-excerpt">{item.excerpt}</p>
+                    </div>
+                    <div className="ed-note-meta">
+                      <span>{item.date}</span>
+                      <span>{item.reading}</span>
+                    </div>
+                    <span className="ed-note-arrow" aria-hidden="true">↗</span>
                   </a>
                 </li>
               ))}
             </ul>
-          </div>
+          </section>
         </div>
-      </div>
+      </article>
     </>
   );
 }
