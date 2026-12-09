@@ -279,123 +279,77 @@ export function ContactView() {
   };
 
   return (
-    <div className="about-v2-page contact-v2-page">
+    <article className="about-v2-page contact-v2-page">
       <div className="about-v2-shell contact-v2-shell">
-        <header className="about-v2-hero contact-v2-hero">
+        <header className="about-v2-hero">
           <h1 className="about-v2-h1">Contact</h1>
         </header>
 
+        <section className="about-v2-two contact-v2-intro" aria-label="Contact overview">
+          <div className="about-v2-label">(WORK WITH US)</div>
+          <div>
+            <p className="about-v2-manifesto">
+              Tell us what you’re <span className="font-serif-italic">building</span>. A few
+              sentences is enough — we reply within two working days.
+            </p>
+            <div className="contact-v2-direct-bar">
+              <button
+                type="button"
+                className="contact-v2-email-btn"
+                onClick={copyAddress}
+                data-cursor="Copy"
+              >
+                <span>{ABOUT.email}</span>
+                <span className="contact-v2-copy-tag">{copied ? "COPIED" : "COPY"}</span>
+              </button>
+              <span className="contact-v2-avail">{ABOUT.status} · {ABOUT.location}</span>
+            </div>
+          </div>
+        </section>
+
         <section className="intro-page contact-v2-grid" aria-label="Contact wegrewup">
           <div className="intro-left">
-            <div className="intro-head-block">
-              <span className="about-v2-label">(WORK WITH US)</span>
-              <h2 className="contact-v2-statement">
-                Tell us what you’re <span className="font-serif-italic">building</span>.
-              </h2>
-              <p className="intro-lede contact-v2-lede">
-                A few sentences is enough — if it’s a fit, we reply within two working days.
-              </p>
-            </div>
-
-          <div
-            className="intro-deck-wrap"
-            onMouseEnter={() => setDeckPaused(true)}
-            onMouseLeave={() => setDeckPaused(false)}
-          >
-            <button
-              type="button"
-              className="intro-deck"
-              onClick={() => setDeckIndex((prev) => (prev + 1) % DECK_CARDS.length)}
-              aria-label="Cycle featured project stack"
-              data-cursor="Next"
+            <div className="contact-v2-col-label about-v2-label">(SELECTED WORK)</div>
+            <div
+              className="intro-deck-wrap"
+              onMouseEnter={() => setDeckPaused(true)}
+              onMouseLeave={() => setDeckPaused(false)}
             >
-              {orderedDeck
-                .slice(0, 6)
-                .reverse()
-                .map(({ card, offset }) => {
-                  const depth = offset;
-                  const scale = 1 - depth * 0.042;
-                  const translateY = -depth * 13;
-                  return (
-                    <div
-                      key={card.id}
-                      className={`intro-deck-card${depth === 0 ? " is-front" : ""}`}
-                      style={{
-                        zIndex: DECK_CARDS.length - depth,
-                        transform: `translateY(${translateY}px) scale(${scale})`,
-                        opacity: depth > 4 ? 0.6 : 1,
-                        borderTopColor: card.edge,
-                      }}
-                    >
-                      <DeckCardVisual card={card} />
-                    </div>
-                  );
-                })}
-            </button>
+              <button
+                type="button"
+                className="intro-deck"
+                onClick={() => setDeckIndex((prev) => (prev + 1) % DECK_CARDS.length)}
+                aria-label="Cycle featured project stack"
+                data-cursor="Next"
+              >
+                {orderedDeck
+                  .slice(0, 6)
+                  .reverse()
+                  .map(({ card, offset }) => {
+                    const depth = offset;
+                    const scale = 1 - depth * 0.042;
+                    const translateY = -depth * 13;
+                    return (
+                      <div
+                        key={card.id}
+                        className={`intro-deck-card${depth === 0 ? " is-front" : ""}`}
+                        style={{
+                          zIndex: DECK_CARDS.length - depth,
+                          transform: `translateY(${translateY}px) scale(${scale})`,
+                          opacity: depth > 4 ? 0.6 : 1,
+                          borderTopColor: card.edge,
+                        }}
+                      >
+                        <DeckCardVisual card={card} />
+                      </div>
+                    );
+                  })}
+              </button>
+            </div>
+            <p className="contact-v2-deck-hint">Tap the stack to cycle recent studio builds.</p>
           </div>
 
-          <div className="intro-studio-details" aria-label="Direct studio details">
-            <div className="intro-detail-item">
-              <p className="intro-detail-label">Direct email</p>
-              <div className="intro-detail-inline">
-                <span className="intro-detail-value">{ABOUT.email}</span>
-                <button
-                  type="button"
-                  className="intro-direct-copy"
-                  onClick={copyAddress}
-                  data-cursor="Copy"
-                >
-                  {copied ? "Copied" : "Copy address"}
-                </button>
-              </div>
-              <p className="intro-detail-note">Best for decks, product briefs, and longer notes.</p>
-            </div>
-
-            <div className="intro-detail-grid">
-              <div className="intro-detail-item">
-                <p className="intro-detail-label">Availability</p>
-                <p className="intro-detail-value">{ABOUT.status}</p>
-                <p className="intro-detail-note">
-                  Typical engagements run four to twelve weeks, solo or embedded.
-                </p>
-              </div>
-
-              <div className="intro-detail-item">
-                <p className="intro-detail-label">Based in</p>
-                <p className="intro-detail-value">{ABOUT.location}</p>
-                <p className="intro-detail-note">
-                  Working across US, EU, and APAC time zones.
-                </p>
-              </div>
-            </div>
-
-            <div className="intro-detail-item">
-              <p className="intro-detail-label">Elsewhere</p>
-              <p className="intro-detail-value">
-                <a
-                  className="contact-link"
-                  href="https://x.com/tusharkhot"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Twitter
-                </a>{" "}
-                /{" "}
-                <a
-                  className="contact-link"
-                  href="https://www.linkedin.com/in/tusharkhot/"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  LinkedIn
-                </a>
-              </p>
-              <p className="intro-detail-note">Short messages welcome on both.</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="intro-right">
+          <div className="intro-right">
           <div className="intro-tabs" role="tablist" aria-label="Contact mode">
             <button
               id="tab-call"
@@ -656,6 +610,6 @@ export function ContactView() {
         </div>
       </section>
       </div>
-    </div>
+    </article>
   );
 }

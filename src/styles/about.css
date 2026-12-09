@@ -9186,3 +9186,297 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
     margin-top: 0 !important;
   }
 }
+
+
+/* ==========================================================================
+   Inline Expandable Writing Accordion & Open-Canvas Contact Composer
+   ========================================================================== */
+
+.ed-note-trigger {
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  grid-template-columns: 3ch minmax(0, 1fr) auto;
+}
+
+.ed-note-kicker-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.ed-note-tag {
+  font-family: var(--ab-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  border: 0.5px solid var(--ab-hair);
+  color: var(--ab-ink);
+}
+
+.ed-note-inline-meta {
+  font-family: var(--ab-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ab-muted);
+}
+
+.ed-note-plus {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--ab-hair);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ab-mono);
+  font-size: 1.15rem;
+  color: var(--ab-ink);
+  flex-shrink: 0;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+
+.ed-note-item.is-open .ed-note-plus,
+.ed-note-trigger:hover .ed-note-plus {
+  background-color: var(--ab-ink);
+  color: var(--ab-plate);
+  border-color: var(--ab-ink);
+}
+
+.ed-note-item.is-open {
+  border-bottom-color: var(--ab-ink);
+}
+
+.ed-note-drawer {
+  overflow: hidden;
+}
+
+.ed-note-drawer-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(1.25rem, 5vw, 5rem);
+  padding: 0.25rem 0 clamp(2rem, 4.5vw, 3.25rem);
+  align-items: start;
+}
+
+.ed-note-drawer-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding-top: 0.35rem;
+}
+
+.ed-note-drawer-read {
+  font-family: var(--ab-body);
+  font-size: 0.9rem;
+  color: var(--ab-muted);
+}
+
+.ed-note-drawer-prose {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  max-width: 58ch;
+}
+
+.ed-note-drawer-prose p {
+  margin: 0;
+  font-family: var(--ab-body);
+  font-size: 1.02rem;
+  line-height: 1.7;
+  color: var(--ab-ink);
+}
+
+.ed-note-pull {
+  font-size: 1.15rem !important;
+  line-height: 1.5 !important;
+  color: var(--ab-muted) !important;
+}
+
+.ed-note-drawer-foot {
+  padding-top: 0.5rem;
+}
+
+.ed-note-standalone {
+  border: none;
+  background: transparent;
+  padding: 0 0 2px;
+  border-bottom: 1px solid var(--ab-hair);
+  font-family: var(--ab-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ab-muted);
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.ed-note-standalone:hover {
+  color: var(--ab-ink);
+  border-bottom-color: var(--ab-ink);
+}
+
+/* Open-Canvas Contact Redesign Overrides */
+.contact-v2-intro {
+  margin-bottom: clamp(3rem, 7vh, 5.5rem);
+}
+
+.contact-v2-direct-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem 1.75rem;
+  margin-top: 1.75rem;
+}
+
+.contact-v2-email-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 44px;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  border: none;
+  background-color: var(--ab-ink);
+  color: var(--ab-plate);
+  font-family: var(--ab-body);
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.contact-v2-email-btn:hover {
+  opacity: 0.9;
+}
+
+.contact-v2-copy-tag {
+  font-family: var(--ab-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  padding: 0.16rem 0.45rem;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--ab-plate) 16%, transparent);
+}
+
+.contact-v2-avail {
+  font-family: var(--ab-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ab-muted);
+}
+
+.contact-v2-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) !important;
+  gap: clamp(2rem, 6vw, 5.5rem) !important;
+  align-items: start !important;
+  border-top: 1px solid var(--ab-hair);
+  padding-top: clamp(2.5rem, 6vh, 4.5rem) !important;
+}
+
+.contact-v2-col-label {
+  margin-bottom: 1.25rem;
+}
+
+.contact-v2-deck-hint {
+  margin: 1rem 0 0;
+  font-family: var(--ab-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ab-muted);
+}
+
+/* Strip old boxed form chrome on Contact so it matches the open editorial canvas */
+.contact-v2-page .intro-card,
+.contact-v2-page .intro-panel {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+
+.contact-v2-page .intro-tabs {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--ab-hair) !important;
+  border-radius: 0 !important;
+  padding: 0 0 0.75rem !important;
+  gap: 1.5rem !important;
+  justify-content: flex-start !important;
+}
+
+.contact-v2-page .intro-tab,
+.contact-v2-page .intro-tab-btn {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0.25rem 0 !important;
+  color: var(--ab-muted) !important;
+  font-family: var(--ab-mono) !important;
+  font-size: 0.74rem !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  position: relative;
+}
+
+.contact-v2-page .intro-tab.is-active,
+.contact-v2-page .intro-tab-btn.is-active {
+  color: var(--ab-ink) !important;
+  box-shadow: none !important;
+  border-bottom: 1.5px solid var(--ab-ink) !important;
+}
+
+.contact-v2-page .intro-input,
+.contact-v2-page .intro-textarea {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--ab-hair) !important;
+  border-radius: 0 !important;
+  padding: 0.75rem 0 !important;
+  font-size: 1rem !important;
+  color: var(--ab-ink) !important;
+}
+
+.contact-v2-page .intro-input:focus,
+.contact-v2-page .intro-textarea:focus {
+  border-bottom-color: var(--ab-ink) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.contact-v2-page .intro-submit-btn {
+  border-radius: 999px !important;
+  height: 46px !important;
+  background-color: var(--ab-ink) !important;
+  color: var(--ab-plate) !important;
+  font-size: 0.92rem !important;
+  font-weight: 500 !important;
+}
+
+@media (max-width: 800px) {
+  .ed-note-drawer-inner {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .ed-note-plus {
+    width: 34px;
+    height: 34px;
+    font-size: 1rem;
+  }
+
+  .contact-v2-grid {
+    grid-template-columns: 1fr !important;
+    gap: 2.5rem !important;
+  }
+}
