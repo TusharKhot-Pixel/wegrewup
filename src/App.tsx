@@ -1809,33 +1809,87 @@ export function App() {
     };
   }, [route.name]);
 
-  /* Smooth wheel intent trigger with persistent cooldown ref across phase switches */
+  /* Smooth wheel intent trigger:
+     1) First scroll down transitions Intro -> Projects cleanly without overshooting.
+     2) While viewing Projects on desktop/tablet, scrolling down INSIDE the Projects box stays locked on Projects;
+        scrolling down from OUTSIDE the Projects box scrolls smoothly into the lower editorial sections. */
   const wheelCooldownRef = useRef(0);
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (route.name !== "home") return;
+    if (route.name !== "home" || isCompactHome) return;
 
     const onWheel = (event: WheelEvent) => {
       if (teamOpenRef.current) return;
-      if (Math.abs(event.deltaY) < 12) return;
       const now = performance.now();
-      if (now < wheelCooldownRef.current) return;
-
       const curr = phaseRef.current;
+      const y = window.scrollY;
+      const targetEl = event.target as Element | null;
+      const insideProjectsBox = Boolean(targetEl?.closest('[data-layer="Stage / Container"]'));
+
+      if (now < wheelCooldownRef.current && y <= 240) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+
+      if (curr === "projects" && y <= 240 && event.deltaY > 0 && insideProjectsBox) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+
+      if (Math.abs(event.deltaY) < 12) return;
+
       if (event.deltaY > 0 && curr === "intro") {
-        wheelCooldownRef.current = now + 620;
+        event.preventDefault();
+        event.stopPropagation();
+        wheelCooldownRef.current = now + 650;
         setPhase("projects");
-        window.scrollTo({ top: 140, behavior: "smooth" });
-      } else if (event.deltaY < 0 && curr === "projects" && window.scrollY <= 165) {
-        wheelCooldownRef.current = now + 620;
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(140, { duration: 0.55 });
+        } else {
+          window.scrollTo({ top: 140, behavior: "smooth" });
+        }
+      } else if (event.deltaY < 0 && curr === "projects" && y <= 185) {
+        event.preventDefault();
+        event.stopPropagation();
+        wheelCooldownRef.current = now + 650;
         setPhase("intro");
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(0, { duration: 0.55 });
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       }
     };
 
-    window.addEventListener("wheel", onWheel, { passive: true });
-    return () => window.removeEventListener("wheel", onWheel);
-  }, [route.name]);
+    let touchStartY = 0;
+    const onTouchStart = (event: TouchEvent) => {
+      touchStartY = event.touches[0]?.clientY ?? 0;
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      if (teamOpenRef.current) return;
+      const curr = phaseRef.current;
+      const y = window.scrollY;
+      if (curr !== "projects" || y > 240) return;
+      const currentY = event.touches[0]?.clientY ?? touchStartY;
+      const scrollingDown = touchStartY - currentY > 4;
+      const targetEl = event.target as Element | null;
+      const insideProjectsBox = Boolean(targetEl?.closest('[data-layer="Stage / Container"]'));
+      if (scrollingDown && insideProjectsBox) {
+        event.preventDefault();
+      }
+    };
+
+    window.addEventListener("wheel", onWheel, { passive: false, capture: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    return () => {
+      window.removeEventListener("wheel", onWheel, true);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+    };
+  }, [route.name, isCompactHome]);
 
   const togglePhase = useCallback(() => {
     const next = phaseRef.current === "intro" ? "projects" : "intro";
