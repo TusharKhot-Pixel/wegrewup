@@ -9228,6 +9228,7 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
 }
 
 .ed-note-plus {
+  position: relative;
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -9235,11 +9236,37 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--ab-mono);
-  font-size: 1.15rem;
   color: var(--ab-ink);
   flex-shrink: 0;
-  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+  transition:
+    background-color 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ed-plus-h,
+.ed-plus-v {
+  position: absolute;
+  background-color: currentColor;
+  border-radius: 1px;
+  transition:
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.36s ease;
+}
+
+.ed-plus-h {
+  width: 12px;
+  height: 1.5px;
+}
+
+.ed-plus-v {
+  width: 1.5px;
+  height: 12px;
+}
+
+.ed-note-item.is-open .ed-plus-v {
+  transform: rotate(90deg) scaleY(0);
+  opacity: 0;
 }
 
 .ed-note-item.is-open .ed-note-plus,
@@ -9249,20 +9276,74 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
   border-color: var(--ab-ink);
 }
 
+.ed-note-item {
+  transition: border-color 0.55s ease;
+}
+
 .ed-note-item.is-open {
   border-bottom-color: var(--ab-ink);
 }
 
-.ed-note-drawer {
+/* Smooth unhurried CSS grid interpolation for teaser excerpt & essay body */
+.ed-note-excerpt-wrap {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.38s ease,
+    margin-top 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ed-note-excerpt-inner {
   overflow: hidden;
+  min-height: 0;
+}
+
+.ed-note-item.is-open .ed-note-excerpt-wrap {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: -0.35rem;
+}
+
+.ed-note-grid-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ed-note-item.is-open .ed-note-grid-drawer {
+  grid-template-rows: 1fr;
+}
+
+.ed-note-grid-inner {
+  overflow: hidden;
+  min-height: 0;
 }
 
 .ed-note-drawer-inner {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: clamp(1.25rem, 5vw, 5rem);
-  padding: 0.25rem 0 clamp(2rem, 4.5vw, 3.25rem);
+  padding: 0.25rem 0 clamp(2.25rem, 4.5vw, 3.5rem);
   align-items: start;
+  opacity: 0;
+  filter: blur(6px);
+  transform: translate3d(0, 8px, 0);
+  transition:
+    opacity 0.42s ease,
+    filter 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ed-note-item.is-open .ed-note-drawer-inner {
+  opacity: 1;
+  filter: blur(0px);
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 0.56s ease 0.14s,
+    filter 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.1s,
+    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
 }
 
 .ed-note-drawer-aside {

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { NOTES } from "../content/about";
 
 const NOTE_TAGS: Record<string, string> = {
@@ -10,7 +9,6 @@ const NOTE_TAGS: Record<string, string> = {
 };
 
 export function WritingView({ onSelectNote }: { onSelectNote: (slug: string) => void }) {
-  const isReduced = useReducedMotion();
   const [openSlug, setOpenSlug] = useState<string | null>(NOTES[0]?.slug ?? null);
 
   const toggleNote = (slug: string) => {
@@ -56,68 +54,44 @@ export function WritingView({ onSelectNote }: { onSelectNote: (slug: string) => 
                         </span>
                       </div>
                       <span className="ed-note-title">{note.title}</span>
-                      {!isOpen ? <p className="ed-note-excerpt">{note.excerpt}</p> : null}
+                      <div className="ed-note-excerpt-wrap" aria-hidden={isOpen}>
+                        <div className="ed-note-excerpt-inner">
+                          <p className="ed-note-excerpt">{note.excerpt}</p>
+                        </div>
+                      </div>
                     </div>
                     <span className={`ed-note-plus${isOpen ? " is-open" : ""}`} aria-hidden="true">
-                      {isOpen ? "−" : "+"}
+                      <span className="ed-plus-h" />
+                      <span className="ed-plus-v" />
                     </span>
                   </button>
 
-                  <AnimatePresence initial={false}>
-                    {isOpen ? (
-                      <motion.div
-                        key={`${note.slug}-body`}
-                        className="ed-note-drawer"
-                        initial={isReduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                        animate={
-                          isReduced
-                            ? { opacity: 1 }
-                            : {
-                                opacity: 1,
-                                height: "auto",
-                                transition: {
-                                  height: { duration: 0.42, ease: [0.22, 1, 0.36, 1] },
-                                  opacity: { duration: 0.28, delay: 0.08 },
-                                },
-                              }
-                        }
-                        exit={
-                          isReduced
-                            ? { opacity: 0 }
-                            : {
-                                opacity: 0,
-                                height: 0,
-                                transition: {
-                                  opacity: { duration: 0.15 },
-                                  height: { duration: 0.32, ease: [0.4, 0, 0.2, 1] },
-                                },
-                              }
-                        }
-                      >
-                        <div className="ed-note-drawer-inner">
-                          <div className="ed-note-drawer-aside">
-                            <span className="about-v2-label">{note.date}</span>
-                            <span className="ed-note-drawer-read">{note.reading} read</span>
-                          </div>
-                          <div className="ed-note-drawer-prose">
-                            <p className="ed-note-pull">{note.excerpt}</p>
-                            {note.body.map((paragraph) => (
-                              <p key={paragraph}>{paragraph}</p>
-                            ))}
-                            <div className="ed-note-drawer-foot">
-                              <button
-                                type="button"
-                                className="ed-note-standalone"
-                                onClick={() => onSelectNote(note.slug)}
-                              >
-                                Open standalone view ↗
-                              </button>
-                            </div>
+                  <div className="ed-note-grid-drawer" aria-hidden={!isOpen}>
+                    <div className="ed-note-grid-inner">
+                      <div className="ed-note-drawer-inner">
+                        <div className="ed-note-drawer-aside">
+                          <span className="about-v2-label">{note.date}</span>
+                          <span className="ed-note-drawer-read">{note.reading} read</span>
+                        </div>
+                        <div className="ed-note-drawer-prose">
+                          <p className="ed-note-pull">{note.excerpt}</p>
+                          {note.body.map((paragraph) => (
+                            <p key={paragraph}>{paragraph}</p>
+                          ))}
+                          <div className="ed-note-drawer-foot">
+                            <button
+                              type="button"
+                              className="ed-note-standalone"
+                              tabIndex={isOpen ? 0 : -1}
+                              onClick={() => onSelectNote(note.slug)}
+                            >
+                              Open standalone view ↗
+                            </button>
                           </div>
                         </div>
-                      </motion.div>
-                    ) : null}
-                  </AnimatePresence>
+                      </div>
+                    </div>
+                  </div>
                 </li>
               );
             })}
