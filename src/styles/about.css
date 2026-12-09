@@ -1494,7 +1494,18 @@ html[data-theme="dark"] .about-header.is-scrolled .about-header-row,
     width: 100% !important;
     max-width: 100% !important;
     border: 0.5px solid var(--ab-hair);
-    border-radius: 4px;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .about-cell-content {
+    height: 100%;
+    justify-content: center;
+  }
+
+  .about-pad-intro,
+  .about-pad-projects {
+    padding: 20px 16px !important;
   }
 }
 

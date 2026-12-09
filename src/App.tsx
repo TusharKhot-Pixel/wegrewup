@@ -685,24 +685,24 @@ const stageWidthTransition = {
 
 const stageContentInitial = {
   opacity: 0,
-  y: 12,
+  y: 10,
 };
 
 const stageContentAnimate = {
   opacity: 1,
   y: 0,
   transition: {
-    duration: 0.58,
+    duration: 0.36,
     ease: [0.22, 1, 0.36, 1] as const,
-    delay: 0.18,
+    delay: 0.04,
   },
 };
 
 const stageContentExit = {
   opacity: 0,
-  y: -5,
+  y: -8,
   transition: {
-    duration: 0.22,
+    duration: 0.18,
     ease: [0.4, 0, 0.2, 1] as const,
   },
 };
@@ -1147,16 +1147,19 @@ function StageContainer({
         ? 960
         : 620;
 
-  // When zoomed in deeply (winH <= 580), CSS unpins the sticky stage so the full card flows uncropped.
+  // On mobile, lock both Intro and Projects to one consistent card height so the frame never jumps on scroll.
+  const mobileLockedHeight =
+    isMobile && stageHeight > 0 ? Math.min(436, Math.max(368, stageHeight - 28)) : undefined;
   const reservedChromeH = isProjects ? 28 : 84;
   const maxAllowedH =
     !isUnpinnedShort && stageHeight > 0 ? Math.max(220, stageHeight - reservedChromeH) : undefined;
   const rawHeight =
-    contentHeight > 0
+    mobileLockedHeight ??
+    (contentHeight > 0
       ? isProjects && !isMobile && !isUnpinnedShort
         ? Math.max(contentHeight, stageHeight - 2 * stagePad)
         : contentHeight
-      : undefined;
+      : undefined);
   const targetHeight = rawHeight && maxAllowedH ? Math.min(rawHeight, maxAllowedH) : rawHeight;
 
   return (
