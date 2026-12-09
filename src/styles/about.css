@@ -7549,12 +7549,19 @@ html[data-theme="dark"] .mobile-drawer,
 
 .prod-hero-stage {
   width: 100%;
-  background-color: #0c0c0d;
+  background-color: var(--ab-ground);
+  border-bottom: 0.5px solid var(--ab-hair);
   padding: clamp(2.25rem, 5vw, 4rem) var(--prod-px);
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
+}
+
+:root[data-theme="dark"] .prod-hero-stage,
+html[data-theme="dark"] .prod-hero-stage,
+.about[data-theme="dark"] .prod-hero-stage {
+  background-color: #0c0c0d;
 }
 
 .prod-hero-tv-inner {

@@ -2459,12 +2459,12 @@ export function App() {
           <article className="about-article is-project-page" style={{ viewTransitionName: "article-content" }}>
             <ScrollSectionNav sections={sectionItems} />
             <div className="about-article-container">
-              <div
-                className="prod-hero-stage"
-                data-vt-thumb=""
-                style={{ viewTransitionName: "project-thumb" }}
-              >
-                <div className="prod-hero-tv-inner">
+              <div className="prod-hero-stage">
+                <div
+                  className="prod-hero-tv-inner"
+                  data-vt-thumb=""
+                  style={{ viewTransitionName: "project-thumb" }}
+                >
                   <RetroTv
                     mode="scan"
                     bezel="full"
