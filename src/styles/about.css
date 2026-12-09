@@ -8785,3 +8785,125 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
     text-align: left;
   }
 }
+
+
+/* Expandable About Me / Founder Drawer (Open-Canvas Editorial Style) */
+.about-v2-frame.is-active .about-v2-img {
+  filter: blur(0) saturate(1);
+  transform: scale(1.01);
+}
+
+.about-v2-frame.is-active .about-v2-scrim,
+.about-v2-frame.is-active .about-v2-meta {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.about-v2-founder-section {
+  margin-top: clamp(3.5rem, 8vh, 6rem);
+  border-top: 1px solid var(--ab-hair);
+  border-bottom: 1px solid var(--ab-hair);
+}
+
+.about-v2-founder-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: clamp(1.4rem, 3vw, 2.25rem) 0;
+  border: none;
+  background: transparent;
+  color: var(--ab-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 180ms ease;
+}
+
+.about-v2-founder-toggle:hover {
+  opacity: 0.78;
+}
+
+.about-v2-founder-toggle-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.about-v2-founder-title {
+  font-family: var(--ab-body);
+  font-size: clamp(1.35rem, 2.5vw, 2.15rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--ab-ink);
+}
+
+.about-v2-founder-plus {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--ab-hair);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ab-mono);
+  font-size: 1.25rem;
+  color: var(--ab-ink);
+  flex-shrink: 0;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+
+.about-v2-founder-toggle.is-open .about-v2-founder-plus,
+.about-v2-founder-toggle:hover .about-v2-founder-plus {
+  background-color: var(--ab-ink);
+  color: var(--ab-plate);
+  border-color: var(--ab-ink);
+}
+
+.about-v2-founder-drawer {
+  overflow: hidden;
+}
+
+.about-v2-founder-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(1.5rem, 6vw, 6rem);
+  padding: 0.5rem 0 clamp(2.25rem, 5vw, 3.75rem);
+  align-items: start;
+}
+
+.about-v2-founder-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-top: 0.5rem;
+}
+
+.about-v2-founder-loc {
+  font-family: var(--ab-body);
+  font-size: 0.92rem;
+  color: var(--ab-muted);
+}
+
+.about-v2-founder-content .about-dev-card {
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+@media (max-width: 800px) {
+  .about-v2-founder-inner {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .about-v2-founder-plus {
+    width: 36px;
+    height: 36px;
+    font-size: 1.1rem;
+  }
+}

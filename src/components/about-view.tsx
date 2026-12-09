@@ -1,4 +1,7 @@
+import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ABOUT } from "../content/about";
+import { DeveloperProfileCard } from "./developer-profile-card";
 
 interface AboutViewProps {
   copied: boolean;
@@ -16,6 +19,7 @@ interface StudioFrame {
   src: string;
   pos?: string;
   slug?: string;
+  isFounder?: boolean;
 }
 
 const STUDIO_FRAMES: StudioFrame[] = [
@@ -24,6 +28,7 @@ const STUDIO_FRAMES: StudioFrame[] = [
     role: "Founder & Design Engineer",
     src: "/team-studio.jpg",
     pos: "center 35%",
+    isFounder: true,
   },
   {
     name: "DOTe",
@@ -49,10 +54,21 @@ const STUDIO_FRAMES: StudioFrame[] = [
 ];
 
 export function AboutView({
+  copied,
+  onCopyEmail,
   onOpenProject,
+  onOpenPlayground,
   onOpenContact,
   onPlayClick,
 }: AboutViewProps) {
+  const isReduced = useReducedMotion();
+  const [founderOpen, setFounderOpen] = useState(false);
+
+  const toggleFounder = () => {
+    onPlayClick();
+    setFounderOpen((prev) => !prev);
+  };
+
   return (
     <article className="about-v2-page">
       <div className="about-v2-shell">
@@ -76,24 +92,32 @@ export function AboutView({
           <div className="about-v2-label">(THE STUDIO)</div>
           <div className="about-v2-strip">
             {STUDIO_FRAMES.map((frame) => {
-              const interactive = Boolean(frame.slug);
+              const interactive = Boolean(frame.slug || frame.isFounder);
               return (
                 <div
                   key={frame.name}
-                  className={`about-v2-frame${interactive ? " is-link" : ""}`}
+                  className={`about-v2-frame${interactive ? " is-link" : ""}${frame.isFounder && founderOpen ? " is-active" : ""}`}
                   role={interactive ? "button" : undefined}
                   tabIndex={interactive ? 0 : undefined}
+                  aria-expanded={frame.isFounder ? founderOpen : undefined}
                   onClick={() => {
-                    if (frame.slug) {
+                    if (frame.isFounder) {
+                      toggleFounder();
+                    } else if (frame.slug) {
                       onPlayClick();
                       onOpenProject(frame.slug);
                     }
                   }}
                   onKeyDown={(e) => {
-                    if (frame.slug && (e.key === "Enter" || e.key === " ")) {
-                      e.preventDefault();
-                      onPlayClick();
-                      onOpenProject(frame.slug);
+                    if (e.key === "Enter" || e.key === " ") {
+                      if (frame.isFounder) {
+                        e.preventDefault();
+                        toggleFounder();
+                      } else if (frame.slug) {
+                        e.preventDefault();
+                        onPlayClick();
+                        onOpenProject(frame.slug);
+                      }
                     }
                   }}
                 >
@@ -143,9 +167,79 @@ export function AboutView({
             </div>
           </div>
         </section>
+
+        {/* 4. Expandable About Me / Founder Drawer in clean open-canvas editorial style */}
+        <section className="about-v2-founder-section" aria-label="About the founder">
+          <button
+            type="button"
+            className={`about-v2-founder-toggle${founderOpen ? " is-open" : ""}`}
+            aria-expanded={founderOpen}
+            onClick={toggleFounder}
+          >
+            <div className="about-v2-founder-toggle-left">
+              <span className="about-v2-label">(ABOUT ME)</span>
+              <span className="about-v2-founder-title">
+                {founderOpen ? "Tushar Khot — Founder & Design Engineer" : "Meet the person behind wegrewup"}
+              </span>
+            </div>
+            <span className="about-v2-founder-plus" aria-hidden="true">
+              {founderOpen ? "−" : "+"}
+            </span>
+          </button>
+
+          <AnimatePresence initial={false}>
+            {founderOpen ? (
+              <motion.div
+                key="founder-drawer"
+                className="about-v2-founder-drawer"
+                initial={isReduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                animate={
+                  isReduced
+                    ? { opacity: 1 }
+                    : {
+                        opacity: 1,
+                        height: "auto",
+                        transition: {
+                          height: { duration: 0.42, ease: [0.22, 1, 0.36, 1] },
+                          opacity: { duration: 0.28, delay: 0.1 },
+                        },
+                      }
+                }
+                exit={
+                  isReduced
+                    ? { opacity: 0 }
+                    : {
+                        opacity: 0,
+                        height: 0,
+                        transition: {
+                          opacity: { duration: 0.16 },
+                          height: { duration: 0.32, ease: [0.4, 0, 0.2, 1] },
+                        },
+                      }
+                }
+              >
+                <div className="about-v2-founder-inner">
+                  <div className="about-v2-founder-aside">
+                    <span className="about-v2-label">TUSHAR KHOT</span>
+                    <span className="about-v2-founder-loc">{ABOUT.location}</span>
+                  </div>
+                  <div className="about-v2-founder-content">
+                    <DeveloperProfileCard
+                      copied={copied}
+                      onCopyEmail={onCopyEmail}
+                      onOpenProject={onOpenProject}
+                      onOpenPlayground={onOpenPlayground}
+                      onPlayClick={onPlayClick}
+                    />
+                  </div>
+                </div>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+        </section>
       </div>
 
-      {/* 4. Full-bleed Next Page -> Contact CTA */}
+      {/* 5. Full-bleed Next Page -> Contact CTA */}
       <a
         href="#/contact"
         className="about-v2-next"
