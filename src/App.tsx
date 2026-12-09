@@ -1559,9 +1559,10 @@ export function App() {
     }
   }, [route.name, phase]);
 
-  // Always reset both Lenis and native scroll to exact top (0) when opening a project
+  // Reset scroll to exact top (0) when opening a project directly (skip if soft Next App blur scroll is gliding)
   useLayoutEffect(() => {
     if (route.name !== "work") return;
+    if (document.documentElement.hasAttribute("data-project-blur")) return;
     lenisRef.current?.scrollTo(0, { immediate: true, force: true });
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [route.name, route.name === "work" ? route.slug : ""]);
@@ -2093,7 +2094,7 @@ export function App() {
     [navigateTo],
   );
 
-  // Smooth Gaussian-blur scroll-up transition when tapping Next App at bottom of a project page
+  // Slow, unhurried Gaussian-blur scroll-up dissolve scoped to project details only
   const openNextProject = useCallback(
     (slug: string) => {
       playClick();
@@ -2112,7 +2113,10 @@ export function App() {
       rootEl.setAttribute("data-project-blur", "out");
 
       if (lenisRef.current) {
-        lenisRef.current.scrollTo(0, { duration: 0.62 });
+        lenisRef.current.scrollTo(0, {
+          duration: 1.05,
+          easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+        });
       } else {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -2122,8 +2126,6 @@ export function App() {
         const hash = getRouteHash(nextRoute);
         window.history.replaceState({ idx: historyIndexRef.current, fromApp: true }, "", hash);
         workScrollYRef.current = 0;
-        lenisRef.current?.scrollTo(0, { immediate: true, force: true });
-        window.scrollTo({ top: 0, behavior: "instant" });
 
         rootEl.setAttribute("data-project-blur", "in");
         setRoute(nextRoute);
@@ -2131,8 +2133,8 @@ export function App() {
 
         projectBlurEndTimerRef.current = window.setTimeout(() => {
           rootEl.removeAttribute("data-project-blur");
-        }, 560);
-      }, 360);
+        }, 980);
+      }, 780);
     },
     [open],
   );
