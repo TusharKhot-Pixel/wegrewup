@@ -7816,3 +7816,78 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
   text-transform: uppercase;
   color: var(--ab-muted);
 }
+
+
+/* ==========================================================================
+   Native Cupertino / iOS-Style GPU Push & Pop Page Transitions on Mobile
+   ========================================================================== */
+
+:root[data-vt-mobile] [data-vt-thumb],
+:root[data-vt-mobile] [data-vt-morph],
+:root[data-vt-mobile] [data-vt-stage],
+:root[data-vt-mobile] .about-article,
+:root[data-vt-mobile] .mobile-home-flow {
+  view-transition-name: none !important;
+}
+
+@keyframes vt-mobile-push-in {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes vt-mobile-push-out {
+  from {
+    transform: translate3d(0, 0, 0);
+    filter: brightness(1);
+  }
+  to {
+    transform: translate3d(-22%, 0, 0);
+    filter: brightness(0.92);
+  }
+}
+
+@keyframes vt-mobile-pop-out {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes vt-mobile-pop-in {
+  from {
+    transform: translate3d(-22%, 0, 0);
+    filter: brightness(0.92);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    filter: brightness(1);
+  }
+}
+
+:root[data-vt-mobile="forward"]::view-transition-old(root) {
+  z-index: 1;
+  animation: vt-mobile-push-out 0.34s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+:root[data-vt-mobile="forward"]::view-transition-new(root) {
+  z-index: 2;
+  box-shadow: -12px 0 32px rgba(0, 0, 0, 0.14);
+  animation: vt-mobile-push-in 0.34s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+:root[data-vt-mobile="back"]::view-transition-old(root) {
+  z-index: 2;
+  box-shadow: -12px 0 32px rgba(0, 0, 0, 0.14);
+  animation: vt-mobile-pop-out 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+:root[data-vt-mobile="back"]::view-transition-new(root) {
+  z-index: 1;
+  animation: vt-mobile-pop-in 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+}

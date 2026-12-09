@@ -1378,7 +1378,12 @@ function runViewTransition(options: {
     return;
   }
 
-  if (isBack) {
+  const isCompact =
+    typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches;
+
+  if (isCompact) {
+    document.documentElement.setAttribute("data-vt-mobile", isBack ? "back" : "forward");
+  } else if (isBack) {
     if (isScrolled) {
       document.documentElement.setAttribute("data-vt-back-scrolled", "true");
     } else {
@@ -1392,6 +1397,7 @@ function runViewTransition(options: {
   }
 
   const cleanup = () => {
+    document.documentElement.removeAttribute("data-vt-mobile");
     document.documentElement.removeAttribute("data-vt-back");
     document.documentElement.removeAttribute("data-vt-back-scrolled");
     document.documentElement.removeAttribute("data-vt-lateral");
@@ -1831,6 +1837,7 @@ export function App() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const warmAll = () => {
+      loadAppStoreShowcase().catch(() => {});
       loadProjectFigures().catch(() => {});
       loadAboutView().catch(() => {});
       loadWritingView().catch(() => {});
@@ -2470,9 +2477,9 @@ export function App() {
           <motion.div
             key={getTabKey(route)}
             variants={isReduced ? tabReducedVariants : tabVariants}
-            initial={route.name === "home" ? false : "enter"}
+            initial={route.name === "home" || (isCompactHome && route.name === "work") ? false : "enter"}
             animate={fontsReady ? "center" : "enter"}
-            exit="exit"
+            exit={isCompactHome && route.name === "work" ? { opacity: 1, transition: { duration: 0 } } : "exit"}
             style={{ width: "100%", minHeight: "calc(100dvh - 72px)", willChange: "opacity, transform" }}
           >
             <Suspense fallback={<div style={{ minHeight: "calc(100dvh - 72px)" }} aria-hidden="true" />}>
