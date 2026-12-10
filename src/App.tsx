@@ -2519,16 +2519,15 @@ export function App() {
                   </a>
                 </div>
               </div>
-            </div>
 
-            {others[0] ? (
-              <NextProjectBanner
-                nextProject={others[0]}
-                onOpen={openNextProject}
-              />
-            ) : null}
-          </div>
-        </article>
+              {others[0] ? (
+                <NextProjectBanner
+                  nextProject={others[0]}
+                  onOpen={openNextProject}
+                />
+              ) : null}
+            </div>
+          </article>
         ) : route.name === "about" ? (
           <AboutView
             copied={copied}

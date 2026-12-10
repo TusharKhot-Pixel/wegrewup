@@ -7732,8 +7732,8 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
 .about-article.is-project-page .about-project-support {
   width: 100%;
   max-width: 1480px;
-  margin: clamp(3rem, 6vh, 5rem) auto 0;
-  padding: 1.75rem var(--prod-px);
+  margin: clamp(2rem, 4vh, 3.5rem) auto 0;
+  padding: 1.75rem var(--prod-px) clamp(3rem, 6vh, 4.5rem);
   border-top: 0.5px solid var(--ab-hair);
   box-sizing: border-box;
 }
