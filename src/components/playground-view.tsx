@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CardDeck } from "./card-deck";
 import { EXPERIMENTS } from "../content/about";
+import { NextPageBanner } from "./next-page-banner";
 
 const MONO = '"IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace';
 
@@ -227,7 +228,7 @@ function SpringLabWidget() {
   );
 }
 
-export function PlaygroundView() {
+export function PlaygroundView({ onOpenContact }: { onOpenContact: () => void }) {
   const isReduced = useReducedMotion();
   const [specsOpen, setSpecsOpen] = useState(false);
 
@@ -327,6 +328,19 @@ export function PlaygroundView() {
             <span className="pg-float-caption">Spring lab</span>
           </motion.div>
         </div>
+      </div>
+
+      <div className="about-v2-shell pg-next-wrap next-portal-wrap">
+        <NextPageBanner
+          href="#/contact"
+          kicker="NEXT PAGE"
+          indexLabel="04 → 05"
+          routeHint="#/contact"
+          title="Contact"
+          description="Start a project, share a brief, or book a 15-minute call."
+          ctaLabel="Get in touch"
+          onNavigate={onOpenContact}
+        />
       </div>
 
       {/* Specs folder modal */}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { ABOUT } from "../content/about";
 import { getVisitorTimeParts, useVisitorLocation } from "../utils/visitor-clock";
+import { NextPageBanner } from "./next-page-banner";
 
 type IntroTab = "call" | "write";
 
@@ -80,7 +81,7 @@ function formatHourDiffLabel(studioHour: number, currentStudioHour: number): str
   return `${studioH}:00 IST → ${localH}:00 YOUR TIME`;
 }
 
-export function ContactView() {
+export function ContactView({ onOpenApps }: { onOpenApps: () => void }) {
   const [activeTab, setActiveTab] = useState<IntroTab>("write");
 
   // Studio & visitor live clocks for the interactive 24h overlap matrix
@@ -597,6 +598,19 @@ export function ContactView() {
             </section>
           </div>
         </section>
+
+        <div className="next-portal-wrap">
+          <NextPageBanner
+            href="#/apps"
+            kicker="NEXT PAGE"
+            indexLabel="05 → 01"
+            routeHint="#/apps"
+            title="Apps"
+            description="Explore the four independent apps built inside the studio."
+            ctaLabel="Explore apps"
+            onNavigate={onOpenApps}
+          />
+        </div>
       </div>
     </article>
   );

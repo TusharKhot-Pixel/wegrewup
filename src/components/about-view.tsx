@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { ABOUT } from "../content/about";
 import { DeveloperProfileCard } from "./developer-profile-card";
+import { NextPageBanner } from "./next-page-banner";
 
 interface AboutViewProps {
   copied: boolean;
   onCopyEmail: () => void;
   onOpenProject: (slug: string) => void;
+  onOpenWriting: () => void;
   onOpenPlayground: () => void;
   onOpenContact: () => void;
   onOpenWork: () => void;
@@ -56,8 +58,8 @@ export function AboutView({
   copied,
   onCopyEmail,
   onOpenProject,
+  onOpenWriting,
   onOpenPlayground,
-  onOpenContact,
   onPlayClick,
 }: AboutViewProps) {
   const [founderOpen, setFounderOpen] = useState(false);
@@ -211,34 +213,21 @@ export function AboutView({
         </section>
       </div>
 
-      {/* 5. Full-bleed Next Page -> Contact CTA */}
-      <a
-        href="#/contact"
-        className="about-v2-next"
-        onClick={(e) => {
-          e.preventDefault();
-          onPlayClick();
-          onOpenContact();
-        }}
-      >
-        <div className="about-v2-next-inner">
-          <div className="about-v2-next-left">
-            <span className="about-v2-label">NEXT PAGE</span>
-            <span className="about-v2-next-title">Contact</span>
-          </div>
-          <span className="about-v2-next-arrow" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 16 16" fill="none">
-              <path
-                d="M4.5 11.5 11.5 4.5m0 0H6m5.5 0V10"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
-        </div>
-      </a>
+      <div className="about-v2-shell next-portal-wrap">
+        <NextPageBanner
+          href="#/writing"
+          kicker="NEXT PAGE"
+          indexLabel="02 → 03"
+          routeHint="#/writing"
+          title="Writing"
+          description="Short notes on craft, typography, and software that ages well."
+          ctaLabel="Read notes"
+          onNavigate={() => {
+            onPlayClick();
+            onOpenWriting();
+          }}
+        />
+      </div>
     </article>
   );
 }

@@ -8753,85 +8753,7 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
   color: var(--ab-muted);
 }
 
-/* Full-bleed Next Page -> Contact CTA */
-.about-v2-next {
-  position: relative;
-  display: block;
-  width: 100%;
-  border-top: 1px solid var(--ab-hair);
-  text-decoration: none;
-  color: var(--ab-ink);
-  overflow: hidden;
-}
-
-.about-v2-next::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 0;
-  background-color: var(--ab-ink);
-  transition: height 420ms cubic-bezier(0.22, 1, 0.36, 1);
-  z-index: 0;
-}
-
-.about-v2-next:hover::before {
-  height: 100%;
-}
-
-.about-v2-next-inner {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 1480px;
-  margin: 0 auto;
-  padding: clamp(2.25rem, 6vw, 4.5rem) clamp(16px, 3.8vw, 60px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  box-sizing: border-box;
-  transition: color 320ms ease;
-}
-
-.about-v2-next:hover .about-v2-next-inner,
-.about-v2-next:hover .about-v2-label {
-  color: var(--ab-plate);
-}
-
-.about-v2-next-left {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.about-v2-next-title {
-  font-family: var(--ab-sans-display);
-  font-size: clamp(2.65rem, 8.5vw, 7rem);
-  font-weight: 500;
-  line-height: 0.96;
-  letter-spacing: -0.04em;
-}
-
-.about-v2-next-arrow {
-  width: clamp(50px, 6.5vw, 84px);
-  height: clamp(50px, 6.5vw, 84px);
-  border-radius: 50%;
-  border: 1.5px solid var(--ab-ink);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition:
-    border-color 320ms ease,
-    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.about-v2-next:hover .about-v2-next-arrow {
-  border-color: var(--ab-plate);
-  transform: rotate(45deg);
-}
+/* Replaced by unified .next-portal-card below */
 
 @media (max-width: 800px) {
   .about-v2-two {
@@ -10073,4 +9995,300 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
 :root[data-project-blur="in"] .about-article.is-project-page .about-article-body,
 :root[data-project-blur="in"] .about-article.is-project-page .about-project-support {
   animation: prod-gaussian-in 0.92s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+
+/* ==========================================================================
+   Original Studio Next Page / Next App Portal Banner (Shared Across All Pages)
+   ========================================================================== */
+
+.next-portal-wrap {
+  margin-top: clamp(3.25rem, 7vh, 5.5rem);
+  padding-bottom: clamp(1rem, 3vh, 2rem);
+}
+
+.pg-next-wrap {
+  width: 100%;
+  margin-top: clamp(1.5rem, 4vh, 3rem);
+  padding-bottom: clamp(2rem, 5vh, 3.5rem);
+}
+
+.prod-next-wrap {
+  margin-top: clamp(2.5rem, 6vh, 4.5rem);
+}
+
+.next-portal-card {
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  display: block;
+  width: 100%;
+  border-radius: 24px;
+  padding: clamp(1.5rem, 3.6vw, 2.75rem) clamp(1.5rem, 3.8vw, 3rem);
+  background-color: color-mix(in srgb, var(--ab-ink) 4.2%, var(--ab-plate));
+  color: var(--ab-ink);
+  text-decoration: none;
+  overflow: hidden;
+  box-sizing: border-box;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 280ms ease;
+}
+
+.next-portal-card:hover {
+  transform: translate3d(0, -3px, 0);
+  background-color: color-mix(in srgb, var(--ab-ink) 6%, var(--ab-plate));
+}
+
+.next-portal-card:active {
+  transform: scale(0.992);
+}
+
+.next-portal-card:focus-visible {
+  outline: 2px solid var(--ab-ink);
+  outline-offset: 4px;
+}
+
+/* Fine dot-matrix texture revealed softly by cursor spotlight */
+.next-portal-dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--ab-ink) 28%, transparent) 1.2px,
+    transparent 1.2px
+  );
+  background-size: 16px 16px;
+  opacity: 0.14;
+  -webkit-mask-image: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.45) 55%,
+    rgba(0, 0, 0, 0.15) 100%
+  );
+  mask-image: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.45) 55%,
+    rgba(0, 0, 0, 0.15) 100%
+  );
+  transition: opacity 320ms ease;
+}
+
+.next-portal-card:hover .next-portal-dots {
+  opacity: 0.58;
+}
+
+.next-portal-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--mx) var(--my),
+    color-mix(in srgb, var(--ab-ink) 6%, transparent) 0%,
+    transparent 70%
+  );
+  transition: opacity 320ms ease;
+}
+
+.next-portal-card:hover .next-portal-glow {
+  opacity: 1;
+}
+
+.next-portal-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.35rem, 3vw, 2.25rem);
+}
+
+.next-portal-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.next-portal-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--ab-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ab-muted);
+}
+
+.next-portal-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: var(--ab-faint);
+  transition: background-color 220ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.next-portal-card:hover .next-portal-dot {
+  background-color: #10b981;
+  transform: scale(1.25);
+}
+
+.next-portal-index {
+  opacity: 0.65;
+}
+
+.next-portal-route {
+  font-family: var(--ab-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--ab-faint);
+  transition: color 220ms ease;
+}
+
+.next-portal-card:hover .next-portal-route {
+  color: var(--ab-ink);
+}
+
+.next-portal-main {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.next-portal-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.next-portal-heading-row {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 1.15rem);
+}
+
+.next-portal-icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.next-portal-card:hover .next-portal-icon {
+  transform: scale(1.06);
+}
+
+/* Split vertical kinetic roll: Geometric Sans -> Instrument Serif Italic on hover */
+.next-portal-title-clip {
+  position: relative;
+  display: inline-block;
+  height: 1.08em;
+  overflow: hidden;
+  font-size: clamp(2.15rem, 5.4vw, 4.35rem);
+  line-height: 1.06;
+  vertical-align: bottom;
+}
+
+.next-portal-title {
+  display: block;
+  height: 1.08em;
+  line-height: 1.06;
+  color: var(--ab-ink);
+  transition: transform 440ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.next-portal-title-sans {
+  font-family: var(--ab-sans-display);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+
+.next-portal-title-serif {
+  font-family: var(--ab-serif-italic);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.next-portal-card:hover .next-portal-title {
+  transform: translateY(-100%);
+}
+
+.next-portal-desc {
+  margin: 0;
+  font-family: var(--ab-body);
+  font-size: clamp(0.94rem, 1.15vw, 1.05rem);
+  line-height: 1.48;
+  color: var(--ab-muted);
+  max-width: 52ch;
+}
+
+.next-portal-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  height: 44px;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--ab-ink) 7.5%, transparent);
+  color: var(--ab-ink);
+  font-family: var(--ab-body);
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    background-color 240ms ease,
+    color 240ms ease,
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.next-portal-cta svg {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.next-portal-card:hover .next-portal-cta {
+  background-color: var(--ab-ink);
+  color: var(--ab-plate);
+  transform: translateX(2px);
+}
+
+.next-portal-card:hover .next-portal-cta svg {
+  transform: translate(2px, -2px);
+}
+
+@media (max-width: 720px) {
+  .next-portal-card {
+    border-radius: 18px;
+    padding: 1.35rem 1.25rem;
+  }
+
+  .next-portal-main {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.15rem;
+  }
+
+  .next-portal-cta {
+    height: 40px;
+    padding: 0 1.05rem;
+    font-size: 0.84rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .next-portal-card,
+  .next-portal-title,
+  .next-portal-cta,
+  .next-portal-cta svg,
+  .next-portal-icon {
+    transition: none !important;
+    transform: none !important;
+  }
 }

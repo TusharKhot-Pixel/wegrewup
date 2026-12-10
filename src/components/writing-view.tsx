@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { NOTES } from "../content/about";
+import { NextPageBanner } from "./next-page-banner";
 
 const NOTE_TAGS: Record<string, string> = {
   "constraints-ship": "CRAFT",
@@ -8,7 +9,13 @@ const NOTE_TAGS: Record<string, string> = {
   "reading-the-brief": "STUDIO",
 };
 
-export function WritingView({ onSelectNote }: { onSelectNote: (slug: string) => void }) {
+export function WritingView({
+  onSelectNote,
+  onOpenPlayground,
+}: {
+  onSelectNote: (slug: string) => void;
+  onOpenPlayground: () => void;
+}) {
   const [openSlug, setOpenSlug] = useState<string | null>(NOTES[0]?.slug ?? null);
 
   const toggleNote = (slug: string) => {
@@ -97,6 +104,19 @@ export function WritingView({ onSelectNote }: { onSelectNote: (slug: string) => 
             })}
           </ul>
         </section>
+
+        <div className="next-portal-wrap">
+          <NextPageBanner
+            href="#/playground"
+            kicker="NEXT PAGE"
+            indexLabel="03 → 04"
+            routeHint="#/playground"
+            title="Playground"
+            description="Interactive dot-matrix experiments, springs, and tactile models."
+            ctaLabel="Open playground"
+            onNavigate={onOpenPlayground}
+          />
+        </div>
       </div>
     </article>
   );

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { AboutProject } from "../content/about";
+import { NextPageBanner } from "./next-page-banner";
 
 interface AppStoreShowcaseProps {
   project: AboutProject;
@@ -1030,18 +1031,16 @@ export function NextProjectBanner({ nextProject, onOpen }: NextProjectBannerProp
   const media = APP_ICON_MEDIA[nextProject.slug] ?? APP_ICON_MEDIA.wegrewup;
 
   return (
-    <a
-      href={`#/apps/${nextProject.slug}`}
-      className="prod-next-banner"
-      onClick={(e) => {
-        e.preventDefault();
-        onOpen(nextProject.slug);
-      }}
-    >
-      <div className="prod-next-left">
-        <span className="prod-next-kicker">NEXT APP</span>
-        <div className="prod-next-title-row">
-          <span className="prod-next-name">{nextProject.company}</span>
+    <div className="prod-next-wrap">
+      <NextPageBanner
+        href={`#/apps/${nextProject.slug}`}
+        kicker="NEXT APP"
+        indexLabel={nextProject.period || nextProject.year}
+        routeHint={`#/apps/${nextProject.slug}`}
+        title={nextProject.company}
+        description={nextProject.title}
+        ctaLabel={`Open ${nextProject.company}`}
+        iconSlot={
           <span className="prod-next-pill">
             <img
               src={media.src}
@@ -1052,19 +1051,9 @@ export function NextProjectBanner({ nextProject, onOpen }: NextProjectBannerProp
               <AppGlyph slug={nextProject.slug} />
             </span>
           </span>
-        </div>
-      </div>
-      <span className="prod-next-arrow" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
-          <path
-            d="M4.5 11.5 11.5 4.5m0 0H6m5.5 0V10"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </span>
-    </a>
+        }
+        onNavigate={() => onOpen(nextProject.slug)}
+      />
+    </div>
   );
 }

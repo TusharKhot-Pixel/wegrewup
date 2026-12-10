@@ -2533,13 +2533,14 @@ export function App() {
             copied={copied}
             onCopyEmail={copyEmail}
             onOpenProject={(slug) => open(slug)}
+            onOpenWriting={goWriting}
             onOpenPlayground={goPlayground}
             onOpenContact={goContact}
             onOpenWork={goWork}
             onPlayClick={playClick}
           />
         ) : route.name === "writing" ? (
-          <WritingView onSelectNote={openNote} />
+          <WritingView onSelectNote={openNote} onOpenPlayground={goPlayground} />
         ) : route.name === "note" ? (
           <NoteView
             slug={(route as { name: "note"; slug: string }).slug}
@@ -2547,9 +2548,9 @@ export function App() {
             onSelectNote={(slug) => openNote(slug, { replace: true })}
           />
         ) : route.name === "playground" ? (
-          <PlaygroundView />
+          <PlaygroundView onOpenContact={goContact} />
         ) : route.name === "contact" ? (
-          <ContactView />
+          <ContactView onOpenApps={goWork} />
         ) : route.name === "privacy" || route.name === "terms" ? (
           <LegalView
             mode={route.name}
