@@ -2261,25 +2261,38 @@ body,
 @keyframes vt-thumb-open-new {
   0% {
     opacity: 0;
-    transform: perspective(900px) rotateX(18deg) scale(1.14) translateY(5%);
+    filter: brightness(1.18) contrast(1.06);
+    transform: scale(1);
   }
-  45% {
-    opacity: 1;
+  38% {
+    opacity: 0.92;
+    filter: brightness(1.06) contrast(1.02);
   }
   to {
     opacity: 1;
-    transform: perspective(900px) rotateX(0) scale(1) translateY(0);
+    filter: brightness(1) contrast(1);
+    transform: scale(1);
   }
 }
 
 @keyframes vt-thumb-open-old {
   0% {
     opacity: 1;
-    transform: perspective(900px) rotateX(0) scale(1) translateY(0);
+    filter: brightness(1) contrast(1);
+    transform: scale(1);
+  }
+  45% {
+    opacity: 0.72;
+    filter: brightness(0.28) contrast(1.35) saturate(0.15);
+    transform: scale(0.99);
+  }
+  82% {
+    opacity: 0;
+    filter: brightness(0.06) contrast(1.4) blur(1.5px);
+    transform: scale(0.985);
   }
   to {
     opacity: 0;
-    transform: perspective(900px) rotateX(-11deg) scale(0.93) translateY(-5%);
   }
 }
 
@@ -2404,28 +2417,29 @@ body,
 }
 
 ::view-transition-group(project-thumb) {
-  animation-duration: 0.5s;
-  animation-timing-function: cubic-bezier(0.645, 0.045, 0.355, 1);
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   overflow: clip;
+  border-radius: 16px;
 }
 
 ::view-transition-old(project-thumb) {
-  animation-duration: 0.5s;
-  animation-timing-function: cubic-bezier(0.645, 0.045, 0.355, 1);
+  animation-duration: 0.56s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 ::view-transition-new(project-thumb) {
-  animation-duration: 0.5s;
-  animation-timing-function: cubic-bezier(0.645, 0.045, 0.355, 1);
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root:not([data-vt-back]):not([data-vt-back-scrolled]):not([data-vt-theme]) ::view-transition-new(project-thumb) {
-  transform-origin: 50% 35%;
+  transform-origin: 50% 50%;
   animation-name: vt-thumb-open-new;
 }
 
 :root:not([data-vt-back]):not([data-vt-back-scrolled]):not([data-vt-theme]) ::view-transition-old(project-thumb) {
-  transform-origin: 50% 35%;
+  transform-origin: 50% 50%;
   animation-name: vt-thumb-open-old;
 }
 
@@ -5686,19 +5700,6 @@ html[data-theme="dark"] .project-monitor-screen,
   opacity: 0.85;
 }
 
-.project-monitor-stand {
-  width: 108px;
-  height: 44px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--ab-ink) 16%, transparent) 0%,
-    color-mix(in srgb, var(--ab-ink) 8%, transparent) 60%,
-    color-mix(in srgb, var(--ab-ink) 18%, transparent) 100%
-  );
-  border-bottom: 2px solid color-mix(in srgb, var(--ab-ink) 26%, transparent);
-  border-radius: 0 0 3px 3px;
-}
-
 .project-dock-row {
   margin: 0;
   padding: 0;
@@ -5824,8 +5825,7 @@ html[data-theme="dark"] .project-monitor-screen,
     padding: 0.5rem 0;
   }
 
-  .project-monitor-cam,
-  .project-monitor-stand {
+  .project-monitor-cam {
     display: none;
   }
 
@@ -5983,8 +5983,11 @@ html[data-theme="dark"] .mobile-drawer,
     padding: 0.35rem 0 0.85rem;
   }
 
+  .project-monitor-screen[data-vt-thumb] {
+    view-transition-name: none !important;
+  }
+
   .project-monitor-cam,
-  .project-monitor-stand,
   .project-dock-caption {
     display: none;
   }

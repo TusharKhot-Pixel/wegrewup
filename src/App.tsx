@@ -1,6 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { createPortal, flushSync } from "react-dom";
-import { motion, AnimatePresence, LayoutGroup, useReducedMotion, useMotionValue, useSpring } from "framer-motion";
+import { flushSync } from "react-dom";
+import { motion, AnimatePresence, LayoutGroup, useReducedMotion } from "framer-motion";
 import Lenis from "lenis";
 
 import { BootReveal } from "./components/boot-reveal";
@@ -359,151 +359,14 @@ function ProjectCapsuleGlyph({ slug }: { slug: string }) {
   );
 }
 
-function FloatingProjectPreview({
-  projects,
-  activeIndex,
-  anchor,
-  smoothEnter = false,
-  instantReveal = false,
-}: {
-  projects: AboutProject[];
-  activeIndex: number | null;
-  anchor: { x: number; y: number } | null;
-  smoothEnter?: boolean;
-  instantReveal?: boolean;
-}) {
-  const isReduced = useReducedMotion();
-  const motionX = useMotionValue(anchor?.x ?? 0);
-  const motionY = useMotionValue(anchor?.y ?? 0);
-  const springX = useSpring(motionX, { stiffness: 320, damping: 32, mass: 0.7 });
-  const springY = useSpring(motionY, { stiffness: 320, damping: 32, mass: 0.7 });
-  const lastIndex = useRef(0);
-  const isFirst = useRef(true);
-
-  if (activeIndex !== null) {
-    lastIndex.current = activeIndex;
-  }
-
-  const isHidden = activeIndex === null;
-
-  if (anchor && !isHidden && isFirst.current) {
-    motionX.jump(anchor.x);
-    springX.jump(anchor.x);
-    motionY.jump(anchor.y);
-    springY.jump(anchor.y);
-    isFirst.current = false;
-  }
-
-  useLayoutEffect(() => {
-    if (anchor && !isHidden) {
-      if (isFirst.current) {
-        motionX.jump(anchor.x);
-        springX.jump(anchor.x);
-        motionY.jump(anchor.y);
-        springY.jump(anchor.y);
-        isFirst.current = false;
-      } else {
-        motionX.set(anchor.x);
-        motionY.set(anchor.y);
-      }
-    } else if (isHidden) {
-      isFirst.current = true;
-    }
-  }, [anchor, isHidden, motionX, springX, motionY, springY]);
-
-  // Synchronous guard: only render once anchor exists
-  if (typeof document === "undefined" || !anchor) return null;
-
-  const currentProject = projects[activeIndex ?? lastIndex.current] ?? projects[0];
-
-  const content = (
-    <div
-      aria-hidden="true"
-      data-layer="Work / Preview"
-      className="pointer-events-none fixed inset-0 z-[40] hidden sm:block"
-    >
-      <motion.div
-        className="absolute"
-        style={{
-          left: 0,
-          top: 0,
-          x: isReduced ? motionX : springX,
-          y: isReduced ? motionY : springY,
-          marginLeft: -102.5,
-          marginTop: -60,
-          width: 205,
-          willChange: isReduced ? undefined : "transform",
-        }}
-      >
-        <motion.div
-          data-vt-thumb=""
-          style={{
-            viewTransitionName: isReduced || isHidden || smoothEnter ? undefined : "project-thumb",
-            willChange: isReduced ? undefined : "transform, filter, opacity",
-          }}
-          initial={
-            isReduced
-              ? { opacity: isHidden || smoothEnter ? 0 : 1 }
-              : smoothEnter
-                ? {
-                    opacity: 0,
-                    scale: 0.96,
-                    filter: "blur(6px)",
-                  }
-                : {
-                    opacity: isHidden ? 0 : 1,
-                    scale: isHidden ? 1.08 : 1,
-                    filter: isHidden ? "blur(8px)" : "blur(0px)",
-                  }
-          }
-          animate={
-            isReduced
-              ? { opacity: isHidden ? 0 : 1 }
-              : {
-                  opacity: isHidden ? 0 : 1,
-                  scale: isHidden ? 1.08 : 1,
-                  filter: isHidden ? "blur(8px)" : "blur(0px)",
-                }
-          }
-          transition={
-            isReduced
-              ? { duration: 0.12 }
-              : smoothEnter && !isHidden
-                ? {
-                    duration: 0.34,
-                    delay: 0.12,
-                    ease: [0.22, 1, 0.36, 1],
-                  }
-                : {
-                    duration: isHidden ? 0.15 : 0.22,
-                    ease: [0.23, 1, 0.32, 1],
-                  }
-          }
-        >
-          <RetroTv
-            mode="scan"
-            bezel="compact"
-            revealKey={currentProject.slug}
-            config={getProjectCrtConfig(currentProject.slug, { revealMs: instantReveal ? 0 : 420 })}
-            label={currentProject.title}
-          />
-        </motion.div>
-      </motion.div>
-    </div>
-  );
-
-  return createPortal(content, document.body);
-}
-
 function ProjectsList({
   onOpen,
   initialSlug,
-  returningScrolled = false,
 }: {
   onOpen: (slug: string) => void;
   initialSlug?: string | null;
-  returningScrolled?: boolean;
 }) {
+  const isReduced = useReducedMotion();
   const initialIndex = useMemo(() => {
     if (!initialSlug) return null;
     const idx = ABOUT_PROJECTS.findIndex((p) => p.slug === initialSlug);
@@ -512,49 +375,18 @@ function ProjectsList({
 
   const [activeIndex, setActiveIndex] = useState<number | null>(initialIndex);
   const [mobileIndex, setMobileIndex] = useState<number>(initialIndex ?? 0);
-  const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
-  const ulRef = useRef<HTMLUListElement | null>(null);
-  const liRefs = useRef<(HTMLLIElement | null)[]>([]);
-
-  const updateAnchor = useCallback((index: number | null) => {
-    const activeLi = index !== null ? liRefs.current[index] : null;
-    if (!activeLi) return;
-    const liRect = activeLi.getBoundingClientRect();
-    const x = liRect.left + liRect.width / 2;
-    /* Position CRT TV smoothly above the hovered capsule */
-    const y = Math.max(132, liRect.top - 78);
-    setAnchor({ x, y });
-  }, []);
-
-  useLayoutEffect(() => {
-    if (initialIndex !== null) {
-      updateAnchor(initialIndex);
-    }
-  }, [initialIndex, updateAnchor]);
 
   useEffect(() => {
-    if (activeIndex !== null) {
-      updateAnchor(activeIndex);
-    }
-  }, [activeIndex, updateAnchor]);
-
-  useEffect(() => {
-    const handleScrollOrResize = () => {
+    const handleScroll = () => {
       if (window.scrollY > 220) {
         setActiveIndex(null);
-        return;
-      }
-      if (activeIndex !== null) {
-        updateAnchor(activeIndex);
       }
     };
-    window.addEventListener("scroll", handleScrollOrResize, { passive: true });
-    window.addEventListener("resize", handleScrollOrResize);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
-      window.removeEventListener("scroll", handleScrollOrResize);
-      window.removeEventListener("resize", handleScrollOrResize);
+      window.removeEventListener("scroll", handleScroll);
     };
-  }, [activeIndex, updateAnchor]);
+  }, []);
 
   const focusedProject = activeIndex !== null ? ABOUT_PROJECTS[activeIndex] : null;
   const mobileProject = ABOUT_PROJECTS[mobileIndex] ?? ABOUT_PROJECTS[0];
@@ -562,10 +394,13 @@ function ProjectsList({
   return (
     <div className="project-dock-wrap">
       <div className="project-monitor">
-        <div className="project-monitor-screen">
+        <div
+          className="project-monitor-screen"
+          data-vt-thumb=""
+          style={{ viewTransitionName: isReduced ? undefined : "project-thumb" }}
+        >
           <span className="project-monitor-cam" aria-hidden="true" />
           <ul
-            ref={ulRef}
             className="project-dock-row"
             role="tablist"
             aria-label="Projects"
@@ -579,9 +414,6 @@ function ProjectsList({
               return (
                 <li
                   key={item.slug}
-                  ref={(el) => {
-                    liRefs.current[idx] = el;
-                  }}
                   className="project-dock-item"
                   style={{ ["--k" as string]: idx }}
                 >
@@ -595,12 +427,10 @@ function ProjectsList({
                     onPointerEnter={() => {
                       setActiveIndex(idx);
                       setMobileIndex(idx);
-                      updateAnchor(idx);
                     }}
                     onFocus={() => {
                       setActiveIndex(idx);
                       setMobileIndex(idx);
-                      updateAnchor(idx);
                     }}
                     onClick={(event) => {
                       event.preventDefault();
@@ -614,7 +444,6 @@ function ProjectsList({
                         return;
                       }
                       setActiveIndex(idx);
-                      updateAnchor(idx);
                       onOpen(item.slug);
                     }}
                   >
@@ -634,7 +463,6 @@ function ProjectsList({
             })}
           </ul>
         </div>
-        <div className="project-monitor-stand" aria-hidden="true" />
       </div>
 
       {/* Tablet & Mobile clean app preview */}
@@ -677,14 +505,6 @@ function ProjectsList({
           </>
         ) : null}
       </div>
-
-      <FloatingProjectPreview
-        projects={ABOUT_PROJECTS}
-        activeIndex={activeIndex}
-        anchor={anchor}
-        smoothEnter={returningScrolled && initialIndex !== null && activeIndex === initialIndex}
-        instantReveal={initialIndex !== null && activeIndex === initialIndex}
-      />
     </div>
   );
 }
@@ -1454,7 +1274,7 @@ export function App() {
     }
   }, [route]);
   const [returningSlug, setReturningSlug] = useState<string | null>(null);
-  const [returningScrolled, setReturningScrolled] = useState(false);
+  const [crtRevealDelay, setCrtRevealDelay] = useState<number>(0);
   const [teamOpen, setTeamOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const teamOpenRef = useRef(false);
@@ -1725,11 +1545,10 @@ export function App() {
 
       if (isBackFromWork) {
         setReturningSlug(current.slug);
-        setReturningScrolled(isScrolled);
       } else {
         setReturningSlug(null);
-        setReturningScrolled(false);
       }
+      setCrtRevealDelay(0);
 
       const isBackFromNote = current.name === "note" && target.name === "writing";
       const isBack = isBackFromWork || isBackFromNote;
@@ -1938,10 +1757,8 @@ export function App() {
 
     if (slug) {
       setReturningSlug(slug);
-      setReturningScrolled(isScrolled);
     } else {
       setReturningSlug(null);
-      setReturningScrolled(false);
     }
 
     runViewTransition({
@@ -2035,7 +1852,9 @@ export function App() {
         workScrollYRef.current = 0;
         if (target.name === "work") {
           setReturningSlug(null);
-          setReturningScrolled(false);
+          setCrtRevealDelay(current.name === "home" && !isCompactHome ? 400 : 0);
+        } else {
+          setCrtRevealDelay(0);
         }
         if (target.name === "home") {
           wheelCooldownRef.current = performance.now() + 500;
@@ -2128,6 +1947,7 @@ export function App() {
         workScrollYRef.current = 0;
 
         rootEl.setAttribute("data-project-blur", "in");
+        setCrtRevealDelay(0);
         setRoute(nextRoute);
         currentRouteRef.current = nextRoute;
 
@@ -2627,7 +2447,10 @@ export function App() {
                     mode="scan"
                     bezel="full"
                     revealKey={project.slug}
-                    config={getProjectCrtConfig(project.slug, { revealMs: 1100 })}
+                    config={getProjectCrtConfig(project.slug, {
+                      revealMs: 1050,
+                      revealDelayMs: crtRevealDelay,
+                    })}
                     label={project.title}
                   />
                 </div>
@@ -2776,7 +2599,6 @@ export function App() {
               <ProjectsList
                 onOpen={open}
                 initialSlug={returningSlug}
-                returningScrolled={returningScrolled}
               />
             </section>
 
@@ -2890,7 +2712,6 @@ export function App() {
                             <ProjectsList
                               onOpen={open}
                               initialSlug={returningSlug}
-                              returningScrolled={returningScrolled}
                             />
                           </motion.div>
                         )}

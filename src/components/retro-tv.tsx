@@ -280,6 +280,7 @@ export type RetroTvConfig = {
   litFlickerSpeed?: number;
   litFlickerIntensity?: number;
   revealMs?: number;
+  revealDelayMs?: number;
   skin?: "crt" | "panel";
   screen?: string;
   gridDarken?: number;
@@ -312,6 +313,7 @@ export const DEFAULT_CRT_CONFIG: Required<RetroTvConfig> = {
   litFlickerSpeed: 5.5,
   litFlickerIntensity: 0.45,
   revealMs: 1200,
+  revealDelayMs: 0,
   skin: "crt",
   screen: "#b4d8cd",
   gridDarken: 0.08,
@@ -782,7 +784,7 @@ export function RetroTv({
           revealStartTimeRef.current = timeNow;
         }
 
-        const elapsed = timeNow - revealStartTimeRef.current;
+        const elapsed = Math.max(0, timeNow - revealStartTimeRef.current - (cfg.revealDelayMs || 0));
         const phase = elapsed < cfg.revealMs ? "reveal" : "hold";
         const progress = phase === "reveal" ? elapsed / cfg.revealMs : 1;
         const currentMode = modeRef.current;
