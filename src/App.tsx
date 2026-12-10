@@ -463,6 +463,7 @@ function ProjectsList({
             })}
           </ul>
         </div>
+        <div className="project-monitor-stand" aria-hidden="true" />
       </div>
 
       {/* Tablet & Mobile clean app preview */}
@@ -497,13 +498,17 @@ function ProjectsList({
       </div>
 
       <div className="project-dock-caption" aria-live="polite">
-        {focusedProject ? (
-          <>
-            <span className="project-dock-company">{focusedProject.company}</span>
-            <span className="project-dock-sep" aria-hidden="true">·</span>
-            <span className="project-dock-title">{focusedProject.title}</span>
-          </>
-        ) : null}
+        <span className={`project-dock-caption-inner${focusedProject ? " is-visible" : ""}`}>
+          {focusedProject ? (
+            <>
+              <span className="project-dock-company">{focusedProject.company}</span>
+              <span className="project-dock-sep" aria-hidden="true">·</span>
+              <span className="project-dock-title">{focusedProject.title}</span>
+            </>
+          ) : (
+            "\u00A0"
+          )}
+        </span>
       </div>
     </div>
   );

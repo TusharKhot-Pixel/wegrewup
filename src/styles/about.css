@@ -5700,6 +5700,19 @@ html[data-theme="dark"] .project-monitor-screen,
   opacity: 0.85;
 }
 
+.project-monitor-stand {
+  width: 108px;
+  height: 44px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ab-ink) 16%, transparent) 0%,
+    color-mix(in srgb, var(--ab-ink) 8%, transparent) 60%,
+    color-mix(in srgb, var(--ab-ink) 18%, transparent) 100%
+  );
+  border-bottom: 2px solid color-mix(in srgb, var(--ab-ink) 26%, transparent);
+  border-radius: 0 0 3px 3px;
+}
+
 .project-dock-row {
   margin: 0;
   padding: 0;
@@ -5730,13 +5743,13 @@ html[data-theme="dark"] .project-monitor-screen,
   justify-content: center;
   color: #ffffff;
   text-decoration: none;
-  opacity: 0.38;
-  filter: grayscale(0.55);
-  transform: none;
+  opacity: 1;
+  filter: none;
+  transform: scale(1);
   transition:
-    opacity 0.5s ease,
-    filter 0.5s ease,
-    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.32s ease,
+    opacity 0.25s ease;
   animation: project-pill-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   animation-delay: calc(var(--k, 0) * 70ms + 0.12s);
 }
@@ -5750,15 +5763,16 @@ html[data-theme="dark"] .project-monitor-screen,
 
 @media (hover: hover) {
   .project-capsule:hover {
-    opacity: 0.82;
-    transform: translateY(-2px);
+    transform: scale(1.14) translateY(-3px);
+    box-shadow: 0 10px 22px -6px rgba(0, 0, 0, 0.24);
   }
 }
 
 .project-capsule.is-active {
   opacity: 1;
   filter: none;
-  transform: scale(1.07);
+  transform: scale(1.14) translateY(-3px);
+  box-shadow: 0 10px 22px -6px rgba(0, 0, 0, 0.24);
 }
 
 .project-capsule-img {
@@ -5781,14 +5795,30 @@ html[data-theme="dark"] .project-monitor-screen,
 }
 
 .project-dock-caption {
-  min-height: 1.5rem;
+  height: 28px;
+  min-height: 28px;
+  max-height: 28px;
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  flex-wrap: nowrap;
+  align-items: center;
   justify-content: center;
-  gap: 0.45rem;
   text-align: center;
   padding: 0 0.75rem;
+  overflow: hidden;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.project-dock-caption-inner {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.project-dock-caption-inner.is-visible {
+  opacity: 1;
 }
 
 .project-dock-company {
@@ -5825,7 +5855,8 @@ html[data-theme="dark"] .project-monitor-screen,
     padding: 0.5rem 0;
   }
 
-  .project-monitor-cam {
+  .project-monitor-cam,
+  .project-monitor-stand {
     display: none;
   }
 
@@ -5988,6 +6019,7 @@ html[data-theme="dark"] .mobile-drawer,
   }
 
   .project-monitor-cam,
+  .project-monitor-stand,
   .project-dock-caption {
     display: none;
   }
