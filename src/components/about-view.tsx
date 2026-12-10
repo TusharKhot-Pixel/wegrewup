@@ -213,21 +213,15 @@ export function AboutView({
         </section>
       </div>
 
-      <div className="about-v2-shell next-portal-wrap">
-        <NextPageBanner
-          href="#/writing"
-          kicker="NEXT PAGE"
-          indexLabel="02 → 03"
-          routeHint="#/writing"
-          title="Writing"
-          description="Short notes on craft, typography, and software that ages well."
-          ctaLabel="Read notes"
-          onNavigate={() => {
-            onPlayClick();
-            onOpenWriting();
-          }}
-        />
-      </div>
+      <NextPageBanner
+        href="#/writing"
+        kicker="NEXT PAGE"
+        title="Writing"
+        onNavigate={() => {
+          onPlayClick();
+          onOpenWriting();
+        }}
+      />
     </article>
   );
 }

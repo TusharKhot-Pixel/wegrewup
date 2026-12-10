@@ -104,20 +104,14 @@ export function WritingView({
             })}
           </ul>
         </section>
-
-        <div className="next-portal-wrap">
-          <NextPageBanner
-            href="#/playground"
-            kicker="NEXT PAGE"
-            indexLabel="03 → 04"
-            routeHint="#/playground"
-            title="Playground"
-            description="Interactive dot-matrix experiments, springs, and tactile models."
-            ctaLabel="Open playground"
-            onNavigate={onOpenPlayground}
-          />
-        </div>
       </div>
+
+      <NextPageBanner
+        href="#/playground"
+        kicker="NEXT PAGE"
+        title="Playground"
+        onNavigate={onOpenPlayground}
+      />
     </article>
   );
 }

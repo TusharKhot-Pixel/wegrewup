@@ -330,18 +330,12 @@ export function PlaygroundView({ onOpenContact }: { onOpenContact: () => void })
         </div>
       </div>
 
-      <div className="about-v2-shell pg-next-wrap next-portal-wrap">
-        <NextPageBanner
-          href="#/contact"
-          kicker="NEXT PAGE"
-          indexLabel="04 → 05"
-          routeHint="#/contact"
-          title="Contact"
-          description="Start a project, share a brief, or book a 15-minute call."
-          ctaLabel="Get in touch"
-          onNavigate={onOpenContact}
-        />
-      </div>
+      <NextPageBanner
+        href="#/contact"
+        kicker="NEXT PAGE"
+        title="Contact"
+        onNavigate={onOpenContact}
+      />
 
       {/* Specs folder modal */}
       <AnimatePresence>

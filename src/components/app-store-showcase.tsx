@@ -1031,29 +1031,23 @@ export function NextProjectBanner({ nextProject, onOpen }: NextProjectBannerProp
   const media = APP_ICON_MEDIA[nextProject.slug] ?? APP_ICON_MEDIA.wegrewup;
 
   return (
-    <div className="prod-next-wrap">
-      <NextPageBanner
-        href={`#/apps/${nextProject.slug}`}
-        kicker="NEXT APP"
-        indexLabel={nextProject.period || nextProject.year}
-        routeHint={`#/apps/${nextProject.slug}`}
-        title={nextProject.company}
-        description={nextProject.title}
-        ctaLabel={`Open ${nextProject.company}`}
-        iconSlot={
-          <span className="prod-next-pill">
-            <img
-              src={media.src}
-              alt=""
-              style={{ objectPosition: media.pos ?? "center" }}
-            />
-            <span className="prod-next-pill-glyph">
-              <AppGlyph slug={nextProject.slug} />
-            </span>
+    <NextPageBanner
+      href={`#/apps/${nextProject.slug}`}
+      kicker="NEXT APP"
+      title={nextProject.company}
+      iconSlot={
+        <span className="prod-next-pill">
+          <img
+            src={media.src}
+            alt=""
+            style={{ objectPosition: media.pos ?? "center" }}
+          />
+          <span className="prod-next-pill-glyph">
+            <AppGlyph slug={nextProject.slug} />
           </span>
-        }
-        onNavigate={() => onOpen(nextProject.slug)}
-      />
-    </div>
+        </span>
+      }
+      onNavigate={() => onOpen(nextProject.slug)}
+    />
   );
 }

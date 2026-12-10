@@ -598,20 +598,14 @@ export function ContactView({ onOpenApps }: { onOpenApps: () => void }) {
             </section>
           </div>
         </section>
-
-        <div className="next-portal-wrap">
-          <NextPageBanner
-            href="#/apps"
-            kicker="NEXT PAGE"
-            indexLabel="05 → 01"
-            routeHint="#/apps"
-            title="Apps"
-            description="Explore the four independent apps built inside the studio."
-            ctaLabel="Explore apps"
-            onNavigate={onOpenApps}
-          />
-        </div>
       </div>
+
+      <NextPageBanner
+        href="#/apps"
+        kicker="NEXT PAGE"
+        title="Apps"
+        onNavigate={onOpenApps}
+      />
     </article>
   );
 }
