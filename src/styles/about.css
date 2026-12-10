@@ -10188,6 +10188,8 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
   position: relative;
   display: inline-block;
   height: 1.08em;
+  padding-right: 0.16em;
+  margin-right: -0.16em;
   overflow: hidden;
   font-size: clamp(2.15rem, 5.4vw, 4.35rem);
   line-height: 1.06;
