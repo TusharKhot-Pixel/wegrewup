@@ -2574,38 +2574,9 @@ export function App() {
               </div>
 
               <div className="mobile-hero-inner">
-                <div className="mobile-hero-mark" aria-hidden="true">
-                  <BrandIcon size={28} />
-                </div>
-
-                <div className="mobile-eyebrow-rule">
-                  <span>(WEGREWUP STUDIO)</span>
-                </div>
-
                 <h1 className="mobile-hero-statement">
                   Software you don’t <span className="font-serif-italic">outgrow</span>.
                 </h1>
-
-                <p className="mobile-hero-lead">
-                  We build quiet, thoughtful apps and interfaces meant to age well — made with care from the first screen to the last interaction.
-                </p>
-
-                <div className="mobile-hero-actions">
-                  <button
-                    type="button"
-                    className="mobile-cta-solid"
-                    onClick={goWork}
-                  >
-                    Explore apps
-                  </button>
-                  <button
-                    type="button"
-                    className="mobile-cta-link"
-                    onClick={goAbout}
-                  >
-                    About us →
-                  </button>
-                </div>
               </div>
 
               <button
