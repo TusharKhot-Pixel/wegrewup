@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ABOUT,
   NOTES,
@@ -26,6 +27,25 @@ const TICKER_WORDS = [
   "Privacy by default",
 ];
 
+const PROCESS_MEDIA: Record<string, { src: string; alt: string }> = {
+  "01": {
+    src: "/playground/studio-craft.jpg",
+    alt: "Hands testing minimalist industrial dot-matrix hardware module",
+  },
+  "02": {
+    src: "/pills/wegrewup.jpg",
+    alt: "Minimalist daylight architectural concrete space",
+  },
+  "03": {
+    src: "/pills/nto.jpg",
+    alt: "Clean atmospheric horizon light and depth gradient",
+  },
+  "04": {
+    src: "/playground/exploded-hardware.jpg",
+    alt: "Modular local-first hardware architecture laid flat",
+  },
+};
+
 export function MobileHomeSections({
   onOpenNote,
   onOpenWriting,
@@ -33,31 +53,60 @@ export function MobileHomeSections({
   onCopyEmail,
   copied,
 }: MobileHomeSectionsProps) {
+  const isReduced = useReducedMotion();
   const [openFaqId, setOpenFaqId] = useState<string | null>(STUDIO_FAQS[0]?.id ?? null);
+
+  const revealProps = isReduced
+    ? {}
+    : {
+        initial: { opacity: 0, y: 20 },
+        whileInView: { opacity: 1, y: 0 },
+        viewport: { once: true, amount: 0.14 as const },
+        transition: { duration: 0.56, ease: [0.22, 1, 0.36, 1] as const },
+      };
 
   return (
     <div className="home-editorial-wrap">
-      {/* (HOW WE BUILD) — 4-up desktop grid / swipeable mobile track */}
-      <section className="mobile-home-section mobile-home-chapter">
+      {/* (HOW WE BUILD) — Visual principle articles on mobile / 4-up desktop grid */}
+      <motion.section className="mobile-home-section mobile-home-chapter" {...revealProps}>
         <div className="mobile-eyebrow-rule">
           <span>(HOW WE BUILD)</span>
         </div>
         <h2 className="mobile-section-heading">
-          Small steps, simple rules, and a lot of care.
+          How we build things.
         </h2>
         <div className="mobile-process-track" role="region" aria-label="How we build">
-          {STUDIO_PROCESS.map((item) => (
-            <article key={item.step} className="mobile-process-card">
-              <span className="mobile-process-num">{item.step}</span>
-              <h3 className="mobile-process-title">{item.title}</h3>
-              <p className="mobile-process-body">{item.body}</p>
-            </article>
-          ))}
+          {STUDIO_PROCESS.map((item, idx) => {
+            const media = PROCESS_MEDIA[item.step] ?? PROCESS_MEDIA["01"];
+            return (
+              <motion.article
+                key={item.step}
+                className="mobile-process-card"
+                initial={isReduced ? false : { opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.16 }}
+                transition={{
+                  duration: 0.52,
+                  delay: isReduced ? 0 : idx * 0.04,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              >
+                <div className="mobile-process-head">
+                  <span className="mobile-process-num">{item.step}</span>
+                  <h3 className="mobile-process-title">{item.title}</h3>
+                </div>
+                <div className="mobile-process-visual">
+                  <img src={media.src} alt={media.alt} loading="lazy" decoding="async" />
+                </div>
+                <p className="mobile-process-body">{item.body}</p>
+              </motion.article>
+            );
+          })}
         </div>
-      </section>
+      </motion.section>
 
       {/* (CAPABILITIES) — 2-column desktop split with hairline-divided rows */}
-      <section className="mobile-home-section mobile-home-chapter">
+      <motion.section className="mobile-home-section mobile-home-chapter" {...revealProps}>
         <div className="mobile-eyebrow-rule">
           <span>(CAPABILITIES)</span>
         </div>
@@ -89,7 +138,7 @@ export function MobileHomeSections({
             ))}
           </ol>
         </div>
-      </section>
+      </motion.section>
 
       {/* Full-bleed Hairline Marquee Ticker */}
       <div className="mobile-ticker" aria-hidden="true">
@@ -104,7 +153,7 @@ export function MobileHomeSections({
       </div>
 
       {/* (WRITING) — 3-column desktop editorial grid / stacked mobile list */}
-      <section className="mobile-home-section mobile-home-chapter">
+      <motion.section className="mobile-home-section mobile-home-chapter" {...revealProps}>
         <div className="mobile-eyebrow-rule">
           <span>(WRITING)</span>
         </div>
@@ -141,24 +190,24 @@ export function MobileHomeSections({
             Read all notes →
           </button>
         </div>
-      </section>
+      </motion.section>
 
-      {/* (FAQ) — 2-column desktop split + clean hairline accordion */}
-      <section className="mobile-home-section mobile-home-chapter">
+      {/* (FAQ) — Rounded minimalist cards on mobile + clean desktop accordion */}
+      <motion.section className="mobile-home-section mobile-home-chapter" {...revealProps}>
         <div className="mobile-eyebrow-rule">
           <span>(FAQ)</span>
         </div>
         <div className="home-ed-split">
           <div className="home-ed-split-left">
             <h2 className="mobile-section-heading">
-              Frequently asked questions.
+              Common questions.
             </h2>
             <p className="home-ed-split-sub">
               Clear answers on how we work, platforms we ship on, and privacy defaults.
             </p>
           </div>
           <div className="mobile-faq-list">
-            {STUDIO_FAQS.slice(0, 5).map((item) => {
+            {STUDIO_FAQS.slice(0, 5).map((item, idx) => {
               const isOpen = openFaqId === item.id;
               return (
                 <div key={item.id} className={`mobile-faq-item${isOpen ? " is-open" : ""}`}>
@@ -168,7 +217,12 @@ export function MobileHomeSections({
                     aria-expanded={isOpen}
                     onClick={() => setOpenFaqId(isOpen ? null : item.id)}
                   >
-                    <span className="mobile-faq-q">{item.question}</span>
+                    <span className="mobile-faq-q-wrap">
+                      <span className="mobile-faq-num">
+                        {String(idx + 1).padStart(2, "0")}/
+                      </span>
+                      <span className="mobile-faq-q">{item.question}</span>
+                    </span>
                     <span className="mobile-faq-icon" aria-hidden="true">
                       <span className="ed-plus-h" />
                       <span className="ed-plus-v" />
@@ -184,10 +238,10 @@ export function MobileHomeSections({
             })}
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* (WORK WITH US) — Closing CTA */}
-      <section className="mobile-home-section mobile-home-chapter mobile-home-closing">
+      <motion.section className="mobile-home-section mobile-home-chapter mobile-home-closing" {...revealProps}>
         <div className="mobile-eyebrow-rule">
           <span>(WORK WITH US)</span>
         </div>
@@ -209,7 +263,7 @@ export function MobileHomeSections({
             </button>
           </div>
         </div>
-      </section>
+      </motion.section>
     </div>
   );
 }

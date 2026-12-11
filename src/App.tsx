@@ -10,6 +10,7 @@ import { StudioFooter } from "./components/studio-footer";
 import { ScrollSectionNav, type SectionItem } from "./components/scroll-section-nav";
 import { BrandIcon } from "./components/brand-icon";
 import { AppStoreShowcase, NextProjectBanner } from "./components/app-store-showcase";
+import { MobileAppsBento } from "./components/mobile-apps-bento";
 import { MobileHomeSections } from "./components/mobile-home-sections";
 import { getVisitorTimeParts, useVisitorLocation } from "./utils/visitor-clock";
 
@@ -2567,34 +2568,77 @@ export function App() {
         ) : isCompactHome ? (
           <div className="mobile-home-flow" style={{ viewTransitionName: "home-content" }}>
             <section className="mobile-home-section mobile-home-intro">
-              <div className="mobile-eyebrow-rule">
-                <span>(WEGREWUP)</span>
+              <div className="mobile-hero-backdrop" aria-hidden="true">
+                <img src="/pills/nto.jpg" alt="" className="mobile-hero-backdrop-img" />
+                <span className="mobile-hero-backdrop-scrim" />
               </div>
 
-              <h1 className="mobile-hero-statement">
-                Software you don’t <span className="font-serif-italic">outgrow</span>.
-              </h1>
+              <div className="mobile-hero-inner">
+                <div className="mobile-eyebrow-rule">
+                  <span>(WEGREWUP)</span>
+                </div>
 
-              <p className="mobile-hero-lead">
-                We build quiet, thoughtful apps and interfaces meant to age well — made with care from the first screen to the last interaction.
-              </p>
+                <h1 className="mobile-hero-statement">
+                  Software you don’t <span className="font-serif-italic">outgrow</span>.
+                </h1>
 
-              <div className="mobile-hero-actions">
-                <button
-                  type="button"
-                  className="mobile-cta-solid"
-                  onClick={goWork}
-                >
-                  Explore apps
-                </button>
-                <button
-                  type="button"
-                  className="mobile-cta-link"
-                  onClick={goAbout}
-                >
-                  About us →
-                </button>
+                <p className="mobile-hero-lead">
+                  We build quiet, thoughtful apps and interfaces meant to age well — made with care from the first screen to the last interaction.
+                </p>
+
+                <div className="mobile-hero-actions">
+                  <button
+                    type="button"
+                    className="mobile-cta-solid"
+                    onClick={goWork}
+                  >
+                    Explore apps
+                  </button>
+                  <button
+                    type="button"
+                    className="mobile-cta-link"
+                    onClick={goAbout}
+                  >
+                    About us →
+                  </button>
+                </div>
               </div>
+
+              <button
+                type="button"
+                className="mobile-hero-scroll-cue"
+                onClick={goWork}
+                aria-label="Scroll to apps"
+              >
+                <svg
+                  className="mobile-scroll-dots"
+                  width="20"
+                  height="38"
+                  viewBox="0 0 20 38"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <circle cx="4" cy="4" r="1.4" />
+                  <circle cx="4" cy="11" r="1.4" />
+                  <circle cx="4" cy="18" r="1.4" />
+                  <circle cx="4" cy="25" r="1.4" />
+                  <circle cx="10" cy="25" r="1.4" />
+                  <circle cx="16" cy="25" r="1.4" />
+                  <circle cx="10" cy="32" r="1.4" />
+                  <circle cx="16" cy="18" r="1.4" />
+                </svg>
+                <span className="mobile-scroll-box">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path
+                      d="M8 3.5v9m0 0-3.5-3.5M8 12.5l3.5-3.5"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
+              </button>
             </section>
 
             <section id="mobile-home-projects" className="mobile-home-section mobile-home-projects">
@@ -2606,10 +2650,7 @@ export function App() {
                 Apps you can open and feel.
               </h2>
 
-              <ProjectsList
-                onOpen={open}
-                initialSlug={returningSlug}
-              />
+              <MobileAppsBento onOpen={open} />
             </section>
 
             <MobileHomeSections
