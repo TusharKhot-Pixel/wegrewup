@@ -8042,7 +8042,7 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
   overflow-x: clip;
 }
 
-.mobile-home-intro {
+.mobile-home-section.mobile-home-intro {
   position: relative;
   width: calc(100% + 40px);
   max-width: none;
