@@ -2569,7 +2569,7 @@ export function App() {
           <div className="mobile-home-flow" style={{ viewTransitionName: "home-content" }}>
             <section className="mobile-home-section mobile-home-intro">
               <div className="mobile-hero-backdrop" aria-hidden="true">
-                <img src="/pills/wegrewup.jpg" alt="" className="mobile-hero-backdrop-img" />
+                <img src="/mobile-hero-bg.jpg" alt="" className="mobile-hero-backdrop-img" />
                 <span className="mobile-hero-backdrop-scrim" />
               </div>
 
