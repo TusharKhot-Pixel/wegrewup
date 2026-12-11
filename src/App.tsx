@@ -12,8 +12,10 @@ import { BrandIcon } from "./components/brand-icon";
 import { AppStoreShowcase, NextProjectBanner } from "./components/app-store-showcase";
 import { MobileAppsBento } from "./components/mobile-apps-bento";
 import { MobileHomeSections } from "./components/mobile-home-sections";
+import { PILL_MEDIA, ProjectCapsuleGlyph } from "./components/pill-media";
 import { getVisitorTimeParts, useVisitorLocation } from "./utils/visitor-clock";
 
+const loadAppsView = () => import("./components/apps-view");
 const loadAboutView = () => import("./components/about-view");
 const loadProjectFigures = () => import("./components/project-figures");
 const loadWritingView = () => import("./components/writing-view");
@@ -22,6 +24,7 @@ const loadPlaygroundView = () => import("./components/playground-view");
 const loadContactView = () => import("./components/contact-view");
 const loadLegalView = () => import("./components/legal-view");
 
+const AppsView = lazy(() => loadAppsView().then((m) => ({ default: m.AppsView })));
 const AboutView = lazy(() => loadAboutView().then((m) => ({ default: m.AboutView })));
 const ProjectFigure = lazy(() => loadProjectFigures().then((m) => ({ default: m.ProjectFigure })));
 const WritingView = lazy(() => loadWritingView().then((m) => ({ default: m.WritingView })));
@@ -299,66 +302,6 @@ function Cover({
 /* ------------------------------------------------------------------- rows */
 
 /* ------------------------------------------------------------------- rows */
-
-const PILL_MEDIA: Record<string, { src: string; pos?: string }> = {
-  dote: { src: "/pills/dote.jpg", pos: "center" },
-  nto: { src: "/pills/nto.jpg", pos: "center" },
-  gute: { src: "/team-studio.jpg", pos: "82% 78%" },
-  wegrewup: { src: "/pills/wegrewup.jpg", pos: "center" },
-};
-
-function ProjectCapsuleGlyph({ slug }: { slug: string }) {
-  if (slug === "dote") {
-    return (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle cx="12" cy="4.5" r="1.5" fill="currentColor" />
-        <circle cx="17.3" cy="6.7" r="1.5" fill="currentColor" />
-        <circle cx="19.5" cy="12" r="1.5" fill="currentColor" />
-        <circle cx="17.3" cy="17.3" r="1.5" fill="currentColor" />
-        <circle cx="12" cy="19.5" r="1.5" fill="currentColor" />
-        <circle cx="6.7" cy="17.3" r="1.5" fill="currentColor" fillOpacity="0.45" />
-        <circle cx="4.5" cy="12" r="1.5" fill="currentColor" fillOpacity="0.45" />
-        <circle cx="6.7" cy="6.7" r="1.5" fill="currentColor" fillOpacity="0.45" />
-        <circle cx="12" cy="12" r="2.2" fill="currentColor" />
-      </svg>
-    );
-  }
-  if (slug === "nto") {
-    return (
-      <svg width="24" height="24" viewBox="-12 -12 24 24" aria-hidden="true">
-        <g fill="currentColor">
-          {[0, 60, 120, 180, 240, 300].map((deg) => (
-            <ellipse key={deg} rx="2.7" ry="4.6" cy="-4.5" transform={`rotate(${deg})`} />
-          ))}
-        </g>
-        <circle r="2" fill="rgba(0,0,0,0.28)" />
-      </svg>
-    );
-  }
-  if (slug === "gute") {
-    return (
-      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path
-          d="M12 3.5C8.5 7.5 6 10.7 6 14a6 6 0 1 0 12 0c0-3.3-2.5-6.5-6-10.5Z"
-          fill="currentColor"
-        />
-        <path
-          d="M12 10.5v6"
-          stroke="rgba(0,0,0,0.26)"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
-  }
-  return (
-    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="4" y="5" width="16" height="4" rx="2" fill="currentColor" />
-      <rect x="4" y="10.5" width="16" height="4" rx="2" fill="currentColor" fillOpacity="0.82" />
-      <rect x="4" y="16" width="10" height="3.5" rx="1.75" fill="currentColor" fillOpacity="0.62" />
-    </svg>
-  );
-}
 
 function ProjectsList({
   onOpen,
@@ -1101,6 +1044,7 @@ function ScrollHint({
 
 type Route =
   | { name: "home"; initialPhase?: "intro" | "projects" }
+  | { name: "apps" }
   | { name: "about" }
   | { name: "work"; slug: string }
   | { name: "writing" }
@@ -1116,7 +1060,7 @@ function parseHash(hash?: string): Route {
   if (appsMatch) return { name: "work", slug: appsMatch[1] };
   const noteMatch = /^#\/writing\/(.+)$/.exec(h);
   if (noteMatch) return { name: "note", slug: noteMatch[1] };
-  if (h === "#/apps" || h === "#/work" || h === "#/projects") return { name: "home", initialPhase: "projects" };
+  if (h === "#/apps" || h === "#/work" || h === "#/projects") return { name: "apps" };
   if (h === "#/about" || h.startsWith("#/about")) return { name: "about" };
   if (h === "#/writing" || h.startsWith("#/writing")) return { name: "writing" };
   if (h === "#/playground" || h.startsWith("#/playground")) return { name: "playground" };
@@ -1128,6 +1072,7 @@ function parseHash(hash?: string): Route {
 
 function getRouteHash(route: Route): string {
   if (route.name === "work") return `#/apps/${route.slug}`;
+  if (route.name === "apps") return "#/apps";
   if (route.name === "note") return `#/writing/${route.slug}`;
   if (route.name === "about") return "#/about";
   if (route.name === "writing") return "#/writing";
@@ -1169,8 +1114,9 @@ function getPageKey(route: Route): string {
 
 function getTabKey(
   route: Route,
-): "work" | "about" | "writing" | "playground" | "contact" | "privacy" | "terms" {
-  if (route.name === "home" || route.name === "work") return "work";
+): "home" | "work" | "about" | "writing" | "playground" | "contact" | "privacy" | "terms" {
+  if (route.name === "home") return "home";
+  if (route.name === "apps" || route.name === "work") return "work";
   if (route.name === "about") return "about";
   if (route.name === "writing" || route.name === "note") return "writing";
   if (route.name === "playground") return "playground";
@@ -1183,7 +1129,7 @@ function getTabOrder(route: Route, phaseState?: "intro" | "projects"): number {
   if (route.name === "home") {
     return phaseState === "projects" || route.initialPhase === "projects" ? 0 : -1;
   }
-  if (route.name === "work") return 0;
+  if (route.name === "apps" || route.name === "work") return 0;
   if (route.name === "about") return 1;
   if (route.name === "writing" || route.name === "note") return 2;
   if (route.name === "playground") return 3;
@@ -1547,7 +1493,8 @@ export function App() {
         historyIndexRef.current = event.state.idx;
       }
 
-      const isBackFromWork = current.name === "work" && target.name === "home";
+      const isBackFromWork =
+        current.name === "work" && (target.name === "apps" || target.name === "home");
       const isScrolled = isBackFromWork
         ? checkIsScrolled(workScrollYRef.current)
         : window.scrollY > 60;
@@ -1567,9 +1514,14 @@ export function App() {
         setRoute(target);
         currentRouteRef.current = target;
         if (isBackFromWork) {
-          setPhase("projects");
-          pendingScrollTopRef.current = 120;
-          window.scrollTo({ top: 120, behavior: "instant" });
+          if (target.name === "home") {
+            setPhase("projects");
+            pendingScrollTopRef.current = 120;
+            window.scrollTo({ top: 120, behavior: "instant" });
+          } else {
+            pendingScrollTopRef.current = 0;
+            window.scrollTo({ top: 0, behavior: "instant" });
+          }
           workScrollYRef.current = 0;
         } else if (target.name === "home") {
           setReturningSlug(null);
@@ -1740,6 +1692,7 @@ export function App() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const warmAll = () => {
+      loadAppsView().catch(() => {});
       loadProjectFigures().catch(() => {});
       loadAboutView().catch(() => {});
       loadWritingView().catch(() => {});
@@ -1775,19 +1728,21 @@ export function App() {
       isScrolled,
       apply: () => {
         wheelCooldownRef.current = performance.now() + 500;
-        setPhase("projects");
-        setRoute({ name: "home" });
-        currentRouteRef.current = { name: "home" };
-        window.scrollTo({ top: 120, behavior: "instant" });
-        workScrollYRef.current = 0;
-
         const state = window.history.state;
         if (state && typeof state.idx === "number" && state.idx > 0) {
+          setRoute({ name: "apps" });
+          currentRouteRef.current = { name: "apps" };
+          window.scrollTo({ top: 0, behavior: "instant" });
+          workScrollYRef.current = 0;
           historyIndexRef.current = Math.max(0, historyIndexRef.current - 1);
           isInternalBack.current = true;
           window.history.back();
         } else {
-          window.history.replaceState({ idx: 0, fromApp: true }, "", "#/");
+          setRoute({ name: "apps" });
+          currentRouteRef.current = { name: "apps" };
+          window.scrollTo({ top: 0, behavior: "instant" });
+          workScrollYRef.current = 0;
+          window.history.replaceState({ idx: 0, fromApp: true }, "", "#/apps");
           historyIndexRef.current = 0;
         }
       },
@@ -1861,7 +1816,7 @@ export function App() {
         workScrollYRef.current = 0;
         if (target.name === "work") {
           setReturningSlug(null);
-          setCrtRevealDelay(current.name === "home" && !isCompactHome ? 400 : 0);
+          setCrtRevealDelay((current.name === "apps" || current.name === "home") && !isCompactHome ? 400 : 0);
         } else {
           setCrtRevealDelay(0);
         }
@@ -1985,26 +1940,18 @@ export function App() {
 
   const goWork = useCallback(() => {
     const current = currentRouteRef.current;
+    if (current.name === "apps") {
+      playClick();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     if (current.name === "work") {
       playClick();
       goBackToProjects();
       return;
     }
-    if (current.name === "home") {
-      playClick();
-      if (isCompactHome) {
-        const el = document.getElementById("mobile-home-projects");
-        if (el) {
-          el.scrollIntoView({ behavior: "smooth", block: "start" });
-          return;
-        }
-      }
-      setPhase("projects");
-      window.scrollTo({ top: 120, behavior: "smooth" });
-      return;
-    }
-    navigateTo({ name: "home", initialPhase: "projects" }, { targetPhase: "projects" });
-  }, [goBackToProjects, isCompactHome, navigateTo]);
+    navigateTo({ name: "apps" });
+  }, [goBackToProjects, navigateTo]);
 
   const goAbout = useCallback(() => {
     const current = currentRouteRef.current;
@@ -2109,7 +2056,10 @@ export function App() {
     {
       label: "Apps",
       href: "#/apps",
-      active: route.name === "work" || (route.name === "home" && !isCompactHome && phase === "projects"),
+      active:
+        route.name === "apps" ||
+        route.name === "work" ||
+        (route.name === "home" && !isCompactHome && phase === "projects"),
       onClick: goWork,
     },
     {
@@ -2182,7 +2132,10 @@ export function App() {
                       else if (tab.label === "Writing") loadWritingView().catch(() => {});
                       else if (tab.label === "Playground") loadPlaygroundView().catch(() => {});
                       else if (tab.label === "Contact") loadContactView().catch(() => {});
-                      else if (tab.label === "Apps") loadProjectFigures().catch(() => {});
+                      else if (tab.label === "Apps") {
+                        loadAppsView().catch(() => {});
+                        loadProjectFigures().catch(() => {});
+                      }
                     }}
                     onClick={(e) => {
                       e.preventDefault();
@@ -2536,6 +2489,12 @@ export function App() {
               ) : null}
             </div>
           </article>
+        ) : route.name === "apps" ? (
+          <AppsView
+            desktopDock={<ProjectsList onOpen={open} initialSlug={returningSlug} />}
+            onOpenApp={open}
+            onOpenAbout={goAbout}
+          />
         ) : route.name === "about" ? (
           <AboutView
             copied={copied}
@@ -2585,7 +2544,13 @@ export function App() {
               <button
                 type="button"
                 className="mobile-hero-scroll-pill"
-                onClick={goWork}
+                onClick={() => {
+                  playClick();
+                  document.getElementById("mobile-home-projects")?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start",
+                  });
+                }}
                 aria-label="Scroll to apps"
               >
                 <span className="mobile-scroll-pill-dot" aria-hidden="true" />
