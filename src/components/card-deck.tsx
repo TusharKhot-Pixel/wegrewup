@@ -45,61 +45,61 @@ export interface PlaygroundCard {
 export const PLAYGROUND_CARDS: PlaygroundCard[] = [
   {
     id: "1",
-    title: "Working\nKnowledge",
+    title: "Dot\nMatrix",
     titleLines: 2,
     description:
-      "Frameworks, principles, and models learned and developed that you will be able to immediately apply to your practice.",
-    background: "#E54F10",
-    foreground: "#FFFFC2",
-    bodyColor: "rgba(255, 255, 194, 0.78)",
+      "Phosphor-emulating grid shaders calibrated for zero visual fatigue and clean optical contrast.",
+    background: "#FFFFFF",
+    foreground: "#161618",
+    bodyColor: "rgba(22, 22, 24, 0.78)",
     graphicType: "waveformBars",
     seed: 12345,
   },
   {
     id: "2",
-    title: "Practical\nDemonstration",
+    title: "Acoustic\nGrid",
     titleLines: 2,
     description:
-      "Detailed walkthroughs of designing interfaces, identifying opportunities, and improving through iterative refinement.",
-    background: "#F6EBD9",
-    foreground: "#524733",
-    bodyColor: "rgba(82, 71, 51, 0.85)",
+      "Harmonic waveforms and multi-band audio meters rendered at native 120Hz frame pacing.",
+    background: "#ECECEF",
+    foreground: "#161618",
+    bodyColor: "rgba(22, 22, 24, 0.78)",
     graphicType: "gridBlocks",
     seed: 54321,
   },
   {
     id: "3",
-    title: "Collaborating\nwith AI",
+    title: "Tactile\nYellow",
     titleLines: 2,
     description:
-      "Methods and specific patterns of working with modern AI models and agentic workflows to get exacting, production-grade results.",
-    background: "#0A90D2",
-    foreground: "#AEFFFF",
-    bodyColor: "rgba(174, 255, 255, 0.85)",
+      "Signal-yellow industrial accents and physical roller mechanics mapped straight into interface springs.",
+    background: "#FFD400",
+    foreground: "#141416",
+    bodyColor: "rgba(20, 20, 22, 0.84)",
     graphicType: "noiseLines",
     seed: 11111,
   },
   {
     id: "4",
-    title: "Means &\nMethods",
+    title: "Calm\nSurface",
     titleLines: 2,
     description:
-      "Tactical techniques, spatial rules, and design heuristics to apply daily to achieve excellence in interface craft and assembly.",
-    background: "#53F399",
-    foreground: "#004D00",
-    bodyColor: "rgba(0, 77, 0, 0.78)",
+      "Restrained spatial rules, optical alignments, and borderless plates designed to age quietly.",
+    background: "#E2E4E8",
+    foreground: "#161618",
+    bodyColor: "rgba(22, 22, 24, 0.78)",
     graphicType: "fluidGrid",
     seed: 22222,
   },
   {
     id: "5",
-    title: "Interface Kit",
-    titleLines: 1,
+    title: "CRT\nEngine",
+    titleLines: 2,
     description:
-      "Screencasts, prototypes, highlights, and deep dives that showcase the end-to-end journey for designing and building software systems.",
-    background: "#211F1E",
-    foreground: "#F6EBD9",
-    bodyColor: "rgba(246, 235, 217, 0.78)",
+      "WebGL2 hardware scanlines, barrel curvature, and crisp monochrome dot blueprints.",
+    background: "#161618",
+    foreground: "#F4F4F6",
+    bodyColor: "rgba(244, 244, 246, 0.78)",
     graphicType: "interfaceBlueprint",
     seed: 33333,
   },
@@ -803,10 +803,14 @@ export function CardDeck() {
                 className="relative overflow-hidden"
                 style={{
                   backgroundColor: card.background,
-                  borderRadius: 20,
+                  borderRadius: 16,
+                  border:
+                    card.id === "5"
+                      ? "1px solid rgba(255, 255, 255, 0.12)"
+                      : "1px solid rgba(0, 0, 0, 0.08)",
                   boxShadow: isSelected
-                    ? "0 28px 60px -15px rgba(0,0,0,0.4), 0 10px 24px -8px rgba(0,0,0,0.25)"
-                    : "0 14px 34px -10px rgba(0,0,0,0.28), 0 4px 12px -4px rgba(0,0,0,0.12)",
+                    ? "0 28px 60px -15px rgba(0,0,0,0.32), 0 8px 20px -6px rgba(0,0,0,0.16)"
+                    : "0 12px 28px -8px rgba(0,0,0,0.16), 0 2px 8px -2px rgba(0,0,0,0.06)",
                 }}
                 initial={false}
                 animate={{
@@ -852,13 +856,13 @@ export function CardDeck() {
 
                 {/* Card Title */}
                 <motion.h2
-                  className="absolute font-serif"
+                  className="absolute"
                   style={{
                     color: card.foreground,
                     whiteSpace: "pre-line",
-                    fontFamily:
-                      '"Recoleta Alt", "Iowan Old Style", "Palatino Linotype", Palatino, serif',
+                    fontFamily: '"IBM Plex Sans", "Inter", system-ui, sans-serif',
                     fontWeight: 500,
+                    letterSpacing: "-0.03em",
                     fontSize: dim.titleSize,
                     lineHeight: `${dim.titleLineH}px`,
                     transition:

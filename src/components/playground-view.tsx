@@ -5,10 +5,10 @@ import { getProjectCrtConfig, RetroTv } from "./retro-tv";
 import { EXPERIMENTS } from "../content/about";
 import { NextPageBanner } from "./next-page-banner";
 
-/* 1. Left Top: Interactive Studio Motion Reel Card (clean video tile) */
+/* 1. Left Top: Editorial Craft Reel Tile */
 function StudioReelTile() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(false);
 
   const togglePlay = () => {
     const vid = videoRef.current;
@@ -34,13 +34,14 @@ function StudioReelTile() {
         <video
           ref={videoRef}
           src="/team-studio.mp4"
-          autoPlay
+          poster="/playground/studio-craft.jpg"
           loop
           muted
           playsInline
+          preload="metadata"
           className="pg-media-cover"
         />
-        <span className="pg-reel-pill pg-reel-left">{playing ? "PLAY" : "PAUSED"}</span>
+        <span className="pg-reel-pill pg-reel-left">{playing ? "PAUSE" : "PLAY"}</span>
         <span className="pg-reel-pill pg-reel-right">0:08</span>
       </button>
       <span className="pg-tile-label">Built different</span>
@@ -48,7 +49,7 @@ function StudioReelTile() {
   );
 }
 
-/* 2. Left Mid-Left: Clean Live CRT Phosphor Tile */
+/* 2. Left Mid-Left: Crisp CRT Phosphor Unit Tile */
 function PhosphorTile() {
   const slugs = ["dote", "nto", "gute", "wegrewup"] as const;
   const [idx, setIdx] = useState(0);
@@ -76,7 +77,7 @@ function PhosphorTile() {
   );
 }
 
-/* 3. Left Mid-Right: Clean Studio Photograph Tile */
+/* 3. Left Mid-Right: Editorial Studio Frame */
 function StudioPhotoTile() {
   return (
     <div className="pg-gallery-item">
@@ -89,24 +90,22 @@ function StudioPhotoTile() {
           decoding="async"
         />
       </div>
-      <span className="pg-tile-label">In studio</span>
+      <span className="pg-tile-label">Looks good</span>
     </div>
   );
 }
 
-/* 4. Left Bottom: Minimal Architecture Tile */
+/* 4. Left Bottom: Exploded Hardware Architecture Tile */
 function ArchitectureTile() {
   return (
     <div className="pg-gallery-item">
-      <div className="pg-media-tile pg-media-tall-sq">
+      <div className="pg-media-tile pg-media-tall-sq pg-media-pure">
         <img
-          src="/pills/dote.jpg"
-          alt="Monochrome file craft architecture"
+          src="/playground/exploded-hardware.jpg"
+          alt="Exploded modular aluminum and translucent hardware study"
           className="pg-media-cover"
           decoding="async"
         />
-        <span className="pg-media-vignette" aria-hidden="true" />
-        <span className="pg-media-corner-tag">DOTe OS</span>
       </div>
       <span className="pg-tile-label">Lasts for years</span>
     </div>
@@ -132,7 +131,7 @@ function SpecsFolderTile({ onOpen }: { onOpen: () => void }) {
       >
         <span className="pg-folder-tab" aria-hidden="true" />
         <span className="pg-folder-body">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             {dots.map(([cx, cy], i) => (
               <circle key={i} cx={cx} cy={cy} r="1.25" />
             ))}
@@ -144,9 +143,9 @@ function SpecsFolderTile({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-/* 6. Right Top-Right: Clean Phone Screen UI Tile (Nothing X inspired) */
+/* 6. Right Top-Right: Sleek Minimalist Phone UI Frame */
 function PhoneUiTile() {
-  const [levels, setLevels] = useState([52, 68, 44, 78, 60]);
+  const [levels, setLevels] = useState([54, 42, 68, 52, 64, 48]);
   const [activeMode, setActiveMode] = useState(0);
 
   return (
@@ -154,8 +153,21 @@ function PhoneUiTile() {
       <div className="pg-phone-frame" role="group" aria-label="Interactive Studio UI phone preview">
         <div className="pg-phone-screen">
           <div className="pg-phone-top">
-            <span className="pg-phone-brand">WEGREWUP X</span>
+            <span className="pg-phone-brand">Studio EQ</span>
             <span className="pg-phone-cam" aria-hidden="true" />
+          </div>
+
+          <div className="pg-phone-curve" aria-hidden="true">
+            <svg viewBox="0 0 100 32" width="100%" height="26" fill="none">
+              <path
+                d="M 2 22 C 20 8, 36 26, 54 12 C 70 4, 84 18, 98 14"
+                stroke="currentColor"
+                strokeOpacity="0.45"
+                strokeWidth="1.25"
+                strokeDasharray="2 2"
+              />
+              <circle cx="54" cy="12" r="2.2" fill="#d71921" />
+            </svg>
           </div>
 
           <div className="pg-phone-eq">
@@ -166,7 +178,7 @@ function PhoneUiTile() {
                 className="pg-phone-slider-col"
                 onClick={() =>
                   setLevels((prev) =>
-                    prev.map((v, i) => (i === idx ? ((v + 18) > 88 ? 26 : v + 18) : v)),
+                    prev.map((v, i) => (i === idx ? ((v + 16) > 86 ? 24 : v + 16) : v)),
                   )
                 }
                 aria-label={`Adjust studio UI channel ${idx + 1}`}
@@ -200,48 +212,36 @@ function PhoneUiTile() {
   );
 }
 
-/* 7. Right Bottom-Left: Minimal Hardware Audio Tile */
+/* 7. Right Bottom-Left: Signal Yellow Hardware Dial Tile */
 function AudioDialTile() {
-  const [active, setActive] = useState(false);
   return (
     <div className="pg-gallery-item">
-      <button
-        type="button"
-        className={`pg-media-tile pg-media-square${active ? " is-dial-active" : ""}`}
-        onClick={() => setActive((a) => !a)}
-        aria-label="Toggle studio sound accent"
-        data-cursor="Toggle"
-      >
+      <div className="pg-media-tile pg-media-square pg-media-pure">
         <img
-          src="/pills/nto.jpg"
-          alt="Atmospheric horizon audio specimen"
+          src="/playground/tactile-dial.jpg"
+          alt="Aluminum pocket controller with signal-yellow tactile dial"
           className="pg-media-cover"
           decoding="async"
         />
-        <span className="pg-dial-ring" aria-hidden="true">
-          <span className="pg-dial-dot" />
-        </span>
-      </button>
+      </div>
       <span className="pg-tile-label">Control tactile</span>
     </div>
   );
 }
 
-/* 8. Right Bottom-Right: Minimal System Preview Tile */
+/* 8. Right Bottom-Right: Translucent Gadget & Companion UI Tile */
 function SystemKitTile() {
   return (
     <div className="pg-gallery-item">
-      <div className="pg-media-tile pg-media-square">
+      <div className="pg-media-tile pg-media-square pg-media-pure">
         <img
-          src="/pills/wegrewup.jpg"
-          alt="Architectural daylight interface surface"
+          src="/playground/studio-os.jpg"
+          alt="Translucent pocket hardware next to monochrome dot-matrix UI phone"
           className="pg-media-cover"
           decoding="async"
         />
-        <span className="pg-media-vignette" aria-hidden="true" />
-        <span className="pg-media-corner-tag">v2.4</span>
       </div>
-      <span className="pg-tile-label">System OS</span>
+      <span className="pg-tile-label">The power of OS</span>
     </div>
   );
 }
