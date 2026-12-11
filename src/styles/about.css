@@ -411,8 +411,7 @@ html[data-theme="dark"] .about-header.is-scrolled .about-header-row,
   max-height: 100%;
   margin: 0 auto;
   overflow: hidden;
-  border-left: 0.5px solid var(--ab-hair);
-  border-right: 0.5px solid var(--ab-hair);
+  border: 0.5px solid var(--ab-hair);
 }
 
 .about-stage-grid {
@@ -1458,8 +1457,7 @@ html[data-theme="dark"] .about-header.is-scrolled .about-header-row,
     justify-content: center;
     width: 100%;
     max-width: 100%;
-    border-left: none;
-    border-right: none;
+    border: none;
     padding: 0 0.75rem;
     box-sizing: border-box;
   }
