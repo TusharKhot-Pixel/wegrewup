@@ -262,7 +262,7 @@ export function PlaygroundView({ onOpenContact }: { onOpenContact: () => void })
   return (
     <div className="about-playground pg-fullscreen-root">
       <div className="pg-fullscreen-stage">
-        {/* Left Asymmetric Editorial Media Cluster */}
+        {/* Left Freely-Placed Editorial Specimens */}
         <motion.div
           className="pg-edge-col pg-edge-left"
           aria-label="Studio visual specimens"
@@ -270,15 +270,19 @@ export function PlaygroundView({ onOpenContact }: { onOpenContact: () => void })
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.48, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
         >
-          <StudioReelTile />
-          <div className="pg-cluster-pair">
+          <div className="pg-free-reel">
+            <StudioReelTile />
+          </div>
+          <div className="pg-free-pair-left">
             <PhosphorTile />
             <StudioPhotoTile />
           </div>
-          <ArchitectureTile />
+          <div className="pg-free-bottom-left">
+            <ArchitectureTile />
+          </div>
         </motion.div>
 
-        {/* Center Stage: Header + Tactile CardDeck + Frosted Bottom Spec Card */}
+        {/* Center Stage: Header + Tactile CardDeck */}
         <div className="pg-fullscreen-center">
           <header className="pg-v2-head">
             <span className="about-v2-label">(PLAYGROUND)</span>
@@ -295,32 +299,9 @@ export function PlaygroundView({ onOpenContact }: { onOpenContact: () => void })
           <div className="pg-deck-stage">
             <CardDeck />
           </div>
-
-          <div className="pg-center-console">
-            <div className="pg-console-top">
-              <div className="pg-console-info">
-                <span className="pg-console-name">PLAYGROUND LAB</span>
-                <ul className="pg-console-specs">
-                  <li>05 INTERACTIVE ARTIFACT DECKS</li>
-                  <li>WEBGL2 DOT-MATRIX &amp; MOTION</li>
-                  <li>DESIGNED &amp; ENGINEERED IN CODE</li>
-                </ul>
-              </div>
-              <div className="pg-console-thumb" aria-hidden="true">
-                <img src="/pills/wegrewup.jpg" alt="" />
-              </div>
-            </div>
-            <button
-              type="button"
-              className="pg-console-btn"
-              onClick={() => setSpecsOpen(true)}
-            >
-              OPEN LAB SPECS
-            </button>
-          </div>
         </div>
 
-        {/* Right Asymmetric Editorial Media Cluster */}
+        {/* Right Freely-Placed Hardware & System Previews */}
         <motion.div
           className="pg-edge-col pg-edge-right"
           aria-label="Hardware and system previews"
@@ -328,11 +309,11 @@ export function PlaygroundView({ onOpenContact }: { onOpenContact: () => void })
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.48, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div className="pg-cluster-split">
+          <div className="pg-free-split-right">
             <SpecsFolderTile onOpen={() => setSpecsOpen(true)} />
             <PhoneUiTile />
           </div>
-          <div className="pg-cluster-pair">
+          <div className="pg-free-pair-right">
             <AudioDialTile />
             <SystemKitTile />
           </div>
