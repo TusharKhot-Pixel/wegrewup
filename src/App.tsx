@@ -2134,6 +2134,8 @@ export function App() {
     },
   ] as const;
 
+  const headerVisible = Boolean(isReduced) || (route.name === "home" ? booted : fontsReady);
+
   return (
     <div
       className="about"
@@ -2146,7 +2148,9 @@ export function App() {
       <div className="about-dot-grid" aria-hidden="true" />
       <div className="about-grain" aria-hidden="true" />
 
-      <header className={`about-header${isPageScrolled ? " is-scrolled" : ""}`}>
+      <header
+        className={`about-header${isPageScrolled ? " is-scrolled" : ""}${!headerVisible ? " is-boot-hidden" : ""}`}
+      >
         <div className="about-shell about-header-row">
           <motion.button
             type="button"
