@@ -2569,13 +2569,17 @@ export function App() {
           <div className="mobile-home-flow" style={{ viewTransitionName: "home-content" }}>
             <section className="mobile-home-section mobile-home-intro">
               <div className="mobile-hero-backdrop" aria-hidden="true">
-                <img src="/pills/nto.jpg" alt="" className="mobile-hero-backdrop-img" />
+                <img src="/pills/wegrewup.jpg" alt="" className="mobile-hero-backdrop-img" />
                 <span className="mobile-hero-backdrop-scrim" />
               </div>
 
               <div className="mobile-hero-inner">
+                <div className="mobile-hero-mark" aria-hidden="true">
+                  <BrandIcon size={28} />
+                </div>
+
                 <div className="mobile-eyebrow-rule">
-                  <span>(WEGREWUP)</span>
+                  <span>(WEGREWUP STUDIO)</span>
                 </div>
 
                 <h1 className="mobile-hero-statement">
@@ -2606,38 +2610,21 @@ export function App() {
 
               <button
                 type="button"
-                className="mobile-hero-scroll-cue"
+                className="mobile-hero-scroll-pill"
                 onClick={goWork}
                 aria-label="Scroll to apps"
               >
-                <svg
-                  className="mobile-scroll-dots"
-                  width="20"
-                  height="38"
-                  viewBox="0 0 20 38"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <circle cx="4" cy="4" r="1.4" />
-                  <circle cx="4" cy="11" r="1.4" />
-                  <circle cx="4" cy="18" r="1.4" />
-                  <circle cx="4" cy="25" r="1.4" />
-                  <circle cx="10" cy="25" r="1.4" />
-                  <circle cx="16" cy="25" r="1.4" />
-                  <circle cx="10" cy="32" r="1.4" />
-                  <circle cx="16" cy="18" r="1.4" />
+                <span className="mobile-scroll-pill-dot" aria-hidden="true" />
+                <span>APPS</span>
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M8 3.5v9m0 0-3.5-3.5M8 12.5l3.5-3.5"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
-                <span className="mobile-scroll-box">
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path
-                      d="M8 3.5v9m0 0-3.5-3.5M8 12.5l3.5-3.5"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </span>
               </button>
             </section>
 

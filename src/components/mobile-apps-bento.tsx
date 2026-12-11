@@ -10,53 +10,48 @@ const BENTO_MEDIA: Record<
   {
     heroSrc: string;
     heroPos?: string;
+    secondarySrc: string;
     accent: string;
-    surface: string;
-    subTopSrc: string;
-    subBottomSrc: string;
-    chipLabel: string;
-    tag: string;
+    kicker: string;
+    metric: string;
+    detail: string;
   }
 > = {
   dote: {
     heroSrc: "/pills/dote.jpg",
     heroPos: "center",
+    secondarySrc: "/playground/exploded-hardware.jpg",
     accent: "#10b981",
-    surface: "#121514",
-    subTopSrc: "/playground/exploded-hardware.jpg",
-    subBottomSrc: "/pills/wegrewup.jpg",
-    chipLabel: "64% FREE",
-    tag: "LOCAL · SFTP · CLOUD",
+    kicker: "STORAGE & VAULT",
+    metric: "64% · LOCAL",
+    detail: "SFTP · SMB · DRIVE",
   },
   nto: {
     heroSrc: "/pills/nto.jpg",
     heroPos: "center",
+    secondarySrc: "/playground/tactile-dial.jpg",
     accent: "#f59e0b",
-    surface: "#151311",
-    subTopSrc: "/playground/tactile-dial.jpg",
-    subBottomSrc: "/team-studio.jpg",
-    chipLabel: "HI-RES EQ",
-    tag: "FLAC · DRIVE · CAST",
+    kicker: "AUDIO ENGINE",
+    metric: "120HZ · EQ",
+    detail: "FLAC · AGSL · CAST",
   },
   gute: {
     heroSrc: "/playground/studio-os.jpg",
     heroPos: "center",
+    secondarySrc: "/pills/dote.jpg",
     accent: "#ff7847",
-    surface: "#171412",
-    subTopSrc: "/pills/dote.jpg",
-    subBottomSrc: "/playground/studio-craft.jpg",
-    chipLabel: "LOG 01",
-    tag: "FASTING · ON-DEVICE",
+    kicker: "QUIET TIMING",
+    metric: "0 ADS · LOG",
+    detail: "LOCAL ROOM CACHE",
   },
   wegrewup: {
     heroSrc: "/playground/studio-craft.jpg",
     heroPos: "center",
+    secondarySrc: "/pills/wegrewup.jpg",
     accent: "#7cb8ff",
-    surface: "#131518",
-    subTopSrc: "/pills/wegrewup.jpg",
-    subBottomSrc: "/playground/tactile-dial.jpg",
-    chipLabel: "STUDIO",
-    tag: "SYSTEMS · DESIGN",
+    kicker: "STUDIO SYSTEM",
+    metric: "DESIGN KIT",
+    detail: "WEB · ANDROID · CRT",
   },
 };
 
@@ -77,10 +72,10 @@ export function MobileAppsBento({ onOpen }: MobileAppsBentoProps) {
               e.preventDefault();
               onOpen(project.slug);
             }}
-            initial={isReduced ? false : { opacity: 0, y: 22 }}
+            initial={isReduced ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.16 }}
-            transition={{ duration: 0.56, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true, amount: 0.14 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="mob-bento-head">
               <div className="mob-bento-title-group">
@@ -90,12 +85,12 @@ export function MobileAppsBento({ onOpen }: MobileAppsBentoProps) {
                 <h3 className="mob-bento-name">{project.company}</h3>
               </div>
               <span className="mob-bento-explore">
-                <span>Explore</span>
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <span>{project.period || project.year}</span>
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path
-                    d="M3.5 8h9m0 0L9 4.5M12.5 8 9 11.5"
+                    d="M4.5 11.5 11.5 4.5m0 0H6m5.5 0V10"
                     stroke="currentColor"
-                    strokeWidth="1.4"
+                    strokeWidth="1.45"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
@@ -104,8 +99,8 @@ export function MobileAppsBento({ onOpen }: MobileAppsBentoProps) {
             </div>
 
             <div className="mob-bento-grid">
-              {/* Left tall visual centerpiece */}
-              <div className="mob-bento-main" style={{ backgroundColor: meta.surface }}>
+              {/* Left primary media cell — outer top-left & bottom-left rounded */}
+              <div className="mob-bento-main">
                 <img
                   src={meta.heroSrc}
                   alt={project.company}
@@ -114,28 +109,27 @@ export function MobileAppsBento({ onOpen }: MobileAppsBentoProps) {
                   decoding="async"
                 />
                 <span className="mob-bento-scrim" aria-hidden="true" />
-                <span className="mob-bento-tag">{meta.tag}</span>
+                <span className="mob-bento-tag">{project.title}</span>
               </div>
 
-              {/* Right 2x3 sparse architectural mosaic */}
-              <div className="mob-bento-sub" aria-hidden="true">
-                <span className="mob-bento-cell mob-bento-spacer" />
-                <div className="mob-bento-cell mob-bento-thumb">
-                  <img src={meta.subTopSrc} alt="" loading="lazy" decoding="async" />
+              {/* Right tight stack — outer top-right & bottom-right rounded */}
+              <div className="mob-bento-stack">
+                <div className="mob-bento-top-right">
+                  <img src={meta.secondarySrc} alt="" loading="lazy" decoding="async" />
                 </div>
 
-                <div className="mob-bento-cell mob-bento-chip">
-                  <span
-                    className="mob-bento-chip-dot"
-                    style={{ backgroundColor: meta.accent }}
-                  />
-                  <span>{meta.chipLabel}</span>
-                </div>
-                <span className="mob-bento-cell mob-bento-spacer" />
-
-                <span className="mob-bento-cell mob-bento-spacer" />
-                <div className="mob-bento-cell mob-bento-thumb">
-                  <img src={meta.subBottomSrc} alt="" loading="lazy" decoding="async" />
+                <div className="mob-bento-bottom-right">
+                  <div className="mob-bento-spec-top">
+                    <span
+                      className="mob-bento-chip-dot"
+                      style={{ backgroundColor: meta.accent }}
+                    />
+                    <span>{meta.kicker}</span>
+                  </div>
+                  <div className="mob-bento-spec-bottom">
+                    <strong>{meta.metric}</strong>
+                    <span>{meta.detail}</span>
+                  </div>
                 </div>
               </div>
             </div>
