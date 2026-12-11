@@ -59,10 +59,10 @@ export function MobileHomeSections({
   const revealProps = isReduced
     ? {}
     : {
-        initial: { opacity: 0, y: 20 },
-        whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true, amount: 0.14 as const },
-        transition: { duration: 0.56, ease: [0.22, 1, 0.36, 1] as const },
+        initial: { opacity: 0 },
+        whileInView: { opacity: 1 },
+        viewport: { once: true, amount: 0.04 as const },
+        transition: { duration: 0.44, ease: [0.22, 1, 0.36, 1] as const },
       };
 
   return (
@@ -82,12 +82,12 @@ export function MobileHomeSections({
               <motion.article
                 key={item.step}
                 className="mobile-process-card"
-                initial={isReduced ? false : { opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.16 }}
+                initial={isReduced ? false : { opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true, amount: 0.04 }}
                 transition={{
-                  duration: 0.52,
-                  delay: isReduced ? 0 : idx * 0.04,
+                  duration: 0.42,
+                  delay: isReduced ? 0 : idx * 0.03,
                   ease: [0.22, 1, 0.36, 1],
                 }}
               >

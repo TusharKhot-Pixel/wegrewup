@@ -45,7 +45,7 @@
   --ab-pixel: "Silkscreen", "IBM Plex Mono", ui-monospace, monospace;
 
   position: relative;
-  min-height: 100dvh;
+  min-height: 100svh;
   /* Nothing here resizes as you scroll any more, so scroll anchoring has nothing
      to correct; leaving it on is what lets the browser nudge the page mid-scroll. */
   overflow-anchor: none;
@@ -61,6 +61,7 @@ body,
 #root {
   max-width: 100%;
   overflow-x: clip;
+  overflow-anchor: none;
   box-sizing: border-box;
 }
 
@@ -1453,14 +1454,25 @@ html[data-theme="dark"] .about-header.is-scrolled .about-header-row,
 
 
 @media (max-width: 768px) {
+  .about-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+  }
+
+  .about-main {
+    padding-top: 64px;
+  }
+
   .about-hero {
-    height: calc(100dvh + 160px);
-    min-height: calc(100dvh + 160px);
+    height: calc(100svh + 160px);
+    min-height: calc(100svh + 160px);
   }
 
   .about-hero-sticky {
-    height: calc(100dvh - 64px - 3.25rem);
-    max-height: calc(100dvh - 64px - 3.25rem);
+    height: calc(100svh - 64px - 3.25rem);
+    max-height: calc(100svh - 64px - 3.25rem);
   }
 
   .about-timebar {
@@ -8035,7 +8047,7 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
   display: flex;
   flex-direction: column;
   width: 100%;
-  min-height: calc(100dvh - 64px);
+  min-height: calc(100svh - 64px);
   background-color: var(--ab-plate);
   padding: 0 20px 5rem;
   box-sizing: border-box;
@@ -8046,7 +8058,7 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
   position: relative;
   width: calc(100% + 40px);
   max-width: none;
-  min-height: 100dvh;
+  min-height: 100svh;
   margin: -64px -20px 0;
   padding: 64px 24px 72px;
   display: flex;

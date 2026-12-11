@@ -72,10 +72,10 @@ export function MobileAppsBento({ onOpen }: MobileAppsBentoProps) {
               e.preventDefault();
               onOpen(project.slug);
             }}
-            initial={isReduced ? false : { opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.14 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            initial={isReduced ? false : { opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true, amount: 0.04 }}
+            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="mob-bento-head">
               <div className="mob-bento-title-group">

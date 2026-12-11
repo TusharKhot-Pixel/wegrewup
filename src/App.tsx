@@ -1305,10 +1305,13 @@ export function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, [mobileMenuOpen]);
 
-  /* Silky inertial smooth scroll (Lenis) across all pages */
+  /* Silky inertial smooth scroll (Lenis) for desktop pointers only — keep mobile 100% native */
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(max-width: 768px)").matches || window.matchMedia("(pointer: coarse)").matches) {
+      return;
+    }
     const lenis = new Lenis({
       lerp: 0.085,
       wheelMultiplier: 0.95,
@@ -1609,10 +1612,10 @@ export function App() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
-  /* scroll-driven phase swap with clean hysteresis and zero synchronous scroll fighting */
+  /* scroll-driven phase swap with clean hysteresis and zero synchronous scroll fighting (desktop/tablet only) */
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (route.name !== "home") return;
+    if (route.name !== "home" || isCompactHome) return;
     let frame = 0;
 
     const update = () => {
@@ -1637,7 +1640,7 @@ export function App() {
       window.removeEventListener("scroll", onScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [route.name]);
+  }, [route.name, isCompactHome]);
 
   /* Smooth wheel intent trigger:
      1) First scroll down transitions Intro -> Projects cleanly without overshooting.
@@ -2106,7 +2109,7 @@ export function App() {
     {
       label: "Apps",
       href: "#/apps",
-      active: route.name === "work" || (route.name === "home" && phase === "projects"),
+      active: route.name === "work" || (route.name === "home" && !isCompactHome && phase === "projects"),
       onClick: goWork,
     },
     {
@@ -2440,9 +2443,9 @@ export function App() {
             initial={route.name === "home" || (isCompactHome && route.name === "work") ? false : "enter"}
             animate={fontsReady ? "center" : "enter"}
             exit={isCompactHome && route.name === "work" ? { opacity: 1, transition: { duration: 0 } } : "exit"}
-            style={{ width: "100%", minHeight: "calc(100dvh - 72px)", willChange: "opacity, transform" }}
+            style={{ width: "100%", minHeight: "calc(100svh - 72px)" }}
           >
-            <Suspense fallback={<div style={{ minHeight: "calc(100dvh - 72px)" }} aria-hidden="true" />}>
+            <Suspense fallback={<div style={{ minHeight: "calc(100svh - 72px)" }} aria-hidden="true" />}>
             {route.name === "work" && project ? (
           <article className="about-article is-project-page" style={{ viewTransitionName: "article-content" }}>
             <ScrollSectionNav sections={sectionItems} />
