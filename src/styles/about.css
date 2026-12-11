@@ -6423,10 +6423,10 @@ html[data-theme="dark"] .mobile-drawer,
 }
 
 .pg-media-crt {
-  background-color: #09090b;
+  background-color: var(--ab-plate);
   display: grid;
   place-items: center;
-  padding: 6px;
+  padding: 10px;
 }
 
 .pg-media-crt .about-retro-tv-wrapper {

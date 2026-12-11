@@ -77,16 +77,15 @@ function PhosphorTile() {
   );
 }
 
-/* 3. Left Mid-Right: Editorial Studio Frame */
+/* 3. Left Mid-Right: Clean Daylight Architectural Frame */
 function StudioPhotoTile() {
   return (
     <div className="pg-gallery-item">
-      <div className="pg-media-tile pg-media-square">
+      <div className="pg-media-tile pg-media-square pg-media-pure">
         <img
-          src="/team-studio.jpg"
-          alt="Founder working in studio"
+          src="/pills/wegrewup.jpg"
+          alt="Minimalist architectural studio daylight geometry"
           className="pg-media-cover"
-          style={{ objectPosition: "center 32%" }}
           decoding="async"
         />
       </div>
