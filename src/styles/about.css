@@ -150,19 +150,24 @@ html[data-theme="dark"]::view-transition {
   background-color: #141414 !important;
 }
 
-/* Smooth GPU crossfade for Light <-> Dark theme toggle (zero flash) */
-:root[data-vt-theme] [data-vt-thumb],
-:root[data-vt-theme] [data-vt-morph],
-:root[data-vt-theme] [data-vt-stage],
-:root[data-vt-theme] .about-article,
-:root[data-vt-theme] .about-hero {
+/* Smooth single-pass solid-under-fade GPU crossfade for Light <-> Dark theme toggle (zero flash) */
+:root[data-vt-theme] *,
+:root[data-vt-theme] *::before,
+:root[data-vt-theme] *::after {
+  transition: none !important;
   view-transition-name: none !important;
 }
 
-:root[data-vt-theme]::view-transition-old(root),
+:root[data-vt-theme]::view-transition-old(root) {
+  z-index: 1;
+  animation: none !important;
+  opacity: 1 !important;
+  mix-blend-mode: normal;
+}
+
 :root[data-vt-theme]::view-transition-new(root) {
-  animation-duration: 0.38s;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+  animation: vt-fade-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both !important;
   mix-blend-mode: normal;
 }
 
@@ -173,11 +178,17 @@ html.is-theme-transitioning .about-header-row,
 html.is-theme-transitioning .about-article,
 html.is-theme-transitioning .about-cell-surface,
 html.is-theme-transitioning .project-mobile-card,
+html.is-theme-transitioning .mobile-home-flow,
+html.is-theme-transitioning .apps-page,
+html.is-theme-transitioning .mob-bento-card,
+html.is-theme-transitioning .mobile-faq-item,
+html.is-theme-transitioning .apps-mobile-card,
+html.is-theme-transitioning .about-timebar,
 html.is-theme-transitioning .footer-tile {
   transition:
-    background-color 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 .about-header {

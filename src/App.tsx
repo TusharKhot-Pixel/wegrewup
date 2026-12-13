@@ -1332,6 +1332,7 @@ export function App() {
   }, []);
 
   const pendingScrollTopRef = useRef<number | null>(null);
+  const hasNavigatedRef = useRef(false);
   const [tabDirNum, setTabDirNum] = useState<number>(1);
 
   const prevRouteName = useRef<string | null>(null);
@@ -1477,7 +1478,7 @@ export function App() {
     applyTheme(next);
     window.setTimeout(() => {
       document.documentElement.classList.remove("is-theme-transitioning");
-    }, 360);
+    }, 260);
   };
 
   /* No elastic overscroll on this page */
@@ -1536,6 +1537,7 @@ export function App() {
 
       if (isSameRoute(current, target)) return;
 
+      hasNavigatedRef.current = true;
       const isHistoryBack = targetIdx < prevIdx;
       const savedScrollY = scrollByIdxRef.current.get(targetIdx) ?? 0;
       const currentHost = workHostTabRef.current;
@@ -1803,6 +1805,7 @@ export function App() {
       }
 
       playClick();
+      hasNavigatedRef.current = true;
       const hash = getRouteHash(target);
       const replace = options?.replace ?? false;
       const prevIdx = historyIndexRef.current;
@@ -2491,7 +2494,7 @@ export function App() {
             variants={isReduced ? tabReducedVariants : tabVariants}
             initial={
               vtDrivenRef.current ||
-              route.name === "home" ||
+              !hasNavigatedRef.current ||
               (isCompactHome && route.name === "work")
                 ? false
                 : "enter"
@@ -2637,7 +2640,13 @@ export function App() {
           <div className="mobile-home-flow" style={{ viewTransitionName: "home-content" }}>
             <section className="mobile-home-section mobile-home-intro">
               <div className="mobile-hero-backdrop" aria-hidden="true">
-                <img src="/mobile-hero-bg.jpg" alt="" className="mobile-hero-backdrop-img" />
+                <img
+                  src="/mobile-hero-bg.jpg"
+                  alt=""
+                  className="mobile-hero-backdrop-img"
+                  decoding="sync"
+                  fetchPriority="high"
+                />
                 <span className="mobile-hero-backdrop-scrim" />
               </div>
 
@@ -2825,7 +2834,21 @@ export function App() {
           </motion.div>
         </AnimatePresence>
       </main>
-      {route.name === "home" ? <Clock /> : null}
+      <AnimatePresence>
+        {route.name === "home" ? (
+          <motion.div
+            key="home-clock"
+            initial={!hasNavigatedRef.current || isReduced ? false : { opacity: 0 }}
+            animate={{
+              opacity: 1,
+              transition: { duration: 0.28, delay: hasNavigatedRef.current ? 0.16 : 0, ease: [0.22, 1, 0.36, 1] },
+            }}
+            exit={{ opacity: 0, transition: { duration: 0.14, ease: "easeOut" } }}
+          >
+            <Clock />
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }
