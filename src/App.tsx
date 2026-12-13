@@ -543,6 +543,25 @@ const tabReducedVariants = {
   exit: { opacity: 0, transition: { duration: 0.08 } },
 };
 
+function TiltPrismField({
+  className,
+  active,
+}: {
+  className: string;
+  active: boolean;
+}) {
+  const prismRef = useRef<HTMLDivElement | null>(null);
+  useHomeTilt(active, prismRef);
+
+  return (
+    <div ref={prismRef} className={className} aria-hidden="true">
+      <span className="tilt-prism-plane tilt-prism-cool" data-prism-plane="a" />
+      <span className="tilt-prism-plane tilt-prism-warm" data-prism-plane="b" />
+      <span className="tilt-prism-plane tilt-prism-violet" data-prism-plane="c" />
+    </div>
+  );
+}
+
 function Stage({
   children,
   bottomSlot,
@@ -596,7 +615,7 @@ function Stage({
 
   return (
     <div data-layer="Stage" className="about-stage">
-      <div className="home-tilt-prism" aria-hidden="true" />
+      <TiltPrismField className="home-tilt-prism" active={!teamOpen} />
       {/* Underlying 3x3 hairline grid that scales down toward the bottom-left corner when Team expands */}
       <motion.div
         className="about-stage-grid"
@@ -1411,10 +1430,6 @@ export function App() {
   const [copied, setCopied] = useState(false);
 
   const heroRef = useRef<HTMLElement | null>(null);
-  const mobileHeroRef = useRef<HTMLElement | null>(null);
-
-  useHomeTilt(route.name === "home" && !isCompactHome, heroRef);
-  useHomeTilt(route.name === "home" && isCompactHome, mobileHeroRef);
 
   const project = route.name === "work" ? findAboutProject(route.slug) : null;
 
@@ -2649,7 +2664,7 @@ export function App() {
           />
         ) : isCompactHome ? (
           <div className="mobile-home-flow" style={{ viewTransitionName: "home-content" }}>
-            <section className="mobile-home-section mobile-home-intro" ref={mobileHeroRef}>
+            <section className="mobile-home-section mobile-home-intro">
               <div className="mobile-hero-backdrop" aria-hidden="true">
                 <img
                   src="/mobile-hero-bg.jpg"
@@ -2658,7 +2673,10 @@ export function App() {
                   decoding="sync"
                   fetchPriority="high"
                 />
-                <span className="mobile-hero-prism" />
+                <TiltPrismField
+                  className="mobile-hero-prism"
+                  active={route.name === "home" && isCompactHome}
+                />
                 <span className="mobile-hero-backdrop-scrim" />
               </div>
 
