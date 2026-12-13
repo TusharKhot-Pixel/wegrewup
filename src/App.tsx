@@ -1129,7 +1129,7 @@ function checkIsScrolled(workScrollY?: number): boolean {
     document.querySelector(".about-article-tv-hero");
   if (tvHero) {
     const rect = tvHero.getBoundingClientRect();
-    if (rect.top < 60 || rect.bottom < 300) return true;
+    if (rect.top < -24 || rect.bottom < 220) return true;
   }
   return window.scrollY > 60;
 }
@@ -1876,7 +1876,8 @@ export function App() {
         getTabKey(current, workHostTabRef.current) === getTabKey(target, nextHost);
       const isCompact =
         typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches;
-      const useViewTransition = isSameMotionGroup;
+      const useViewTransition =
+        isSameMotionGroup || (current.name === "work" && target.name === "apps");
 
       setTabDirNum(
         options?.isBack || getTabOrder(target, targetPhase) < getTabOrder(current, phaseRef.current)
@@ -2526,7 +2527,7 @@ export function App() {
             animate={fontsReady ? "center" : "enter"}
             exit={
               vtDrivenRef.current || (isCompactHome && route.name === "work")
-                ? { opacity: 0, transition: { duration: 0 } }
+                ? { opacity: 0, display: "none", transition: { duration: 0 } }
                 : "exit"
             }
             style={{ width: "100%", minHeight: "calc(100svh - 72px)" }}
@@ -2538,7 +2539,7 @@ export function App() {
             <div className="about-article-container">
               <AppStoreShowcase
                 project={project}
-                onBackAll={goWork}
+                onBackAll={goBackToProjects}
                 onOpenContact={goContact}
                 crtHero={
                   <div
