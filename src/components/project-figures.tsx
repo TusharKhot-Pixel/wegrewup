@@ -341,7 +341,7 @@ function LivePhoneBezel({
         border: "1.5px solid #4a4d54",
         background: "linear-gradient(150deg, #27292e 0%, #111215 55%, #070709 100%)",
         boxShadow:
-          "0 22px 48px rgba(0, 0, 0, 0.28), 0 6px 16px rgba(0, 0, 0, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.14)",
+          "0 12px 28px -8px rgba(0, 0, 0, 0.16), 0 4px 10px -2px rgba(0, 0, 0, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.14)",
         flexShrink: 0,
         ...style,
       }}
@@ -496,20 +496,20 @@ function DoteOverviewFigure() {
           gap: 28,
           alignItems: "flex-end",
           justifyContent: "center",
-          padding: "0 18px 14px",
+          padding: "0 18px 22px",
         }}
       >
         <LivePhoneBezel
           videoRef={categoriesVideoRef}
           videoSrc="/demos/dote/categories-apk.mp4"
           ariaLabel="DOTe live screen capture browsing smart categories and APK filters"
-          width={180}
+          width={174}
         />
         <LivePhoneBezel
           videoRef={networkVideoRef}
           videoSrc="/demos/dote/cloud-network.mp4"
           ariaLabel="DOTe live screen capture showing Wi-Fi file server host and receive modes"
-          width={180}
+          width={174}
         />
       </div>
 
@@ -565,8 +565,8 @@ function DoteVaultFigure() {
           videoRef={vaultVideoRef}
           videoSrc="/demos/dote/secure-vault.mp4"
           ariaLabel="DOTe encrypted secure vault biometric and dotted PIN keypad capture"
-          width={170}
-          style={{ marginBottom: 14 }}
+          width={164}
+          style={{ marginBottom: 22 }}
         />
       </DemoCard>
 
@@ -590,8 +590,8 @@ function DoteVaultFigure() {
           videoRef={privacyVideoRef}
           videoSrc="/demos/dote/privacy-storage.mp4"
           ariaLabel="DOTe privacy, app lock, recycle bin, and storage settings capture"
-          width={170}
-          style={{ marginBottom: 14 }}
+          width={164}
+          style={{ marginBottom: 22 }}
         />
       </DemoCard>
     </div>
