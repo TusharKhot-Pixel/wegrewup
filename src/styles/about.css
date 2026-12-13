@@ -8118,9 +8118,9 @@ html[data-theme="dark"] .mobile-hero-backdrop-img,
   margin-bottom: 1rem;
 }
 
-@keyframes mobile-arrow-drift {
-  0%, 100% { transform: translate3d(0, -1px, 0); }
-  50% { transform: translate3d(0, 1.5px, 0); }
+@keyframes dm-dot-cascade {
+  0%, 100% { opacity: 0.22; transform: scale(0.92); }
+  45% { opacity: 1; transform: scale(1.06); }
 }
 
 .mobile-hero-scroll-pill {
@@ -8131,17 +8131,17 @@ html[data-theme="dark"] .mobile-hero-backdrop-img,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 34px;
+  height: 52px;
   padding: 0;
   border-radius: 999px;
   border: none;
-  background-color: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  background-color: rgba(255, 255, 255, 0.36);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
   box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.08),
-    inset 0 0 0 1px rgba(17, 17, 18, 0.07);
+    0 8px 24px rgba(0, 0, 0, 0.06),
+    inset 0 0 0 1px rgba(17, 17, 18, 0.1);
   color: var(--ab-ink);
   cursor: pointer;
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
@@ -8150,19 +8150,38 @@ html[data-theme="dark"] .mobile-hero-backdrop-img,
 :root[data-theme="dark"] .mobile-hero-scroll-pill,
 html[data-theme="dark"] .mobile-hero-scroll-pill,
 .about[data-theme="dark"] .mobile-hero-scroll-pill {
-  background-color: rgba(28, 28, 32, 0.76);
+  background-color: rgba(24, 24, 28, 0.45);
   box-shadow:
-    0 8px 28px rgba(0, 0, 0, 0.36),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    0 8px 28px rgba(0, 0, 0, 0.34),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
 .mobile-hero-scroll-pill:active {
   transform: scale(0.92);
 }
 
-.mobile-hero-scroll-arrow {
+.mobile-hero-dot-matrix {
   display: block;
-  animation: mobile-arrow-drift 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.mobile-hero-dot-matrix .dm-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dm-dot-cascade 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.mobile-hero-dot-matrix .dm-r0 { animation-delay: 0s; }
+.mobile-hero-dot-matrix .dm-r1 { animation-delay: 0.14s; }
+.mobile-hero-dot-matrix .dm-r2 { animation-delay: 0.28s; }
+.mobile-hero-dot-matrix .dm-r3 { animation-delay: 0.42s; }
+.mobile-hero-dot-matrix .dm-r4 { animation-delay: 0.56s; }
+.mobile-hero-dot-matrix .dm-r5 { animation-delay: 0.70s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-hero-dot-matrix .dm-dot {
+    animation: none;
+    opacity: 0.88;
+  }
 }
 
 .mobile-home-projects {

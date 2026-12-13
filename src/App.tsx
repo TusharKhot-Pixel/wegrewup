@@ -2605,20 +2605,23 @@ export function App() {
                 aria-label="Scroll to apps"
               >
                 <svg
-                  className="mobile-hero-scroll-arrow"
-                  width="17"
-                  height="17"
-                  viewBox="0 0 16 16"
-                  fill="none"
+                  className="mobile-hero-dot-matrix"
+                  width="16"
+                  height="22"
+                  viewBox="0 0 18 24"
+                  fill="currentColor"
                   aria-hidden="true"
                 >
-                  <path
-                    d="M8 3.25v9.5m0 0-3.75-3.75M8 12.75l3.75-3.75"
-                    stroke="currentColor"
-                    strokeWidth="1.45"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
+                  <circle className="dm-dot dm-r0" cx="2.4" cy="3" r="1.15" />
+                  <circle className="dm-dot dm-r0" cx="15.6" cy="3" r="1.15" />
+                  <circle className="dm-dot dm-r1" cx="5.7" cy="6.6" r="1.15" />
+                  <circle className="dm-dot dm-r1" cx="12.3" cy="6.6" r="1.15" />
+                  <circle className="dm-dot dm-r2" cx="9" cy="10.2" r="1.15" />
+                  <circle className="dm-dot dm-r3" cx="2.4" cy="13.8" r="1.15" />
+                  <circle className="dm-dot dm-r3" cx="15.6" cy="13.8" r="1.15" />
+                  <circle className="dm-dot dm-r4" cx="5.7" cy="17.4" r="1.15" />
+                  <circle className="dm-dot dm-r4" cx="12.3" cy="17.4" r="1.15" />
+                  <circle className="dm-dot dm-r5" cx="9" cy="21" r="1.15" />
                 </svg>
               </button>
             </section>
