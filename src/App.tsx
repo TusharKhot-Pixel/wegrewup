@@ -1122,16 +1122,17 @@ function isSameRoute(a: Route, b: Route): boolean {
 
 function checkIsScrolled(workScrollY?: number): boolean {
   if (typeof window === "undefined") return false;
-  if (typeof workScrollY === "number" && workScrollY > 60) return true;
   const tvHero =
     document.querySelector(".prod-crt-plate") ||
     document.querySelector(".prod-hero-tv-inner") ||
     document.querySelector(".about-article-tv-hero");
   if (tvHero) {
     const rect = tvHero.getBoundingClientRect();
-    if (rect.top < -24 || rect.bottom < 220) return true;
+    if (rect.top < -220 || rect.bottom < 160) return true;
+    return false;
   }
-  return window.scrollY > 60;
+  if (typeof workScrollY === "number" && workScrollY > 240) return true;
+  return window.scrollY > 240;
 }
 
 function getPageKey(route: Route): string {
@@ -2765,14 +2766,14 @@ export function App() {
                           <motion.div
                             key="intro"
                             initial={
-                              isInitialMount.current
+                              isInitialMount.current || vtDrivenRef.current
                                 ? false
                                 : isReduced
                                   ? stageContentReducedInitial
                                   : stageContentInitial
                             }
                             animate={
-                              isInitialMount.current
+                              isInitialMount.current || vtDrivenRef.current
                                 ? { opacity: 1, y: 0, transition: { duration: 0 } }
                                 : isReduced
                                   ? stageContentReducedAnimate
@@ -2820,14 +2821,14 @@ export function App() {
                           <motion.div
                             key="projects"
                             initial={
-                              isInitialMount.current
+                              isInitialMount.current || vtDrivenRef.current
                                 ? false
                                 : isReduced
                                   ? stageContentReducedInitial
                                   : stageContentInitial
                             }
                             animate={
-                              isInitialMount.current
+                              isInitialMount.current || vtDrivenRef.current
                                 ? { opacity: 1, y: 0, transition: { duration: 0 } }
                                 : isReduced
                                   ? stageContentReducedAnimate
