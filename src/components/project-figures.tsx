@@ -480,12 +480,12 @@ function DoteOverviewFigure() {
     <GalleryCanvas>
       <LeaderCallout
         label="SMART CATEGORIES & FILTERS"
-        style={{ top: 20, left: "31%", transform: "translateX(-50%)" }}
+        style={{ top: 18, left: "33%", transform: "translateX(-50%)" }}
         lineHeight={18}
       />
       <LeaderCallout
         label="WI-FI SERVER & CLOUD"
-        style={{ top: 20, left: "69%", transform: "translateX(-50%)" }}
+        style={{ top: 18, left: "67%", transform: "translateX(-50%)" }}
         lineHeight={18}
       />
 
@@ -496,20 +496,20 @@ function DoteOverviewFigure() {
           gap: 28,
           alignItems: "flex-end",
           justifyContent: "center",
-          padding: "0 18px 22px",
+          padding: "0 18px 20px",
         }}
       >
         <LivePhoneBezel
           videoRef={categoriesVideoRef}
           videoSrc="/demos/dote/categories-apk.mp4"
           ariaLabel="DOTe live screen capture browsing smart categories and APK filters"
-          width={174}
+          width={170}
         />
         <LivePhoneBezel
           videoRef={networkVideoRef}
           videoSrc="/demos/dote/cloud-network.mp4"
           ariaLabel="DOTe live screen capture showing Wi-Fi file server host and receive modes"
-          width={174}
+          width={170}
         />
       </div>
 
@@ -565,8 +565,8 @@ function DoteVaultFigure() {
           videoRef={vaultVideoRef}
           videoSrc="/demos/dote/secure-vault.mp4"
           ariaLabel="DOTe encrypted secure vault biometric and dotted PIN keypad capture"
-          width={164}
-          style={{ marginBottom: 22 }}
+          width={156}
+          style={{ marginBottom: 20 }}
         />
       </DemoCard>
 
@@ -590,8 +590,8 @@ function DoteVaultFigure() {
           videoRef={privacyVideoRef}
           videoSrc="/demos/dote/privacy-storage.mp4"
           ariaLabel="DOTe privacy, app lock, recycle bin, and storage settings capture"
-          width={164}
-          style={{ marginBottom: 22 }}
+          width={156}
+          style={{ marginBottom: 20 }}
         />
       </DemoCard>
     </div>
