@@ -457,28 +457,28 @@ html[data-theme="dark"] .about-header.is-scrolled .about-header-row,
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center bottom;
-  opacity: 0.94;
+  object-position: center center;
+  opacity: 0.96;
   transform: translateZ(0);
   backface-visibility: hidden;
-  filter: contrast(1.02) saturate(0.96);
+  filter: saturate(1.06) brightness(1.01);
   transition: filter 240ms ease, opacity 240ms ease;
 }
 
 :root[data-theme="dark"] .home-hero-wallpaper-img,
 html[data-theme="dark"] .home-hero-wallpaper-img,
 .about[data-theme="dark"] .home-hero-wallpaper-img {
-  filter: brightness(0.36) contrast(1.12) saturate(0.88);
-  opacity: 0.95;
+  filter: brightness(0.42) contrast(1.12) saturate(1.08);
+  opacity: 0.96;
 }
 
 .home-hero-wallpaper-scrim {
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    ellipse 64% 58% at 48% 48%,
-    color-mix(in srgb, var(--ab-plate) 46%, transparent) 0%,
-    color-mix(in srgb, var(--ab-plate) 16%, transparent) 62%,
+    ellipse 62% 56% at 50% 48%,
+    color-mix(in srgb, var(--ab-plate) 24%, transparent) 0%,
+    color-mix(in srgb, var(--ab-plate) 8%, transparent) 64%,
     transparent 100%
   );
 }
@@ -487,9 +487,9 @@ html[data-theme="dark"] .home-hero-wallpaper-img,
 html[data-theme="dark"] .home-hero-wallpaper-scrim,
 .about[data-theme="dark"] .home-hero-wallpaper-scrim {
   background: radial-gradient(
-    ellipse 68% 60% at 48% 48%,
-    color-mix(in srgb, var(--ab-plate) 52%, transparent) 0%,
-    color-mix(in srgb, var(--ab-plate) 22%, transparent) 64%,
+    ellipse 68% 60% at 50% 48%,
+    color-mix(in srgb, var(--ab-plate) 34%, transparent) 0%,
+    color-mix(in srgb, var(--ab-plate) 12%, transparent) 64%,
     transparent 100%
   );
 }
@@ -9131,10 +9131,10 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
   max-width: none;
   min-height: 100svh;
   margin: -64px -20px 0;
-  padding: clamp(132px, 24svh, 210px) 24px 72px;
+  padding: 64px 24px 72px;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: center;
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -9145,13 +9145,13 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background-color: #d6d2c9;
+  background-color: #dde0e6;
 }
 
 :root[data-theme="dark"] .mobile-hero-backdrop,
 html[data-theme="dark"] .mobile-hero-backdrop,
 .about[data-theme="dark"] .mobile-hero-backdrop {
-  background-color: #151618;
+  background-color: #16181f;
 }
 
 .mobile-hero-backdrop-img {
@@ -9160,18 +9160,18 @@ html[data-theme="dark"] .mobile-hero-backdrop,
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center bottom;
+  object-position: center center;
   transform: translateZ(0);
   backface-visibility: hidden;
-  filter: contrast(1.03) saturate(0.96);
+  filter: brightness(1.06) contrast(0.95) saturate(1.04);
   opacity: 0.96;
 }
 
 :root[data-theme="dark"] .mobile-hero-backdrop-img,
 html[data-theme="dark"] .mobile-hero-backdrop-img,
 .about[data-theme="dark"] .mobile-hero-backdrop-img {
-  filter: brightness(0.42) contrast(1.12) saturate(0.9);
-  opacity: 0.95;
+  filter: brightness(0.46) contrast(1.1) saturate(1.08);
+  opacity: 0.96;
 }
 
 .mobile-hero-prism {
