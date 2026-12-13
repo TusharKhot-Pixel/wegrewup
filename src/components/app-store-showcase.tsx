@@ -756,12 +756,12 @@ export function AppStoreShowcase({
   const [dragging, setDragging] = useState(false);
   const dragState = useRef({ down: false, startX: 0, scrollLeft: 0, moved: false });
 
-  const totalSlides = 1 + slides.length;
+  const totalSlides = slides.length;
 
   const updateActiveSlide = () => {
     const el = trackRef.current;
     if (!el) return;
-    const cards = Array.from(el.querySelectorAll<HTMLElement>(".prod-media-slide"));
+    const cards = Array.from(el.querySelectorAll<HTMLElement>(".prod-media-slide.is-poster"));
     if (cards.length === 0) return;
     const viewportCenter = el.scrollLeft + el.clientWidth / 2;
     let closestIdx = 0;
@@ -805,7 +805,7 @@ export function AppStoreShowcase({
   const scrollToSlide = (idx: number) => {
     const el = trackRef.current;
     if (!el) return;
-    const cards = el.querySelectorAll<HTMLElement>(".prod-media-slide");
+    const cards = el.querySelectorAll<HTMLElement>(".prod-media-slide.is-poster");
     const target = cards[idx];
     if (!target) return;
     const left = target.offsetLeft - (el.clientWidth - target.offsetWidth) / 2;
@@ -814,7 +814,7 @@ export function AppStoreShowcase({
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "touch") return;
-    if (typeof window !== "undefined" && window.innerWidth > 900) return;
+    if (typeof window !== "undefined" && window.innerWidth > 1024) return;
     const el = trackRef.current;
     if (!el) return;
     dragState.current = { down: true, startX: e.clientX, scrollLeft: el.scrollLeft, moved: false };
@@ -864,7 +864,12 @@ export function AppStoreShowcase({
           </div>
         </div>
 
-        {/* Visual Showcase Stack (Desktop: CRT hero + 2x2 grid) / Snap Carousel (Tablet & Mobile) */}
+        {/* Fullscreen CRT Hero TV Stage (Desktop Top-Left / Tablet & Mobile Top) */}
+        <div className="prod-crt-stage">
+          <div className="prod-crt-plate">{crtHero}</div>
+        </div>
+
+        {/* App Store Preview Posters (Desktop 2x2 Grid / Tablet & Mobile Carousel after CTA) */}
         <div className="prod-media-wrap">
           <div
             ref={trackRef}
@@ -876,12 +881,8 @@ export function AppStoreShowcase({
             onPointerCancel={onPointerUp}
             onPointerLeave={onPointerUp}
             role="region"
-            aria-label={`${project.company} showcase`}
+            aria-label={`${project.company} app previews`}
           >
-            <div className="prod-media-slide is-crt">
-              <div className="prod-crt-plate">{crtHero}</div>
-            </div>
-
             {slides.map((slide, idx) => {
               const isLight = slide.surface.startsWith("#f") || slide.surface.startsWith("#e");
               return (
