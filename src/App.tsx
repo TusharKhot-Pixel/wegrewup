@@ -2581,7 +2581,6 @@ export function App() {
                                     <ProjectFigure slug={project.slug} index={index} />
                                   </Suspense>
                                 </div>
-                                <figcaption className="about-figure-caption">{section.figure}</figcaption>
                               </figure>
                             ) : null}
                           </section>
