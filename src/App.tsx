@@ -616,6 +616,16 @@ function Stage({
 
   return (
     <div data-layer="Stage" className="about-stage">
+      <div className="home-hero-wallpaper" aria-hidden="true">
+        <img
+          src="/home-wallpaper-desktop.jpg"
+          alt=""
+          className="home-hero-wallpaper-img"
+          decoding="sync"
+          fetchPriority="high"
+        />
+        <span className="home-hero-wallpaper-scrim" />
+      </div>
       <TiltPrismField className="home-tilt-prism" active={!teamOpen} />
       {/* Underlying 3x3 hairline grid that scales down toward the bottom-left corner when Team expands */}
       <motion.div
