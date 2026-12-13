@@ -5,7 +5,7 @@ import Lenis from "lenis";
 
 import { BootReveal } from "./components/boot-reveal";
 import { ABOUT, ABOUT_PROJECTS, findAboutProject, type AboutProject } from "./content/about";
-import { getProjectCrtConfig, RetroTv } from "./components/retro-tv";
+import { AppCrtHero } from "./components/app-crt-hero";
 import { StudioFooter } from "./components/studio-footer";
 import { ScrollSectionNav, type SectionItem } from "./components/scroll-section-nav";
 import { BrandIcon } from "./components/brand-icon";
@@ -2549,16 +2549,7 @@ export function App() {
                     data-vt-thumb=""
                     style={{ viewTransitionName: isReduced ? undefined : "project-thumb" }}
                   >
-                    <RetroTv
-                      mode="scan"
-                      bezel="full"
-                      revealKey={project.slug}
-                      config={getProjectCrtConfig(project.slug, {
-                        revealMs: 1050,
-                        revealDelayMs: crtRevealDelay,
-                      })}
-                      label={project.title}
-                    />
+                    <AppCrtHero key={project.slug} slug={project.slug} label={project.title} />
                   </div>
                 }
                 deepContent={
