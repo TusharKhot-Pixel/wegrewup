@@ -1519,6 +1519,14 @@ html[data-theme="dark"] .home-tilt-prism,
   min-height: 100dvh;
 }
 
+.about[data-view="work"] .about-header {
+  display: none !important;
+}
+
+.about[data-view="work"] .about-main {
+  padding-top: 0 !important;
+}
+
 /* The time line sits at the foot of the viewport, where the reference keeps it. */
 .about[data-view="home"] .about-timebar {
   position: fixed;
@@ -8016,8 +8024,8 @@ html[data-theme="dark"] .prod-crt-plate,
   grid-column: 2;
   grid-row: 1 / span 2;
   position: sticky;
-  top: 64px;
-  height: calc(100svh - 64px);
+  top: 0;
+  height: 100svh;
   overflow-y: auto;
   scrollbar-width: none;
   border-left: 0.5px solid var(--ab-hair);
@@ -8304,12 +8312,18 @@ html[data-theme="dark"] .about-article.is-project-page .demo-pair-grid .demo-car
 
   .prod-m-bar {
     order: 0;
+    position: sticky;
+    top: 0;
+    z-index: 35;
     width: 100%;
     box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 20px 10px;
+    padding: max(12px, env(safe-area-inset-top)) 20px 12px;
+    background-color: color-mix(in srgb, var(--ab-plate) 92%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border-bottom: 0.5px solid var(--ab-hair);
   }
 
