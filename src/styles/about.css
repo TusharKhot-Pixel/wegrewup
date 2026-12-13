@@ -11476,7 +11476,12 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
    ========================================================================== */
 
 .about-article.is-project-page .about-article-body,
-.about-article.is-project-page .about-project-support {
+.about-article.is-project-page .about-project-support,
+.about-article.is-project-page .prod-inspector-top,
+.about-article.is-project-page .prod-head,
+.about-article.is-project-page .prod-overview-text,
+.about-article.is-project-page .prod-feature-row,
+.about-article.is-project-page .prod-cta-dock {
   transition:
     filter 0.72s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
@@ -11485,9 +11490,14 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
 }
 
 :root[data-project-blur="out"] .about-article.is-project-page .about-article-body,
-:root[data-project-blur="out"] .about-article.is-project-page .about-project-support {
+:root[data-project-blur="out"] .about-article.is-project-page .about-project-support,
+:root[data-project-blur="out"] .about-article.is-project-page .prod-inspector-top,
+:root[data-project-blur="out"] .about-article.is-project-page .prod-head,
+:root[data-project-blur="out"] .about-article.is-project-page .prod-overview-text,
+:root[data-project-blur="out"] .about-article.is-project-page .prod-feature-row,
+:root[data-project-blur="out"] .about-article.is-project-page .prod-cta-dock {
   filter: blur(20px);
-  opacity: 0.16;
+  opacity: 0.14;
   transform: translate3d(0, -10px, 0);
   pointer-events: none;
 }
@@ -11505,9 +11515,54 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
   }
 }
 
+@keyframes prod-text-reveal-in {
+  0% {
+    filter: blur(14px);
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    filter: blur(0px);
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 :root[data-project-blur="in"] .about-article.is-project-page .about-article-body,
 :root[data-project-blur="in"] .about-article.is-project-page .about-project-support {
   animation: prod-gaussian-in 0.92s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+:root[data-project-blur="in"] .about-article.is-project-page .prod-inspector-top {
+  animation: prod-text-reveal-in 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.02s both;
+}
+
+:root[data-project-blur="in"] .about-article.is-project-page .prod-head {
+  animation: prod-text-reveal-in 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+:root[data-project-blur="in"] .about-article.is-project-page .prod-overview-text {
+  animation: prod-text-reveal-in 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+
+:root[data-project-blur="in"] .about-article.is-project-page .prod-feature-row:nth-child(1) {
+  animation: prod-text-reveal-in 0.84s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+:root[data-project-blur="in"] .about-article.is-project-page .prod-feature-row:nth-child(2) {
+  animation: prod-text-reveal-in 0.84s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
+}
+
+:root[data-project-blur="in"] .about-article.is-project-page .prod-feature-row:nth-child(3) {
+  animation: prod-text-reveal-in 0.84s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
+}
+
+:root[data-project-blur="in"] .about-article.is-project-page .prod-feature-row:nth-child(4) {
+  animation: prod-text-reveal-in 0.84s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both;
+}
+
+:root[data-project-blur="in"] .about-article.is-project-page .prod-cta-dock {
+  animation: prod-text-reveal-in 0.86s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
 }
 
 
