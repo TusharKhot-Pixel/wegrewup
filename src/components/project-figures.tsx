@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 type ProjectFigureProps = {
   slug: string;
@@ -297,434 +297,243 @@ function ClayIphone({
 }
 
 /* ==========================================================================
-   DOTe — Fig 0: Interactive Dot-Matrix Storage Ring & Unified Cloud/Network
+   Shared Live Phone Bezel — real device screen capture inside Titanium hardware
+   ========================================================================== */
+function LivePhoneBezel({
+  videoSrc,
+  ariaLabel,
+  videoRef,
+  width = 198,
+  style,
+}: {
+  videoSrc: string;
+  ariaLabel: string;
+  videoRef?: React.RefObject<HTMLVideoElement | null>;
+  width?: number;
+  style?: CSSProperties;
+}) {
+  return (
+    <div
+      style={{
+        position: "relative",
+        width,
+        borderRadius: 30,
+        padding: 8,
+        background: "linear-gradient(155deg, #34383f 0%, #17191d 52%, #0a0b0d 100%)",
+        boxShadow:
+          "0 22px 48px rgba(0, 0, 0, 0.22), 0 6px 16px rgba(0, 0, 0, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.16)",
+        flexShrink: 0,
+        ...style,
+      }}
+    >
+      {/* Side hardware keys */}
+      <span
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          right: -2,
+          top: 76,
+          width: 2,
+          height: 36,
+          borderRadius: "0 2px 2px 0",
+          backgroundColor: "#2e3239",
+        }}
+      />
+      <span
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          right: -2,
+          top: 122,
+          width: 2,
+          height: 24,
+          borderRadius: "0 2px 2px 0",
+          backgroundColor: "#2e3239",
+        }}
+      />
+      {/* Subtle earpiece slit in top bezel */}
+      <span
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          top: 3.5,
+          left: "50%",
+          transform: "translateX(-50%)",
+          width: 28,
+          height: 2,
+          borderRadius: 999,
+          backgroundColor: "rgba(255, 255, 255, 0.14)",
+        }}
+      />
+      <div
+        style={{
+          position: "relative",
+          width: "100%",
+          aspectRatio: "1424 / 2858",
+          borderRadius: 23,
+          overflow: "hidden",
+          backgroundColor: "#000000",
+          boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
+        }}
+      >
+        <video
+          ref={videoRef}
+          src={videoSrc}
+          aria-label={ariaLabel}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          style={{
+            display: "block",
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            backgroundColor: "#000000",
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+/* ==========================================================================
+   DOTe — Fig 0: Live Search & Custom Sections + Real-Time Storage Insights
    ========================================================================== */
 function DoteOverviewFigure() {
-  const categories = [
-    { name: "Images", count: "2,418", size: "31.4", pct: 64, litDots: 15, recent: "IMG_2041.jpg · 2.4 MB" },
-    { name: "Video", count: "136", size: "28.2", pct: 48, litDots: 11, recent: "Studio_Cut.mp4 · 142 MB" },
-    { name: "Audio", count: "904", size: "12.6", pct: 26, litDots: 6, recent: "Grow_Slow.flac · 38 MB" },
-    { name: "Docs", count: "311", size: "4.1", pct: 14, litDots: 4, recent: "Spec_v2.pdf · 1.8 MB" },
-    { name: "Archives", count: "27", size: "3.9", pct: 12, litDots: 3, recent: "Release_04.zip · 86 MB" },
-    { name: "APKs", count: "12", size: "1.9", pct: 8, litDots: 2, recent: "DOTe-beta.apk · 9.4 MB" },
-  ];
+  const searchVideoRef = useRef<HTMLVideoElement | null>(null);
+  const insightsVideoRef = useRef<HTMLVideoElement | null>(null);
 
-  const [selectedCat, setSelectedCat] = useState(0);
-  const [mountTab, setMountTab] = useState<"Local" | "Cloud" | "Network">("Cloud");
-
-  const activeCat = categories[selectedCat];
-  const dots = Array.from({ length: 24 }, (_, i) => {
-    const angle = (i / 24) * Math.PI * 2 - Math.PI / 2;
-    return {
-      x: 32 + Math.cos(angle) * 24,
-      y: 32 + Math.sin(angle) * 24,
-      lit: i < activeCat.litDots,
-    };
-  });
-
-  const mountRows = {
-    Local: [
-      { name: "Internal Storage", meta: "82.1 / 128 GB", tag: "ROOT" },
-      { name: "DCIM / Camera", meta: "2,418 files", tag: "CACHE" },
-      { name: "Downloads", meta: "184 files", tag: "LOCAL" },
-      { name: "Private Vault", meta: "18 locked items", tag: "AES" },
-    ],
-    Cloud: [
-      { name: "Google Drive", meta: "Connected · 14.2 GB", tag: "OAUTH" },
-      { name: "Dropbox", meta: "Synced · 4.8 GB", tag: "CLOUD" },
-      { name: "Shared Studio", meta: "32 folders cached", tag: "SYNC" },
-      { name: "Offline Pins", meta: "1.2 GB on device", tag: "LOCAL" },
-    ],
-    Network: [
-      { name: "SMB //studio-nas", meta: "192.168.1.14 · LAN", tag: "SMB3" },
-      { name: "SFTP · Backup", meta: "ED25519 key auth", tag: "SSH" },
-      { name: "FTP · Archive", meta: "Passive TLS", tag: "FTPS" },
-      { name: "WebDAV · Notes", meta: "Connected", tag: "DAV" },
-    ],
-  }[mountTab];
+  const rewindPair = () => {
+    for (const v of [searchVideoRef.current, insightsVideoRef.current]) {
+      if (!v) continue;
+      v.currentTime = 0;
+      void v.play().catch(() => {});
+    }
+  };
 
   return (
     <GalleryCanvas>
       <LeaderCallout
-        label="INTERACTIVE STORAGE RING"
-        style={{ top: 24, left: "26%", transform: "translateX(-50%)" }}
-        lineHeight={26}
+        label="SEARCH & CUSTOM SECTIONS"
+        style={{ top: 20, left: "31%", transform: "translateX(-50%)" }}
+        lineHeight={20}
       />
       <LeaderCallout
-        label="UNIFIED CLOUD & NETWORK"
-        style={{ top: 24, left: "74%", transform: "translateX(-50%)" }}
-        lineHeight={26}
+        label="LIVE STORAGE INSIGHTS"
+        style={{ top: 20, left: "69%", transform: "translateX(-50%)" }}
+        lineHeight={20}
       />
 
-      <div className="clay-phone-pair" style={{ display: "flex", gap: 30, alignItems: "flex-end", padding: "0 18px" }}>
-        {/* Left Clay iPhone: DOTe Home (Interactive Categories + Ring) */}
-        <ClayIphone screenTheme="dark">
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-            <span style={{ fontFamily: MONO, fontSize: 13.5, fontWeight: 600 }}>
-              DOTe<span style={{ color: "#d71921" }}>.</span>
-            </span>
-            <span style={{ fontFamily: MONO, fontSize: 8, color: "rgba(255,255,255,0.48)" }}>TAP A TILE</span>
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 11,
-              padding: "10px 11px",
-              borderRadius: 15,
-              backgroundColor: "#161619",
-              border: "1px solid rgba(255,255,255,0.08)",
-              marginBottom: 10,
-            }}
-          >
-            <svg width="64" height="64" viewBox="0 0 64 64" style={{ flexShrink: 0 }}>
-              {dots.map((d, idx) => (
-                <circle
-                  key={idx}
-                  cx={d.x}
-                  cy={d.y}
-                  r={d.lit ? 2.15 : 1.5}
-                  fill={d.lit ? (idx === activeCat.litDots - 1 ? "#d71921" : "#f4f4f5") : "rgba(255,255,255,0.18)"}
-                  style={{ transition: "fill 200ms ease" }}
-                />
-              ))}
-              <text x="32" y="35" textAnchor="middle" fill="#f4f4f5" fontFamily={MONO} fontSize="11" fontWeight="600">
-                {activeCat.pct}%
-              </text>
-            </svg>
-            <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              <span style={{ fontFamily: MONO, fontSize: 7.5, textTransform: "uppercase", color: "rgba(255,255,255,0.48)" }}>
-                {activeCat.name}
-              </span>
-              <span style={{ fontSize: 13.5, fontWeight: 600 }}>
-                {activeCat.size} <span style={{ fontSize: 9, opacity: 0.5, fontWeight: 400 }}>/ 128 GB</span>
-              </span>
-              <span style={{ fontFamily: MONO, fontSize: 7.5, color: "rgba(255,255,255,0.52)" }}>
-                {activeCat.recent}
-              </span>
-            </div>
-          </div>
-
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
-            {categories.map((cat, idx) => {
-              const active = idx === selectedCat;
-              return (
-                <button
-                  key={cat.name}
-                  type="button"
-                  onClick={() => setSelectedCat(idx)}
-                  style={{
-                    textAlign: "left",
-                    padding: "7px 9px",
-                    borderRadius: 10,
-                    backgroundColor: active ? "#f4f4f5" : "#161619",
-                    color: active ? "#0d0d0f" : "#f4f4f5",
-                    border: active ? "1px solid #f4f4f5" : "1px solid rgba(255,255,255,0.07)",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 1.5,
-                    cursor: "pointer",
-                    transition: "all 160ms ease",
-                  }}
-                >
-                  <span style={{ fontSize: 10, fontWeight: 600 }}>{cat.name}</span>
-                  <span style={{ fontFamily: MONO, fontSize: 8.5, opacity: 0.65 }}>{cat.count}</span>
-                </button>
-              );
-            })}
-          </div>
-        </ClayIphone>
-
-        {/* Right Clay iPhone: Interactive Local / Cloud / Network Tabs */}
-        <ClayIphone screenTheme="dark">
-          <div style={{ display: "flex", gap: 5, marginBottom: 11 }}>
-            {(["Local", "Cloud", "Network"] as const).map((tab) => {
-              const active = tab === mountTab;
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setMountTab(tab)}
-                  style={{
-                    fontFamily: MONO,
-                    fontSize: 8.5,
-                    padding: "4px 9px",
-                    borderRadius: 999,
-                    backgroundColor: active ? "#f4f4f5" : "#17171a",
-                    color: active ? "#0d0d0f" : "rgba(255,255,255,0.68)",
-                    border: active ? "1px solid #f4f4f5" : "1px solid rgba(255,255,255,0.08)",
-                    cursor: "pointer",
-                    transition: "all 160ms ease",
-                  }}
-                >
-                  {tab}
-                </button>
-              );
-            })}
-          </div>
-
-          <div
-            style={{
-              fontFamily: MONO,
-              fontSize: 8,
-              letterSpacing: "0.08em",
-              color: "rgba(255,255,255,0.44)",
-              marginBottom: 8,
-            }}
-          >
-            {mountTab.toUpperCase()} VOLUMES
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-            {mountRows.map((row) => (
-              <div
-                key={row.name}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  padding: "8px 9px",
-                  borderRadius: 11,
-                  backgroundColor: "#161619",
-                  border: "1px solid rgba(255,255,255,0.07)",
-                }}
-              >
-                <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                  <span style={{ fontSize: 10.5, fontWeight: 500 }}>{row.name}</span>
-                  <span style={{ fontFamily: MONO, fontSize: 7.5, color: "rgba(255,255,255,0.48)" }}>{row.meta}</span>
-                </div>
-                <span
-                  style={{
-                    fontFamily: MONO,
-                    fontSize: 7.5,
-                    padding: "2px 6px",
-                    borderRadius: 5,
-                    backgroundColor: "rgba(255,255,255,0.08)",
-                    color: "rgba(255,255,255,0.75)",
-                  }}
-                >
-                  {row.tag}
-                </span>
-              </div>
-            ))}
-          </div>
-        </ClayIphone>
+      <div
+        className="clay-phone-pair"
+        style={{
+          display: "flex",
+          gap: 28,
+          alignItems: "flex-end",
+          justifyContent: "center",
+          padding: "0 18px 14px",
+        }}
+      >
+        <LivePhoneBezel
+          videoRef={searchVideoRef}
+          videoSrc="/demos/dote/search-home.mp4"
+          ariaLabel="DOTe live screen capture showing search and custom sections"
+          width={194}
+        />
+        <LivePhoneBezel
+          videoRef={insightsVideoRef}
+          videoSrc="/demos/dote/insights.mp4"
+          ariaLabel="DOTe live screen capture showing dot-matrix storage insights ring"
+          width={194}
+        />
       </div>
+
+      <button
+        type="button"
+        className="demo-replay-btn"
+        onClick={rewindPair}
+        aria-label="Replay DOTe overview videos"
+        title="Replay videos"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+      </button>
     </GalleryCanvas>
   );
 }
 
 /* ==========================================================================
-   DOTe — Fig 1: 2-Up Animated Demo Cards (Vault Unlock + Storage Cleanup)
+   DOTe — Fig 1: 2-Up Live Video Demo Cards (Replay Intro + Appearance)
    ========================================================================== */
 function DoteVaultFigure() {
-  const vault = useDemoSequence(3, 1450);
-  const cleanup = useDemoSequence(3, 1550);
+  const introVideoRef = useRef<HTMLVideoElement | null>(null);
+  const appearanceVideoRef = useRef<HTMLVideoElement | null>(null);
+
+  const rewindVideo = (ref: React.RefObject<HTMLVideoElement | null>) => {
+    const v = ref.current;
+    if (!v) return;
+    v.currentTime = 0;
+    void v.play().catch(() => {});
+  };
 
   return (
     <div className="demo-pair-grid">
-      {/* Left Demo: Biometric Vault Unlock Flow */}
-      <DemoCard bg="#f6f6f7" onReplay={vault.replay}>
+      <DemoCard bg="var(--ab-figure-bg, #f6f6f7)" onReplay={() => rewindVideo(introVideoRef)}>
         <div
           style={{
             position: "absolute",
-            top: 18,
+            top: 16,
             left: 18,
             fontFamily: MONO,
             fontSize: 9,
             letterSpacing: "0.08em",
-            color: "#71717a",
+            color: "var(--ab-muted, #71717a)",
             textTransform: "uppercase",
+            zIndex: 2,
           }}
         >
-          {vault.step === 0 ? "01 · LOCKED" : vault.step === 1 ? "02 · BIOMETRIC CHECK" : "03 · UNLOCKED"}
+          01 · REPLAY INTRO
         </div>
-        <ClayIphone screenTheme="dark" style={{ width: 224, minHeight: 344, marginBottom: -20 }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-            <span style={{ fontFamily: MONO, fontSize: 9, letterSpacing: "0.08em", color: "rgba(255,255,255,0.58)" }}>
-              PRIVATE VAULT
-            </span>
-            <span
-              style={{
-                width: 7,
-                height: 7,
-                borderRadius: 999,
-                backgroundColor: vault.step === 2 ? "#34d399" : vault.step === 1 ? "#f59e0b" : "#d71921",
-                transition: "background-color 260ms ease",
-              }}
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={() => vault.setStep((s) => (s + 1) % 3)}
-            style={{
-              width: "100%",
-              padding: "13px 10px",
-              borderRadius: 14,
-              backgroundColor: vault.step === 1 ? "#1f1d18" : "#161619",
-              border:
-                vault.step === 2
-                  ? "1px solid rgba(52,211,153,0.4)"
-                  : vault.step === 1
-                    ? "1px solid rgba(245,158,11,0.45)"
-                    : "1px solid rgba(255,255,255,0.1)",
-              color: "#f4f4f5",
-              textAlign: "center",
-              marginBottom: 9,
-              cursor: "pointer",
-              transition: "all 280ms ease",
-            }}
-          >
-            <div style={{ fontFamily: MONO, fontSize: 15, marginBottom: 4 }}>
-              {vault.step === 0 ? "⌘" : vault.step === 1 ? "◎" : "✓"}
-            </div>
-            <div style={{ fontSize: 11.5, fontWeight: 600 }}>
-              {vault.step === 0
-                ? "18 items locked"
-                : vault.step === 1
-                  ? "Verifying fingerprint…"
-                  : "Vault unlocked"}
-            </div>
-            <div style={{ fontFamily: MONO, fontSize: 7.5, color: "rgba(255,255,255,0.48)", marginTop: 3 }}>
-              ON-DEVICE AES-256
-            </div>
-          </button>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            {(vault.step < 2
-              ? [
-                  { name: "App Lock", val: "Enabled" },
-                  { name: "Recycle Bin", val: "30-day hold" },
-                  { name: "Private Docs", val: "••••••" },
-                ]
-              : [
-                  { name: "ID_Passports/", val: "6 files" },
-                  { name: "Tax_2026.pdf", val: "420 KB" },
-                  { name: "Recovery_Keys.txt", val: "12 KB" },
-                ]
-            ).map((row) => (
-              <div
-                key={row.name}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  padding: "7px 9px",
-                  borderRadius: 9,
-                  backgroundColor: "#141417",
-                  border: "1px solid rgba(255,255,255,0.06)",
-                  fontSize: 9.5,
-                  transition: "all 240ms ease",
-                }}
-              >
-                <span>{row.name}</span>
-                <span style={{ fontFamily: MONO, fontSize: 8, color: "rgba(255,255,255,0.52)" }}>{row.val}</span>
-              </div>
-            ))}
-          </div>
-        </ClayIphone>
+        <LivePhoneBezel
+          videoRef={introVideoRef}
+          videoSrc="/demos/dote/intro.mp4"
+          ariaLabel="DOTe onboarding intro screen capture"
+          width={182}
+          style={{ marginBottom: 14 }}
+        />
       </DemoCard>
 
-      {/* Right Demo: Storage Cleanup Animation */}
-      <DemoCard bg="#f6f6f7" onReplay={cleanup.replay}>
+      <DemoCard bg="var(--ab-figure-bg, #f6f6f7)" onReplay={() => rewindVideo(appearanceVideoRef)}>
         <div
           style={{
             position: "absolute",
-            top: 18,
+            top: 16,
             left: 18,
             fontFamily: MONO,
             fontSize: 9,
             letterSpacing: "0.08em",
-            color: "#71717a",
+            color: "var(--ab-muted, #71717a)",
             textTransform: "uppercase",
+            zIndex: 2,
           }}
         >
-          {cleanup.step === 0 ? "01 · SCANNING" : cleanup.step === 1 ? "02 · 1.4 GB FOUND" : "03 · RECLAIMED"}
+          02 · APPEARANCE & THEME
         </div>
-        <ClayIphone screenTheme="dark" style={{ width: 224, minHeight: 344, marginBottom: -20 }}>
-          <div style={{ fontFamily: MONO, fontSize: 8.5, letterSpacing: "0.08em", color: "rgba(255,255,255,0.55)", marginBottom: 9 }}>
-            STORAGE CLEANUP
-          </div>
-
-          <div
-            style={{
-              padding: "11px",
-              borderRadius: 13,
-              backgroundColor: "#161619",
-              border: "1px solid rgba(255,255,255,0.08)",
-              marginBottom: 9,
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
-              <span style={{ fontSize: 15, fontWeight: 600 }}>
-                {cleanup.step === 2 ? "47.3 GB" : "45.9 GB"}
-              </span>
-              <span style={{ fontFamily: MONO, fontSize: 7.5, color: cleanup.step === 2 ? "#34d399" : "rgba(255,255,255,0.48)" }}>
-                {cleanup.step === 2 ? "+1.4 GB FREE" : "FREE"}
-              </span>
-            </div>
-            <div style={{ height: 5, borderRadius: 99, backgroundColor: "rgba(255,255,255,0.12)", overflow: "hidden" }}>
-              <div
-                style={{
-                  width: cleanup.step === 2 ? "59%" : cleanup.step === 1 ? "64%" : "67%",
-                  height: "100%",
-                  backgroundColor: cleanup.step === 2 ? "#34d399" : "#f4f4f5",
-                  transition: "width 450ms cubic-bezier(0.22,1,0.36,1), background-color 260ms ease",
-                }}
-              />
-            </div>
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 9 }}>
-            {[
-              { k: "Duplicate photos", v: cleanup.step === 2 ? "0 MB" : cleanup.step === 0 ? "…" : "920 MB" },
-              { k: "Residual cache", v: cleanup.step === 2 ? "0 MB" : cleanup.step === 0 ? "…" : "480 MB" },
-              { k: "Room cold start", v: "< 180 ms" },
-            ].map((item) => (
-              <div
-                key={item.k}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  padding: "7px 9px",
-                  borderRadius: 9,
-                  backgroundColor: "#141417",
-                  fontSize: 9.5,
-                }}
-              >
-                <span>{item.k}</span>
-                <span style={{ fontFamily: MONO, fontSize: 8, color: "rgba(255,255,255,0.52)" }}>{item.v}</span>
-              </div>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => cleanup.setStep((s) => (s + 1) % 3)}
-            style={{
-              width: "100%",
-              padding: "8px 10px",
-              borderRadius: 10,
-              border: "none",
-              backgroundColor: cleanup.step === 2 ? "#1e2e26" : "#f4f4f5",
-              color: cleanup.step === 2 ? "#34d399" : "#0d0d0f",
-              fontFamily: MONO,
-              fontSize: 8.5,
-              fontWeight: 600,
-              letterSpacing: "0.06em",
-              cursor: "pointer",
-              transition: "all 240ms ease",
-            }}
-          >
-            {cleanup.step === 0 ? "SCANNING STORAGE…" : cleanup.step === 1 ? "CLEAN 1.4 GB" : "✓ CLEANED"}
-          </button>
-        </ClayIphone>
+        <LivePhoneBezel
+          videoRef={appearanceVideoRef}
+          videoSrc="/demos/dote/appearance.mp4"
+          ariaLabel="DOTe light and dark theme, typography, and dot-matrix appearance controls capture"
+          width={182}
+          style={{ marginBottom: 14 }}
+        />
       </DemoCard>
     </div>
   );
 }
-
 /* ==========================================================================
    NTO — Fig 0: Interactive Now Playing + Blooming Play Flower + 5-Band Dot EQ
    ========================================================================== */
