@@ -429,14 +429,14 @@ function LivePhoneBezel({
 }
 
 /* ==========================================================================
-   DOTe — Fig 0: Live Search & Custom Sections + Real-Time Storage Insights
+   DOTe — Fig 0: Smart Categories & Folder Filtering + Cloud & Wi-Fi File Server
    ========================================================================== */
 function DoteOverviewFigure() {
-  const searchVideoRef = useRef<HTMLVideoElement | null>(null);
-  const insightsVideoRef = useRef<HTMLVideoElement | null>(null);
+  const categoriesVideoRef = useRef<HTMLVideoElement | null>(null);
+  const networkVideoRef = useRef<HTMLVideoElement | null>(null);
 
   const rewindPair = () => {
-    for (const v of [searchVideoRef.current, insightsVideoRef.current]) {
+    for (const v of [categoriesVideoRef.current, networkVideoRef.current]) {
       if (!v) continue;
       v.currentTime = 0;
       void v.play().catch(() => {});
@@ -446,12 +446,12 @@ function DoteOverviewFigure() {
   return (
     <GalleryCanvas>
       <LeaderCallout
-        label="SEARCH & CUSTOM SECTIONS"
+        label="SMART CATEGORIES & FILTERS"
         style={{ top: 20, left: "31%", transform: "translateX(-50%)" }}
         lineHeight={18}
       />
       <LeaderCallout
-        label="LIVE STORAGE INSIGHTS"
+        label="WI-FI SERVER & CLOUD"
         style={{ top: 20, left: "69%", transform: "translateX(-50%)" }}
         lineHeight={18}
       />
@@ -467,15 +467,15 @@ function DoteOverviewFigure() {
         }}
       >
         <LivePhoneBezel
-          videoRef={searchVideoRef}
-          videoSrc="/demos/dote/search-home.mp4"
-          ariaLabel="DOTe live screen capture showing search and custom sections"
+          videoRef={categoriesVideoRef}
+          videoSrc="/demos/dote/categories-apk.mp4"
+          ariaLabel="DOTe live screen capture browsing smart categories and APK filters"
           width={180}
         />
         <LivePhoneBezel
-          videoRef={insightsVideoRef}
-          videoSrc="/demos/dote/insights.mp4"
-          ariaLabel="DOTe live screen capture showing dot-matrix storage insights ring"
+          videoRef={networkVideoRef}
+          videoSrc="/demos/dote/cloud-network.mp4"
+          ariaLabel="DOTe live screen capture showing Wi-Fi file server host and receive modes"
           width={180}
         />
       </div>
@@ -497,11 +497,11 @@ function DoteOverviewFigure() {
 }
 
 /* ==========================================================================
-   DOTe — Fig 1: 2-Up Live Video Demo Cards (Replay Intro + Appearance)
+   DOTe — Fig 1: 2-Up Live Video Demo Cards (Secure Vault + Privacy & Storage)
    ========================================================================== */
 function DoteVaultFigure() {
-  const introVideoRef = useRef<HTMLVideoElement | null>(null);
-  const appearanceVideoRef = useRef<HTMLVideoElement | null>(null);
+  const vaultVideoRef = useRef<HTMLVideoElement | null>(null);
+  const privacyVideoRef = useRef<HTMLVideoElement | null>(null);
 
   const rewindVideo = (ref: React.RefObject<HTMLVideoElement | null>) => {
     const v = ref.current;
@@ -512,7 +512,7 @@ function DoteVaultFigure() {
 
   return (
     <div className="demo-pair-grid">
-      <DemoCard bg="var(--ab-figure-bg, #f6f6f7)" onReplay={() => rewindVideo(introVideoRef)}>
+      <DemoCard bg="var(--ab-figure-bg, #f6f6f7)" onReplay={() => rewindVideo(vaultVideoRef)}>
         <div
           style={{
             position: "absolute",
@@ -526,18 +526,18 @@ function DoteVaultFigure() {
             zIndex: 2,
           }}
         >
-          01 · REPLAY INTRO
+          01 · SECURE VAULT & PIN
         </div>
         <LivePhoneBezel
-          videoRef={introVideoRef}
-          videoSrc="/demos/dote/intro.mp4"
-          ariaLabel="DOTe onboarding intro screen capture"
+          videoRef={vaultVideoRef}
+          videoSrc="/demos/dote/secure-vault.mp4"
+          ariaLabel="DOTe encrypted secure vault biometric and dotted PIN keypad capture"
           width={170}
           style={{ marginBottom: 14 }}
         />
       </DemoCard>
 
-      <DemoCard bg="var(--ab-figure-bg, #f6f6f7)" onReplay={() => rewindVideo(appearanceVideoRef)}>
+      <DemoCard bg="var(--ab-figure-bg, #f6f6f7)" onReplay={() => rewindVideo(privacyVideoRef)}>
         <div
           style={{
             position: "absolute",
@@ -551,12 +551,12 @@ function DoteVaultFigure() {
             zIndex: 2,
           }}
         >
-          02 · APPEARANCE & THEME
+          02 · PRIVACY & STORAGE CONTROLS
         </div>
         <LivePhoneBezel
-          videoRef={appearanceVideoRef}
-          videoSrc="/demos/dote/appearance.mp4"
-          ariaLabel="DOTe light and dark theme, typography, and dot-matrix appearance controls capture"
+          videoRef={privacyVideoRef}
+          videoSrc="/demos/dote/privacy-storage.mp4"
+          ariaLabel="DOTe privacy, app lock, recycle bin, and storage settings capture"
           width={170}
           style={{ marginBottom: 14 }}
         />
