@@ -24,6 +24,7 @@ interface PromoSlide {
   ink: string;
   muted: string;
   kind: string;
+  videoSrc?: string;
 }
 
 interface FeatureRow {
@@ -116,34 +117,37 @@ const FEATURES_BY_SLUG: Record<string, FeatureRow[]> = {
 const SLIDES_BY_SLUG: Record<string, PromoSlide[]> = {
   dote: [
     {
-      kicker: "STORAGE",
-      headline: "DOT-MATRIX CLARITY AT A GLANCE.",
+      kicker: "WALKTHROUGH",
+      headline: "EVERYTHING IN ITS PLACE.",
       captionPosition: "top",
       accent: "#c6102e",
-      surface: "#0d0d0f",
-      ink: "#f4f4f6",
-      muted: "#9a9aa3",
-      kind: "dote-ring",
-    },
-    {
-      kicker: "UNIFIED DRIVES",
-      headline: "LOCAL, CLOUD & SMB IN ONE PLACE.",
-      captionPosition: "bottom",
-      accent: "#161618",
-      surface: "#f2f2f0",
+      surface: "#f2f2f4",
       ink: "#161618",
       muted: "#63636c",
-      kind: "dote-drives",
+      kind: "dote-intro",
+      videoSrc: "/demos/dote/intro.mp4",
     },
     {
-      kicker: "MULTI-TAB",
-      headline: "INSTANT ROOM-CACHED BROWSING.",
+      kicker: "INSIGHTS",
+      headline: "LIVE STORAGE WAVE & QUICK SCAN.",
+      captionPosition: "bottom",
+      accent: "#c6102e",
+      surface: "#ececef",
+      ink: "#161618",
+      muted: "#63636c",
+      kind: "dote-insights",
+      videoSrc: "/demos/dote/insights.mp4",
+    },
+    {
+      kicker: "SEARCH & LAYOUT",
+      headline: "INSTANT SEARCH & CUSTOM SECTIONS.",
       captionPosition: "top",
       accent: "#c6102e",
-      surface: "#121215",
-      ink: "#f4f4f6",
-      muted: "#9a9aa3",
-      kind: "dote-tabs",
+      surface: "#f2f2f4",
+      ink: "#161618",
+      muted: "#63636c",
+      kind: "dote-search",
+      videoSrc: "/demos/dote/search-home.mp4",
     },
     {
       kicker: "PRIVATE VAULT",
@@ -329,6 +333,67 @@ function AppGlyph({ slug }: { slug: string }) {
 }
 
 function SlideScreen({ slide }: { slide: PromoSlide }) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [spinCount, setSpinCount] = useState(0);
+
+  if (slide.videoSrc) {
+    const handleRewind = (e: React.MouseEvent<HTMLButtonElement>) => {
+      e.stopPropagation();
+      const vid = videoRef.current;
+      if (vid) {
+        vid.currentTime = 0;
+        void vid.play();
+      }
+      setSpinCount((c) => c + 1);
+    };
+
+    return (
+      <>
+        <div className="appstore-phone-shell has-video">
+          <div className="appstore-phone-video-screen">
+            <span className="appstore-phone-punchhole" aria-hidden="true" />
+            <video
+              ref={videoRef}
+              src={slide.videoSrc}
+              className="appstore-phone-video"
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="metadata"
+            />
+          </div>
+        </div>
+        <button
+          type="button"
+          className="appstore-video-rewind"
+          onClick={handleRewind}
+          aria-label="Rewind video"
+          title="Rewind video"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            style={{
+              transform: `rotate(${spinCount * -360}deg)`,
+              transition: "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)",
+            }}
+          >
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+        </button>
+      </>
+    );
+  }
+
   const isLight = slide.surface.startsWith("#f") || slide.surface.startsWith("#e");
   const phoneBg = isLight ? "#ffffff" : "#151518";
   const phoneBorder = isLight ? "rgba(0,0,0,0.16)" : "rgba(255,255,255,0.18)";
@@ -886,10 +951,11 @@ export function AppStoreShowcase({
             {slides.map((slide, idx) => {
               const isLight = slide.surface.startsWith("#f") || slide.surface.startsWith("#e");
               return (
-                <button
+                <div
                   key={slide.kind}
-                  type="button"
-                  className={`prod-media-slide is-poster appstore-slide-card${slide.captionPosition === "bottom" ? " is-caption-bottom" : ""}${isLight ? " is-light-poster" : " is-dark-poster"}`}
+                  role="button"
+                  tabIndex={0}
+                  className={`prod-media-slide is-poster appstore-slide-card${slide.captionPosition === "bottom" ? " is-caption-bottom" : ""}${isLight ? " is-light-poster" : " is-dark-poster"}${slide.videoSrc ? " has-video-slide" : ""}`}
                   style={{
                     backgroundColor: slide.surface,
                     color: slide.ink,
@@ -897,6 +963,12 @@ export function AppStoreShowcase({
                   onClick={() => {
                     if (dragState.current.moved) return;
                     setLightboxIdx(idx);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setLightboxIdx(idx);
+                    }
                   }}
                   aria-label={`Inspect ${project.company} preview ${idx + 1}: ${slide.headline}`}
                 >
@@ -915,7 +987,7 @@ export function AppStoreShowcase({
                       </div>
                     </>
                   )}
-                </button>
+                </div>
               );
             })}
           </div>
@@ -1073,7 +1145,7 @@ export function AppStoreShowcase({
               ×
             </button>
             <div
-              className={`appstore-slide-card is-zoomed${slides[lightboxIdx].captionPosition === "bottom" ? " is-caption-bottom" : ""}`}
+              className={`appstore-slide-card is-zoomed${slides[lightboxIdx].captionPosition === "bottom" ? " is-caption-bottom" : ""}${slides[lightboxIdx].videoSrc ? " has-video-slide" : ""}`}
               style={{
                 backgroundColor: slides[lightboxIdx].surface,
                 color: slides[lightboxIdx].ink,

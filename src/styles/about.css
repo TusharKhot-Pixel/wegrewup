@@ -7412,6 +7412,111 @@ html[data-theme="dark"] .mobile-drawer,
   flex-shrink: 0;
 }
 
+/* Live app screen recording inside Titanium Phone Frame + Rewind control */
+.appstore-slide-card.has-video-slide {
+  padding: 1.15rem 1rem 0.9rem;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.appstore-slide-card.has-video-slide.is-caption-bottom {
+  padding: 0.9rem 1rem 1.15rem;
+}
+
+.appstore-phone-shell.has-video {
+  width: auto !important;
+  height: clamp(275px, 27vw, 355px) !important;
+  max-height: calc(100% - 3.2rem);
+  aspect-ratio: 1424 / 3120;
+  padding: 5px;
+  border-radius: 26px !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  background: linear-gradient(155deg, #2b2c32 0%, #141518 100%) !important;
+  box-shadow:
+    0 20px 44px -12px rgba(0, 0, 0, 0.42),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+  margin-inline: auto;
+}
+
+.appstore-slide-card.is-zoomed .appstore-phone-shell.has-video {
+  height: min(440px, 60dvh) !important;
+  max-height: none;
+  border-radius: 30px !important;
+  padding: 6px;
+}
+
+@media (max-width: 1024px) {
+  .appstore-phone-shell.has-video {
+    height: clamp(265px, 54vw, 330px) !important;
+  }
+}
+
+.appstore-phone-video-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 21px;
+  overflow: hidden;
+  background: #000000;
+}
+
+.appstore-slide-card.is-zoomed .appstore-phone-video-screen {
+  border-radius: 24px;
+}
+
+.appstore-phone-punchhole {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #060608;
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
+.appstore-phone-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.appstore-video-rewind {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 6;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: rgba(20, 20, 24, 0.86);
+  color: #f6f6f7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
+  transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+.appstore-video-rewind:hover {
+  transform: scale(1.06);
+  background-color: rgba(34, 34, 40, 0.96);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.appstore-video-rewind:active {
+  transform: scale(0.94);
+}
+
 .appstore-ui-col {
   display: flex;
   flex-direction: column;
