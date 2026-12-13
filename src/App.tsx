@@ -1167,7 +1167,11 @@ function runViewTransition(options: {
     typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches;
 
   if (isCompact) {
-    document.documentElement.setAttribute("data-vt-mobile", isBack ? "back" : "forward");
+    if (isLateral && !isBack) {
+      document.documentElement.setAttribute("data-vt-lateral", "true");
+    } else {
+      document.documentElement.setAttribute("data-vt-mobile", isBack ? "back" : "forward");
+    }
   } else if (isBack) {
     if (isScrolled) {
       document.documentElement.setAttribute("data-vt-back-scrolled", "true");
