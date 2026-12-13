@@ -2627,10 +2627,6 @@ export function App() {
             </section>
 
             <section id="mobile-home-projects" className="mobile-home-section mobile-home-projects">
-              <div className="mobile-eyebrow-rule">
-                <span>(APPS)</span>
-              </div>
-
               <h2 className="mobile-section-heading">
                 Apps you can open and feel.
               </h2>

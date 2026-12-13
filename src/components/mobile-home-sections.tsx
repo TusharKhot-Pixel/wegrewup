@@ -69,9 +69,6 @@ export function MobileHomeSections({
     <div className="home-editorial-wrap">
       {/* (HOW WE BUILD) — Visual principle articles on mobile / 4-up desktop grid */}
       <motion.section className="mobile-home-section mobile-home-chapter" {...revealProps}>
-        <div className="mobile-eyebrow-rule">
-          <span>(HOW WE BUILD)</span>
-        </div>
         <h2 className="mobile-section-heading">
           How we build things.
         </h2>
@@ -107,9 +104,6 @@ export function MobileHomeSections({
 
       {/* (CAPABILITIES) — 2-column desktop split with hairline-divided rows */}
       <motion.section className="mobile-home-section mobile-home-chapter" {...revealProps}>
-        <div className="mobile-eyebrow-rule">
-          <span>(CAPABILITIES)</span>
-        </div>
         <div className="home-ed-split">
           <div className="home-ed-split-left">
             <h2 className="mobile-section-heading">
@@ -154,9 +148,6 @@ export function MobileHomeSections({
 
       {/* (WRITING) — 3-column desktop editorial grid / stacked mobile list */}
       <motion.section className="mobile-home-section mobile-home-chapter" {...revealProps}>
-        <div className="mobile-eyebrow-rule">
-          <span>(WRITING)</span>
-        </div>
         <div className="home-ed-head-row">
           <h2 className="mobile-section-heading">
             Notes on craft and restraint.
@@ -194,9 +185,6 @@ export function MobileHomeSections({
 
       {/* (FAQ) — Rounded minimalist cards on mobile + clean desktop accordion */}
       <motion.section className="mobile-home-section mobile-home-chapter" {...revealProps}>
-        <div className="mobile-eyebrow-rule">
-          <span>(FAQ)</span>
-        </div>
         <div className="home-ed-split">
           <div className="home-ed-split-left">
             <h2 className="mobile-section-heading">
@@ -242,9 +230,6 @@ export function MobileHomeSections({
 
       {/* (WORK WITH US) — Closing CTA */}
       <motion.section className="mobile-home-section mobile-home-chapter mobile-home-closing" {...revealProps}>
-        <div className="mobile-eyebrow-rule">
-          <span>(WORK WITH US)</span>
-        </div>
         <div className="home-ed-closing-row">
           <div>
             <h2 className="mobile-section-heading">
