@@ -14,7 +14,7 @@ export function AppsView({ desktopDock, onOpenApp, onOpenAbout }: AppsViewProps)
     <section
       className="apps-page"
       aria-label="Apps"
-      style={{ viewTransitionName: "apps-content" }}
+      style={{ viewTransitionName: "home-content" }}
     >
       {/* Desktop: clean studio monitor dock showcasing all interactive app capsules */}
       <div className="apps-desktop-stage">

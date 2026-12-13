@@ -10,12 +10,12 @@ import { StudioFooter } from "./components/studio-footer";
 import { ScrollSectionNav, type SectionItem } from "./components/scroll-section-nav";
 import { BrandIcon } from "./components/brand-icon";
 import { AppStoreShowcase, NextProjectBanner } from "./components/app-store-showcase";
+import { AppsView } from "./components/apps-view";
 import { MobileAppsBento } from "./components/mobile-apps-bento";
 import { MobileHomeSections } from "./components/mobile-home-sections";
 import { PILL_MEDIA, ProjectCapsuleGlyph } from "./components/pill-media";
 import { getVisitorTimeParts, useVisitorLocation } from "./utils/visitor-clock";
 
-const loadAppsView = () => import("./components/apps-view");
 const loadAboutView = () => import("./components/about-view");
 const loadProjectFigures = () => import("./components/project-figures");
 const loadWritingView = () => import("./components/writing-view");
@@ -24,7 +24,6 @@ const loadPlaygroundView = () => import("./components/playground-view");
 const loadContactView = () => import("./components/contact-view");
 const loadLegalView = () => import("./components/legal-view");
 
-const AppsView = lazy(() => loadAppsView().then((m) => ({ default: m.AppsView })));
 const AboutView = lazy(() => loadAboutView().then((m) => ({ default: m.AboutView })));
 const ProjectFigure = lazy(() => loadProjectFigures().then((m) => ({ default: m.ProjectFigure })));
 const WritingView = lazy(() => loadWritingView().then((m) => ({ default: m.WritingView })));
@@ -1114,9 +1113,8 @@ function getPageKey(route: Route): string {
 
 function getTabKey(
   route: Route,
-): "home" | "work" | "about" | "writing" | "playground" | "contact" | "privacy" | "terms" {
-  if (route.name === "home") return "home";
-  if (route.name === "apps" || route.name === "work") return "work";
+): "work" | "about" | "writing" | "playground" | "contact" | "privacy" | "terms" {
+  if (route.name === "home" || route.name === "apps" || route.name === "work") return "work";
   if (route.name === "about") return "about";
   if (route.name === "writing" || route.name === "note") return "writing";
   if (route.name === "playground") return "playground";
@@ -1539,7 +1537,11 @@ export function App() {
       } else {
         setReturningSlug(null);
       }
-      setCrtRevealDelay(0);
+      setCrtRevealDelay(
+        (current.name === "apps" || current.name === "home") && target.name === "work" && !isCompact
+          ? 400
+          : 0,
+      );
 
       const isSameTab = getTabKey(current) === getTabKey(target);
       const useViewTransition = isBack || isCompact || isSameTab;
@@ -1578,9 +1580,12 @@ export function App() {
           isHistoryBack || getTabOrder(target, phaseRef.current) < getTabOrder(current, phaseRef.current)
             ? "backward"
             : "forward";
+        const isSameGroupSwitch =
+          (current.name === "home" && target.name === "apps") ||
+          (current.name === "apps" && target.name === "home");
         runViewTransition({
-          isBack,
-          isLateral: current.name === "work" && target.name === "work",
+          isBack: isBack && !isSameGroupSwitch,
+          isLateral: (current.name === "work" && target.name === "work") || isSameGroupSwitch,
           isScrolled,
           isTab: !isBackFromWork && !isBackFromNote && !isCompact && !isSameTab,
           tabDir,
@@ -1727,7 +1732,6 @@ export function App() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const warmAll = () => {
-      loadAppsView().catch(() => {});
       loadProjectFigures().catch(() => {});
       loadAboutView().catch(() => {});
       loadWritingView().catch(() => {});
@@ -1796,7 +1800,10 @@ export function App() {
         window.history.pushState({ idx: nextIdx, fromApp: true }, "", hash);
       }
 
-      const isLateral = target.name === "work" && current.name === "work";
+      const isLateral =
+        (target.name === "work" && current.name === "work") ||
+        (current.name === "home" && target.name === "apps") ||
+        (current.name === "apps" && target.name === "home");
       const isTab = getTabKey(current) !== getTabKey(target);
       const isCompact =
         typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches;
@@ -2169,10 +2176,7 @@ export function App() {
                       else if (tab.label === "Writing") loadWritingView().catch(() => {});
                       else if (tab.label === "Playground") loadPlaygroundView().catch(() => {});
                       else if (tab.label === "Contact") loadContactView().catch(() => {});
-                      else if (tab.label === "Apps") {
-                        loadAppsView().catch(() => {});
-                        loadProjectFigures().catch(() => {});
-                      }
+                      else if (tab.label === "Apps") loadProjectFigures().catch(() => {});
                     }}
                     onClick={(e) => {
                       e.preventDefault();
