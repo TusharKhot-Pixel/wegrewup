@@ -130,7 +130,7 @@ const SLIDES_BY_SLUG: Record<string, PromoSlide[]> = {
     {
       kicker: "INSIGHTS",
       headline: "LIVE STORAGE WAVE & QUICK SCAN.",
-      captionPosition: "bottom",
+      captionPosition: "top",
       accent: "#c6102e",
       surface: "#ececef",
       ink: "#161618",
@@ -152,7 +152,7 @@ const SLIDES_BY_SLUG: Record<string, PromoSlide[]> = {
     {
       kicker: "APPEARANCE",
       headline: "THEME, TYPE & DOT-MATRIX CONTROLS.",
-      captionPosition: "bottom",
+      captionPosition: "top",
       accent: "#c6102e",
       surface: "#ececef",
       ink: "#161618",
@@ -175,7 +175,7 @@ const SLIDES_BY_SLUG: Record<string, PromoSlide[]> = {
     {
       kicker: "DOT EQ",
       headline: "SCULPT EVERY BAND WITH PRECISION.",
-      captionPosition: "bottom",
+      captionPosition: "top",
       accent: "#c6102e",
       surface: "#0d0d10",
       ink: "#f4f4f6",
@@ -195,7 +195,7 @@ const SLIDES_BY_SLUG: Record<string, PromoSlide[]> = {
     {
       kicker: "CONTEXT & CAST",
       headline: "ARTIST LINER NOTES & CHROMECAST.",
-      captionPosition: "bottom",
+      captionPosition: "top",
       accent: "#ffc700",
       surface: "#141312",
       ink: "#f7f5f0",
@@ -217,7 +217,7 @@ const SLIDES_BY_SLUG: Record<string, PromoSlide[]> = {
     {
       kicker: "DAILY DIARY",
       headline: "MEALS, HYDRATION & SUPPLEMENTS.",
-      captionPosition: "bottom",
+      captionPosition: "top",
       accent: "#4d7c5b",
       surface: "#f3f2ec",
       ink: "#1c1f1c",
@@ -237,7 +237,7 @@ const SLIDES_BY_SLUG: Record<string, PromoSlide[]> = {
     {
       kicker: "INSIGHTS",
       headline: "CALM TRENDS WITH AI NOTES.",
-      captionPosition: "bottom",
+      captionPosition: "top",
       accent: "#4d7c5b",
       surface: "#121613",
       ink: "#f0f4f1",
@@ -259,7 +259,7 @@ const SLIDES_BY_SLUG: Record<string, PromoSlide[]> = {
     {
       kicker: "CRT SPECIMEN",
       headline: "REAL-TIME WEBGL PHOSPHOR SHADERS.",
-      captionPosition: "bottom",
+      captionPosition: "top",
       accent: "#ffc700",
       surface: "#0d0e10",
       ink: "#f4f4f6",
@@ -279,7 +279,7 @@ const SLIDES_BY_SLUG: Record<string, PromoSlide[]> = {
     {
       kicker: "TOKENS",
       headline: "INK-AND-BONE LIGHT & DARK PARITY.",
-      captionPosition: "bottom",
+      captionPosition: "top",
       accent: "#c6102e",
       surface: "#ecebe8",
       ink: "#161618",
@@ -344,6 +344,16 @@ function AppGlyph({ slug }: { slug: string }) {
 function SlideScreen({ slide }: { slide: PromoSlide }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [spinCount, setSpinCount] = useState(0);
+  const [videoReady, setVideoReady] = useState(false);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (vid && vid.readyState >= 2) {
+      setVideoReady(true);
+    } else {
+      setVideoReady(false);
+    }
+  }, [slide.videoSrc]);
 
   if (slide.videoSrc) {
     const handleRewind = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -365,15 +375,21 @@ function SlideScreen({ slide }: { slide: PromoSlide }) {
           <span className="n4ap-btn n4ap-power" aria-hidden="true" />
           <div className="appstore-phone-video-screen">
             <span className="appstore-phone-punchhole" aria-hidden="true" />
+            <div
+              className={`appstore-phone-video-glow${videoReady ? " is-ready" : ""}`}
+              aria-hidden="true"
+            />
             <video
               ref={videoRef}
               src={slide.videoSrc}
-              className="appstore-phone-video"
+              className={`appstore-phone-video${videoReady ? " is-ready" : ""}`}
               autoPlay
               loop
               muted
               playsInline
-              preload="metadata"
+              preload="auto"
+              onLoadedData={() => setVideoReady(true)}
+              onCanPlay={() => setVideoReady(true)}
             />
           </div>
         </div>

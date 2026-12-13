@@ -312,6 +312,25 @@ function LivePhoneBezel({
   width?: number;
   style?: CSSProperties;
 }) {
+  const localVideoRef = useRef<HTMLVideoElement | null>(null);
+  const [videoReady, setVideoReady] = useState(false);
+
+  useEffect(() => {
+    const vid = localVideoRef.current;
+    if (vid && vid.readyState >= 2) {
+      setVideoReady(true);
+    } else {
+      setVideoReady(false);
+    }
+  }, [videoSrc]);
+
+  const setMergedRef = (el: HTMLVideoElement | null) => {
+    localVideoRef.current = el;
+    if (videoRef) {
+      videoRef.current = el;
+    }
+  };
+
   return (
     <div
       style={{
@@ -384,7 +403,7 @@ function LivePhoneBezel({
           aspectRatio: "9 / 20",
           borderRadius: 19.5,
           overflow: "hidden",
-          backgroundColor: "#000000",
+          background: "radial-gradient(circle at 50% 38%, #16171c 0%, #09090b 75%)",
           boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.05)",
         }}
       >
@@ -405,22 +424,36 @@ function LivePhoneBezel({
             pointerEvents: "none",
           }}
         />
+        <div
+          className={`appstore-phone-video-glow${videoReady ? " is-ready" : ""}`}
+          aria-hidden="true"
+        />
         <video
-          ref={videoRef}
+          ref={setMergedRef}
           src={videoSrc}
           aria-label={ariaLabel}
           autoPlay
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="auto"
+          onLoadedData={() => setVideoReady(true)}
+          onCanPlay={() => setVideoReady(true)}
           style={{
+            position: "relative",
+            zIndex: 2,
             display: "block",
             width: "100%",
             height: "100%",
             objectFit: "contain",
             objectPosition: "center center",
-            backgroundColor: "#000000",
+            backgroundColor: "transparent",
+            opacity: videoReady ? 1 : 0,
+            filter: videoReady ? "blur(0px)" : "blur(6px)",
+            transform: videoReady ? "scale(1)" : "scale(0.985)",
+            transition:
+              "opacity 620ms cubic-bezier(0.22, 1, 0.36, 1), filter 620ms cubic-bezier(0.22, 1, 0.36, 1), transform 620ms cubic-bezier(0.22, 1, 0.36, 1)",
+            willChange: "opacity, filter, transform",
           }}
         />
       </div>
