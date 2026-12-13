@@ -297,13 +297,13 @@ function ClayIphone({
 }
 
 /* ==========================================================================
-   Shared Live Phone Bezel — real device screen capture inside Titanium hardware
+   Shared Live Phone Bezel — Nothing Phone (4a) Pro (20:9, slim symmetric bezel)
    ========================================================================== */
 function LivePhoneBezel({
   videoSrc,
   ariaLabel,
   videoRef,
-  width = 198,
+  width = 180,
   style,
 }: {
   videoSrc: string;
@@ -317,65 +317,94 @@ function LivePhoneBezel({
       style={{
         position: "relative",
         width,
-        borderRadius: 30,
-        padding: 8,
-        background: "linear-gradient(155deg, #34383f 0%, #17191d 52%, #0a0b0d 100%)",
+        borderRadius: 24,
+        padding: 4.5,
+        border: "1.5px solid #4a4d54",
+        background: "linear-gradient(150deg, #27292e 0%, #111215 55%, #070709 100%)",
         boxShadow:
-          "0 22px 48px rgba(0, 0, 0, 0.22), 0 6px 16px rgba(0, 0, 0, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.16)",
+          "0 22px 48px rgba(0, 0, 0, 0.28), 0 6px 16px rgba(0, 0, 0, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.14)",
         flexShrink: 0,
         ...style,
       }}
     >
-      {/* Side hardware keys */}
+      {/* Left rail: Volume Up, Volume Down, Essential Key */}
       <span
         aria-hidden="true"
         style={{
           position: "absolute",
-          right: -2,
-          top: 76,
+          left: -3,
+          top: "20%",
           width: 2,
-          height: 36,
-          borderRadius: "0 2px 2px 0",
-          backgroundColor: "#2e3239",
+          height: "9%",
+          borderRadius: "2px 0 0 2px",
+          background: "linear-gradient(180deg, #585c66 0%, #2d3036 100%)",
         }}
       />
       <span
         aria-hidden="true"
         style={{
           position: "absolute",
-          right: -2,
-          top: 122,
+          left: -3,
+          top: "31%",
           width: 2,
-          height: 24,
-          borderRadius: "0 2px 2px 0",
-          backgroundColor: "#2e3239",
+          height: "9%",
+          borderRadius: "2px 0 0 2px",
+          background: "linear-gradient(180deg, #585c66 0%, #2d3036 100%)",
         }}
       />
-      {/* Subtle earpiece slit in top bezel */}
       <span
         aria-hidden="true"
         style={{
           position: "absolute",
-          top: 3.5,
-          left: "50%",
-          transform: "translateX(-50%)",
-          width: 28,
-          height: 2,
-          borderRadius: 999,
-          backgroundColor: "rgba(255, 255, 255, 0.14)",
+          left: -3,
+          top: "45%",
+          width: 2,
+          height: "5.5%",
+          borderRadius: "2px 0 0 2px",
+          background: "linear-gradient(180deg, #777c88 0%, #444850 100%)",
+        }}
+      />
+      {/* Right rail: Power key */}
+      <span
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          right: -3,
+          top: "27%",
+          width: 2,
+          height: "11%",
+          borderRadius: "0 2px 2px 0",
+          background: "linear-gradient(180deg, #585c66 0%, #2d3036 100%)",
         }}
       />
       <div
         style={{
           position: "relative",
           width: "100%",
-          aspectRatio: "1424 / 2858",
-          borderRadius: 23,
+          aspectRatio: "9 / 20",
+          borderRadius: 19.5,
           overflow: "hidden",
           backgroundColor: "#000000",
-          boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
+          boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.05)",
         }}
       >
+        {/* Centered punch-hole selfie cutout */}
+        <span
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            top: 6,
+            left: "50%",
+            transform: "translateX(-50%)",
+            zIndex: 3,
+            width: 6,
+            height: 6,
+            borderRadius: 999,
+            background: "radial-gradient(circle at 38% 35%, #202636 0%, #050507 68%)",
+            boxShadow: "0 0 0 0.75px rgba(255, 255, 255, 0.14)",
+            pointerEvents: "none",
+          }}
+        />
         <video
           ref={videoRef}
           src={videoSrc}
@@ -389,7 +418,8 @@ function LivePhoneBezel({
             display: "block",
             width: "100%",
             height: "100%",
-            objectFit: "cover",
+            objectFit: "contain",
+            objectPosition: "center center",
             backgroundColor: "#000000",
           }}
         />
@@ -418,12 +448,12 @@ function DoteOverviewFigure() {
       <LeaderCallout
         label="SEARCH & CUSTOM SECTIONS"
         style={{ top: 20, left: "31%", transform: "translateX(-50%)" }}
-        lineHeight={20}
+        lineHeight={18}
       />
       <LeaderCallout
         label="LIVE STORAGE INSIGHTS"
         style={{ top: 20, left: "69%", transform: "translateX(-50%)" }}
-        lineHeight={20}
+        lineHeight={18}
       />
 
       <div
@@ -440,13 +470,13 @@ function DoteOverviewFigure() {
           videoRef={searchVideoRef}
           videoSrc="/demos/dote/search-home.mp4"
           ariaLabel="DOTe live screen capture showing search and custom sections"
-          width={194}
+          width={180}
         />
         <LivePhoneBezel
           videoRef={insightsVideoRef}
           videoSrc="/demos/dote/insights.mp4"
           ariaLabel="DOTe live screen capture showing dot-matrix storage insights ring"
-          width={194}
+          width={180}
         />
       </div>
 
@@ -502,7 +532,7 @@ function DoteVaultFigure() {
           videoRef={introVideoRef}
           videoSrc="/demos/dote/intro.mp4"
           ariaLabel="DOTe onboarding intro screen capture"
-          width={182}
+          width={170}
           style={{ marginBottom: 14 }}
         />
       </DemoCard>
@@ -527,7 +557,7 @@ function DoteVaultFigure() {
           videoRef={appearanceVideoRef}
           videoSrc="/demos/dote/appearance.mp4"
           ariaLabel="DOTe light and dark theme, typography, and dot-matrix appearance controls capture"
-          width={182}
+          width={170}
           style={{ marginBottom: 14 }}
         />
       </DemoCard>

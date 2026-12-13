@@ -7411,14 +7411,14 @@ html[data-theme="dark"] .mobile-drawer,
 }
 
 .appstore-phone-notch {
-  width: 44px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 999px;
-  margin: 0 auto 2px;
+  margin: 0 auto 3px;
   flex-shrink: 0;
 }
 
-/* Live app screen recording inside Titanium Phone Frame + Rewind control */
+/* Live app screen recording inside Nothing Phone (4a) Pro 20:9 frame */
 .appstore-slide-card.has-video-slide {
   padding: 1.15rem 1rem 0.9rem;
   gap: 0.75rem;
@@ -7430,31 +7430,72 @@ html[data-theme="dark"] .mobile-drawer,
 }
 
 .appstore-phone-shell.has-video {
+  position: relative;
   width: auto !important;
-  height: clamp(275px, 27vw, 355px) !important;
+  height: clamp(280px, 27vw, 358px) !important;
   max-height: calc(100% - 3.2rem);
-  aspect-ratio: 1424 / 2858;
-  padding: 5px;
-  border-radius: 26px !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  background: linear-gradient(155deg, #2b2c32 0%, #141518 100%) !important;
+  aspect-ratio: 9 / 20;
+  padding: 4px;
+  border-radius: 23px !important;
+  border: 1.5px solid #4a4d54 !important;
+  background: linear-gradient(150deg, #27292e 0%, #111215 55%, #070709 100%) !important;
   box-shadow:
-    0 20px 44px -12px rgba(0, 0, 0, 0.42),
+    0 20px 44px -12px rgba(0, 0, 0, 0.45),
     inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  overflow: visible !important;
   flex-shrink: 0;
   margin-inline: auto;
 }
 
+.n4ap-btn {
+  position: absolute;
+  pointer-events: none;
+  background: linear-gradient(180deg, #585c66 0%, #2d3036 100%);
+}
+
+.n4ap-vol-up {
+  left: -3px;
+  top: 20%;
+  width: 2px;
+  height: 9%;
+  border-radius: 2px 0 0 2px;
+}
+
+.n4ap-vol-down {
+  left: -3px;
+  top: 31%;
+  width: 2px;
+  height: 9%;
+  border-radius: 2px 0 0 2px;
+}
+
+.n4ap-essential {
+  left: -3px;
+  top: 45%;
+  width: 2px;
+  height: 5.5%;
+  border-radius: 2px 0 0 2px;
+  background: linear-gradient(180deg, #777c88 0%, #444850 100%);
+}
+
+.n4ap-power {
+  right: -3px;
+  top: 27%;
+  width: 2px;
+  height: 11%;
+  border-radius: 0 2px 2px 0;
+}
+
 .appstore-slide-card.is-zoomed .appstore-phone-shell.has-video {
-  height: min(440px, 60dvh) !important;
+  height: min(460px, 62dvh) !important;
   max-height: none;
-  border-radius: 30px !important;
-  padding: 6px;
+  border-radius: 27px !important;
+  padding: 5px;
 }
 
 @media (max-width: 1024px) {
   .appstore-phone-shell.has-video {
-    height: clamp(265px, 54vw, 330px) !important;
+    height: clamp(270px, 54vw, 336px) !important;
   }
 }
 
@@ -7462,13 +7503,13 @@ html[data-theme="dark"] .mobile-drawer,
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 21px;
+  border-radius: 19px;
   overflow: hidden;
   background: #000000;
 }
 
 .appstore-slide-card.is-zoomed .appstore-phone-video-screen {
-  border-radius: 24px;
+  border-radius: 22px;
 }
 
 .appstore-phone-punchhole {
@@ -7477,18 +7518,25 @@ html[data-theme="dark"] .mobile-drawer,
   left: 50%;
   transform: translateX(-50%);
   z-index: 3;
-  width: 6px;
-  height: 6px;
+  width: 5.5px;
+  height: 5.5px;
   border-radius: 999px;
-  background: #060608;
-  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  background: radial-gradient(circle at 38% 35%, #202636 0%, #050507 68%);
+  box-shadow: 0 0 0 0.75px rgba(255, 255, 255, 0.14);
   pointer-events: none;
+}
+
+.appstore-slide-card.is-zoomed .appstore-phone-punchhole {
+  top: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 .appstore-phone-video {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  object-position: center center;
   display: block;
 }
 

@@ -359,6 +359,10 @@ function SlideScreen({ slide }: { slide: PromoSlide }) {
     return (
       <>
         <div className="appstore-phone-shell has-video">
+          <span className="n4ap-btn n4ap-vol-up" aria-hidden="true" />
+          <span className="n4ap-btn n4ap-vol-down" aria-hidden="true" />
+          <span className="n4ap-btn n4ap-essential" aria-hidden="true" />
+          <span className="n4ap-btn n4ap-power" aria-hidden="true" />
           <div className="appstore-phone-video-screen">
             <span className="appstore-phone-punchhole" aria-hidden="true" />
             <video
