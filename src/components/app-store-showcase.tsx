@@ -929,7 +929,6 @@ export function AppStoreShowcase({
     setDragging(false);
   };
 
-  const primaryPlatform = project.platforms?.[0] ?? "Android";
   const isStudioArchive = project.slug === "wegrewup";
 
   return (
@@ -1039,33 +1038,22 @@ export function AppStoreShowcase({
         {/* Sticky Details Inspector (Desktop Right Column) / Editorial Stack (Tablet & Mobile) */}
         <aside className="prod-split-details" aria-label={`${project.company} details`}>
           <div className="prod-inspector-top">
-            <div className="prod-inspector-back-group">
-              <button
-                type="button"
-                className="prod-circle-back"
-                onClick={onBackAll}
-                aria-label="Back to Apps"
-              >
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path
-                    d="M12.5 8h-9m0 0L7 4.5M3.5 8 7 11.5"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-              <div className="prod-crumb">
-                <button type="button" className="prod-crumb-link" onClick={onBackAll}>
-                  APPS
-                </button>
-                <span aria-hidden="true">/</span>
-                <span>{project.company.toUpperCase()}</span>
-              </div>
-            </div>
-
-            <span className="prod-platform-pill">{primaryPlatform}</span>
+            <button
+              type="button"
+              className="prod-circle-back"
+              onClick={onBackAll}
+              aria-label="Back to Apps"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M12.5 8h-9m0 0L7 4.5M3.5 8 7 11.5"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
           </div>
 
           <div className="prod-head">
