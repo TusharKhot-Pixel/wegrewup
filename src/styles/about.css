@@ -10861,13 +10861,53 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
   gap: 0.45rem;
 }
 
+.about-v2-founder-title-stack {
+  display: grid;
+  align-items: center;
+  position: relative;
+}
+
 .about-v2-founder-title {
+  grid-area: 1 / 1;
   font-family: var(--ab-body);
   font-size: clamp(1.35rem, 2.5vw, 2.15rem);
   font-weight: 400;
   line-height: 1.15;
   letter-spacing: -0.025em;
   color: var(--ab-ink);
+  opacity: 0;
+  filter: blur(6px);
+  pointer-events: none;
+  transition:
+    opacity 0.64s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.64s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, filter, transform;
+}
+
+.about-v2-founder-title.is-closed {
+  transform: translateY(-6px);
+}
+
+.about-v2-founder-title.is-open-copy {
+  transform: translateY(6px);
+}
+
+.about-v2-founder-title.is-active {
+  opacity: 1;
+  filter: blur(0px);
+  transform: translateY(0);
+  pointer-events: auto;
+  transition-delay: 0.08s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-v2-founder-title {
+    filter: none;
+    transform: none !important;
+    transition: opacity 0.16s ease;
+    transition-delay: 0s !important;
+  }
 }
 
 .about-v2-founder-plus {

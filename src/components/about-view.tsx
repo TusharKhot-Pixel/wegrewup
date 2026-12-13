@@ -181,8 +181,19 @@ export function AboutView({
           >
             <div className="about-v2-founder-toggle-left">
               <span className="about-v2-label">(ABOUT ME)</span>
-              <span className="about-v2-founder-title">
-                {founderOpen ? "Tushar Khot — Founder & Design Engineer" : "Meet the person behind wegrewup"}
+              <span className="about-v2-founder-title-stack">
+                <span
+                  className={`about-v2-founder-title is-closed${!founderOpen ? " is-active" : ""}`}
+                  aria-hidden={founderOpen}
+                >
+                  Meet the person behind wegrewup
+                </span>
+                <span
+                  className={`about-v2-founder-title is-open-copy${founderOpen ? " is-active" : ""}`}
+                  aria-hidden={!founderOpen}
+                >
+                  Tushar Khot — Founder &amp; Design Engineer
+                </span>
               </span>
             </div>
             <span className="about-v2-founder-plus" aria-hidden="true">
