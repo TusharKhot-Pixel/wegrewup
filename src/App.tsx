@@ -12,6 +12,7 @@ import { BrandIcon } from "./components/brand-icon";
 import { AppStoreShowcase, NextProjectBanner } from "./components/app-store-showcase";
 import { AppsView } from "./components/apps-view";
 import { MobileAppsBento } from "./components/mobile-apps-bento";
+import { DesktopAppsShowcase } from "./components/desktop-apps-showcase";
 import { MobileHomeSections } from "./components/mobile-home-sections";
 import { PILL_MEDIA, ProjectCapsuleGlyph } from "./components/pill-media";
 import { useHomeTilt } from "./utils/use-home-tilt";
@@ -2726,7 +2727,7 @@ export function App() {
                 Apps you can open and feel.
               </h2>
 
-              <MobileAppsBento onOpen={open} />
+              <MobileAppsBento onOpen={open} onOpenApps={goWork} />
             </section>
 
             <MobileHomeSections
@@ -2850,6 +2851,7 @@ export function App() {
             </section>
 
             <div className="desktop-home-below">
+              <DesktopAppsShowcase onOpenApp={open} onOpenApps={goWork} />
               <MobileHomeSections
                 onOpenNote={(slug) => openNote(slug)}
                 onOpenWriting={goWriting}
