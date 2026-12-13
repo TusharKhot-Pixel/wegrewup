@@ -2553,13 +2553,18 @@ export function App() {
                 }}
                 aria-label="Scroll to apps"
               >
-                <span className="mobile-scroll-pill-dot" aria-hidden="true" />
-                <span>APPS</span>
-                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <svg
+                  className="mobile-hero-scroll-arrow"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                >
                   <path
-                    d="M8 3.5v9m0 0-3.5-3.5M8 12.5l3.5-3.5"
+                    d="M8 3.25v9.5m0 0-3.75-3.75M8 12.75l3.75-3.75"
                     stroke="currentColor"
-                    strokeWidth="1.5"
+                    strokeWidth="1.45"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />

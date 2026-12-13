@@ -8118,44 +8118,51 @@ html[data-theme="dark"] .mobile-hero-backdrop-img,
   margin-bottom: 1rem;
 }
 
-@keyframes mobile-pill-drift {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(3px); }
+@keyframes mobile-arrow-drift {
+  0%, 100% { transform: translate3d(0, -1px, 0); }
+  50% { transform: translate3d(0, 1.5px, 0); }
 }
 
 .mobile-hero-scroll-pill {
   position: absolute;
   right: 20px;
-  bottom: 70px;
+  bottom: 76px;
   z-index: 3;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 14px;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border-radius: 999px;
   border: none;
-  background-color: color-mix(in srgb, var(--ab-ink) 8%, var(--ab-plate));
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background-color: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.08),
+    inset 0 0 0 1px rgba(17, 17, 18, 0.07);
   color: var(--ab-ink);
-  font-family: var(--ab-mono);
-  font-size: 0.64rem;
-  letter-spacing: 0.08em;
   cursor: pointer;
-  animation: mobile-pill-drift 2.6s ease-in-out infinite;
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
 }
 
-.mobile-hero-scroll-pill:active {
-  transform: scale(0.95);
+:root[data-theme="dark"] .mobile-hero-scroll-pill,
+html[data-theme="dark"] .mobile-hero-scroll-pill,
+.about[data-theme="dark"] .mobile-hero-scroll-pill {
+  background-color: rgba(28, 28, 32, 0.76);
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.36),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 
-.mobile-scroll-pill-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 999px;
-  background-color: #10b981;
+.mobile-hero-scroll-pill:active {
+  transform: scale(0.92);
+}
+
+.mobile-hero-scroll-arrow {
+  display: block;
+  animation: mobile-arrow-drift 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 .mobile-home-projects {
