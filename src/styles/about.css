@@ -7427,7 +7427,7 @@ html[data-theme="dark"] .mobile-drawer,
   width: auto !important;
   height: clamp(275px, 27vw, 355px) !important;
   max-height: calc(100% - 3.2rem);
-  aspect-ratio: 1424 / 3120;
+  aspect-ratio: 1424 / 2858;
   padding: 5px;
   border-radius: 26px !important;
   border: 1px solid rgba(255, 255, 255, 0.2) !important;
