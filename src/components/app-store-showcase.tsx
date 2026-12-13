@@ -860,7 +860,6 @@ export function AppStoreShowcase({
             </svg>
           </button>
           <div className="prod-m-bar-meta">
-            <span className="prod-m-bar-kicker">{primaryPlatform}</span>
             <span className="prod-m-bar-title">{project.company}</span>
           </div>
         </div>
