@@ -9169,24 +9169,6 @@ html[data-theme="dark"] .mobile-hero-scroll-pill,
   color: var(--ab-muted);
 }
 
-.mobile-cap-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 0.25rem;
-}
-
-.mobile-cap-tag {
-  font-family: var(--ab-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ab-muted);
-  padding: 0.22rem 0.55rem;
-  border-radius: 999px;
-  border: 0.5px solid var(--ab-hair);
-}
-
 /* Full-bleed hairline values marquee */
 @keyframes mobile-ticker-scroll {
   from {

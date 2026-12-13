@@ -120,13 +120,6 @@ export function MobileHomeSections({
                 <div className="mobile-cap-copy">
                   <strong className="mobile-cap-title">{cap.title}</strong>
                   <p className="mobile-cap-desc">{cap.description}</p>
-                  <div className="mobile-cap-tags">
-                    {cap.tags.map((tag) => (
-                      <span key={tag} className="mobile-cap-tag">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
                 </div>
               </li>
             ))}
