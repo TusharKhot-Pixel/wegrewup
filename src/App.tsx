@@ -14,6 +14,7 @@ import { AppsView } from "./components/apps-view";
 import { MobileAppsBento } from "./components/mobile-apps-bento";
 import { MobileHomeSections } from "./components/mobile-home-sections";
 import { PILL_MEDIA, ProjectCapsuleGlyph } from "./components/pill-media";
+import { useHomeTilt } from "./utils/use-home-tilt";
 import { getVisitorTimeParts, useVisitorLocation } from "./utils/visitor-clock";
 
 const loadAboutView = () => import("./components/about-view");
@@ -595,6 +596,7 @@ function Stage({
 
   return (
     <div data-layer="Stage" className="about-stage">
+      <div className="home-tilt-prism" aria-hidden="true" />
       {/* Underlying 3x3 hairline grid that scales down toward the bottom-left corner when Team expands */}
       <motion.div
         className="about-stage-grid"
@@ -1409,6 +1411,10 @@ export function App() {
   const [copied, setCopied] = useState(false);
 
   const heroRef = useRef<HTMLElement | null>(null);
+  const mobileHeroRef = useRef<HTMLElement | null>(null);
+
+  useHomeTilt(route.name === "home" && !isCompactHome, heroRef);
+  useHomeTilt(route.name === "home" && isCompactHome, mobileHeroRef);
 
   const project = route.name === "work" ? findAboutProject(route.slug) : null;
 
@@ -2643,7 +2649,7 @@ export function App() {
           />
         ) : isCompactHome ? (
           <div className="mobile-home-flow" style={{ viewTransitionName: "home-content" }}>
-            <section className="mobile-home-section mobile-home-intro">
+            <section className="mobile-home-section mobile-home-intro" ref={mobileHeroRef}>
               <div className="mobile-hero-backdrop" aria-hidden="true">
                 <img
                   src="/mobile-hero-bg.jpg"
@@ -2652,6 +2658,7 @@ export function App() {
                   decoding="sync"
                   fetchPriority="high"
                 />
+                <span className="mobile-hero-prism" />
                 <span className="mobile-hero-backdrop-scrim" />
               </div>
 
