@@ -7063,6 +7063,12 @@ html[data-theme="dark"] .mobile-drawer,
   box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.35);
 }
 
+.appstore-icon-tile.is-native-icon {
+  background-color: #ffffff;
+  border: 0.5px solid var(--ab-hair);
+  box-shadow: 0 8px 22px -10px rgba(0, 0, 0, 0.16);
+}
+
 .appstore-icon-img {
   position: absolute;
   inset: 0;

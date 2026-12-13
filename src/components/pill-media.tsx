@@ -8,16 +8,23 @@ export const PILL_MEDIA: Record<string, { src: string; pos?: string }> = {
 export function ProjectCapsuleGlyph({ slug }: { slug: string }) {
   if (slug === "dote") {
     return (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle cx="12" cy="4.5" r="1.5" fill="currentColor" />
-        <circle cx="17.3" cy="6.7" r="1.5" fill="currentColor" />
-        <circle cx="19.5" cy="12" r="1.5" fill="currentColor" />
-        <circle cx="17.3" cy="17.3" r="1.5" fill="currentColor" />
-        <circle cx="12" cy="19.5" r="1.5" fill="currentColor" />
-        <circle cx="6.7" cy="17.3" r="1.5" fill="currentColor" fillOpacity="0.45" />
-        <circle cx="4.5" cy="12" r="1.5" fill="currentColor" fillOpacity="0.45" />
-        <circle cx="6.7" cy="6.7" r="1.5" fill="currentColor" fillOpacity="0.45" />
-        <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+      <svg width="26" height="24" viewBox="29 31 50 46" fill="none" aria-hidden="true">
+        <path
+          fillRule="evenodd"
+          clipRule="evenodd"
+          fill="currentColor"
+          d="M 33.55,40.91 A 3.17,2.87 0 0 1 36.71,38.04 L 46.45,38.04 C 49.22,38.04 48.42,41.84 50.80,41.84 L 52.38,41.84 A 2.29,2.08 0 0 1 54.68,43.92 L 54.68,67.09 A 3.17,2.87 0 0 1 51.51,69.96 L 36.71,69.96 A 3.17,2.87 0 0 1 33.55,67.09 Z M 44.19,48.64 A 4.0,4.0 0 1,0 44.19,56.64 A 4.0,4.0 0 1,0 44.19,48.64 Z M 44.19,53.94 A 4.0,4.0 0 1,0 44.19,61.94 A 4.0,4.0 0 1,0 44.19,53.94 Z"
+        />
+        <path
+          fill="currentColor"
+          fillOpacity="0.62"
+          d="M 55.62,43.57 A 3.17,2.87 0 0 1 58.79,40.70 L 71.27,40.70 A 3.17,2.87 0 0 1 74.44,43.57 L 74.44,51.99 A 3.17,2.87 0 0 1 71.27,54.86 L 58.79,54.86 A 3.17,2.87 0 0 1 55.62,51.99 Z"
+        />
+        <path
+          fill="currentColor"
+          fillOpacity="0.62"
+          d="M 55.62,58.67 A 3.17,2.87 0 0 1 58.79,55.80 L 71.27,55.80 A 3.17,2.87 0 0 1 74.44,58.67 L 74.44,67.09 A 3.17,2.87 0 0 1 71.27,69.96 L 58.79,69.96 A 3.17,2.87 0 0 1 55.62,67.09 Z"
+        />
       </svg>
     );
   }

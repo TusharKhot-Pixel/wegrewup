@@ -292,15 +292,23 @@ function AppGlyph({ slug }: { slug: string }) {
   switch (slug) {
     case "dote":
       return (
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
-          <circle cx="12" cy="5" r="1.7" />
-          <circle cx="17" cy="7" r="1.7" />
-          <circle cx="19" cy="12" r="1.7" />
-          <circle cx="17" cy="17" r="1.7" />
-          <circle cx="12" cy="19" r="1.7" />
-          <circle cx="7" cy="17" r="1.7" />
-          <circle cx="5" cy="12" r="1.7" />
-          <circle cx="7" cy="7" r="1.7" />
+        <svg viewBox="29 31 50 46" width="24" height="22" fill="none" aria-hidden="true">
+          <path
+            fillRule="evenodd"
+            clipRule="evenodd"
+            fill="currentColor"
+            d="M 33.55,40.91 A 3.17,2.87 0 0 1 36.71,38.04 L 46.45,38.04 C 49.22,38.04 48.42,41.84 50.80,41.84 L 52.38,41.84 A 2.29,2.08 0 0 1 54.68,43.92 L 54.68,67.09 A 3.17,2.87 0 0 1 51.51,69.96 L 36.71,69.96 A 3.17,2.87 0 0 1 33.55,67.09 Z M 44.19,48.64 A 4.0,4.0 0 1,0 44.19,56.64 A 4.0,4.0 0 1,0 44.19,48.64 Z M 44.19,53.94 A 4.0,4.0 0 1,0 44.19,61.94 A 4.0,4.0 0 1,0 44.19,53.94 Z"
+          />
+          <path
+            fill="currentColor"
+            fillOpacity="0.62"
+            d="M 55.62,43.57 A 3.17,2.87 0 0 1 58.79,40.70 L 71.27,40.70 A 3.17,2.87 0 0 1 74.44,43.57 L 74.44,51.99 A 3.17,2.87 0 0 1 71.27,54.86 L 58.79,54.86 A 3.17,2.87 0 0 1 55.62,51.99 Z"
+          />
+          <path
+            fill="currentColor"
+            fillOpacity="0.62"
+            d="M 55.62,58.67 A 3.17,2.87 0 0 1 58.79,55.80 L 71.27,55.80 A 3.17,2.87 0 0 1 74.44,58.67 L 74.44,67.09 A 3.17,2.87 0 0 1 71.27,69.96 L 58.79,69.96 A 3.17,2.87 0 0 1 55.62,67.09 Z"
+          />
         </svg>
       );
     case "nto":
@@ -1041,16 +1049,26 @@ export function AppStoreShowcase({
 
           <div className="prod-head">
             <div className="prod-brand-lockup">
-              <div className="appstore-icon-tile">
-                <img
-                  src={media.src}
-                  alt=""
-                  className="appstore-icon-img"
-                  style={{ objectPosition: media.pos ?? "center" }}
-                />
-                <span className="appstore-icon-glyph">
-                  <AppGlyph slug={project.slug} />
-                </span>
+              <div className={`appstore-icon-tile${project.slug === "dote" ? " is-native-icon" : ""}`}>
+                {project.slug === "dote" ? (
+                  <img
+                    src="/icons/dote-icon.svg"
+                    alt=""
+                    className="appstore-icon-img is-native"
+                  />
+                ) : (
+                  <>
+                    <img
+                      src={media.src}
+                      alt=""
+                      className="appstore-icon-img"
+                      style={{ objectPosition: media.pos ?? "center" }}
+                    />
+                    <span className="appstore-icon-glyph">
+                      <AppGlyph slug={project.slug} />
+                    </span>
+                  </>
+                )}
               </div>
               <div className="prod-title-meta">
                 <h1 className="prod-display-title">{project.company}</h1>
