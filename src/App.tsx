@@ -507,27 +507,33 @@ const stageContentReducedExit = {
 };
 
 const tabVariants = {
-  enter: {
+  enter: (dir: number) => ({
     opacity: 0,
-    y: 12,
-  },
+    y: dir >= 0 ? 14 : -12,
+    filter: "blur(5px)",
+  }),
   center: {
     opacity: 1,
     y: 0,
+    filter: "blur(0px)",
     transition: {
-      duration: 0.68,
-      delay: 0.24,
-      ease: [0.22, 1, 0.36, 1] as const,
+      duration: 0.44,
+      ease: [0.16, 1, 0.3, 1] as const,
+    },
+    transitionEnd: {
+      filter: "none",
+      transform: "none",
     },
   },
-  exit: {
+  exit: (dir: number) => ({
     opacity: 0,
-    y: -4,
+    y: dir >= 0 ? -8 : 8,
+    filter: "blur(4px)",
     transition: {
-      duration: 0.26,
-      ease: [0.4, 0, 0.2, 1] as const,
+      duration: 0.18,
+      ease: [0.4, 0, 1, 1] as const,
     },
-  },
+  }),
 };
 
 const tabReducedVariants = {
@@ -1113,8 +1119,11 @@ function getPageKey(route: Route): string {
 
 function getTabKey(
   route: Route,
-): "work" | "about" | "writing" | "playground" | "contact" | "privacy" | "terms" {
-  if (route.name === "home" || route.name === "apps" || route.name === "work") return "work";
+  workHostTab: "home" | "apps" = "apps",
+): "home" | "apps" | "about" | "writing" | "playground" | "contact" | "privacy" | "terms" {
+  if (route.name === "home") return "home";
+  if (route.name === "apps") return "apps";
+  if (route.name === "work") return workHostTab;
   if (route.name === "about") return "about";
   if (route.name === "writing" || route.name === "note") return "writing";
   if (route.name === "playground") return "playground";
@@ -1276,6 +1285,8 @@ export function App() {
     };
   }, []);
   const lastWorkSlugRef = useRef<string | null>(null);
+  const workHostTabRef = useRef<"home" | "apps">("apps");
+  const workHostByIdxRef = useRef<Map<number, "home" | "apps">>(new Map());
   const workScrollYRef = useRef(0);
   const routeByIdxRef = useRef<Map<number, Route>>(new Map());
   const scrollByIdxRef = useRef<Map<number, number>>(new Map());
@@ -1494,6 +1505,7 @@ export function App() {
     }
     historyIndexRef.current = initIdx;
     routeByIdxRef.current.set(initIdx, initialRoute);
+    workHostByIdxRef.current.set(initIdx, "apps");
     scrollByIdxRef.current.set(initIdx, window.scrollY);
 
     const onPopState = (event: PopStateEvent) => {
@@ -1526,6 +1538,13 @@ export function App() {
 
       const isHistoryBack = targetIdx < prevIdx;
       const savedScrollY = scrollByIdxRef.current.get(targetIdx) ?? 0;
+      const currentHost = workHostTabRef.current;
+      const nextHost =
+        target.name === "home"
+          ? "home"
+          : target.name === "apps"
+            ? "apps"
+            : workHostByIdxRef.current.get(targetIdx) ?? currentHost;
 
       const isBackFromWork =
         current.name === "work" && (target.name === "apps" || target.name === "home");
@@ -1547,8 +1566,16 @@ export function App() {
           : 0,
       );
 
-      const isSameTab = getTabKey(current) === getTabKey(target);
-      const useViewTransition = isBack || isCompact || isSameTab;
+      const currentMotionKey = getTabKey(current, currentHost);
+      const targetMotionKey = getTabKey(target, nextHost);
+      const isSameMotionGroup = currentMotionKey === targetMotionKey;
+      const useViewTransition = isSameMotionGroup;
+
+      setTabDirNum(
+        isHistoryBack || getTabOrder(target, phaseRef.current) < getTabOrder(current, phaseRef.current)
+          ? -1
+          : 1,
+      );
 
       const restoreTargetScroll = () => {
         if (target.name === "work") {
@@ -1560,6 +1587,11 @@ export function App() {
       };
 
       const apply = () => {
+        if (target.name === "work") {
+          workHostTabRef.current = nextHost;
+        } else if (target.name === "home" || target.name === "apps") {
+          workHostTabRef.current = target.name;
+        }
         setRoute(target);
         currentRouteRef.current = target;
         if (target.name === "home") {
@@ -1580,19 +1612,10 @@ export function App() {
       if (useViewTransition) {
         vtDrivenRef.current = true;
         wheelCooldownRef.current = performance.now() + 500;
-        const tabDir =
-          isHistoryBack || getTabOrder(target, phaseRef.current) < getTabOrder(current, phaseRef.current)
-            ? "backward"
-            : "forward";
-        const isSameGroupSwitch =
-          (current.name === "home" && target.name === "apps") ||
-          (current.name === "apps" && target.name === "home");
         runViewTransition({
-          isBack: isBack && !isSameGroupSwitch,
-          isLateral: (current.name === "work" && target.name === "work") || isSameGroupSwitch,
+          isBack,
+          isLateral: current.name === "work" && target.name === "work",
           isScrolled,
-          isTab: !isBackFromWork && !isBackFromNote && !isCompact && !isSameTab,
-          tabDir,
           onCleanup: () => {
             vtDrivenRef.current = false;
           },
@@ -1785,6 +1808,19 @@ export function App() {
       const prevIdx = historyIndexRef.current;
       scrollByIdxRef.current.set(prevIdx, window.scrollY);
 
+      const nextHost: "home" | "apps" =
+        target.name === "home"
+          ? "home"
+          : target.name === "apps"
+            ? "apps"
+            : target.name === "work"
+              ? current.name === "home"
+                ? "home"
+                : current.name === "work"
+                  ? workHostTabRef.current
+                  : "apps"
+              : workHostTabRef.current;
+
       const nextIdx = replace ? prevIdx : prevIdx + 1;
       if (!replace) {
         for (const k of Array.from(routeByIdxRef.current.keys())) {
@@ -1793,9 +1829,13 @@ export function App() {
         for (const k of Array.from(scrollByIdxRef.current.keys())) {
           if (k >= nextIdx) scrollByIdxRef.current.delete(k);
         }
+        for (const k of Array.from(workHostByIdxRef.current.keys())) {
+          if (k >= nextIdx) workHostByIdxRef.current.delete(k);
+        }
       }
       historyIndexRef.current = nextIdx;
       routeByIdxRef.current.set(nextIdx, target);
+      workHostByIdxRef.current.set(nextIdx, nextHost);
       scrollByIdxRef.current.set(nextIdx, target.name === "home" && targetPhase === "projects" ? 120 : 0);
 
       if (replace) {
@@ -1804,16 +1844,21 @@ export function App() {
         window.history.pushState({ idx: nextIdx, fromApp: true }, "", hash);
       }
 
-      const isLateral =
-        (target.name === "work" && current.name === "work") ||
-        (current.name === "home" && target.name === "apps") ||
-        (current.name === "apps" && target.name === "home");
-      const isTab = getTabKey(current) !== getTabKey(target);
+      const isLateral = target.name === "work" && current.name === "work";
+      const isSameMotionGroup =
+        getTabKey(current, workHostTabRef.current) === getTabKey(target, nextHost);
       const isCompact =
         typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches;
-      const useViewTransition = Boolean(options?.isBack) || !isTab;
+      const useViewTransition = isSameMotionGroup;
+
+      setTabDirNum(
+        options?.isBack || getTabOrder(target, targetPhase) < getTabOrder(current, phaseRef.current)
+          ? -1
+          : 1,
+      );
 
       const apply = () => {
+        workHostTabRef.current = nextHost;
         workScrollYRef.current = 0;
         if (target.name === "work") {
           setReturningSlug(null);
@@ -1952,8 +1997,12 @@ export function App() {
         for (const k of Array.from(scrollByIdxRef.current.keys())) {
           if (k >= nextIdx) scrollByIdxRef.current.delete(k);
         }
+        for (const k of Array.from(workHostByIdxRef.current.keys())) {
+          if (k >= nextIdx) workHostByIdxRef.current.delete(k);
+        }
         historyIndexRef.current = nextIdx;
         routeByIdxRef.current.set(nextIdx, nextRoute);
+        workHostByIdxRef.current.set(nextIdx, workHostTabRef.current);
         scrollByIdxRef.current.set(nextIdx, 0);
         window.history.pushState({ idx: nextIdx, fromApp: true }, "", hash);
         workScrollYRef.current = 0;
@@ -2333,10 +2382,10 @@ export function App() {
               aria-modal="true"
               aria-label="Navigation menu"
               data-lenis-prevent="true"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.16, ease: "easeOut" }}
+              initial={isReduced ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.99 }}
+              animate={isReduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+              exit={isReduced ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.99 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
             >
               <nav className="mobile-drawer-nav" aria-label="Mobile sections">
@@ -2423,6 +2472,7 @@ export function App() {
       <main className="about-main">
         <AnimatePresence
           mode={vtDrivenRef.current ? "sync" : "wait"}
+          custom={tabDirNum}
           onExitComplete={() => {
             if (pendingScrollTopRef.current !== null) {
               const top = pendingScrollTopRef.current;
@@ -2436,7 +2486,8 @@ export function App() {
           }}
         >
           <motion.div
-            key={getTabKey(route)}
+            key={getTabKey(route, workHostTabRef.current)}
+            custom={tabDirNum}
             variants={isReduced ? tabReducedVariants : tabVariants}
             initial={
               vtDrivenRef.current ||
