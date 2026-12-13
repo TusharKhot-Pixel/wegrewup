@@ -1081,9 +1081,6 @@ export function AppStoreShowcase({
               </div>
               <div className="prod-title-meta">
                 <h1 className="prod-display-title">{project.company}</h1>
-                {project.status ? (
-                  <span className="prod-status-pill">{project.status}</span>
-                ) : null}
               </div>
             </div>
 
