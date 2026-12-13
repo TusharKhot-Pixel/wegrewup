@@ -2039,8 +2039,29 @@ html[data-theme="dark"] .about-retro-tv-outer {
 .demo-pair-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
+  gap: 4px;
   width: 100%;
+}
+
+.demo-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 338 / 451;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: var(--ab-ground);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ab-hair) 90%, transparent),
+    0 1px 2px rgb(0 0 0 / 0.18),
+    0 8px 24px rgb(0 0 0 / 0.12);
+}
+
+.demo-pair-grid > .demo-card:first-child {
+  border-radius: 18px 3px 3px 18px;
+}
+
+.demo-pair-grid > .demo-card:last-child {
+  border-radius: 3px 18px 18px 3px;
 }
 
 @media (max-width: 600px) {
@@ -2051,20 +2072,16 @@ html[data-theme="dark"] .about-retro-tv-outer {
 
   .demo-pair-grid {
     grid-template-columns: 1fr;
+    gap: 5px;
   }
-}
 
-.demo-card {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 338 / 451;
-  border-radius: 0.75rem;
-  overflow: hidden;
-  background-color: var(--ab-ground);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--ab-hair) 90%, transparent),
-    0 1px 2px rgb(0 0 0 / 0.18),
-    0 8px 24px rgb(0 0 0 / 0.12);
+  .demo-pair-grid > .demo-card:first-child {
+    border-radius: 18px 18px 3px 3px;
+  }
+
+  .demo-pair-grid > .demo-card:last-child {
+    border-radius: 3px 3px 18px 18px;
+  }
 }
 
 .demo-replay-btn {
@@ -8636,11 +8653,36 @@ html[data-theme="dark"] .mobile-drawer,
   min-height: 440px;
 }
 
+.about-article.is-project-page .demo-pair-grid {
+  gap: 4px;
+}
+
 .about-article.is-project-page .demo-pair-grid .demo-card {
   height: 440px;
   aspect-ratio: auto;
-  border-radius: 20px;
   border: 0.5px solid var(--ab-hair);
+}
+
+.about-article.is-project-page .demo-pair-grid .demo-card:first-child {
+  border-radius: 20px 3px 3px 20px;
+}
+
+.about-article.is-project-page .demo-pair-grid .demo-card:last-child {
+  border-radius: 3px 20px 20px 3px;
+}
+
+@media (max-width: 600px) {
+  .about-article.is-project-page .demo-pair-grid {
+    gap: 5px;
+  }
+
+  .about-article.is-project-page .demo-pair-grid .demo-card:first-child {
+    border-radius: 20px 20px 3px 3px;
+  }
+
+  .about-article.is-project-page .demo-pair-grid .demo-card:last-child {
+    border-radius: 3px 3px 20px 20px;
+  }
 }
 
 :root[data-theme="dark"] .about-article.is-project-page,
