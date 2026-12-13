@@ -36,44 +36,44 @@ function renderAppShader(slug: string, speedScale: number) {
       return (
         <Dithering
           {...sharedProps}
-          colorBack="#f3f5f9"
-          colorFront="#1e42e8"
+          colorBack="#12141a"
+          colorFront="#758cc4"
           shape="warp"
           type="4x4"
-          size={3.2}
-          scale={1.08}
-          speed={0.45 * speedScale}
+          size={2.6}
+          scale={1.06}
+          speed={0.28 * speedScale}
         />
       );
     case "nto":
       return (
         <LiquidMetal
           {...sharedProps}
-          colorBack="#0b0c12"
-          colorTint="#eef2ff"
+          colorBack="#0c0d12"
+          colorTint="#5e6885"
           shape="none"
-          repetition={2.8}
-          softness={0.14}
-          shiftRed={0.55}
-          shiftBlue={0.55}
-          distortion={0.24}
-          contour={0.5}
+          repetition={2.2}
+          softness={0.42}
+          shiftRed={0.14}
+          shiftBlue={0.16}
+          distortion={0.2}
+          contour={0.3}
           angle={74}
-          scale={1.1}
-          speed={0.52 * speedScale}
+          scale={1.08}
+          speed={0.28 * speedScale}
         />
       );
     case "gute":
       return (
         <MeshGradient
           {...sharedProps}
-          colors={["#e6ecff", "#7b64f5", "#f6528f", "#ffe066"]}
-          distortion={0.92}
-          swirl={0.48}
-          grainMixer={0.16}
+          colors={["#151814", "#29392f", "#6a5c47", "#a5795b"]}
+          distortion={0.85}
+          swirl={0.42}
+          grainMixer={0.18}
           grainOverlay={0.14}
-          scale={1.05}
-          speed={0.4 * speedScale}
+          scale={1.04}
+          speed={0.26 * speedScale}
         />
       );
     case "wegrewup":
@@ -81,13 +81,13 @@ function renderAppShader(slug: string, speedScale: number) {
       return (
         <NeuroNoise
           {...sharedProps}
-          colorFront="#f4f6ff"
-          colorMid="#3d5afe"
-          colorBack="#08090e"
-          brightness={0.1}
-          contrast={0.28}
-          scale={1.15}
-          speed={0.48 * speedScale}
+          colorFront="#b8becf"
+          colorMid="#3f4b6e"
+          colorBack="#0c0d12"
+          brightness={0.08}
+          contrast={0.18}
+          scale={1.12}
+          speed={0.3 * speedScale}
         />
       );
   }
@@ -117,6 +117,15 @@ export function AppCrtHero({ slug = "wegrewup", label }: AppCrtHeroProps) {
             <span className="app-crt-reflection" aria-hidden="true" />
             <span className="app-crt-depth" aria-hidden="true" />
           </div>
+        </div>
+        <div className="app-crt-chin" aria-hidden="true">
+          <div className="app-crt-vents">
+            <span />
+            <span />
+            <span />
+            <span />
+          </div>
+          <span className="app-crt-led" />
         </div>
       </div>
     </div>
