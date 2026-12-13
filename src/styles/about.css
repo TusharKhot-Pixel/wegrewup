@@ -978,99 +978,48 @@ html[data-theme="dark"] .home-tilt-prism,
   left: 50%;
   bottom: calc(100% + 12px);
   z-index: 30;
-  width: 196px;
-  margin-left: -98px;
-  padding: 10px 11px;
+  width: 184px;
+  margin-left: -92px;
+  padding: 5px 5px 7px;
   border-radius: 12px;
+  background-color: var(--ab-plate);
+  border: 0.5px solid var(--ab-hair);
+  color: var(--ab-ink);
   pointer-events: none;
-  box-shadow:
-    0 18px 38px -12px rgba(0, 0, 0, 0.42),
-    0 0 0 1px rgba(255, 255, 255, 0.14);
-}
-
-.about-hover-card.is-products {
-  background: linear-gradient(155deg, #171923 0%, #0e1017 100%);
-  color: #f4f5f8;
-}
-
-.about-hover-card-top {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--stack-mono);
-  font-size: 9px;
-  letter-spacing: 0.04em;
-  color: #a9b1c4;
-}
-
-.about-hover-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: #53f399;
-}
-
-.about-hover-card-chart {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  height: 44px;
-  margin: 10px 0 8px;
-  padding: 6px 8px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.about-hover-card-chart i {
-  flex: 1;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #3f8ef7 0%, #2563eb 100%);
-}
-
-.about-hover-card-foot {
-  display: block;
-  font-family: var(--stack-mono);
-  font-size: 8.5px;
-  color: #7d869c;
-}
-
-.about-hover-card.is-interfaces {
-  background: linear-gradient(140deg, #0a90d2 0%, #2563eb 100%);
-  color: #ffffff;
-}
-
-.about-hover-card-hero {
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.28);
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  margin-bottom: 9px;
+  gap: 5px;
 }
 
-.about-hover-card-hero strong {
-  font-family: var(--ab-display);
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+.about-hover-card-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #141416;
+  display: block;
 }
 
-.about-hover-card-hero span {
-  font-family: var(--stack-mono);
+.about-hover-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.about-hover-card-caption {
+  display: block;
+  padding: 0 3px;
+  font-family: var(--ab-mono);
   font-size: 8.5px;
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.about-hover-card-pills {
-  display: flex;
-  gap: 4px;
-}
-
-.about-hover-card-pills span {
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
-  font-family: var(--stack-mono);
-  font-size: 8px;
-  color: #ffffff;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ab-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .about-intro-social-row {

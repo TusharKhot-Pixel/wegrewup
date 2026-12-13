@@ -57,35 +57,30 @@ export function DeveloperProfileCard({
                 initial={
                   isReduced
                     ? { opacity: 0 }
-                    : { opacity: 0, y: 10, scale: 0.92, rotate: -7 }
+                    : { opacity: 0, y: 10, scale: 0.94, rotate: -6 }
                 }
                 animate={
                   isReduced
                     ? { opacity: 1 }
-                    : { opacity: 1, y: 0, scale: 1, rotate: -4 }
+                    : { opacity: 1, y: 0, scale: 1, rotate: -3 }
                 }
                 exit={
                   isReduced
                     ? { opacity: 0 }
-                    : { opacity: 0, y: 8, scale: 0.94, rotate: -6 }
+                    : { opacity: 0, y: 8, scale: 0.95, rotate: -5 }
                 }
-                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                 aria-hidden="true"
               >
-                <span className="about-hover-card-top">
-                  <span className="about-hover-dot" />
-                  <span>DOTe · Android File Manager</span>
+                <span className="about-hover-card-media">
+                  <img
+                    src="/showcase/dote-hardware.jpg"
+                    alt=""
+                    loading="eager"
+                    decoding="async"
+                  />
                 </span>
-                <span className="about-hover-card-chart">
-                  <i style={{ height: "42%" }} />
-                  <i style={{ height: "68%" }} />
-                  <i style={{ height: "54%" }} />
-                  <i style={{ height: "88%" }} />
-                  <i style={{ height: "72%" }} />
-                </span>
-                <span className="about-hover-card-foot">
-                  Local, cloud &amp; network · Private vault
-                </span>
+                <span className="about-hover-card-caption">DOTe · Hardware &amp; Files</span>
               </motion.span>
             ) : null}
           </AnimatePresence>
@@ -115,30 +110,30 @@ export function DeveloperProfileCard({
                 initial={
                   isReduced
                     ? { opacity: 0 }
-                    : { opacity: 0, y: 10, scale: 0.92, rotate: 7 }
+                    : { opacity: 0, y: 10, scale: 0.94, rotate: 6 }
                 }
                 animate={
                   isReduced
                     ? { opacity: 1 }
-                    : { opacity: 1, y: 0, scale: 1, rotate: 4 }
+                    : { opacity: 1, y: 0, scale: 1, rotate: 3 }
                 }
                 exit={
                   isReduced
                     ? { opacity: 0 }
-                    : { opacity: 0, y: 8, scale: 0.94, rotate: 6 }
+                    : { opacity: 0, y: 8, scale: 0.95, rotate: 5 }
                 }
-                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                 aria-hidden="true"
               >
-                <span className="about-hover-card-hero">
-                  <strong>wegrewup.design</strong>
-                  <span>48 tactile software artifacts</span>
+                <span className="about-hover-card-media">
+                  <img
+                    src="/showcase/wegrewup-crt.jpg"
+                    alt=""
+                    loading="eager"
+                    decoding="async"
+                  />
                 </span>
-                <span className="about-hover-card-pills">
-                  <span>Spring</span>
-                  <span>WebGL</span>
-                  <span>Audio</span>
-                </span>
+                <span className="about-hover-card-caption">wegrewup · Interface Lab</span>
               </motion.span>
             ) : null}
           </AnimatePresence>
