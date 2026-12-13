@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState } from "react";
-import type { AboutProject } from "../content/about";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ABOUT, type AboutProject } from "../content/about";
 import { NextPageBanner } from "./next-page-banner";
 
 interface AppStoreShowcaseProps {
   project: AboutProject;
+  crtHero: ReactNode;
+  deepContent?: ReactNode;
   onBackAll: () => void;
+  onOpenContact: () => void;
 }
 
 interface NextProjectBannerProps {
@@ -737,36 +740,54 @@ function SlideScreen({ slide }: { slide: PromoSlide }) {
   );
 }
 
-export function AppStoreShowcase({ project, onBackAll }: AppStoreShowcaseProps) {
+export function AppStoreShowcase({
+  project,
+  crtHero,
+  deepContent,
+  onBackAll,
+  onOpenContact,
+}: AppStoreShowcaseProps) {
   const slides = SLIDES_BY_SLUG[project.slug] ?? SLIDES_BY_SLUG.wegrewup;
   const features = FEATURES_BY_SLUG[project.slug] ?? [];
   const media = APP_ICON_MEDIA[project.slug] ?? APP_ICON_MEDIA.wegrewup;
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const [progress, setProgress] = useState({ width: 35, offset: 0 });
+  const [activeSlide, setActiveSlide] = useState(0);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const dragState = useRef({ down: false, startX: 0, scrollLeft: 0, moved: false });
 
-  const updateProgress = () => {
+  const totalSlides = 1 + slides.length;
+
+  const updateActiveSlide = () => {
     const el = trackRef.current;
     if (!el) return;
-    const maxScroll = Math.max(1, el.scrollWidth - el.clientWidth);
-    const thumbRatio = Math.min(100, Math.max(22, (el.clientWidth / Math.max(1, el.scrollWidth)) * 100));
-    const scrollRatio = el.scrollLeft / maxScroll;
-    const maxOffset = 100 - thumbRatio;
-    setProgress({ width: thumbRatio, offset: scrollRatio * maxOffset });
+    const cards = Array.from(el.querySelectorAll<HTMLElement>(".prod-media-slide"));
+    if (cards.length === 0) return;
+    const viewportCenter = el.scrollLeft + el.clientWidth / 2;
+    let closestIdx = 0;
+    let closestDist = Number.POSITIVE_INFINITY;
+    cards.forEach((card, idx) => {
+      const center = card.offsetLeft + card.offsetWidth / 2;
+      const dist = Math.abs(center - viewportCenter);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestIdx = idx;
+      }
+    });
+    setActiveSlide(closestIdx);
   };
 
   useEffect(() => {
     setLightboxIdx(null);
+    setActiveSlide(0);
     if (trackRef.current) {
       trackRef.current.scrollTo({ left: 0, behavior: "instant" as ScrollBehavior });
     }
-    const frame = window.requestAnimationFrame(updateProgress);
-    window.addEventListener("resize", updateProgress);
+    const frame = window.requestAnimationFrame(updateActiveSlide);
+    window.addEventListener("resize", updateActiveSlide);
     return () => {
       window.cancelAnimationFrame(frame);
-      window.removeEventListener("resize", updateProgress);
+      window.removeEventListener("resize", updateActiveSlide);
     };
   }, [project.slug]);
 
@@ -781,14 +802,19 @@ export function AppStoreShowcase({ project, onBackAll }: AppStoreShowcaseProps) 
     return () => window.removeEventListener("keydown", onKey);
   }, [lightboxIdx, slides.length]);
 
-  const scrollByCard = (dir: -1 | 1) => {
+  const scrollToSlide = (idx: number) => {
     const el = trackRef.current;
     if (!el) return;
-    el.scrollBy({ left: dir * 284, behavior: "smooth" });
+    const cards = el.querySelectorAll<HTMLElement>(".prod-media-slide");
+    const target = cards[idx];
+    if (!target) return;
+    const left = target.offsetLeft - (el.clientWidth - target.offsetWidth) / 2;
+    el.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
   };
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "touch") return;
+    if (typeof window !== "undefined" && window.innerWidth > 900) return;
     const el = trackRef.current;
     if (!el) return;
     dragState.current = { down: true, startX: e.clientX, scrollLeft: el.scrollLeft, moved: false };
@@ -810,152 +836,222 @@ export function AppStoreShowcase({ project, onBackAll }: AppStoreShowcaseProps) 
   };
 
   const primaryPlatform = project.platforms?.[0] ?? "Android";
+  const isStudioArchive = project.slug === "wegrewup";
 
   return (
     <section className="appstore-showcase" aria-label={`${project.company} product overview`}>
-      {/* Product Identity Lockup */}
-      <div className="prod-head">
-        <div className="prod-crumb">
-          <button type="button" className="prod-crumb-link" onClick={onBackAll}>
-            APPS
-          </button>
-          <span aria-hidden="true">/</span>
-          <span>{project.company.toUpperCase()}</span>
-        </div>
-
-        <div className="prod-brand-lockup">
-          <div className="appstore-icon-tile">
-            <img
-              src={media.src}
-              alt=""
-              className="appstore-icon-img"
-              style={{ objectPosition: media.pos ?? "center" }}
-            />
-            <span className="appstore-icon-glyph">
-              <AppGlyph slug={project.slug} />
-            </span>
-          </div>
-          <h1 className="prod-display-title">{project.company}</h1>
-        </div>
-
-        <p className="prod-tagline">{project.title}.</p>
-
-        <div className="prod-action-row">
-          <span className="prod-platform-pill">{primaryPlatform}</span>
-          {project.status ? <span className="prod-status-pill">{project.status}</span> : null}
-          <button type="button" className="prod-ghost-pill" onClick={onBackAll}>
-            All apps
-          </button>
-        </div>
-      </div>
-
-      {/* (OVERVIEW) Editorial Statement */}
-      <div className="prod-section">
-        <span className="prod-section-kicker">(OVERVIEW)</span>
-        <p className="prod-overview-text">{project.intro[0]}</p>
-      </div>
-
-      {/* (FEATURES) Numbered Hairline Feature List */}
-      {features.length > 0 ? (
-        <div className="prod-section">
-          <span className="prod-section-kicker">(FEATURES)</span>
-          <ol className="prod-feature-list">
-            {features.map((feat, idx) => (
-              <li key={feat.title} className="prod-feature-row">
-                <span className="prod-feature-num">{String(idx + 1).padStart(2, "0")}</span>
-                <div className="prod-feature-copy">
-                  <strong className="prod-feature-title">{feat.title}</strong>
-                  <p className="prod-feature-desc">{feat.desc}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      ) : null}
-
-      {/* (GALLERY) App Store Screenshot Carousel with Live Progress Bar */}
-      <div className="prod-section prod-gallery-section">
-        <div className="appstore-carousel-bar">
-          <span className="prod-section-kicker">(GALLERY)</span>
-          <div className="prod-gallery-controls">
-            <div className="prod-gbar" aria-hidden="true">
-              <span
-                className="prod-gbar-thumb"
-                style={{
-                  width: `${progress.width}%`,
-                  transform: `translateX(${(progress.offset / progress.width) * 100}%)`,
-                }}
+      <div className="prod-split-shell">
+        {/* Tablet & Mobile compact utility bar */}
+        <div className="prod-m-bar">
+          <button
+            type="button"
+            className="prod-circle-back"
+            onClick={onBackAll}
+            aria-label="Back to Apps"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M12.5 8h-9m0 0L7 4.5M3.5 8 7 11.5"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               />
-            </div>
-            <div className="appstore-carousel-nav">
-              <button
-                type="button"
-                className="appstore-nav-btn"
-                onClick={() => scrollByCard(-1)}
-                aria-label="Previous screenshot"
-              >
-                ←
-              </button>
-              <button
-                type="button"
-                className="appstore-nav-btn"
-                onClick={() => scrollByCard(1)}
-                aria-label="Next screenshot"
-              >
-                →
-              </button>
-            </div>
+            </svg>
+          </button>
+          <div className="prod-m-bar-meta">
+            <span className="prod-m-bar-kicker">{primaryPlatform}</span>
+            <span className="prod-m-bar-title">{project.company}</span>
           </div>
         </div>
 
-        <div
-          ref={trackRef}
-          className={`appstore-carousel-track${dragging ? " is-dragging" : ""}`}
-          onScroll={updateProgress}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-          onPointerLeave={onPointerUp}
-          role="region"
-          aria-label={`${project.company} screenshots`}
-        >
-          {slides.map((slide, idx) => {
-            const isLight = slide.surface.startsWith("#f") || slide.surface.startsWith("#e");
-            return (
+        {/* Visual Showcase Stack (Desktop: CRT hero + 2x2 grid) / Snap Carousel (Tablet & Mobile) */}
+        <div className="prod-media-wrap">
+          <div
+            ref={trackRef}
+            className={`prod-media-track${dragging ? " is-dragging" : ""}`}
+            onScroll={updateActiveSlide}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            onPointerLeave={onPointerUp}
+            role="region"
+            aria-label={`${project.company} showcase`}
+          >
+            <div className="prod-media-slide is-crt">
+              <div className="prod-crt-plate">{crtHero}</div>
+            </div>
+
+            {slides.map((slide, idx) => {
+              const isLight = slide.surface.startsWith("#f") || slide.surface.startsWith("#e");
+              return (
+                <button
+                  key={slide.kind}
+                  type="button"
+                  className={`prod-media-slide is-poster appstore-slide-card${slide.captionPosition === "bottom" ? " is-caption-bottom" : ""}${isLight ? " is-light-poster" : " is-dark-poster"}`}
+                  style={{
+                    backgroundColor: slide.surface,
+                    color: slide.ink,
+                  }}
+                  onClick={() => {
+                    if (dragState.current.moved) return;
+                    setLightboxIdx(idx);
+                  }}
+                  aria-label={`Inspect ${project.company} preview ${idx + 1}: ${slide.headline}`}
+                >
+                  {slide.captionPosition === "top" ? (
+                    <>
+                      <div className="appstore-slide-copy">
+                        <span className="appstore-slide-headline">{slide.headline}</span>
+                      </div>
+                      <SlideScreen slide={slide} />
+                    </>
+                  ) : (
+                    <>
+                      <SlideScreen slide={slide} />
+                      <div className="appstore-slide-copy is-bottom">
+                        <span className="appstore-slide-headline">{slide.headline}</span>
+                      </div>
+                    </>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="prod-m-dots" role="tablist" aria-label="Gallery slides">
+            {Array.from({ length: totalSlides }, (_, idx) => (
               <button
-                key={slide.kind}
+                key={idx}
                 type="button"
-                className={`appstore-slide-card${slide.captionPosition === "bottom" ? " is-caption-bottom" : ""}${isLight ? " is-light-poster" : " is-dark-poster"}`}
-                style={{
-                  backgroundColor: slide.surface,
-                  color: slide.ink,
-                }}
-                onClick={() => {
-                  if (dragState.current.moved) return;
-                  setLightboxIdx(idx);
-                }}
-                aria-label={`Inspect ${project.company} preview ${idx + 1}: ${slide.headline}`}
-              >
-                {slide.captionPosition === "top" ? (
-                  <>
-                    <div className="appstore-slide-copy">
-                      <span className="appstore-slide-headline">{slide.headline}</span>
-                    </div>
-                    <SlideScreen slide={slide} />
-                  </>
-                ) : (
-                  <>
-                    <SlideScreen slide={slide} />
-                    <div className="appstore-slide-copy is-bottom">
-                      <span className="appstore-slide-headline">{slide.headline}</span>
-                    </div>
-                  </>
-                )}
-              </button>
-            );
-          })}
+                role="tab"
+                aria-selected={activeSlide === idx}
+                aria-label={`Slide ${idx + 1}`}
+                className={`prod-m-dot${activeSlide === idx ? " is-active" : ""}`}
+                onClick={() => scrollToSlide(idx)}
+              />
+            ))}
+          </div>
         </div>
+
+        {/* Sticky Details Inspector (Desktop Right Column) / Editorial Stack (Tablet & Mobile) */}
+        <aside className="prod-split-details" aria-label={`${project.company} details`}>
+          <div className="prod-inspector-top">
+            <div className="prod-inspector-back-group">
+              <button
+                type="button"
+                className="prod-circle-back"
+                onClick={onBackAll}
+                aria-label="Back to Apps"
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M12.5 8h-9m0 0L7 4.5M3.5 8 7 11.5"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+              <div className="prod-crumb">
+                <button type="button" className="prod-crumb-link" onClick={onBackAll}>
+                  APPS
+                </button>
+                <span aria-hidden="true">/</span>
+                <span>{project.company.toUpperCase()}</span>
+              </div>
+            </div>
+
+            <span className="prod-platform-pill">{primaryPlatform}</span>
+          </div>
+
+          <div className="prod-head">
+            <div className="prod-brand-lockup">
+              <div className="appstore-icon-tile">
+                <img
+                  src={media.src}
+                  alt=""
+                  className="appstore-icon-img"
+                  style={{ objectPosition: media.pos ?? "center" }}
+                />
+                <span className="appstore-icon-glyph">
+                  <AppGlyph slug={project.slug} />
+                </span>
+              </div>
+              <div className="prod-title-meta">
+                <h1 className="prod-display-title">{project.company}</h1>
+                {project.status ? (
+                  <span className="prod-status-pill">{project.status}</span>
+                ) : null}
+              </div>
+            </div>
+
+            <p className="prod-tagline">{project.title}.</p>
+          </div>
+
+          <p className="prod-overview-text">{project.intro[0]}</p>
+
+          <div className="prod-cta-dock">
+            <button
+              type="button"
+              className="prod-primary-cta"
+              onClick={isStudioArchive ? onBackAll : onOpenContact}
+            >
+              <span>{isStudioArchive ? "Explore all studio apps" : "Request early access"}</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M4.5 11.5 11.5 4.5m0 0H6m5.5 0V10"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+            <div className="prod-secondary-links">
+              <a
+                href={ABOUT.support.githubSponsorsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="prod-secondary-link"
+              >
+                Sponsor ↗
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href={ABOUT.support.buyMeCoffeeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="prod-secondary-link"
+              >
+                Buy me a coffee ↗
+              </a>
+              <span aria-hidden="true">·</span>
+              <button type="button" className="prod-secondary-link" onClick={onBackAll}>
+                All apps
+              </button>
+            </div>
+          </div>
+
+          {features.length > 0 ? (
+            <ol className="prod-feature-list">
+              {features.map((feat, idx) => (
+                <li key={feat.title} className="prod-feature-row">
+                  <span className="prod-feature-num">{String(idx + 1).padStart(2, "0")}</span>
+                  <div className="prod-feature-copy">
+                    <strong className="prod-feature-title">{feat.title}</strong>
+                    <p className="prod-feature-desc">{feat.desc}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          ) : null}
+        </aside>
+
+        {/* Engineering Deep-Dive & Live Interactive Figures */}
+        {deepContent ? <div className="prod-deep-sections">{deepContent}</div> : null}
       </div>
 
       {/* Fullscreen Screenshot Lightbox */}

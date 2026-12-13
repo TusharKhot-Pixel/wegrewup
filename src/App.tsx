@@ -1102,7 +1102,10 @@ function isSameRoute(a: Route, b: Route): boolean {
 function checkIsScrolled(workScrollY?: number): boolean {
   if (typeof window === "undefined") return false;
   if (typeof workScrollY === "number" && workScrollY > 60) return true;
-  const tvHero = document.querySelector(".about-article-tv-hero");
+  const tvHero =
+    document.querySelector(".prod-crt-plate") ||
+    document.querySelector(".prod-hero-tv-inner") ||
+    document.querySelector(".about-article-tv-hero");
   if (tvHero) {
     const rect = tvHero.getBoundingClientRect();
     if (rect.top < 60 || rect.bottom < 300) return true;
@@ -2512,83 +2515,85 @@ export function App() {
           <article className="about-article is-project-page" style={{ viewTransitionName: "article-content" }}>
             <ScrollSectionNav sections={sectionItems} />
             <div className="about-article-container">
-              <div className="prod-hero-stage">
-                <div
-                  className="prod-hero-tv-inner"
-                  data-vt-thumb=""
-                  style={{ viewTransitionName: "project-thumb" }}
-                >
-                  <RetroTv
-                    mode="scan"
-                    bezel="full"
-                    revealKey={project.slug}
-                    config={getProjectCrtConfig(project.slug, {
-                      revealMs: 1050,
-                      revealDelayMs: crtRevealDelay,
-                    })}
-                    label={project.title}
-                  />
-                </div>
-              </div>
-
-              <div className="about-article-body">
-                <div id="section-tldr">
-                  <AppStoreShowcase project={project} onBackAll={goWork} />
-                </div>
-
-                <div className="about-article-divider" aria-hidden="true" />
-
-                {project.sections.map((section, index) => {
-                  const sectionId = `section-${index}-${section.heading
-                    .toLowerCase()
-                    .replace(/[^a-z0-9]+/g, "-")
-                    .replace(/(^-|-$)/g, "")}`;
-                  return (
-                    <section key={section.heading} id={sectionId} className="about-article-section">
-                      <h2 className="about-subhead">{section.heading}</h2>
-                      {section.body.map((paragraph) => (
-                        <p key={paragraph}>{paragraph}</p>
-                      ))}
-                      {section.figure && index < project.figures ? (
-                        <figure className="about-figure">
-                          <div className={`about-figure-frame${index === 1 ? " is-demo-pair" : ""}`}>
-                            <Suspense fallback={null}>
-                              <ProjectFigure slug={project.slug} index={index} />
-                            </Suspense>
-                          </div>
-                          <figcaption className="about-figure-caption">{section.figure}</figcaption>
-                        </figure>
-                      ) : null}
-                    </section>
-                  );
-                })}
-              </div>
-
-              <div className="about-project-support">
-                <p className="about-project-support-text">
-                  {project.company} is built independently with zero ads or trackers.
-                </p>
-                <div className="about-project-support-actions">
-                  <a
-                    href={ABOUT.support.buyMeCoffeeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="about-project-support-link"
-                    onClick={playClick}
+              <AppStoreShowcase
+                project={project}
+                onBackAll={goWork}
+                onOpenContact={goContact}
+                crtHero={
+                  <div
+                    className="prod-hero-tv-inner"
+                    data-vt-thumb=""
+                    style={{ viewTransitionName: isReduced ? undefined : "project-thumb" }}
                   >
-                    Buy me a coffee ↗
-                  </a>
-                  <a
-                    href={ABOUT.support.githubSponsorsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="about-project-support-link"
-                    onClick={playClick}
-                  >
-                    Sponsor ↗
-                  </a>
-                </div>
-              </div>
+                    <RetroTv
+                      mode="scan"
+                      bezel="full"
+                      revealKey={project.slug}
+                      config={getProjectCrtConfig(project.slug, {
+                        revealMs: 1050,
+                        revealDelayMs: crtRevealDelay,
+                      })}
+                      label={project.title}
+                    />
+                  </div>
+                }
+                deepContent={
+                  <>
+                    <div className="about-article-body prod-deep-body">
+                      {project.sections.map((section, index) => {
+                        const sectionId = `section-${index}-${section.heading
+                          .toLowerCase()
+                          .replace(/[^a-z0-9]+/g, "-")
+                          .replace(/(^-|-$)/g, "")}`;
+                        return (
+                          <section key={section.heading} id={sectionId} className="about-article-section">
+                            <h2 className="about-subhead">{section.heading}</h2>
+                            {section.body.map((paragraph) => (
+                              <p key={paragraph}>{paragraph}</p>
+                            ))}
+                            {section.figure && index < project.figures ? (
+                              <figure className="about-figure">
+                                <div className={`about-figure-frame${index === 1 ? " is-demo-pair" : ""}`}>
+                                  <Suspense fallback={null}>
+                                    <ProjectFigure slug={project.slug} index={index} />
+                                  </Suspense>
+                                </div>
+                                <figcaption className="about-figure-caption">{section.figure}</figcaption>
+                              </figure>
+                            ) : null}
+                          </section>
+                        );
+                      })}
+                    </div>
+
+                    <div className="about-project-support">
+                      <p className="about-project-support-text">
+                        {project.company} is built independently with zero ads or trackers.
+                      </p>
+                      <div className="about-project-support-actions">
+                        <a
+                          href={ABOUT.support.buyMeCoffeeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="about-project-support-link"
+                          onClick={playClick}
+                        >
+                          Buy me a coffee ↗
+                        </a>
+                        <a
+                          href={ABOUT.support.githubSponsorsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="about-project-support-link"
+                          onClick={playClick}
+                        >
+                          Sponsor ↗
+                        </a>
+                      </div>
+                    </div>
+                  </>
+                }
+              />
 
               {others[0] ? (
                 <NextProjectBanner
