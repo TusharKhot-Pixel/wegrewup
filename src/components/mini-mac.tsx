@@ -228,19 +228,60 @@ const SOCKET_X = 276;
 const SOCKET_Y = 74;
 const DETACH_PULL_THRESHOLD = 62;
 
+// 7-node Verlet rope configuration
+const ROPE_NODES = 7;
+const ROPE_SEG_LEN = 18.6; // Total cord length ~111.6px for natural catenary & tabletop curl
+const ROPE_GRAVITY = 0.42;
+const ROPE_DAMPING = 0.962;
+const TABLE_FLOOR_Y = 164;
+
+interface RopeNode {
+  x: number;
+  y: number;
+  oldX: number;
+  oldY: number;
+}
+
+function createInitialRope(): RopeNode[] {
+  const nodes: RopeNode[] = [];
+  for (let i = 0; i < ROPE_NODES; i++) {
+    const t = i / (ROPE_NODES - 1);
+    const sag = Math.sin(t * Math.PI) * 14;
+    const x = BASE_ANCHOR_X + (SOCKET_X - BASE_ANCHOR_X) * t;
+    const y = BASE_ANCHOR_Y + (SOCKET_Y - BASE_ANCHOR_Y) * t + sag;
+    nodes.push({ x, y, oldX: x, oldY: y });
+  }
+  return nodes;
+}
+
+function buildSmoothRopePath(nodes: RopeNode[]): string {
+  if (nodes.length < 2) return "";
+  let d = `M ${nodes[0].x.toFixed(1)} ${nodes[0].y.toFixed(1)}`;
+  for (let i = 1; i < nodes.length - 1; i++) {
+    const midX = (nodes[i].x + nodes[i + 1].x) * 0.5;
+    const midY = (nodes[i].y + nodes[i + 1].y) * 0.5;
+    d += ` Q ${nodes[i].x.toFixed(1)} ${nodes[i].y.toFixed(1)}, ${midX.toFixed(1)} ${midY.toFixed(1)}`;
+  }
+  const last = nodes[nodes.length - 1];
+  d += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
+  return d;
+}
+
 export function MiniMac() {
   const isReduced = useReducedMotion();
   const [themeIdx, setThemeIdx] = useState(0);
   const [powered, setPowered] = useState(true);
   const [snapped, setSnapped] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [draggingPlug, setDraggingPlug] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const cordPathRef = useRef<SVGPathElement | null>(null);
   const plugGroupRef = useRef<SVGGElement | null>(null);
 
-  // Unified physics refs so Mac casing, power cord, and molded plug stay lock-synced at 60fps
+  // Unified Verlet physics refs so Mac casing, multi-node cord, and molded plug stay lock-synced at 60fps
   const physicsRef = useRef({
     macX: 0,
     macY: 0,
@@ -248,10 +289,15 @@ export function MiniMac() {
     macVy: 0,
     targetMacX: 0,
     targetMacY: 0,
-    plugX: SOCKET_X,
-    plugY: SOCKET_Y,
-    plugVx: 0,
-    plugVy: 0,
+    nodes: createInitialRope(),
+    plugDeg: 0,
+    plugTargetX: SOCKET_X,
+    plugTargetY: SOCKET_Y,
+    plugDragging: false,
+    reconnecting: false,
+    reconnectStartX: BASE_ANCHOR_X,
+    reconnectStartY: BASE_ANCHOR_Y + 40,
+    reconnectT: 1,
     dragging: false,
     snapped: false,
     powered: true,
@@ -265,6 +311,13 @@ export function MiniMac() {
     originY: number;
     moved: boolean;
     startedOnScreen: boolean;
+  } | null>(null);
+
+  const plugDragStartRef = useRef<{
+    pointerX: number;
+    pointerY: number;
+    originX: number;
+    originY: number;
   } | null>(null);
 
   const activeTheme = PHOSPHOR_THEMES[themeIdx];
@@ -281,45 +334,15 @@ export function MiniMac() {
       bodyRef.current.style.transform = `translate3d(${p.macX.toFixed(2)}px, ${p.macY.toFixed(2)}px, 0)`;
     }
 
-    const ax = BASE_ANCHOR_X + p.macX;
-    const ay = BASE_ANCHOR_Y + p.macY;
-    const px = p.plugX;
-    const py = p.plugY;
-
-    const restDist = Math.hypot(SOCKET_X - BASE_ANCHOR_X, SOCKET_Y - BASE_ANCHOR_Y);
-    const cordDist = Math.hypot(px - ax, py - ay);
-    const tension = p.snapped ? 0 : Math.max(0, Math.min(1, (cordDist - restDist) / 56));
-    const sag = (1 - tension) * (p.snapped ? 18 : 14);
-
     if (cordPathRef.current) {
-      let d: string;
-      if (p.snapped) {
-        // Gentle pendulum cord drape hanging down to the free plug end
-        const cp1x = ax + 18 + (px - ax) * 0.25;
-        const cp1y = ay + 6 + Math.max(0, p.plugVx * 1.4);
-        const cp2x = px - 4 + p.plugVx * 1.8;
-        const cp2y = Math.max(ay + 18, py - 14);
-        d = `M ${ax.toFixed(1)} ${ay.toFixed(1)} C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${px.toFixed(1)} ${py.toFixed(1)}`;
-      } else {
-        const cp1x = ax + 34 * (1 - tension * 0.45);
-        const cp1y = ay + sag * 0.45;
-        const cp2x = px - 14 * (1 - tension * 0.35);
-        const cp2y = Math.max(ay + sag * 0.9, py + 18 * (1 - tension * 0.55));
-        d = `M ${ax.toFixed(1)} ${ay.toFixed(1)} C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${px.toFixed(1)} ${py.toFixed(1)}`;
-      }
-      cordPathRef.current.setAttribute("d", d);
+      cordPathRef.current.setAttribute("d", buildSmoothRopePath(p.nodes));
     }
 
     if (plugGroupRef.current) {
-      let deg = 0;
-      if (p.snapped) {
-        deg = Math.max(38, Math.min(125, 86 - p.plugVx * 5.2));
-      } else if (!p.powered) {
-        deg = 22;
-      }
+      const tip = p.nodes[ROPE_NODES - 1];
       plugGroupRef.current.setAttribute(
         "transform",
-        `translate(${px.toFixed(2)}, ${py.toFixed(2)}) rotate(${deg.toFixed(1)})`
+        `translate(${tip.x.toFixed(2)}, ${tip.y.toFixed(2)}) rotate(${p.plugDeg.toFixed(1)})`
       );
     }
   }, []);
@@ -331,62 +354,189 @@ export function MiniMac() {
     const tick = () => {
       p.rafId = 0;
 
-      // Smoothly spring Mac casing toward target offset when not directly pointer-driven
+      // 1. Smoothly spring Mac casing toward target offset when not directly pointer-driven
       if (!p.dragging) {
-        const fx = (p.targetMacX - p.macX) * 0.19;
-        const fy = (p.targetMacY - p.macY) * 0.19;
-        p.macVx = (p.macVx + fx) * 0.72;
-        p.macVy = (p.macVy + fy) * 0.72;
+        const fx = (p.targetMacX - p.macX) * 0.16;
+        const fy = (p.targetMacY - p.macY) * 0.16;
+        p.macVx = (p.macVx + fx) * 0.74;
+        p.macVy = (p.macVy + fy) * 0.74;
         p.macX += p.macVx;
         p.macY += p.macVy;
       }
 
-      // Compute exact target position of the molded 2-prong plug tip
       const ax = BASE_ANCHOR_X + p.macX;
       const ay = BASE_ANCHOR_Y + p.macY;
-      let targetPlugX = SOCKET_X;
-      let targetPlugY = SOCKET_Y;
+      const nodes = p.nodes;
+      const lastIdx = ROPE_NODES - 1;
 
-      if (p.snapped) {
-        targetPlugX = ax + 18;
-        targetPlugY = ay + 36;
-      } else if (!p.powered) {
-        targetPlugX = SOCKET_X - 10;
-        targetPlugY = SOCKET_Y + 12;
+      // 2. Integrate Verlet rope nodes (1..last)
+      for (let i = 1; i < ROPE_NODES; i++) {
+        const n = nodes[i];
+        const vx = (n.x - n.oldX) * ROPE_DAMPING;
+        const vy = (n.y - n.oldY) * ROPE_DAMPING;
+        n.oldX = n.x;
+        n.oldY = n.y;
+        n.x += vx;
+        n.y += vy + ROPE_GRAVITY;
+
+        // Subtle rightward grommet stiffness near Mac outlet so wire exits naturally horizontally
+        if (i === 1) {
+          n.x += (ax + ROPE_SEG_LEN * 0.85 - n.x) * 0.12;
+          n.y += (ay + ROPE_SEG_LEN * 0.18 - n.y) * 0.1;
+        }
+
+        // Desk surface collision so dangling wire curls organically next to the Mac foot
+        const floor = TABLE_FLOOR_Y + p.macY * 0.45;
+        if (n.y > floor) {
+          n.y = floor;
+          n.oldX = n.x - vx * 0.75;
+        }
       }
 
-      const springK = p.snapped ? 0.12 : 0.28;
-      const damping = p.snapped ? 0.84 : 0.68;
-      p.plugVx = (p.plugVx + (targetPlugX - p.plugX) * springK) * damping;
-      p.plugVy = (p.plugVy + (targetPlugY - p.plugY) * springK) * damping;
-      p.plugX += p.plugVx;
-      p.plugY += p.plugVy;
+      // 3. Control end node (the molded 2-prong plug) based on interaction/animation mode
+      let seatCompletedNow = false;
+      if (p.plugDragging) {
+        nodes[lastIdx].x = p.plugTargetX;
+        nodes[lastIdx].y = p.plugTargetY;
+        nodes[lastIdx].oldX = p.plugTargetX;
+        nodes[lastIdx].oldY = p.plugTargetY;
+      } else if (p.reconnecting) {
+        p.reconnectT = Math.min(1, p.reconnectT + 0.036);
+        const t = p.reconnectT;
+        const preX = SOCKET_X - 13;
+        const preY = SOCKET_Y;
+
+        if (t < 0.8) {
+          const u = t / 0.8;
+          const ease = 1 - Math.pow(1 - u, 3);
+          const arcLift = Math.sin(u * Math.PI) * -32;
+          const nx = p.reconnectStartX + (preX - p.reconnectStartX) * ease;
+          const ny = p.reconnectStartY + (preY - p.reconnectStartY) * ease + arcLift;
+          nodes[lastIdx].x = nx;
+          nodes[lastIdx].y = ny;
+          nodes[lastIdx].oldX = nx;
+          nodes[lastIdx].oldY = ny;
+        } else {
+          // Final horizontal alignment slide straight into socket prongs
+          const u = (t - 0.8) / 0.2;
+          const ease = u * (2 - u);
+          const nx = preX + (SOCKET_X - preX) * ease;
+          nodes[lastIdx].x = nx;
+          nodes[lastIdx].y = SOCKET_Y;
+          nodes[lastIdx].oldX = nx;
+          nodes[lastIdx].oldY = SOCKET_Y;
+        }
+
+        if (t >= 1) {
+          p.reconnecting = false;
+          p.snapped = false;
+          p.powered = true;
+          seatCompletedNow = true;
+        }
+      } else if (!p.snapped) {
+        const targetX = p.powered ? SOCKET_X : SOCKET_X - 11;
+        const targetY = p.powered ? SOCKET_Y : SOCKET_Y + 13;
+        nodes[lastIdx].x += (targetX - nodes[lastIdx].x) * 0.34;
+        nodes[lastIdx].y += (targetY - nodes[lastIdx].y) * 0.34;
+        nodes[lastIdx].oldX = nodes[lastIdx].x;
+        nodes[lastIdx].oldY = nodes[lastIdx].y;
+      }
+
+      // 4. Distance-constraint relaxation passes
+      const endLocked = !p.snapped || p.plugDragging || p.reconnecting;
+      for (let iter = 0; iter < 8; iter++) {
+        nodes[0].x = ax;
+        nodes[0].y = ay;
+        nodes[0].oldX = ax;
+        nodes[0].oldY = ay;
+
+        if (endLocked) {
+          if (p.plugDragging) {
+            nodes[lastIdx].x = p.plugTargetX;
+            nodes[lastIdx].y = p.plugTargetY;
+          } else if (!p.snapped && !p.reconnecting) {
+            const tx = p.powered ? SOCKET_X : SOCKET_X - 11;
+            const ty = p.powered ? SOCKET_Y : SOCKET_Y + 13;
+            nodes[lastIdx].x = tx;
+            nodes[lastIdx].y = ty;
+          }
+        }
+
+        for (let i = 0; i < lastIdx; i++) {
+          const a = nodes[i];
+          const b = nodes[i + 1];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy) || 0.0001;
+          const diff = (dist - ROPE_SEG_LEN) / dist;
+
+          const pinA = i === 0;
+          const pinB = i + 1 === lastIdx && endLocked;
+          if (pinA && pinB) continue;
+          if (pinA) {
+            b.x -= dx * diff;
+            b.y -= dy * diff;
+          } else if (pinB) {
+            a.x += dx * diff;
+            a.y += dy * diff;
+          } else {
+            const half = diff * 0.5;
+            a.x += dx * half;
+            a.y += dy * half;
+            b.x -= dx * half;
+            b.y -= dy * half;
+          }
+        }
+      }
+
+      // 5. Compute smooth plug orientation angle aligned with wire tangent or socket
+      const prev = nodes[lastIdx - 1];
+      const tip = nodes[lastIdx];
+      let targetDeg = (Math.atan2(tip.y - prev.y, tip.x - prev.x) * 180) / Math.PI;
+      if (p.reconnecting && p.reconnectT > 0.6) {
+        const alignBlend = Math.min(1, (p.reconnectT - 0.6) / 0.4);
+        targetDeg *= 1 - alignBlend;
+      } else if (!p.snapped && !p.plugDragging) {
+        targetDeg = p.powered ? 0 : 18;
+      }
+      // Unwrap angle shortest path
+      let deltaDeg = ((targetDeg - p.plugDeg + 540) % 360) - 180;
+      p.plugDeg += deltaDeg * 0.28;
+
+      if (seatCompletedNow) {
+        playMacAudio("snap");
+        playMacAudio("power");
+        // Subtle tactile rope wave downward on socket impact
+        for (let i = 2; i < lastIdx; i++) {
+          nodes[i].oldY -= 1.6;
+        }
+        setSnapped(false);
+        setPowered(true);
+      }
 
       paintRigGeometry();
 
-      const macSettled =
+      // Measure residual kinetic energy across rope & Mac
+      let maxVel = Math.max(Math.abs(p.macVx), Math.abs(p.macVy));
+      for (let i = 1; i < ROPE_NODES; i++) {
+        maxVel = Math.max(
+          maxVel,
+          Math.abs(nodes[i].x - nodes[i].oldX),
+          Math.abs(nodes[i].y - nodes[i].oldY)
+        );
+      }
+      const macAtTarget =
         !p.dragging &&
         Math.abs(p.targetMacX - p.macX) < 0.05 &&
-        Math.abs(p.targetMacY - p.macY) < 0.05 &&
-        Math.abs(p.macVx) < 0.05 &&
-        Math.abs(p.macVy) < 0.05;
-      const plugSettled =
-        Math.abs(targetPlugX - p.plugX) < 0.05 &&
-        Math.abs(targetPlugY - p.plugY) < 0.05 &&
-        Math.abs(p.plugVx) < 0.05 &&
-        Math.abs(p.plugVy) < 0.05;
+        Math.abs(p.targetMacY - p.macY) < 0.05;
 
-      if (p.dragging || !macSettled || !plugSettled) {
+      if (p.dragging || p.plugDragging || p.reconnecting || !macAtTarget || maxVel > 0.04) {
         p.rafId = window.requestAnimationFrame(tick);
       } else {
         p.macX = p.targetMacX;
         p.macY = p.targetMacY;
         p.macVx = 0;
         p.macVy = 0;
-        p.plugX = targetPlugX;
-        p.plugY = targetPlugY;
-        p.plugVx = 0;
-        p.plugVy = 0;
         paintRigGeometry();
       }
     };
@@ -425,6 +575,53 @@ export function MiniMac() {
     [schedulePhysics]
   );
 
+  const handleReconnect = useCallback(() => {
+    const p = physicsRef.current;
+    if (p.reconnecting) return;
+    const tip = p.nodes[ROPE_NODES - 1];
+    playMacAudio("click");
+    p.reconnecting = true;
+    p.reconnectStartX = tip.x;
+    p.reconnectStartY = tip.y;
+    p.reconnectT = 0;
+    p.targetMacX = 0;
+    p.targetMacY = 0;
+    schedulePhysics();
+  }, [schedulePhysics]);
+
+  const handlePlugPointerDown = useCallback(
+    (e: React.PointerEvent<SVGGElement>) => {
+      if (e.button !== 0) return;
+      e.stopPropagation();
+      e.preventDefault();
+      const p = physicsRef.current;
+      if (p.reconnecting) return;
+
+      const tip = p.nodes[ROPE_NODES - 1];
+      if (!p.snapped) {
+        // Grabbing plugged-in cord pops it right out into free-drag
+        playMacAudio("snap");
+        p.snapped = true;
+        p.powered = false;
+        setSnapped(true);
+        setPowered(false);
+      }
+
+      plugDragStartRef.current = {
+        pointerX: e.clientX,
+        pointerY: e.clientY,
+        originX: tip.x,
+        originY: tip.y,
+      };
+      p.plugTargetX = tip.x;
+      p.plugTargetY = tip.y;
+      p.plugDragging = true;
+      setDraggingPlug(true);
+      schedulePhysics();
+    },
+    [schedulePhysics]
+  );
+
   useEffect(() => {
     if (!dragging) return;
 
@@ -438,7 +635,6 @@ export function MiniMac() {
         start.moved = true;
       }
 
-      // Bounded safely inside the unclipped 300x184 stage
       const rawX = start.originX + dx;
       const rawY = start.originY + dy;
       const nextX = Math.max(-64, Math.min(54, rawX));
@@ -451,13 +647,16 @@ export function MiniMac() {
       p.targetMacX = nextX;
       p.targetMacY = nextY;
 
-      if (!p.snapped && Math.hypot(nextX, nextY) > DETACH_PULL_THRESHOLD) {
+      if (!p.snapped && !p.reconnecting && Math.hypot(nextX, nextY) > DETACH_PULL_THRESHOLD) {
         playMacAudio("snap");
         p.snapped = true;
         p.powered = false;
-        // Organic elastic snap impulse so plug whips back cleanly toward the Mac
-        p.plugVx = -4.8;
-        p.plugVy = 2.4;
+        // Authentic elastic snap whip: tail nodes recoil cleanly back toward the Mac
+        const lastIdx = ROPE_NODES - 1;
+        p.nodes[lastIdx].oldX = p.nodes[lastIdx].x + 12;
+        p.nodes[lastIdx].oldY = p.nodes[lastIdx].y - 5;
+        p.nodes[lastIdx - 1].oldX = p.nodes[lastIdx - 1].x + 8;
+        p.nodes[lastIdx - 1].oldY = p.nodes[lastIdx - 1].y - 3;
         setSnapped(true);
         setPowered(false);
       }
@@ -480,7 +679,7 @@ export function MiniMac() {
         return;
       }
 
-      if (!p.snapped) {
+      if (!p.snapped && !p.reconnecting) {
         p.targetMacX = 0;
         p.targetMacY = 0;
       }
@@ -497,17 +696,61 @@ export function MiniMac() {
     };
   }, [dragging, paintRigGeometry, schedulePhysics]);
 
-  const handleReconnect = useCallback(() => {
-    const p = physicsRef.current;
-    playMacAudio("power");
-    p.snapped = false;
-    p.powered = true;
-    p.targetMacX = 0;
-    p.targetMacY = 0;
-    setSnapped(false);
-    setPowered(true);
-    schedulePhysics();
-  }, [schedulePhysics]);
+  useEffect(() => {
+    if (!draggingPlug) return;
+
+    const onMove = (e: PointerEvent) => {
+      const start = plugDragStartRef.current;
+      if (!start) return;
+      const p = physicsRef.current;
+      const rectW = stageRef.current?.getBoundingClientRect().width ?? 300;
+      const scale = rectW > 0 ? 300 / rectW : 1;
+      const dx = (e.clientX - start.pointerX) * scale;
+      const dy = (e.clientY - start.pointerY) * scale;
+
+      // Clamp plug inside generous stage radius while letting cable pull smoothly
+      const rawX = start.originX + dx;
+      const rawY = start.originY + dy;
+      const ax = BASE_ANCHOR_X + p.macX;
+      const ay = BASE_ANCHOR_Y + p.macY;
+      const distFromAnchor = Math.hypot(rawX - ax, rawY - ay);
+      const maxReach = ROPE_SEG_LEN * (ROPE_NODES - 1) + 12;
+
+      if (distFromAnchor > maxReach && distFromAnchor > 0) {
+        const s = maxReach / distFromAnchor;
+        p.plugTargetX = ax + (rawX - ax) * s;
+        p.plugTargetY = ay + (rawY - ay) * s;
+      } else {
+        p.plugTargetX = rawX;
+        p.plugTargetY = rawY;
+      }
+      schedulePhysics();
+    };
+
+    const onUp = () => {
+      plugDragStartRef.current = null;
+      const p = physicsRef.current;
+      p.plugDragging = false;
+      setDraggingPlug(false);
+
+      const tip = p.nodes[ROPE_NODES - 1];
+      if (Math.hypot(tip.x - SOCKET_X, tip.y - SOCKET_Y) < 34) {
+        // Magnetic snap right into wall socket!
+        handleReconnect();
+      } else {
+        schedulePhysics();
+      }
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
+  }, [draggingPlug, handleReconnect, schedulePhysics]);
 
   const handleOutletClick = useCallback(() => {
     const p = physicsRef.current;
@@ -523,9 +766,9 @@ export function MiniMac() {
   }, [handleReconnect, schedulePhysics]);
 
   return (
-    <div className="mini-mac-stage" data-snapped={snapped ? "true" : undefined}>
+    <div ref={stageRef} className="mini-mac-stage" data-snapped={snapped ? "true" : undefined}>
       <div className="mini-mac-rig">
-        {/* Continuous live physics wire + molded 2-prong Macintosh AC plug */}
+        {/* Continuous multi-node Verlet physics wire + draggable 2-prong Macintosh AC plug */}
         <svg
           className="mini-mac-cord-svg"
           viewBox="0 0 300 184"
@@ -536,7 +779,13 @@ export function MiniMac() {
             ref={cordPathRef}
             className={`mini-mac-cord-line${snapped ? " is-detached" : ""}`}
           />
-          <g ref={plugGroupRef} className="mini-mac-plug-svg-group">
+          <g
+            ref={plugGroupRef}
+            className={`mini-mac-plug-svg-group${draggingPlug ? " is-dragging" : ""}`}
+            onPointerDown={handlePlugPointerDown}
+          >
+            {/* Generous invisible hit circle for easy grab on desktop & touch */}
+            <circle cx="-4" cy="0" r="14" fill="transparent" />
             {/* Molded plug housing & dual flat prongs */}
             <rect x="-11" y="-4" width="9" height="8" rx="2.5" className="mini-mac-plug-body-rect" />
             <rect x="-2" y="-2.4" width="4.5" height="1.4" rx="0.6" className="mini-mac-plug-prong" />

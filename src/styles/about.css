@@ -1123,9 +1123,19 @@ html[data-theme="dark"] .home-tilt-prism,
 .mini-mac-cord-line {
   fill: none;
   stroke: #b5b5b8;
-  stroke-width: 1.5px;
+  stroke-width: 1.65px;
   stroke-linecap: round;
   transition: stroke 180ms ease;
+}
+
+.mini-mac-plug-svg-group {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+
+.mini-mac-plug-svg-group.is-dragging {
+  cursor: grabbing;
 }
 
 [data-theme="dark"] .mini-mac-cord-line {
