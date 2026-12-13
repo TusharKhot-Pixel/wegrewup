@@ -8821,52 +8821,33 @@ html[data-theme="dark"] .mobile-hero-scroll-pill,
 }
 
 .mob-bento-bottom-right {
+  position: relative;
   border-radius: 4px 4px 16px 4px;
   overflow: hidden;
-  background-color: var(--ab-plate);
-  padding: 10px;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.08) 1px, transparent 0) 0 0 / 10px 10px,
+    linear-gradient(155deg, #1b1c20 0%, #111215 100%);
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.92);
   box-sizing: border-box;
 }
 
-.mob-bento-spec-top {
+:root[data-theme="dark"] .mob-bento-bottom-right,
+html[data-theme="dark"] .mob-bento-bottom-right,
+.about[data-theme="dark"] .mob-bento-bottom-right {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.07) 1px, transparent 0) 0 0 / 10px 10px,
+    linear-gradient(155deg, #212228 0%, #17181c 100%);
+}
+
+.mob-bento-emblem {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-family: var(--ab-mono);
-  font-size: 0.54rem;
-  letter-spacing: 0.06em;
-  color: var(--ab-muted);
-}
-
-.mob-bento-chip-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  flex-shrink: 0;
-}
-
-.mob-bento-spec-bottom {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.mob-bento-spec-bottom strong {
-  font-family: var(--ab-mono);
-  font-size: 0.74rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--ab-ink);
-}
-
-.mob-bento-spec-bottom span {
-  font-family: var(--ab-mono);
-  font-size: 0.52rem;
-  letter-spacing: 0.05em;
-  color: var(--ab-muted);
+  justify-content: center;
+  transform: scale(1.65);
+  color: #f4f4f6;
 }
 
 .mobile-home-section {

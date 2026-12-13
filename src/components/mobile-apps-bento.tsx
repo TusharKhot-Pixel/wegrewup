@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { ABOUT_PROJECTS } from "../content/about";
+import { ProjectCapsuleGlyph } from "./pill-media";
 
 interface MobileAppsBentoProps {
   onOpen: (slug: string) => void;
@@ -11,47 +12,27 @@ const BENTO_MEDIA: Record<
     heroSrc: string;
     heroPos?: string;
     secondarySrc: string;
-    accent: string;
-    kicker: string;
-    metric: string;
-    detail: string;
   }
 > = {
   dote: {
     heroSrc: "/pills/dote.jpg",
     heroPos: "center",
     secondarySrc: "/playground/exploded-hardware.jpg",
-    accent: "#10b981",
-    kicker: "STORAGE & VAULT",
-    metric: "64% · LOCAL",
-    detail: "SFTP · SMB · DRIVE",
   },
   nto: {
     heroSrc: "/pills/nto.jpg",
     heroPos: "center",
     secondarySrc: "/playground/tactile-dial.jpg",
-    accent: "#f59e0b",
-    kicker: "AUDIO ENGINE",
-    metric: "120HZ · EQ",
-    detail: "FLAC · AGSL · CAST",
   },
   gute: {
     heroSrc: "/playground/studio-os.jpg",
     heroPos: "center",
     secondarySrc: "/pills/dote.jpg",
-    accent: "#ff7847",
-    kicker: "QUIET TIMING",
-    metric: "0 ADS · LOG",
-    detail: "LOCAL ROOM CACHE",
   },
   wegrewup: {
     heroSrc: "/playground/studio-craft.jpg",
     heroPos: "center",
     secondarySrc: "/pills/wegrewup.jpg",
-    accent: "#7cb8ff",
-    kicker: "STUDIO SYSTEM",
-    metric: "DESIGN KIT",
-    detail: "WEB · ANDROID · CRT",
   },
 };
 
@@ -112,24 +93,16 @@ export function MobileAppsBento({ onOpen }: MobileAppsBentoProps) {
                 <span className="mob-bento-tag">{project.title}</span>
               </div>
 
-              {/* Right tight stack — outer top-right & bottom-right rounded */}
+              {/* Right tight stack — photo top-right & obsidian mark tile bottom-right */}
               <div className="mob-bento-stack">
                 <div className="mob-bento-top-right">
                   <img src={meta.secondarySrc} alt="" loading="lazy" decoding="async" />
                 </div>
 
-                <div className="mob-bento-bottom-right">
-                  <div className="mob-bento-spec-top">
-                    <span
-                      className="mob-bento-chip-dot"
-                      style={{ backgroundColor: meta.accent }}
-                    />
-                    <span>{meta.kicker}</span>
-                  </div>
-                  <div className="mob-bento-spec-bottom">
-                    <strong>{meta.metric}</strong>
-                    <span>{meta.detail}</span>
-                  </div>
+                <div className="mob-bento-bottom-right" aria-hidden="true">
+                  <span className="mob-bento-emblem">
+                    <ProjectCapsuleGlyph slug={project.slug} />
+                  </span>
                 </div>
               </div>
             </div>
