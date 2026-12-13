@@ -843,7 +843,6 @@ export function AppStoreShowcase({
 }: AppStoreShowcaseProps) {
   const slides = SLIDES_BY_SLUG[project.slug] ?? SLIDES_BY_SLUG.wegrewup;
   const features = FEATURES_BY_SLUG[project.slug] ?? [];
-  const media = APP_ICON_MEDIA[project.slug] ?? APP_ICON_MEDIA.wegrewup;
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
@@ -1057,33 +1056,7 @@ export function AppStoreShowcase({
           </div>
 
           <div className="prod-head">
-            <div className="prod-brand-lockup">
-              <div className={`appstore-icon-tile${project.slug === "dote" ? " is-native-icon" : ""}`}>
-                {project.slug === "dote" ? (
-                  <img
-                    src="/icons/dote-icon.svg"
-                    alt=""
-                    className="appstore-icon-img is-native"
-                  />
-                ) : (
-                  <>
-                    <img
-                      src={media.src}
-                      alt=""
-                      className="appstore-icon-img"
-                      style={{ objectPosition: media.pos ?? "center" }}
-                    />
-                    <span className="appstore-icon-glyph">
-                      <AppGlyph slug={project.slug} />
-                    </span>
-                  </>
-                )}
-              </div>
-              <div className="prod-title-meta">
-                <h1 className="prod-display-title">{project.company}</h1>
-              </div>
-            </div>
-
+            <h1 className="prod-display-title">{project.company}</h1>
             <p className="prod-tagline">{project.title}.</p>
           </div>
 
