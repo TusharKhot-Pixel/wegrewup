@@ -319,7 +319,14 @@ function ProjectsList({
   }, [initialSlug]);
 
   const [activeIndex, setActiveIndex] = useState<number | null>(initialIndex);
+  const [lastActiveIndex, setLastActiveIndex] = useState<number>(initialIndex ?? 0);
   const [mobileIndex, setMobileIndex] = useState<number>(initialIndex ?? 0);
+
+  useEffect(() => {
+    if (activeIndex !== null) {
+      setLastActiveIndex(activeIndex);
+    }
+  }, [activeIndex]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -334,6 +341,7 @@ function ProjectsList({
   }, []);
 
   const focusedProject = activeIndex !== null ? ABOUT_PROJECTS[activeIndex] : null;
+  const captionProject = focusedProject ?? ABOUT_PROJECTS[lastActiveIndex] ?? ABOUT_PROJECTS[0];
   const mobileProject = ABOUT_PROJECTS[mobileIndex] ?? ABOUT_PROJECTS[0];
 
   return (
@@ -353,20 +361,23 @@ function ProjectsList({
           >
             {ABOUT_PROJECTS.map((item, idx) => {
               const isActive = activeIndex === idx;
+              const isNeighbor = activeIndex !== null && Math.abs(activeIndex - idx) === 1;
               const isMobileSelected = mobileIndex === idx;
               const media = PILL_MEDIA[item.slug] ?? PILL_MEDIA.wegrewup;
 
               return (
                 <li
                   key={item.slug}
-                  className="project-dock-item"
+                  className={`project-dock-item${isActive ? " is-active" : ""}${isNeighbor ? " is-neighbor" : ""}`}
                   style={{ ["--k" as string]: idx }}
                 >
+                  <span className="project-dock-tooltip" aria-hidden="true">
+                    {item.company}
+                  </span>
                   <a
                     href={`#/work/${item.slug}`}
                     role="tab"
                     aria-selected={isActive || isMobileSelected}
-                    title={item.company}
                     aria-label={`${item.company} — ${item.title}`}
                     className={`project-capsule${isActive ? " is-active" : ""}${isMobileSelected ? " is-mobile-active" : ""}`}
                     onPointerEnter={() => {
@@ -403,6 +414,7 @@ function ProjectsList({
                       <ProjectCapsuleGlyph slug={item.slug} />
                     </span>
                   </a>
+                  <span className="project-dock-dot" aria-hidden="true" />
                 </li>
               );
             })}
@@ -444,15 +456,9 @@ function ProjectsList({
 
       <div className="project-dock-caption" aria-live="polite">
         <span className={`project-dock-caption-inner${focusedProject ? " is-visible" : ""}`}>
-          {focusedProject ? (
-            <>
-              <span className="project-dock-company">{focusedProject.company}</span>
-              <span className="project-dock-sep" aria-hidden="true">·</span>
-              <span className="project-dock-title">{focusedProject.title}</span>
-            </>
-          ) : (
-            "\u00A0"
-          )}
+          <span className="project-dock-company">{captionProject.company}</span>
+          <span className="project-dock-sep" aria-hidden="true" />
+          <span className="project-dock-title">{captionProject.title}</span>
         </span>
       </div>
     </div>
