@@ -22,16 +22,19 @@ const CARD_SWATCHES: CardSwatch[] = [
   { word: "Private", bg: "#64D2FF", fg: "#0D0E11" },
 ];
 
-const CARD_WIDTH = 142;
-const CARD_HEIGHT = 172;
-const SPAWN_DISTANCE_PX = 104;
-const CARD_LIFETIME_MS = 1600;
+const CARD_WIDTH = 140;
+const CARD_HEIGHT = 170;
+const SPAWN_DISTANCE_PX = 52;
+const FADE_IN_MS = 140;
 const HOLD_FULL_MS = 280;
-const MAX_CARDS = 18;
+const CARD_LIFETIME_MS = 1650;
+const MAX_CARDS = 26;
 
 interface TrailCard {
   x: number;
   y: number;
+  vx: number;
+  vy: number;
   bornAt: number;
   swatch: CardSwatch;
 }
@@ -52,6 +55,7 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
   const lerpPosRef = useRef<{ x: number; y: number } | null>(null);
   const lastSpawnPosRef = useRef<{ x: number; y: number } | null>(null);
   const lastMoveTimeRef = useRef<number>(0);
+  const prevFrameTimeRef = useRef<number>(0);
   const rafIdRef = useRef<number>(0);
   const sizeRef = useRef<{ w: number; h: number; dpr: number }>({
     w: 1280,
@@ -76,16 +80,19 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
     }
   }, []);
 
-  const spawnCard = useCallback((x: number, y: number, now: number) => {
-    const idx = swatchCursorRef.current % CARD_SWATCHES.length;
-    swatchCursorRef.current += 1;
-    const swatch = CARD_SWATCHES[idx];
-    cardsRef.current.push({ x, y, bornAt: now, swatch });
-    if (cardsRef.current.length > MAX_CARDS) {
-      cardsRef.current.shift();
-    }
-    lastSpawnPosRef.current = { x, y };
-  }, []);
+  const spawnCard = useCallback(
+    (x: number, y: number, vx: number, vy: number, now: number) => {
+      const idx = swatchCursorRef.current % CARD_SWATCHES.length;
+      swatchCursorRef.current += 1;
+      const swatch = CARD_SWATCHES[idx];
+      cardsRef.current.push({ x, y, vx, vy, bornAt: now, swatch });
+      if (cardsRef.current.length > MAX_CARDS) {
+        cardsRef.current.shift();
+      }
+      lastSpawnPosRef.current = { x, y };
+    },
+    [],
+  );
 
   const drawFrame = useCallback(() => {
     const canvas = canvasRef.current;
@@ -100,39 +107,65 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
     }
 
     const now = performance.now();
+    const dt = prevFrameTimeRef.current
+      ? Math.min(48, Math.max(1, now - prevFrameTimeRef.current))
+      : 16.67;
+    prevFrameTimeRef.current = now;
+    const dtSec = dt / 1000;
     const { w, h, dpr } = sizeRef.current;
 
-    // Interpolate pointer movement cleanly so fast sweeps still lay a smooth trail
+    // Frame-rate-independent exponential pointer smoothing
     const target = targetPosRef.current;
     if (target) {
-      if (!lerpPosRef.current) {
-        lerpPosRef.current = { ...target };
-      } else {
-        lerpPosRef.current.x += (target.x - lerpPosRef.current.x) * 0.36;
-        lerpPosRef.current.y += (target.y - lerpPosRef.current.y) * 0.36;
-      }
+      const prevLerp = lerpPosRef.current ?? { ...target };
+      const followRate = 1 - Math.exp(-16 * dtSec);
+      const nextX = prevLerp.x + (target.x - prevLerp.x) * followRate;
+      const nextY = prevLerp.y + (target.y - prevLerp.y) * followRate;
+      const stepVx = (nextX - prevLerp.x) / Math.max(0.008, dtSec);
+      const stepVy = (nextY - prevLerp.y) / Math.max(0.008, dtSec);
+      lerpPosRef.current = { x: nextX, y: nextY };
+
+      // Clamp inherited velocity so cards glide gently with the cursor path
+      const glideScale = 0.085;
+      const clampedVx = Math.max(-220, Math.min(220, stepVx * glideScale));
+      const clampedVy = Math.max(-220, Math.min(220, stepVy * glideScale));
 
       const lastSpawn = lastSpawnPosRef.current;
       if (!lastSpawn) {
-        spawnCard(lerpPosRef.current.x, lerpPosRef.current.y, now);
+        spawnCard(nextX, nextY, clampedVx, clampedVy, now);
       } else {
-        const dx = lerpPosRef.current.x - lastSpawn.x;
-        const dy = lerpPosRef.current.y - lastSpawn.y;
+        const dx = nextX - lastSpawn.x;
+        const dy = nextY - lastSpawn.y;
         const dist = Math.hypot(dx, dy);
         if (dist >= SPAWN_DISTANCE_PX) {
-          const steps = Math.min(3, Math.floor(dist / SPAWN_DISTANCE_PX));
+          const steps = Math.min(4, Math.floor(dist / SPAWN_DISTANCE_PX));
           for (let s = 1; s <= steps; s++) {
             const frac = (s * SPAWN_DISTANCE_PX) / dist;
-            spawnCard(lastSpawn.x + dx * frac, lastSpawn.y + dy * frac, now);
+            spawnCard(
+              lastSpawn.x + dx * frac,
+              lastSpawn.y + dy * frac,
+              clampedVx,
+              clampedVy,
+              now,
+            );
           }
         }
       }
     }
 
-    // Expire old cards
-    cardsRef.current = cardsRef.current.filter(
-      (card) => now - card.bornAt < CARD_LIFETIME_MS,
-    );
+    // Advect cards gently along damped momentum and prune expired ones
+    const glideDecay = Math.exp(-7.5 * dtSec);
+    const alive: TrailCard[] = [];
+    for (const card of cardsRef.current) {
+      const age = now - card.bornAt;
+      if (age >= CARD_LIFETIME_MS) continue;
+      card.x += card.vx * dtSec;
+      card.y += card.vy * dtSec;
+      card.vx *= glideDecay;
+      card.vy *= glideDecay;
+      alive.push(card);
+    }
+    cardsRef.current = alive;
 
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -140,47 +173,59 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = '500 21px "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.font = '500 20px "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+
+    const baseW = isCompact ? 112 : CARD_WIDTH;
+    const baseH = isCompact ? 136 : CARD_HEIGHT;
 
     for (const card of cardsRef.current) {
       const age = now - card.bornAt;
-      const alpha =
-        age <= HOLD_FULL_MS
-          ? 1
-          : Math.max(
-              0,
-              1 - Math.pow((age - HOLD_FULL_MS) / (CARD_LIFETIME_MS - HOLD_FULL_MS), 1.35),
-            );
-      if (alpha <= 0.01) continue;
 
-      const cardW = isCompact ? 112 : CARD_WIDTH;
-      const cardH = isCompact ? 136 : CARD_HEIGHT;
-      const left = Math.round(card.x - cardW / 2);
-      const top = Math.round(card.y - cardH / 2);
+      let alpha = 1;
+      if (age < FADE_IN_MS) {
+        alpha = age / FADE_IN_MS;
+      } else if (age > HOLD_FULL_MS) {
+        const fadeT = (age - HOLD_FULL_MS) / (CARD_LIFETIME_MS - HOLD_FULL_MS);
+        alpha = Math.max(0, 1 - Math.pow(fadeT, 1.45));
+      }
+      if (alpha <= 0.008) continue;
 
+      const enterT = Math.min(1, age / FADE_IN_MS);
+      const settleScale = 0.94 + 0.06 * (1 - Math.pow(1 - enterT, 3));
+      const drawW = baseW * settleScale;
+      const drawH = baseH * settleScale;
+
+      ctx.save();
       ctx.globalAlpha = alpha;
+      ctx.translate(card.x, card.y);
+
       ctx.fillStyle = card.swatch.bg;
-      ctx.fillRect(left, top, cardW, cardH);
+      ctx.fillRect(-drawW / 2, -drawH / 2, drawW, drawH);
 
       ctx.fillStyle = card.swatch.fg;
-      ctx.fillText(card.swatch.word, Math.round(card.x), Math.round(card.y));
+      ctx.fillText(card.swatch.word, 0, 0);
+      ctx.restore();
     }
 
     ctx.restore();
 
-    const pointerIdle = now - lastMoveTimeRef.current > 240;
-    if (cardsRef.current.length > 0 || !pointerIdle) {
+    const targetSettled =
+      !target ||
+      !lerpPosRef.current ||
+      Math.hypot(target.x - lerpPosRef.current.x, target.y - lerpPosRef.current.y) < 0.4;
+    const pointerIdle = now - lastMoveTimeRef.current > 350;
+
+    if (cardsRef.current.length > 0 || !targetSettled || !pointerIdle) {
       rafIdRef.current = window.requestAnimationFrame(drawFrame);
     } else {
-      targetPosRef.current = null;
-      lerpPosRef.current = null;
-      lastSpawnPosRef.current = null;
+      prevFrameTimeRef.current = 0;
       rafIdRef.current = 0;
     }
   }, [isCompact, spawnCard]);
 
   const ensureLoopRunning = useCallback(() => {
     if (!rafIdRef.current) {
+      prevFrameTimeRef.current = performance.now();
       rafIdRef.current = window.requestAnimationFrame(drawFrame);
     }
   }, [drawFrame]);
@@ -213,13 +258,15 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
       if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
 
       const now = performance.now();
-      const isFreshTrail = now - lastMoveTimeRef.current > 700 || forceSpawn;
+      const wasLongIdle = now - lastMoveTimeRef.current > 900;
       lastMoveTimeRef.current = now;
       targetPosRef.current = { x, y };
 
-      if (isFreshTrail) {
+      if (!lerpPosRef.current || wasLongIdle || forceSpawn) {
         lerpPosRef.current = { x, y };
-        spawnCard(x, y, now);
+        if (forceSpawn || !lastSpawnPosRef.current || wasLongIdle) {
+          spawnCard(x, y, 0, 0, now);
+        }
       }
 
       ensureLoopRunning();
@@ -236,6 +283,8 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
       onPointerDown={(e) => handlePointerInput(e.clientX, e.clientY, true)}
       onPointerLeave={() => {
         targetPosRef.current = null;
+        lerpPosRef.current = null;
+        lastSpawnPosRef.current = null;
       }}
     >
       <canvas
