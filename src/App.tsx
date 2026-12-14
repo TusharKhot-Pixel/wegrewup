@@ -11,7 +11,7 @@ import { ScrollSectionNav, type SectionItem } from "./components/scroll-section-
 import { BrandIcon } from "./components/brand-icon";
 import { AppStoreShowcase, NextProjectBanner } from "./components/app-store-showcase";
 import { AppsView } from "./components/apps-view";
-import { HomeHero } from "./components/home-hero";
+import { HomeHero, HomeManifesto } from "./components/home-hero";
 import { HomePerspectiveDeck } from "./components/home-perspective-deck";
 import { MobileHomeSections } from "./components/mobile-home-sections";
 import { ScrollMorphLoader } from "./components/scroll-morph-loader";
@@ -2027,6 +2027,8 @@ export function App() {
               warmTeamVideo={warmTeamVideo}
             />
 
+            <HomeManifesto />
+
             <section id="mobile-home-projects" className="mobile-home-section mobile-home-projects">
               <h2 className="mobile-section-heading">
                 Apps you can open and feel.
@@ -2076,6 +2078,8 @@ export function App() {
               }}
               warmTeamVideo={warmTeamVideo}
             />
+
+            <HomeManifesto />
 
             <div id="desktop-home-apps" className="desktop-home-below">
               <HomePerspectiveDeck
