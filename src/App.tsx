@@ -2028,8 +2028,6 @@ export function App() {
             </div>
 
             <MobileHomeSections
-              onOpenNote={(slug) => openNote(slug)}
-              onOpenWriting={goWriting}
               onOpenContact={goContact}
               onCopyEmail={copyEmail}
               copied={copied}
@@ -2058,8 +2056,6 @@ export function App() {
                 onOpenApps={goWork}
               />
               <MobileHomeSections
-                onOpenNote={(slug) => openNote(slug)}
-                onOpenWriting={goWriting}
                 onOpenContact={goContact}
                 onCopyEmail={copyEmail}
                 copied={copied}

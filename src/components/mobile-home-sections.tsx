@@ -2,30 +2,15 @@ import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ABOUT,
-  NOTES,
-  STUDIO_CAPABILITIES,
   STUDIO_FAQS,
   STUDIO_PROCESS,
 } from "../content/about";
 
 interface MobileHomeSectionsProps {
-  onOpenNote: (slug: string) => void;
-  onOpenWriting: () => void;
   onOpenContact: () => void;
   onCopyEmail: () => void;
   copied: boolean;
 }
-
-const TICKER_WORDS = [
-  "Intentional",
-  "Quiet",
-  "Local-first",
-  "Zero ads",
-  "Tactile",
-  "Native",
-  "Built to age well",
-  "Privacy by default",
-];
 
 const PROCESS_MEDIA: Record<string, { src: string; alt: string }> = {
   "01": {
@@ -47,8 +32,6 @@ const PROCESS_MEDIA: Record<string, { src: string; alt: string }> = {
 };
 
 export function MobileHomeSections({
-  onOpenNote,
-  onOpenWriting,
   onOpenContact,
   onCopyEmail,
   copied,
@@ -99,80 +82,6 @@ export function MobileHomeSections({
               </motion.article>
             );
           })}
-        </div>
-      </motion.section>
-
-      {/* (CAPABILITIES) — 2-column desktop split with hairline-divided rows */}
-      <motion.section className="mobile-home-section mobile-home-chapter" {...revealProps}>
-        <div className="home-ed-split">
-          <div className="home-ed-split-left">
-            <h2 className="mobile-section-heading">
-              What we design and ship.
-            </h2>
-            <p className="home-ed-split-sub">
-              Independent apps, tactile product systems, and quiet software engineered end-to-end.
-            </p>
-          </div>
-          <ol className="mobile-cap-list">
-            {STUDIO_CAPABILITIES.map((cap) => (
-              <li key={cap.index} className="mobile-cap-row">
-                <span className="mobile-cap-num">{cap.index}</span>
-                <div className="mobile-cap-copy">
-                  <strong className="mobile-cap-title">{cap.title}</strong>
-                  <p className="mobile-cap-desc">{cap.description}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </motion.section>
-
-      {/* Full-bleed Hairline Marquee Ticker */}
-      <div className="mobile-ticker" aria-hidden="true">
-        <div className="mobile-ticker-track">
-          {[...TICKER_WORDS, ...TICKER_WORDS].map((word, idx) => (
-            <span key={`${word}-${idx}`} className="mobile-ticker-item">
-              <span>{word}</span>
-              <span className="mobile-ticker-plus">+</span>
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* (WRITING) — 3-column desktop editorial grid / stacked mobile list */}
-      <motion.section className="mobile-home-section mobile-home-chapter" {...revealProps}>
-        <div className="home-ed-head-row">
-          <h2 className="mobile-section-heading">
-            Notes on craft and restraint.
-          </h2>
-          <button type="button" className="mobile-cta-link home-ed-head-action" onClick={onOpenWriting}>
-            Read all notes →
-          </button>
-        </div>
-        <ul className="mobile-notes-list">
-          {NOTES.slice(0, 3).map((note) => (
-            <li key={note.slug} className="mobile-note-item">
-              <a
-                href={`#/writing/${note.slug}`}
-                className="mobile-note-link"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onOpenNote(note.slug);
-                }}
-              >
-                <span className="mobile-note-meta">
-                  {note.date} · {note.reading}
-                </span>
-                <span className="mobile-note-title">{note.title}</span>
-                <span className="mobile-note-excerpt">{note.excerpt}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <div className="mobile-inline-more">
-          <button type="button" className="mobile-cta-link" onClick={onOpenWriting}>
-            Read all notes →
-          </button>
         </div>
       </motion.section>
 
