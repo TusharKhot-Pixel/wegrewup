@@ -13119,38 +13119,30 @@ html[data-theme="dark"] .scroll-morph-stack,
 
 /* Row 0: Yellow left -> Cobalt center -> Cyan-Mint right */
 .scroll-morph-pill.is-row-0 {
-  width: 30px;
+  width: 28px;
   background:
     radial-gradient(circle at 16% 52%, #ffc61e 0%, rgba(255, 198, 30, 0) 48%),
     radial-gradient(circle at 88% 50%, #7ce2cd 0%, rgba(124, 226, 205, 0) 48%),
     linear-gradient(90deg, #ff99c8 0%, #1c5dff 42%, #4794ff 74%, #76e3cb 100%);
   background-size: 165% 100%;
-  animation:
-    sm-w-0 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite,
-    sm-grad-shift 3.2s ease-in-out infinite alternate;
 }
 
 .scroll-morph-pill.is-row-0 .scroll-morph-orb {
   background: radial-gradient(circle, #ffbe18 0%, rgba(255, 190, 24, 0) 72%);
-  animation: sm-orb-a 2.4s ease-in-out infinite;
 }
 
 /* Row 1: Lavender-Pink cap -> Silk Pearl -> Cobalt Blue */
 .scroll-morph-pill.is-row-1 {
-  width: 38px;
+  width: 36px;
   background:
     radial-gradient(circle at 12% 52%, #f1a8f8 0%, rgba(241, 168, 248, 0) 44%),
     radial-gradient(circle at 52% 50%, #e7ecff 0%, rgba(231, 236, 255, 0) 56%),
     linear-gradient(90deg, #eba6f7 0%, #5c8eff 42%, #0e4cf5 84%, #1049ea 100%);
   background-size: 170% 100%;
-  animation:
-    sm-w-1 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite,
-    sm-grad-shift 3.2s ease-in-out -0.8s infinite alternate;
 }
 
 .scroll-morph-pill.is-row-1 .scroll-morph-orb {
   background: radial-gradient(circle, #ffe46b 0%, rgba(255, 228, 107, 0) 70%);
-  animation: sm-orb-b 2.4s ease-in-out infinite;
 }
 
 /* Row 2 (center): Amber-Tangerine -> Violet -> Cobalt with Emerald/Coral core */
@@ -13161,16 +13153,12 @@ html[data-theme="dark"] .scroll-morph-stack,
     radial-gradient(circle at 50% 50%, #1d56ff 0%, rgba(29, 86, 255, 0.85) 55%, rgba(255, 98, 22, 0) 88%),
     linear-gradient(90deg, #ffbd1f 0%, #ff5c16 42%, #756dff 68%, #104cf4 100%);
   background-size: 160% 100%;
-  animation:
-    sm-w-2 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite,
-    sm-grad-shift 2.8s ease-in-out -1.4s infinite alternate;
 }
 
 .scroll-morph-pill.is-row-2 .scroll-morph-orb {
   width: 7px;
   height: 7px;
   background: radial-gradient(circle, #ff6430 0%, #2463ff 48%, rgba(12, 168, 82, 0) 92%);
-  animation: sm-orb-c 2.4s ease-in-out infinite;
 }
 
 /* Row 3: Lilac halo -> Hot Pink -> Vermilion -> Golden Amber */
@@ -13180,14 +13168,10 @@ html[data-theme="dark"] .scroll-morph-stack,
     radial-gradient(circle at 22% 50%, #7d8eff 0%, rgba(247, 134, 198, 0.9) 46%, rgba(255, 187, 18, 0) 82%),
     linear-gradient(90deg, #ef9bf6 0%, #ff5855 46%, #ffbb12 100%);
   background-size: 170% 100%;
-  animation:
-    sm-w-3 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite,
-    sm-grad-shift 3s ease-in-out -0.5s infinite alternate;
 }
 
 .scroll-morph-pill.is-row-3 .scroll-morph-orb {
   background: radial-gradient(circle, #6d84ff 0%, rgba(244, 132, 200, 0) 72%);
-  animation: sm-orb-a 2.4s ease-in-out -1.1s infinite;
 }
 
 /* Row 4: Forest Emerald -> Fiery Vermilion -> Neon Pink -> Gold tip */
@@ -13197,76 +13181,10 @@ html[data-theme="dark"] .scroll-morph-stack,
     radial-gradient(circle at 90% 50%, #ffcb2f 0%, rgba(255, 203, 47, 0) 38%),
     linear-gradient(90deg, #007d34 0%, #3d8e28 24%, #ff3911 58%, #ff73c0 88%, #ffcf33 100%);
   background-size: 165% 100%;
-  animation:
-    sm-w-4 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite,
-    sm-grad-shift 3.2s ease-in-out -1.9s infinite alternate;
 }
 
 .scroll-morph-pill.is-row-4 .scroll-morph-orb {
   background: radial-gradient(circle, #007932 0%, rgba(0, 121, 50, 0) 72%);
-  animation: sm-orb-b 2.4s ease-in-out -0.6s infinite;
-}
-
-/* Pause CSS infinite animation while invisible so zero idle GPU work occurs */
-.scroll-morph-loader:not(.is-active) .scroll-morph-pill,
-.scroll-morph-loader:not(.is-active) .scroll-morph-orb {
-  animation-play-state: paused;
-}
-
-@keyframes sm-w-0 {
-  0%, 100% { width: 28px; }
-  25% { width: 17px; }
-  52% { width: 34px; }
-  76% { width: 12px; }
-}
-
-@keyframes sm-w-1 {
-  0%, 100% { width: 38px; }
-  26% { width: 14px; }
-  54% { width: 30px; }
-  78% { width: 9px; }
-}
-
-@keyframes sm-w-2 {
-  0%, 100% { width: 27px; }
-  28% { width: 7px; }
-  58% { width: 38px; }
-  80% { width: 15px; }
-}
-
-@keyframes sm-w-3 {
-  0%, 100% { width: 16px; }
-  28% { width: 35px; }
-  56% { width: 11px; }
-  78% { width: 28px; }
-}
-
-@keyframes sm-w-4 {
-  0%, 100% { width: 36px; }
-  30% { width: 22px; }
-  56% { width: 13px; }
-  80% { width: 32px; }
-}
-
-@keyframes sm-grad-shift {
-  0% { background-position: 0% 50%; }
-  100% { background-position: 100% 50%; }
-}
-
-@keyframes sm-orb-a {
-  0%, 100% { transform: translate(calc(-50% - 7px), -50%) scale(0.95); }
-  50% { transform: translate(calc(-50% + 7px), -50%) scale(1.15); }
-}
-
-@keyframes sm-orb-b {
-  0%, 100% { transform: translate(calc(-50% + 8px), -50%) scale(1.1); }
-  50% { transform: translate(calc(-50% - 8px), -50%) scale(0.9); }
-}
-
-@keyframes sm-orb-c {
-  0%, 100% { transform: translate(calc(-50% + 6px), -50%) scale(0.9); }
-  28% { transform: translate(-50%, -50%) scale(1.22); }
-  58% { transform: translate(calc(-50% - 9px), -50%) scale(0.95); }
 }
 
 @media (max-width: 768px) {
@@ -13276,16 +13194,7 @@ html[data-theme="dark"] .scroll-morph-stack,
   }
 
   .scroll-morph-stack {
-    width: 34px;
+    transform: scale(0.86);
+    transform-origin: top right;
   }
-
-  .scroll-morph-pill {
-    height: 6px;
-    min-width: 6px;
-  }
-}
-
-.scroll-morph-loader.is-reduced .scroll-morph-pill,
-.scroll-morph-loader.is-reduced .scroll-morph-orb {
-  animation: none !important;
 }
