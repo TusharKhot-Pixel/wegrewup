@@ -569,6 +569,9 @@ function TiltPrismField({
   );
 }
 
+const MATRIX_CONSTELLATION_ROWS = 7;
+const MATRIX_CONSTELLATION_COLS = 3;
+
 function Stage({
   children,
   bottomSlot,
@@ -576,6 +579,7 @@ function Stage({
   teamOpen = false,
   onOpenTeam,
   onCloseTeam,
+  onOpenApp,
 }: {
   children: React.ReactNode;
   bottomSlot?: React.ReactNode;
@@ -583,13 +587,61 @@ function Stage({
   teamOpen?: boolean;
   onOpenTeam?: () => void;
   onCloseTeam?: () => void;
+  onOpenApp?: (slug: string) => void;
 }) {
   const isReduced = useReducedMotion();
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const trRef = useRef<HTMLDivElement | null>(null);
+  const coordRef = useRef<HTMLSpanElement | null>(null);
   const [originSize, setOriginSize] = useState<{ w: number; h: number }>({ w: 320, h: 160 });
   const [teamSound, setTeamSound] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
   const [videoSrc, setVideoSrc] = useState<string>(() => teamVideoBlobUrl || "/team-studio.mp4");
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || isReduced || teamOpen || typeof window === "undefined") return;
+
+    let raf = 0;
+    let pendingX = 0.5;
+    let pendingY = 0.45;
+
+    const commit = () => {
+      raf = 0;
+      el.style.setProperty("--stage-mx", `${(pendingX * 100).toFixed(1)}%`);
+      el.style.setProperty("--stage-my", `${(pendingY * 100).toFixed(1)}%`);
+      if (coordRef.current) {
+        const nx = (pendingX - 0.5) * 2;
+        const ny = (pendingY - 0.5) * 2;
+        const fx = `${nx >= 0 ? "+" : ""}${nx.toFixed(2)}`;
+        const fy = `${ny >= 0 ? "+" : ""}${ny.toFixed(2)}`;
+        coordRef.current.textContent = `X ${fx} · Y ${fy}`;
+      }
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      pendingX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      pendingY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      if (!raf) raf = window.requestAnimationFrame(commit);
+    };
+
+    const onLeave = () => {
+      pendingX = 0.5;
+      pendingY = 0.45;
+      if (!raf) raf = window.requestAnimationFrame(commit);
+    };
+
+    el.addEventListener("pointermove", onMove, { passive: true });
+    el.addEventListener("pointerleave", onLeave, { passive: true });
+    return () => {
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerleave", onLeave);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, [isReduced, teamOpen]);
 
   useEffect(() => {
     if (!teamOpen) {
@@ -621,7 +673,7 @@ function Stage({
   }, [teamOpen, onCloseTeam]);
 
   return (
-    <div data-layer="Stage" className="about-stage">
+    <div ref={stageRef} data-layer="Stage" className="about-stage">
       <div className="home-hero-wallpaper" aria-hidden="true">
         <img
           src="/home-wallpaper-desktop.jpg"
@@ -633,6 +685,7 @@ function Stage({
         <span className="home-hero-wallpaper-scrim" />
       </div>
       <TiltPrismField className="home-tilt-prism" active={!teamOpen} />
+      <div className="about-stage-lens" aria-hidden="true" />
       {/* Underlying 3x3 hairline grid that scales down toward the bottom-left corner when Team expands */}
       <motion.div
         className="about-stage-grid"
@@ -670,8 +723,36 @@ function Stage({
           position: "relative",
         }}
       >
-        <div className="about-stage-cell-tl" aria-hidden="true" />
-        <div className="about-stage-cell-tc" aria-hidden="true" />
+        <div className="about-stage-cell-tl" aria-hidden="true">
+          {showTeamTrigger ? (
+            <div className="stage-meta-tl">
+              <span className="stage-live-row">
+                <span className="stage-live-dot" />
+                <span>INDIE STUDIO · 04 APPS</span>
+              </span>
+              <span ref={coordRef} className="stage-coord-readout">
+                X +0.00 · Y +0.00
+              </span>
+            </div>
+          ) : null}
+        </div>
+        <div className="about-stage-cell-tc">
+          {showTeamTrigger && onOpenApp ? (
+            <div className="stage-quick-index" aria-label="Studio applications">
+              {ABOUT_PROJECTS.map((item, idx) => (
+                <button
+                  key={item.slug}
+                  type="button"
+                  className="stage-quick-link"
+                  onClick={() => onOpenApp(item.slug)}
+                >
+                  <span className="stage-quick-num">{String(idx + 1).padStart(2, "0")}</span>
+                  <span>{item.company}</span>
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
         <div ref={trRef} className="about-stage-cell-tr">
           {showTeamTrigger && !teamOpen ? (
             <button
@@ -702,12 +783,53 @@ function Stage({
             </button>
           ) : null}
         </div>
-        <div className="about-stage-cell-ml" aria-hidden="true" />
+        <div className="about-stage-cell-ml" aria-hidden="true">
+          {showTeamTrigger ? (
+            <div className="stage-matrix-constellation">
+              {Array.from({ length: MATRIX_CONSTELLATION_ROWS * MATRIX_CONSTELLATION_COLS }, (_, i) => {
+                const row = Math.floor(i / MATRIX_CONSTELLATION_COLS);
+                const col = i % MATRIX_CONSTELLATION_COLS;
+                return (
+                  <span
+                    key={i}
+                    className="stage-matrix-dot"
+                    style={{
+                      animationDelay: `${(row * 0.18 + col * 0.12).toFixed(2)}s`,
+                    }}
+                  />
+                );
+              })}
+            </div>
+          ) : null}
+        </div>
         <div className="about-stage-cell-center">{children}</div>
-        <div className="about-stage-cell-mr" aria-hidden="true" />
-        <div className="about-stage-cell-bl" aria-hidden="true" />
+        <div className="about-stage-cell-mr">
+          {showTeamTrigger && onOpenApp ? (
+            <button
+              type="button"
+              className="stage-featured-trigger"
+              onClick={() => onOpenApp("dote")}
+              aria-label="Explore featured app DOTe"
+            >
+              <span className="stage-featured-kicker">LATEST RELEASE</span>
+              <span className="stage-featured-name">
+                DOTe <span aria-hidden="true">↗</span>
+              </span>
+              <span className="stage-featured-sub">Dot-matrix files</span>
+            </button>
+          ) : null}
+        </div>
+        <div className="about-stage-cell-bl" aria-hidden="true">
+          {showTeamTrigger ? (
+            <span className="stage-corner-stamp">16.40°N · 74.38°E</span>
+          ) : null}
+        </div>
         <div className="about-stage-cell-bc">{bottomSlot}</div>
-        <div className="about-stage-cell-br" aria-hidden="true" />
+        <div className="about-stage-cell-br" aria-hidden="true">
+          {showTeamTrigger ? (
+            <span className="stage-corner-stamp">CRAFTED TO AGE WELL</span>
+          ) : null}
+        </div>
       </motion.div>
 
       <AnimatePresence>
@@ -2691,11 +2813,59 @@ export function App() {
                 <span className="mobile-hero-backdrop-scrim" />
               </div>
 
+              <div className="mobile-hero-frame" aria-hidden="true">
+                <span className="mobile-hero-corner is-tl" />
+                <span className="mobile-hero-corner is-tr" />
+                <span className="mobile-hero-corner is-bl" />
+                <span className="mobile-hero-corner is-br" />
+              </div>
+
+              <div className="mobile-hero-top-meta">
+                <span className="stage-live-row">
+                  <span className="stage-live-dot" />
+                  <span>WEGREWUP · STUDIO</span>
+                </span>
+                <span className="mobile-hero-index">04 APPS · 2026</span>
+              </div>
+
               <div className="mobile-hero-inner">
+                <div className="mobile-hero-badge">
+                  <span className="mobile-hero-mark-chip" aria-hidden="true">
+                    <BrandIcon size={20} />
+                  </span>
+                  <span className="mobile-hero-brand">wegrewup.</span>
+                </div>
+
                 <h1 className="mobile-hero-statement">
                   Software you don’t <span className="font-serif-italic">outgrow</span>.
                 </h1>
+
+                <p className="mobile-hero-sub">
+                  Quiet apps and tactile interfaces crafted to age well — from first screen to last.
+                </p>
+
+                <div className="mobile-hero-cta-row">
+                  <button
+                    type="button"
+                    className="home-cta-primary"
+                    onClick={goWork}
+                  >
+                    <span>Explore apps</span>
+                    <span aria-hidden="true">↗</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="home-cta-secondary"
+                    onClick={goAbout}
+                  >
+                    About us
+                  </button>
+                </div>
               </div>
+
+              <span className="mobile-hero-coords" aria-hidden="true">
+                16.40°N · 74.38°E
+              </span>
 
               <button
                 type="button"
@@ -2764,6 +2934,7 @@ export function App() {
                     bottomSlot={<ScrollHint phase={phase} onScrollDown={togglePhase} />}
                     showTeamTrigger={phase === "intro"}
                     teamOpen={teamOpen}
+                    onOpenApp={open}
                     onOpenTeam={() => {
                       playClick();
                       setTeamOpen(true);
@@ -2796,8 +2967,8 @@ export function App() {
                             className="w-full min-w-0"
                           >
                             <div className="about-intro about-home-tagline-wrap">
-                              <span className="about-home-mark" aria-hidden="true">
-                                <BrandIcon size={34} />
+                              <span className="about-home-mark about-home-mark-badge" aria-hidden="true">
+                                <BrandIcon size={28} />
                               </span>
 
                               <h2 className="about-stage-heading about-signature-heading">
@@ -2809,25 +2980,27 @@ export function App() {
                                 <span className="font-serif-italic">outgrow</span>.
                               </p>
 
-                              <p>
-                                We build quiet, thoughtful apps and interfaces meant to age well — made with care from the first screen to the last interaction.{" "}
+                              <p className="about-home-subcopy">
+                                We build quiet, thoughtful apps and interfaces meant to age well — made with care from the first screen to the last interaction.
+                              </p>
+
+                              <div className="home-cta-row">
                                 <button
                                   type="button"
-                                  className="about-curious"
+                                  className="home-cta-primary"
                                   onClick={goWork}
                                 >
-                                  Explore apps
-                                </button>{" "}
-                                or learn more{" "}
+                                  <span>Explore apps</span>
+                                  <span aria-hidden="true">↗</span>
+                                </button>
                                 <button
                                   type="button"
-                                  className="about-curious"
+                                  className="home-cta-secondary"
                                   onClick={goAbout}
                                 >
-                                  about us
+                                  About us
                                 </button>
-                                .
-                              </p>
+                              </div>
                             </div>
                           </motion.div>
                         ) : (
