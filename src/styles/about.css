@@ -12568,3 +12568,471 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
     flex-shrink: 0;
   }
 }
+
+
+/* ==========================================================================
+   Home 3D Diagonal Perspective Glass Card Deck
+   ========================================================================== */
+
+.pdeck-desktop-section {
+  padding-bottom: clamp(2.5rem, 4.5vw, 3.75rem);
+}
+
+.pdeck-stage {
+  position: relative;
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 0.5px solid rgba(15, 23, 42, 0.08);
+  background: radial-gradient(72% 72% at 52% 46%, #fafafc 0%, #eaecef 84%);
+  box-sizing: border-box;
+}
+
+:root[data-theme="dark"] .pdeck-stage,
+html[data-theme="dark"] .pdeck-stage,
+.about[data-theme="dark"] .pdeck-stage {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: radial-gradient(70% 70% at 52% 46%, #17181c 0%, #0b0b0d 82%);
+}
+
+.pdeck-stage.is-desktop {
+  padding: clamp(1.75rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2.5rem) clamp(1.35rem, 2.4vw, 1.85rem);
+}
+
+.pdeck-viewport {
+  position: relative;
+  width: 100%;
+  overflow: visible;
+}
+
+.pdeck-viewport.is-desktop {
+  height: clamp(365px, 31vw, 445px);
+  perspective: 1650px;
+  perspective-origin: 50% 48%;
+}
+
+.pdeck-camera {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pdeck-rail {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.pdeck-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 6px 7px;
+  border-radius: 10px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.9) 0%, rgba(242, 244, 248, 0.72) 100%);
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  box-shadow:
+    0 22px 44px -14px rgba(15, 23, 42, 0.18),
+    0 4px 12px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  text-decoration: none;
+  color: rgba(15, 23, 42, 0.92);
+  box-sizing: border-box;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  transition:
+    transform 440ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms ease,
+    box-shadow 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms ease;
+}
+
+:root[data-theme="dark"] .pdeck-card,
+html[data-theme="dark"] .pdeck-card,
+.about[data-theme="dark"] .pdeck-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.06) 100%);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 26px 52px -12px rgba(0, 0, 0, 0.76),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.pdeck-card.is-desktop {
+  --step-x: clamp(70px, 7vw, 100px);
+  --step-y: clamp(14px, 1.4vw, 20px);
+  --step-z: clamp(36px, 3.6vw, 50px);
+  width: clamp(164px, 14.5vw, 212px);
+  aspect-ratio: 3 / 4.05;
+  transform:
+    translate3d(-50%, -50%, 0)
+    translate3d(
+      calc(var(--offset) * var(--step-x) + var(--sx, 0px)),
+      calc(var(--offset) * var(--step-y) * -1 + var(--sy, 0px)),
+      calc(var(--offset) * var(--step-z) * -1 + var(--sz, 0px))
+    )
+    rotateY(var(--ry, 41deg))
+    rotateX(var(--rx, -4deg))
+    rotateZ(var(--rz, 6.8deg))
+    scale(var(--sc, 1));
+}
+
+.pdeck-card.is-focused {
+  border-color: rgba(15, 23, 42, 0.32);
+  box-shadow:
+    0 32px 64px -16px rgba(15, 23, 42, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+:root[data-theme="dark"] .pdeck-card.is-focused,
+html[data-theme="dark"] .pdeck-card.is-focused,
+.about[data-theme="dark"] .pdeck-card.is-focused {
+  border-color: rgba(255, 255, 255, 0.42);
+  box-shadow:
+    0 34px 68px -14px rgba(0, 0, 0, 0.88),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.pdeck-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.34rem;
+  padding: 0.24rem 0.38rem 0.34rem;
+  margin-bottom: 0.14rem;
+  border-radius: 5px;
+  background-color: rgba(255, 255, 255, 0.65);
+  font-family: var(--ab-mono);
+  font-size: 0.54rem;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+:root[data-theme="dark"] .pdeck-card-head,
+html[data-theme="dark"] .pdeck-card-head,
+.about[data-theme="dark"] .pdeck-card-head {
+  background-color: rgba(14, 14, 18, 0.64);
+}
+
+.pdeck-card-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: currentColor;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.pdeck-card-brand {
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.pdeck-card-sep {
+  opacity: 0.45;
+  flex-shrink: 0;
+}
+
+.pdeck-card-tag {
+  opacity: 0.72;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pdeck-card-media {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  border-radius: 5px;
+  overflow: hidden;
+  background-color: rgba(15, 23, 42, 0.08);
+}
+
+:root[data-theme="dark"] .pdeck-card-media,
+html[data-theme="dark"] .pdeck-card-media,
+.about[data-theme="dark"] .pdeck-card-media {
+  background-color: #121216;
+}
+
+.pdeck-card-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(128deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 42%);
+  pointer-events: none;
+}
+
+.pdeck-card-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pdeck-desktop-hud {
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 0.5px solid rgba(15, 23, 42, 0.09);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+}
+
+:root[data-theme="dark"] .pdeck-desktop-hud,
+html[data-theme="dark"] .pdeck-desktop-hud,
+.about[data-theme="dark"] .pdeck-desktop-hud {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+.pdeck-hud-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.pdeck-hud-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.38rem 0.72rem;
+  border-radius: 999px;
+  border: 0.5px solid transparent;
+  background: transparent;
+  color: var(--ab-muted);
+  font-family: var(--ab-body);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.pdeck-hud-tab:hover {
+  color: var(--ab-ink);
+}
+
+.pdeck-hud-tab.is-active {
+  color: var(--ab-ink);
+  border-color: rgba(15, 23, 42, 0.12);
+  background-color: rgba(255, 255, 255, 0.75);
+}
+
+:root[data-theme="dark"] .pdeck-hud-tab.is-active,
+html[data-theme="dark"] .pdeck-hud-tab.is-active,
+.about[data-theme="dark"] .pdeck-hud-tab.is-active {
+  border-color: rgba(255, 255, 255, 0.14);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.pdeck-hud-tab-num {
+  font-family: var(--ab-mono);
+  font-size: 0.64rem;
+  opacity: 0.68;
+}
+
+.pdeck-hud-tab-name {
+  font-weight: 500;
+}
+
+.pdeck-hud-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.pdeck-hud-title {
+  font-family: var(--ab-sans-display), var(--ab-body);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ab-ink);
+}
+
+.pdeck-hud-divider {
+  width: 1px;
+  height: 12px;
+  background-color: var(--ab-ink);
+  opacity: 0.2;
+}
+
+.pdeck-hud-desc {
+  font-family: var(--ab-body);
+  font-size: 0.88rem;
+  color: var(--ab-muted);
+}
+
+.pdeck-explore-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.46rem 0.95rem;
+  border-radius: 999px;
+  border: 0.5px solid rgba(15, 23, 42, 0.14);
+  background-color: var(--ab-ink);
+  color: var(--ab-plate);
+  font-family: var(--ab-body);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pdeck-explore-btn:hover {
+  opacity: 0.86;
+  transform: translateY(-1px);
+}
+
+/* Compact / Mobile / Tablet 3D Perspective Stack */
+.pdeck-wrap.is-compact {
+  width: 100%;
+}
+
+.pdeck-stage.is-compact {
+  padding: 1.35rem 1rem 1.25rem;
+}
+
+.pdeck-viewport.is-compact {
+  height: 292px;
+  perspective: 1250px;
+  perspective-origin: 44% 52%;
+  overflow: visible;
+}
+
+.pdeck-card.is-compact {
+  width: 162px;
+  aspect-ratio: 3 / 4;
+  padding: 5px 5px 6px;
+  border-radius: 9px;
+  transform:
+    translate3d(-50%, -50%, 0)
+    translate3d(var(--tx, 0px), var(--ty, 0px), var(--tz, 0px))
+    rotateY(var(--ry, 32deg))
+    rotateX(var(--rx, -3deg))
+    rotateZ(var(--rz, 5deg))
+    scale(var(--sc, 1));
+}
+
+.pdeck-compact-hud {
+  position: relative;
+  z-index: 25;
+  margin-top: 0.95rem;
+  padding-top: 0.95rem;
+  border-top: 0.5px solid rgba(15, 23, 42, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+:root[data-theme="dark"] .pdeck-compact-hud,
+html[data-theme="dark"] .pdeck-compact-hud,
+.about[data-theme="dark"] .pdeck-compact-hud {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+.pdeck-compact-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.pdeck-compact-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.15rem;
+}
+
+.pdeck-nav-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 0.5px solid rgba(15, 23, 42, 0.14);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ab-ink);
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+:root[data-theme="dark"] .pdeck-nav-btn,
+html[data-theme="dark"] .pdeck-nav-btn,
+.about[data-theme="dark"] .pdeck-nav-btn {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.pdeck-compact-count {
+  font-family: var(--ab-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  color: var(--ab-muted);
+}
+
+.pdeck-compact-name {
+  margin: 0;
+  font-family: var(--ab-sans-display), var(--ab-body);
+  font-size: 1.45rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--ab-ink);
+}
+
+.pdeck-compact-desc {
+  margin: 0;
+  font-family: var(--ab-body);
+  font-size: 0.88rem;
+  line-height: 1.42;
+  color: var(--ab-muted);
+}
+
+.pdeck-compact-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.pdeck-all-btn {
+  border: 0.5px solid rgba(15, 23, 42, 0.14);
+  background: transparent;
+  color: var(--ab-ink);
+  font-family: var(--ab-body);
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.46rem 0.9rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+:root[data-theme="dark"] .pdeck-all-btn,
+html[data-theme="dark"] .pdeck-all-btn,
+.about[data-theme="dark"] .pdeck-all-btn {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+@media (min-width: 520px) and (max-width: 900px) {
+  .pdeck-viewport.is-compact {
+    height: 336px;
+  }
+
+  .pdeck-card.is-compact {
+    width: 186px;
+  }
+}
