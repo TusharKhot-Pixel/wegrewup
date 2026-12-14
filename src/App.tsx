@@ -11,7 +11,7 @@ import { ScrollSectionNav, type SectionItem } from "./components/scroll-section-
 import { BrandIcon } from "./components/brand-icon";
 import { AppStoreShowcase, NextProjectBanner } from "./components/app-store-showcase";
 import { AppsView } from "./components/apps-view";
-import { HomeHero, HomeManifesto } from "./components/home-hero";
+import { HomeHero } from "./components/home-hero";
 import { HomePerspectiveDeck } from "./components/home-perspective-deck";
 import { MobileHomeSections } from "./components/mobile-home-sections";
 import { ScrollMorphLoader } from "./components/scroll-morph-loader";
@@ -2010,24 +2010,14 @@ export function App() {
                   active={route.name === "home" && isCompactHome}
                 />
               }
-              teamOpen={teamOpen}
-              teamVideoSrc={teamVideoBlobUrl || "/team-studio.mp4"}
-              onOpenApp={open}
-              onExploreApps={goWork}
-              onOpenAbout={goAbout}
-              onScrollDown={scrollToHomeApps}
-              onOpenTeam={() => {
+              onScrollDown={() => {
                 playClick();
-                setTeamOpen(true);
+                document.getElementById("mobile-home-projects")?.scrollIntoView({
+                  behavior: "smooth",
+                  block: "start",
+                });
               }}
-              onCloseTeam={() => {
-                playClick();
-                setTeamOpen(false);
-              }}
-              warmTeamVideo={warmTeamVideo}
             />
-
-            <HomeManifesto />
 
             <section id="mobile-home-projects" className="mobile-home-section mobile-home-projects">
               <h2 className="mobile-section-heading">
@@ -2059,27 +2049,11 @@ export function App() {
                   active={!teamOpen}
                 />
               }
-              teamOpen={teamOpen}
-              teamVideoSrc={teamVideoBlobUrl || "/team-studio.mp4"}
-              onOpenApp={open}
-              onExploreApps={goWork}
-              onOpenAbout={goAbout}
               onScrollDown={() => {
                 playClick();
                 scrollToHomeApps();
               }}
-              onOpenTeam={() => {
-                playClick();
-                setTeamOpen(true);
-              }}
-              onCloseTeam={() => {
-                playClick();
-                setTeamOpen(false);
-              }}
-              warmTeamVideo={warmTeamVideo}
             />
-
-            <HomeManifesto />
 
             <div id="desktop-home-apps" className="desktop-home-below">
               <HomePerspectiveDeck
