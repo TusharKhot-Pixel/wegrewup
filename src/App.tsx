@@ -11,6 +11,7 @@ import { ScrollSectionNav, type SectionItem } from "./components/scroll-section-
 import { BrandIcon } from "./components/brand-icon";
 import { AppStoreShowcase, NextProjectBanner } from "./components/app-store-showcase";
 import { AppsView } from "./components/apps-view";
+import { HomeHero } from "./components/home-hero";
 import { HomePerspectiveDeck } from "./components/home-perspective-deck";
 import { MobileHomeSections } from "./components/mobile-home-sections";
 import { ScrollMorphLoader } from "./components/scroll-morph-loader";
@@ -467,53 +468,6 @@ function ProjectsList({
 
 /* ----------------------------------------------------------- motion tokens */
 
-const stageWidthTransition = {
-  duration: 0.54,
-  ease: [0.22, 1, 0.36, 1] as const,
-};
-
-const stageContentInitial = {
-  opacity: 0,
-  y: 10,
-};
-
-const stageContentAnimate = {
-  opacity: 1,
-  y: 0,
-  transition: {
-    duration: 0.36,
-    ease: [0.22, 1, 0.36, 1] as const,
-    delay: 0.04,
-  },
-};
-
-const stageContentExit = {
-  opacity: 0,
-  y: -8,
-  transition: {
-    duration: 0.18,
-    ease: [0.4, 0, 0.2, 1] as const,
-  },
-};
-
-const stageContentReducedInitial = {
-  opacity: 0,
-};
-
-const stageContentReducedAnimate = {
-  opacity: 1,
-  transition: {
-    duration: 0.16,
-  },
-};
-
-const stageContentReducedExit = {
-  opacity: 0,
-  transition: {
-    duration: 0.14,
-  },
-};
-
 const tabVariants = {
   enter: (dir: number) => ({
     opacity: 0,
@@ -565,642 +519,6 @@ function TiltPrismField({
       <span className="tilt-prism-plane tilt-prism-cool" data-prism-plane="a" />
       <span className="tilt-prism-plane tilt-prism-warm" data-prism-plane="b" />
       <span className="tilt-prism-plane tilt-prism-violet" data-prism-plane="c" />
-    </div>
-  );
-}
-
-const MATRIX_CONSTELLATION_ROWS = 7;
-const MATRIX_CONSTELLATION_COLS = 3;
-
-function Stage({
-  children,
-  bottomSlot,
-  showTeamTrigger = false,
-  teamOpen = false,
-  onOpenTeam,
-  onCloseTeam,
-  onOpenApp,
-}: {
-  children: React.ReactNode;
-  bottomSlot?: React.ReactNode;
-  showTeamTrigger?: boolean;
-  teamOpen?: boolean;
-  onOpenTeam?: () => void;
-  onCloseTeam?: () => void;
-  onOpenApp?: (slug: string) => void;
-}) {
-  const isReduced = useReducedMotion();
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const trRef = useRef<HTMLDivElement | null>(null);
-  const coordRef = useRef<HTMLSpanElement | null>(null);
-  const [originSize, setOriginSize] = useState<{ w: number; h: number }>({ w: 320, h: 160 });
-  const [teamSound, setTeamSound] = useState(false);
-  const [videoReady, setVideoReady] = useState(false);
-  const [videoSrc, setVideoSrc] = useState<string>(() => teamVideoBlobUrl || "/team-studio.mp4");
-
-  useEffect(() => {
-    const el = stageRef.current;
-    if (!el || isReduced || teamOpen || typeof window === "undefined") return;
-
-    let raf = 0;
-    let pendingX = 0.5;
-    let pendingY = 0.45;
-
-    const commit = () => {
-      raf = 0;
-      el.style.setProperty("--stage-mx", `${(pendingX * 100).toFixed(1)}%`);
-      el.style.setProperty("--stage-my", `${(pendingY * 100).toFixed(1)}%`);
-      if (coordRef.current) {
-        const nx = (pendingX - 0.5) * 2;
-        const ny = (pendingY - 0.5) * 2;
-        const fx = `${nx >= 0 ? "+" : ""}${nx.toFixed(2)}`;
-        const fy = `${ny >= 0 ? "+" : ""}${ny.toFixed(2)}`;
-        coordRef.current.textContent = `X ${fx} · Y ${fy}`;
-      }
-    };
-
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType === "touch") return;
-      const rect = el.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      pendingX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      pendingY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-      if (!raf) raf = window.requestAnimationFrame(commit);
-    };
-
-    const onLeave = () => {
-      pendingX = 0.5;
-      pendingY = 0.45;
-      if (!raf) raf = window.requestAnimationFrame(commit);
-    };
-
-    el.addEventListener("pointermove", onMove, { passive: true });
-    el.addEventListener("pointerleave", onLeave, { passive: true });
-    return () => {
-      el.removeEventListener("pointermove", onMove);
-      el.removeEventListener("pointerleave", onLeave);
-      if (raf) window.cancelAnimationFrame(raf);
-    };
-  }, [isReduced, teamOpen]);
-
-  useEffect(() => {
-    if (!teamOpen) {
-      setVideoReady(false);
-      return;
-    }
-    if (teamVideoBlobUrl) {
-      setVideoSrc(teamVideoBlobUrl);
-    }
-  }, [teamOpen]);
-
-  const handleOpen = () => {
-    const rect = trRef.current?.getBoundingClientRect();
-    if (rect && rect.width > 0 && rect.height > 0) {
-      setOriginSize({ w: Math.round(rect.width), h: Math.round(rect.height) });
-    }
-    onOpenTeam?.();
-  };
-
-  useEffect(() => {
-    if (!teamOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onCloseTeam?.();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [teamOpen, onCloseTeam]);
-
-  return (
-    <div ref={stageRef} data-layer="Stage" className="about-stage">
-      <div className="home-hero-wallpaper" aria-hidden="true">
-        <img
-          src="/home-wallpaper-desktop.jpg"
-          alt=""
-          className="home-hero-wallpaper-img"
-          decoding="sync"
-          fetchPriority="high"
-        />
-        <span className="home-hero-wallpaper-scrim" />
-      </div>
-      <TiltPrismField className="home-tilt-prism" active={!teamOpen} />
-      <div className="about-stage-lens" aria-hidden="true" />
-      {/* Underlying 3x3 hairline grid that scales down toward the bottom-left corner when Team expands */}
-      <motion.div
-        className="about-stage-grid"
-        animate={
-          teamOpen
-            ? isReduced
-              ? { opacity: 0 }
-              : {
-                  scale: 0.84,
-                  x: -28,
-                  y: 24,
-                  opacity: 0,
-                  filter: "blur(3px)",
-                }
-            : isReduced
-              ? { opacity: 1 }
-              : {
-                  scale: 1,
-                  x: 0,
-                  y: 0,
-                  opacity: 1,
-                  filter: "blur(0px)",
-                }
-        }
-        transition={
-          isReduced
-            ? { duration: 0.16 }
-            : teamOpen
-              ? { duration: 0.58, ease: [0.22, 1, 0.36, 1] }
-              : { duration: 0.52, delay: 0.08, ease: [0.22, 1, 0.36, 1] }
-        }
-        style={{
-          transformOrigin: "0% 100%",
-          pointerEvents: teamOpen ? "none" : "auto",
-          position: "relative",
-        }}
-      >
-        <div className="about-stage-cell-tl" aria-hidden="true">
-          {showTeamTrigger ? (
-            <div className="stage-meta-tl">
-              <span className="stage-live-row">
-                <span className="stage-live-dot" />
-                <span>INDIE STUDIO · 04 APPS</span>
-              </span>
-              <span ref={coordRef} className="stage-coord-readout">
-                X +0.00 · Y +0.00
-              </span>
-            </div>
-          ) : null}
-        </div>
-        <div className="about-stage-cell-tc">
-          {showTeamTrigger && onOpenApp ? (
-            <div className="stage-quick-index" aria-label="Studio applications">
-              {ABOUT_PROJECTS.map((item, idx) => (
-                <button
-                  key={item.slug}
-                  type="button"
-                  className="stage-quick-link"
-                  onClick={() => onOpenApp(item.slug)}
-                >
-                  <span className="stage-quick-num">{String(idx + 1).padStart(2, "0")}</span>
-                  <span>{item.company}</span>
-                </button>
-              ))}
-            </div>
-          ) : null}
-        </div>
-        <div ref={trRef} className="about-stage-cell-tr">
-          {showTeamTrigger && !teamOpen ? (
-            <button
-              type="button"
-              className="team-cell-trigger"
-              onPointerEnter={warmTeamVideo}
-              onClick={handleOpen}
-              aria-label="Meet the team — Tushar Khot"
-              data-cursor="Team"
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-              </svg>
-              <span className="team-cell-label">Team</span>
-            </button>
-          ) : null}
-        </div>
-        <div className="about-stage-cell-ml" aria-hidden="true">
-          {showTeamTrigger ? (
-            <div className="stage-matrix-constellation">
-              {Array.from({ length: MATRIX_CONSTELLATION_ROWS * MATRIX_CONSTELLATION_COLS }, (_, i) => {
-                const row = Math.floor(i / MATRIX_CONSTELLATION_COLS);
-                const col = i % MATRIX_CONSTELLATION_COLS;
-                return (
-                  <span
-                    key={i}
-                    className="stage-matrix-dot"
-                    style={{
-                      animationDelay: `${(row * 0.18 + col * 0.12).toFixed(2)}s`,
-                    }}
-                  />
-                );
-              })}
-            </div>
-          ) : null}
-        </div>
-        <div className="about-stage-cell-center">{children}</div>
-        <div className="about-stage-cell-mr">
-          {showTeamTrigger && onOpenApp ? (
-            <button
-              type="button"
-              className="stage-featured-trigger"
-              onClick={() => onOpenApp("dote")}
-              aria-label="Explore featured app DOTe"
-            >
-              <span className="stage-featured-kicker">LATEST RELEASE</span>
-              <span className="stage-featured-name">
-                DOTe <span aria-hidden="true">↗</span>
-              </span>
-              <span className="stage-featured-sub">Dot-matrix files</span>
-            </button>
-          ) : null}
-        </div>
-        <div className="about-stage-cell-bl" aria-hidden="true">
-          {showTeamTrigger ? (
-            <span className="stage-corner-stamp">16.40°N · 74.38°E</span>
-          ) : null}
-        </div>
-        <div className="about-stage-cell-bc">{bottomSlot}</div>
-        <div className="about-stage-cell-br" aria-hidden="true">
-          {showTeamTrigger ? (
-            <span className="stage-corner-stamp">CRAFTED TO AGE WELL</span>
-          ) : null}
-        </div>
-      </motion.div>
-
-      <AnimatePresence>
-        {teamOpen ? (
-          <motion.div
-            key="team-stage-overlay"
-            className="team-stage-overlay"
-            role="dialog"
-            aria-modal="false"
-            aria-label="Team — Tushar Khot"
-            initial={
-              isReduced
-                ? { width: "100%", height: "100%", opacity: 0 }
-                : {
-                    width: originSize.w,
-                    height: originSize.h,
-                    opacity: 1,
-                    backgroundColor: "var(--ab-plate)",
-                  }
-            }
-            animate={{
-              width: "100%",
-              height: "100%",
-              opacity: 1,
-              backgroundColor: "#e8decb",
-            }}
-            exit={
-              isReduced
-                ? { opacity: 0 }
-                : {
-                    width: originSize.w,
-                    height: originSize.h,
-                    opacity: 0,
-                    backgroundColor: "var(--ab-plate)",
-                  }
-            }
-            transition={
-              isReduced
-                ? { duration: 0.16 }
-                : {
-                    width: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
-                    height: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
-                    backgroundColor: { duration: 0.55, delay: 0.18, ease: [0.22, 1, 0.36, 1] },
-                    opacity: { duration: 0.32, ease: [0.22, 1, 0.36, 1] },
-                  }
-            }
-          >
-            {/* Beat 2: subtle pause after rectangle finishes expanding, then calm video reveal (waits until video frame is ready) */}
-            <motion.div
-              className="team-stage-artwork-wrap"
-              initial={
-                isReduced
-                  ? { opacity: 0 }
-                  : { opacity: 0, scale: 1.035, filter: "blur(8px)" }
-              }
-              animate={
-                videoReady
-                  ? isReduced
-                    ? { opacity: 1 }
-                    : { opacity: 1, scale: 1, filter: "blur(0px)" }
-                  : isReduced
-                    ? { opacity: 0 }
-                    : { opacity: 0, scale: 1.035, filter: "blur(8px)" }
-              }
-              exit={{
-                opacity: 0,
-                transition: { duration: 0.16, ease: [0.4, 0, 1, 1] },
-              }}
-              transition={
-                isReduced
-                  ? { duration: 0.2 }
-                  : { duration: 0.68, delay: 0.65, ease: [0.22, 1, 0.36, 1] }
-              }
-            >
-              <video
-                key={videoSrc}
-                src={videoSrc}
-                autoPlay
-                loop
-                muted={!teamSound}
-                playsInline
-                preload="auto"
-                onPlaying={() => setVideoReady(true)}
-                className="team-stage-artwork"
-                aria-label="Tushar Khot typing on a laptop — the one-person team behind wegrewup"
-              />
-              <div className="team-stage-vignette" aria-hidden="true" />
-            </motion.div>
-
-            {/* Beat 3: minimal editorial typography + bare icon controls */}
-            <motion.div
-              className="team-stage-content"
-              initial={isReduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, transition: { duration: 0.14 } }}
-              transition={{
-                duration: 0.44,
-                delay: isReduced ? 0 : 0.78,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-            >
-              <div className="team-stage-top">
-                <span className="team-stage-brand">wegrewup</span>
-
-                <div className="team-stage-controls">
-                  <button
-                    type="button"
-                    className="team-stage-icon-btn"
-                    onClick={() => setTeamSound((s) => !s)}
-                    aria-label={teamSound ? "Mute typing audio" : "Unmute typing audio"}
-                    title={teamSound ? "Mute sound" : "Enable sound"}
-                  >
-                    {teamSound ? (
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                      </svg>
-                    ) : (
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                        <line x1="23" y1="9" x2="17" y2="15" />
-                        <line x1="17" y1="9" x2="23" y2="15" />
-                      </svg>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    className="team-stage-icon-btn"
-                    onClick={() => {
-                      setTeamSound(false);
-                      onCloseTeam?.();
-                    }}
-                    aria-label="Close team view"
-                    title="Close (Esc)"
-                  >
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                      <line x1="18" y1="6" x2="6" y2="18" />
-                      <line x1="6" y1="6" x2="18" y2="18" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-
-              <div className="team-stage-hero">
-                <h2 className="team-stage-title">
-                  {ABOUT.name}
-                  <br />
-                  <span className="team-stage-title-muted">
-                    is the entire
-                    <br />
-                    team.
-                  </span>
-                </h2>
-              </div>
-            </motion.div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
-    </div>
-  );
-}
-
-function StageContainer({
-  state,
-  children,
-}: {
-  state: "intro" | "projects";
-  children: React.ReactNode;
-}) {
-  const isReduced = useReducedMotion();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setMounted(true);
-    }, 150);
-    return () => clearTimeout(timer);
-  }, []);
-  const contentRef = useRef<HTMLDivElement | null>(null);
-  const [contentHeight, setContentHeight] = useState<number>(0);
-  const [stageDimensions, setStageDimensions] = useState<{
-    width: number;
-    height: number;
-    winH: number;
-  }>({
-    width: 0,
-    height: 0,
-    winH: typeof window !== "undefined" ? window.innerHeight : 900,
-  });
-  const [stagePad, setStagePad] = useState(64);
-  const isProjects = state === "projects";
-
-  // Measure active child panel height cleanly without collapsing during mode="wait" exits
-  useLayoutEffect(() => {
-    const el = contentRef.current;
-    if (!el) return;
-    let frame = 0;
-    const sync = () => {
-      frame = 0;
-      const child = el.firstElementChild as HTMLElement | null;
-      if (!child) return;
-      const childH = child.scrollHeight || child.offsetHeight;
-      if (!childH) return;
-      const computedStyle = window.getComputedStyle(el);
-      const padY =
-        (parseFloat(computedStyle.paddingTop) || 0) +
-        (parseFloat(computedStyle.paddingBottom) || 0);
-      setContentHeight(childH + padY);
-    };
-    sync();
-    const ro = new ResizeObserver(() => {
-      if (!frame) frame = requestAnimationFrame(sync);
-    });
-    ro.observe(el);
-    if (el.firstElementChild) {
-      ro.observe(el.firstElementChild);
-    }
-    return () => {
-      ro.disconnect();
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, [state]);
-
-  // Track parent stage dimensions & viewport height reactively across browser zoom
-  useLayoutEffect(() => {
-    const stage = contentRef.current?.closest('[data-layer="Stage"]');
-    if (!stage) return;
-    const sync = () => {
-      setStageDimensions({
-        width: stage.clientWidth,
-        height: stage.clientHeight,
-        winH: window.innerHeight,
-      });
-      const computedPad = parseInt(
-        getComputedStyle(document.documentElement).getPropertyValue("--stage-pad-projects"),
-        10,
-      );
-      if (!Number.isNaN(computedPad)) setStagePad(computedPad);
-    };
-    sync();
-    const ro = new ResizeObserver(sync);
-    ro.observe(stage);
-    window.addEventListener("resize", sync);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", sync);
-    };
-  }, []);
-
-  const { width: stageWidth, height: stageHeight, winH } = stageDimensions;
-  const isMobile = stageWidth > 0 && stageWidth <= 768;
-  const isUnpinnedShort = winH > 0 && winH <= 580;
-
-  // Fluid proportional center card width that scales gracefully across zoom levels.
-  const targetWidth: string | number | undefined = isMobile
-    ? "100%"
-    : stageWidth > 0
-      ? isProjects
-        ? Math.min(stageWidth - 48, Math.min(1120, Math.max(720, Math.round(stageWidth * 0.68))))
-        : Math.min(stageWidth - 48, Math.min(720, Math.max(540, Math.round(stageWidth * 0.44))))
-      : isProjects
-        ? 960
-        : 620;
-
-  // On mobile, lock both Intro and Projects to one consistent card height so the frame never jumps on scroll.
-  const mobileLockedHeight =
-    isMobile && stageHeight > 0 ? Math.min(436, Math.max(368, stageHeight - 28)) : undefined;
-  const reservedChromeH = isProjects ? 28 : 84;
-  const maxAllowedH =
-    !isUnpinnedShort && stageHeight > 0 ? Math.max(220, stageHeight - reservedChromeH) : undefined;
-  const rawHeight =
-    mobileLockedHeight ??
-    (contentHeight > 0
-      ? isProjects && !isMobile && !isUnpinnedShort
-        ? Math.max(contentHeight, stageHeight - 2 * stagePad)
-        : contentHeight
-      : undefined);
-  const targetHeight = rawHeight && maxAllowedH ? Math.min(rawHeight, maxAllowedH) : rawHeight;
-
-  return (
-    <motion.div
-      data-layer="Stage / Container"
-      initial={false}
-      animate={{
-        width: targetWidth,
-        height: targetHeight,
-        opacity: 1,
-      }}
-      transition={isReduced || !mounted ? { duration: 0 } : stageWidthTransition}
-      className="about-cell"
-    >
-      <div aria-hidden="true" className="about-cell-surface" />
-      <div
-        ref={contentRef}
-        className={`about-cell-content ${isProjects ? "about-pad-projects" : "about-pad-intro"}`}
-      >
-        {children}
-      </div>
-    </motion.div>
-  );
-}
-
-function ScrollHint({
-  phase,
-  onScrollDown,
-}: {
-  phase: "intro" | "projects";
-  onScrollDown: () => void;
-}) {
-  const isReduced = useReducedMotion();
-  const [scrollY, setScrollY] = useState(0);
-
-  useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      setScrollY(window.scrollY);
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  const isIntro = phase === "intro";
-  const progress = Math.min(1, Math.max(0, scrollY / 140));
-  const opacity = isIntro ? 1 - progress : 0;
-
-  return (
-    <div
-      aria-hidden={!isIntro}
-      className="about-scroll-hint-wrapper"
-      style={{
-        opacity: isIntro ? 1 : 0,
-        pointerEvents: isIntro ? "auto" : "none",
-        transition: "opacity 220ms ease",
-      }}
-    >
-      <div style={{ opacity }} className="about-scroll-hint-inner">
-        <button
-          type="button"
-          onClick={onScrollDown}
-          tabIndex={isIntro ? 0 : -1}
-          aria-label="Scroll to projects"
-          className="about-scroll-hint-btn"
-          data-cursor="Projects"
-        >
-          <motion.svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            animate={isReduced ? undefined : { y: [0, 4, 0] }}
-            transition={
-              isReduced ? undefined : { duration: 1.6, ease: "easeInOut", repeat: Infinity }
-            }
-          >
-            <path d="m7 6 5 5 5-5" />
-            <path d="m7 13 5 5 5-5" />
-          </motion.svg>
-        </button>
-      </div>
     </div>
   );
 }
@@ -1569,8 +887,6 @@ export function App() {
   }, [fontsReady]);
   const [copied, setCopied] = useState(false);
 
-  const heroRef = useRef<HTMLElement | null>(null);
-
   const project = route.name === "work" ? findAboutProject(route.slug) : null;
 
   const sectionItems = useMemo<SectionItem[]>(() => {
@@ -1797,123 +1113,12 @@ export function App() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
-  /* scroll-driven phase swap with clean hysteresis and zero synchronous scroll fighting (desktop/tablet only) */
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (route.name !== "home" || isCompactHome) return;
-    let frame = 0;
-
-    const update = () => {
-      frame = 0;
-      if (performance.now() < wheelCooldownRef.current || pendingScrollTopRef.current !== null) {
-        return;
-      }
-      const y = window.scrollY;
-      setPhase((curr) => {
-        if (curr === "intro" && y > 52) return "projects";
-        if (curr === "projects" && y < 32) return "intro";
-        return curr;
-      });
-    };
-
-    const onScroll = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
-  }, [route.name, isCompactHome]);
-
-  /* Smooth wheel intent trigger:
-     1) First scroll down transitions Intro -> Projects cleanly without overshooting.
-     2) While viewing Projects on desktop/tablet, scrolling down INSIDE the Projects box stays locked on Projects;
-        scrolling down from OUTSIDE the Projects box scrolls smoothly into the lower editorial sections. */
   const wheelCooldownRef = useRef(0);
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (route.name !== "home" || isCompactHome) return;
 
-    const onWheel = (event: WheelEvent) => {
-      if (teamOpenRef.current) return;
-      const now = performance.now();
-      const curr = phaseRef.current;
-      const y = window.scrollY;
-      const targetEl = event.target as Element | null;
-      const insideProjectsBox = Boolean(targetEl?.closest('[data-layer="Stage / Container"]'));
-
-      if (now < wheelCooldownRef.current && y <= 240) {
-        event.preventDefault();
-        event.stopPropagation();
-        return;
-      }
-
-      if (curr === "projects" && y <= 240 && event.deltaY > 0 && insideProjectsBox) {
-        event.preventDefault();
-        event.stopPropagation();
-        return;
-      }
-
-      if (Math.abs(event.deltaY) < 12) return;
-
-      if (event.deltaY > 0 && curr === "intro") {
-        event.preventDefault();
-        event.stopPropagation();
-        wheelCooldownRef.current = now + 650;
-        setPhase("projects");
-        if (lenisRef.current) {
-          lenisRef.current.scrollTo(140, { duration: 0.55 });
-        } else {
-          window.scrollTo({ top: 140, behavior: "smooth" });
-        }
-      } else if (event.deltaY < 0 && curr === "projects" && y <= 185) {
-        event.preventDefault();
-        event.stopPropagation();
-        wheelCooldownRef.current = now + 650;
-        setPhase("intro");
-        if (lenisRef.current) {
-          lenisRef.current.scrollTo(0, { duration: 0.55 });
-        } else {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }
-      }
-    };
-
-    let touchStartY = 0;
-    const onTouchStart = (event: TouchEvent) => {
-      touchStartY = event.touches[0]?.clientY ?? 0;
-    };
-    const onTouchMove = (event: TouchEvent) => {
-      if (teamOpenRef.current) return;
-      const curr = phaseRef.current;
-      const y = window.scrollY;
-      if (curr !== "projects" || y > 240) return;
-      const currentY = event.touches[0]?.clientY ?? touchStartY;
-      const scrollingDown = touchStartY - currentY > 4;
-      const targetEl = event.target as Element | null;
-      const insideProjectsBox = Boolean(targetEl?.closest('[data-layer="Stage / Container"]'));
-      if (scrollingDown && insideProjectsBox) {
-        event.preventDefault();
-      }
-    };
-
-    window.addEventListener("wheel", onWheel, { passive: false, capture: true });
-    window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: false });
-    return () => {
-      window.removeEventListener("wheel", onWheel, true);
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchmove", onTouchMove);
-    };
-  }, [route.name, isCompactHome]);
-
-  const togglePhase = useCallback(() => {
-    const next = phaseRef.current === "intro" ? "projects" : "intro";
-    wheelCooldownRef.current = performance.now() + 620;
-    setPhase(next);
-    window.scrollTo({ top: next === "projects" ? 140 : 0, behavior: "smooth" });
+  const scrollToHomeApps = useCallback(() => {
+    const targetEl = document.getElementById("desktop-home-apps");
+    if (!targetEl) return;
+    targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
 
   useEffect(() => {
@@ -2797,109 +2002,30 @@ export function App() {
           />
         ) : isCompactHome ? (
           <div className="mobile-home-flow" style={{ viewTransitionName: "home-content" }}>
-            <section className="mobile-home-section mobile-home-intro">
-              <div className="mobile-hero-backdrop" aria-hidden="true">
-                <img
-                  src="/mobile-hero-bg.jpg"
-                  alt=""
-                  className="mobile-hero-backdrop-img"
-                  decoding="sync"
-                  fetchPriority="high"
-                />
+            <HomeHero
+              isCompact
+              prismNode={
                 <TiltPrismField
                   className="mobile-hero-prism"
                   active={route.name === "home" && isCompactHome}
                 />
-                <span className="mobile-hero-backdrop-scrim" />
-              </div>
-
-              <div className="mobile-hero-frame" aria-hidden="true">
-                <span className="mobile-hero-corner is-tl" />
-                <span className="mobile-hero-corner is-tr" />
-                <span className="mobile-hero-corner is-bl" />
-                <span className="mobile-hero-corner is-br" />
-              </div>
-
-              <div className="mobile-hero-top-meta">
-                <span className="stage-live-row">
-                  <span className="stage-live-dot" />
-                  <span>WEGREWUP · STUDIO</span>
-                </span>
-                <span className="mobile-hero-index">04 APPS · 2026</span>
-              </div>
-
-              <div className="mobile-hero-inner">
-                <div className="mobile-hero-badge">
-                  <span className="mobile-hero-mark-chip" aria-hidden="true">
-                    <BrandIcon size={20} />
-                  </span>
-                  <span className="mobile-hero-brand">wegrewup.</span>
-                </div>
-
-                <h1 className="mobile-hero-statement">
-                  Software you don’t <span className="font-serif-italic">outgrow</span>.
-                </h1>
-
-                <p className="mobile-hero-sub">
-                  Quiet apps and tactile interfaces crafted to age well — from first screen to last.
-                </p>
-
-                <div className="mobile-hero-cta-row">
-                  <button
-                    type="button"
-                    className="home-cta-primary"
-                    onClick={goWork}
-                  >
-                    <span>Explore apps</span>
-                    <span aria-hidden="true">↗</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="home-cta-secondary"
-                    onClick={goAbout}
-                  >
-                    About us
-                  </button>
-                </div>
-              </div>
-
-              <span className="mobile-hero-coords" aria-hidden="true">
-                16.40°N · 74.38°E
-              </span>
-
-              <button
-                type="button"
-                className="mobile-hero-scroll-pill"
-                onClick={() => {
-                  playClick();
-                  document.getElementById("mobile-home-projects")?.scrollIntoView({
-                    behavior: "smooth",
-                    block: "start",
-                  });
-                }}
-                aria-label="Scroll to apps"
-              >
-                <svg
-                  className="mobile-hero-dot-matrix"
-                  width="16"
-                  height="22"
-                  viewBox="0 0 18 24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <circle className="dm-dot dm-r0" cx="2.4" cy="3" r="1.15" />
-                  <circle className="dm-dot dm-r0" cx="15.6" cy="3" r="1.15" />
-                  <circle className="dm-dot dm-r1" cx="5.7" cy="6.6" r="1.15" />
-                  <circle className="dm-dot dm-r1" cx="12.3" cy="6.6" r="1.15" />
-                  <circle className="dm-dot dm-r2" cx="9" cy="10.2" r="1.15" />
-                  <circle className="dm-dot dm-r3" cx="2.4" cy="13.8" r="1.15" />
-                  <circle className="dm-dot dm-r3" cx="15.6" cy="13.8" r="1.15" />
-                  <circle className="dm-dot dm-r4" cx="5.7" cy="17.4" r="1.15" />
-                  <circle className="dm-dot dm-r4" cx="12.3" cy="17.4" r="1.15" />
-                  <circle className="dm-dot dm-r5" cx="9" cy="21" r="1.15" />
-                </svg>
-              </button>
-            </section>
+              }
+              teamOpen={teamOpen}
+              teamVideoSrc={teamVideoBlobUrl || "/team-studio.mp4"}
+              onOpenApp={open}
+              onExploreApps={goWork}
+              onOpenAbout={goAbout}
+              onScrollDown={scrollToHomeApps}
+              onOpenTeam={() => {
+                playClick();
+                setTeamOpen(true);
+              }}
+              onCloseTeam={() => {
+                playClick();
+                setTeamOpen(false);
+              }}
+              warmTeamVideo={warmTeamVideo}
+            />
 
             <section id="mobile-home-projects" className="mobile-home-section mobile-home-projects">
               <h2 className="mobile-section-heading">
@@ -2922,121 +2048,36 @@ export function App() {
             />
           </div>
         ) : (
-          <>
-            <section
-              className="about-hero"
-              ref={heroRef}
-              style={{ viewTransitionName: "home-content" }}
-            >
-              <div className="about-hero-sticky">
-                <div className="relative h-full w-full">
-                  <Stage
-                    bottomSlot={<ScrollHint phase={phase} onScrollDown={togglePhase} />}
-                    showTeamTrigger={phase === "intro"}
-                    teamOpen={teamOpen}
-                    onOpenApp={open}
-                    onOpenTeam={() => {
-                      playClick();
-                      setTeamOpen(true);
-                    }}
-                    onCloseTeam={() => {
-                      playClick();
-                      setTeamOpen(false);
-                    }}
-                  >
-                    <StageContainer state={phase}>
-                      <AnimatePresence mode="wait" initial={false}>
-                        {phase === "intro" ? (
-                          <motion.div
-                            key="intro"
-                            initial={
-                              isInitialMount.current || vtDrivenRef.current
-                                ? false
-                                : isReduced
-                                  ? stageContentReducedInitial
-                                  : stageContentInitial
-                            }
-                            animate={
-                              isInitialMount.current || vtDrivenRef.current
-                                ? { opacity: 1, y: 0, transition: { duration: 0 } }
-                                : isReduced
-                                  ? stageContentReducedAnimate
-                                  : stageContentAnimate
-                            }
-                            exit={isReduced ? stageContentReducedExit : stageContentExit}
-                            className="w-full min-w-0"
-                          >
-                            <div className="about-intro about-home-tagline-wrap">
-                              <span className="about-home-mark about-home-mark-badge" aria-hidden="true">
-                                <BrandIcon size={28} />
-                              </span>
+          <div style={{ viewTransitionName: "home-content" }}>
+            <HomeHero
+              isCompact={false}
+              prismNode={
+                <TiltPrismField
+                  className="home-tilt-prism"
+                  active={!teamOpen}
+                />
+              }
+              teamOpen={teamOpen}
+              teamVideoSrc={teamVideoBlobUrl || "/team-studio.mp4"}
+              onOpenApp={open}
+              onExploreApps={goWork}
+              onOpenAbout={goAbout}
+              onScrollDown={() => {
+                playClick();
+                scrollToHomeApps();
+              }}
+              onOpenTeam={() => {
+                playClick();
+                setTeamOpen(true);
+              }}
+              onCloseTeam={() => {
+                playClick();
+                setTeamOpen(false);
+              }}
+              warmTeamVideo={warmTeamVideo}
+            />
 
-                              <h2 className="about-stage-heading about-signature-heading">
-                                wegrewup.
-                              </h2>
-
-                              <p className="about-home-tagline">
-                                Software you don’t{" "}
-                                <span className="font-serif-italic">outgrow</span>.
-                              </p>
-
-                              <p className="about-home-subcopy">
-                                We build quiet, thoughtful apps and interfaces meant to age well — made with care from the first screen to the last interaction.
-                              </p>
-
-                              <div className="home-cta-row">
-                                <button
-                                  type="button"
-                                  className="home-cta-primary"
-                                  onClick={goWork}
-                                >
-                                  <span>Explore apps</span>
-                                  <span aria-hidden="true">↗</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  className="home-cta-secondary"
-                                  onClick={goAbout}
-                                >
-                                  About us
-                                </button>
-                              </div>
-                            </div>
-                          </motion.div>
-                        ) : (
-                          <motion.div
-                            key="projects"
-                            initial={
-                              isInitialMount.current || vtDrivenRef.current
-                                ? false
-                                : isReduced
-                                  ? stageContentReducedInitial
-                                  : stageContentInitial
-                            }
-                            animate={
-                              isInitialMount.current || vtDrivenRef.current
-                                ? { opacity: 1, y: 0, transition: { duration: 0 } }
-                                : isReduced
-                                  ? stageContentReducedAnimate
-                                  : stageContentAnimate
-                            }
-                            exit={isReduced ? stageContentReducedExit : stageContentExit}
-                            className="w-full min-w-0"
-                          >
-                            <ProjectsList
-                              onOpen={open}
-                              initialSlug={returningSlug}
-                            />
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </StageContainer>
-                  </Stage>
-                </div>
-              </div>
-            </section>
-
-            <div className="desktop-home-below">
+            <div id="desktop-home-apps" className="desktop-home-below">
               <HomePerspectiveDeck
                 variant="desktop"
                 onOpenApp={open}
@@ -3050,7 +2091,7 @@ export function App() {
                 copied={copied}
               />
             </div>
-          </>
+          </div>
         )}
             <StudioFooter onNavigate={handleFooterNavigate} />
             </Suspense>
