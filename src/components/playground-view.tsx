@@ -1,287 +1,148 @@
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CardDeck } from "./card-deck";
-import { getProjectCrtConfig, RetroTv } from "./retro-tv";
-import { EXPERIMENTS } from "../content/about";
 import { NextPageBanner } from "./next-page-banner";
 
-/* 1. Left Top: Editorial Craft Reel Tile */
-function StudioReelTile() {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [playing, setPlaying] = useState(false);
+const VERTICAL_RULER_MARKS = Array.from({ length: 14 }, (_, i) => i + 1);
+const HORIZONTAL_RULER_MARKS = Array.from({ length: 19 }, (_, i) => i + 1);
 
-  const togglePlay = () => {
-    const vid = videoRef.current;
-    if (!vid) return;
-    if (vid.paused) {
-      vid.play().catch(() => {});
-      setPlaying(true);
-    } else {
-      vid.pause();
-      setPlaying(false);
-    }
-  };
-
+function PlaygroundDraftingMat() {
   return (
-    <div className="pg-gallery-item">
-      <button
-        type="button"
-        className="pg-media-tile pg-media-reel"
-        onClick={togglePlay}
-        aria-label={playing ? "Pause studio reel" : "Play studio reel"}
-        data-cursor={playing ? "Pause" : "Play"}
-      >
-        <video
-          ref={videoRef}
-          src="/team-studio.mp4"
-          poster="/playground/studio-craft.jpg"
-          loop
-          muted
-          playsInline
-          preload="metadata"
-          className="pg-media-cover"
-        />
-        <span className="pg-reel-pill pg-reel-left">{playing ? "PAUSE" : "PLAY"}</span>
-        <span className="pg-reel-pill pg-reel-right">0:08</span>
-      </button>
-      <span className="pg-tile-label">Built different</span>
-    </div>
-  );
-}
+    <div className="pg-drafting-mat" aria-hidden="true">
+      {/* Base fine millimeter cutting-mat grid via pure SVG pattern */}
+      <svg className="pg-mat-grid-svg" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="pg-subgrid-20" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path
+              d="M 20 0 L 0 0 0 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="0.6"
+              strokeOpacity="0.08"
+            />
+          </pattern>
+          <pattern id="pg-grid-100" width="100" height="100" patternUnits="userSpaceOnUse">
+            <rect width="100" height="100" fill="url(#pg-subgrid-20)" />
+            <path
+              d="M 100 0 L 0 0 0 100"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="0.9"
+              strokeOpacity="0.16"
+            />
+            <path
+              d="M 96 0 L 104 0 M 100 -4 L 100 4 M -4 0 L 4 0 M 0 -4 L 0 4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1"
+              strokeOpacity="0.24"
+            />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#pg-grid-100)" />
+      </svg>
 
-/* 2. Left Mid-Left: Crisp CRT Phosphor Unit Tile */
-function PhosphorTile() {
-  const slugs = ["dote", "nto", "gute", "wegrewup"] as const;
-  const [idx, setIdx] = useState(0);
-  const slug = slugs[idx];
+      {/* Center matte focus plate softening the grid directly beneath the deck */}
+      <div className="pg-mat-center-plate" />
 
-  return (
-    <div className="pg-gallery-item">
-      <button
-        type="button"
-        className="pg-media-tile pg-media-square pg-media-crt"
-        onClick={() => setIdx((i) => (i + 1) % slugs.length)}
-        aria-label={`Cycle phosphor display (${slug})`}
-        data-cursor="Cycle"
-      >
-        <RetroTv
-          mode="scan"
-          bezel="compact"
-          revealKey={slug}
-          config={getProjectCrtConfig(slug, { revealMs: 420 })}
-          label={slug}
-        />
-      </button>
-      <span className="pg-tile-label">Dot matrix</span>
-    </div>
-  );
-}
-
-/* 3. Left Mid-Right: Clean Daylight Architectural Frame */
-function StudioPhotoTile() {
-  return (
-    <div className="pg-gallery-item">
-      <div className="pg-media-tile pg-media-square pg-media-pure">
-        <img
-          src="/pills/wegrewup.jpg"
-          alt="Minimalist architectural studio daylight geometry"
-          className="pg-media-cover"
-          decoding="async"
-        />
+      {/* Left vertical ruler rail & protractor arc */}
+      <div className="pg-mat-rail pg-mat-rail-left">
+        <svg viewBox="0 0 180 640" className="pg-mat-rail-svg" fill="none">
+          <line x1="88" y1="0" x2="88" y2="640" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1" />
+          {VERTICAL_RULER_MARKS.map((num, idx) => {
+            const y = 36 + idx * 42;
+            return (
+              <g key={num}>
+                <line x1="74" y1={y} x2="88" y2={y} stroke="currentColor" strokeOpacity="0.34" strokeWidth="1" />
+                <line x1="81" y1={y + 21} x2="88" y2={y + 21} stroke="currentColor" strokeOpacity="0.2" strokeWidth="0.8" />
+                <text
+                  x="67"
+                  y={y + 3}
+                  textAnchor="end"
+                  fill="currentColor"
+                  fillOpacity="0.34"
+                  fontSize="9"
+                  fontFamily="var(--ab-mono)"
+                >
+                  {num}
+                </text>
+              </g>
+            );
+          })}
+          {/* Lower-left geometric compass/protractor arcs */}
+          <circle cx="88" cy="552" r="96" stroke="currentColor" strokeOpacity="0.16" strokeWidth="1" />
+          <circle cx="88" cy="552" r="56" stroke="currentColor" strokeOpacity="0.12" strokeWidth="0.85" strokeDasharray="3 4" />
+          <line x1="20" y1="620" x2="174" y2="466" stroke="currentColor" strokeOpacity="0.14" strokeWidth="0.85" />
+        </svg>
       </div>
-      <span className="pg-tile-label">Looks good</span>
-    </div>
-  );
-}
 
-/* 4. Left Bottom: Exploded Hardware Architecture Tile */
-function ArchitectureTile() {
-  return (
-    <div className="pg-gallery-item">
-      <div className="pg-media-tile pg-media-tall-sq pg-media-pure">
-        <img
-          src="/playground/exploded-hardware.jpg"
-          alt="Exploded modular aluminum and translucent hardware study"
-          className="pg-media-cover"
-          decoding="async"
-        />
+      {/* Right vertical ruler rail */}
+      <div className="pg-mat-rail pg-mat-rail-right">
+        <svg viewBox="0 0 180 640" className="pg-mat-rail-svg" fill="none">
+          <line x1="92" y1="0" x2="92" y2="640" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1" />
+          {VERTICAL_RULER_MARKS.map((num, idx) => {
+            const y = 36 + idx * 42;
+            return (
+              <g key={num}>
+                <line x1="92" y1={y} x2="106" y2={y} stroke="currentColor" strokeOpacity="0.34" strokeWidth="1" />
+                <line x1="92" y1={y + 21} x2="99" y2={y + 21} stroke="currentColor" strokeOpacity="0.2" strokeWidth="0.8" />
+                <text
+                  x="113"
+                  y={y + 3}
+                  textAnchor="start"
+                  fill="currentColor"
+                  fillOpacity="0.34"
+                  fontSize="9"
+                  fontFamily="var(--ab-mono)"
+                >
+                  {num}
+                </text>
+              </g>
+            );
+          })}
+          {/* Lower-right protractor corner marks */}
+          <path d="M 14 552 A 78 78 0 0 1 92 474" stroke="currentColor" strokeOpacity="0.18" strokeWidth="1" />
+          <line x1="12" y1="628" x2="160" y2="480" stroke="currentColor" strokeOpacity="0.12" strokeWidth="0.85" />
+        </svg>
       </div>
-      <span className="pg-tile-label">Lasts for years</span>
-    </div>
-  );
-}
 
-/* 5. Right Top-Left: Clean Folder Silhouette Specs Trigger */
-function SpecsFolderTile({ onOpen }: { onOpen: () => void }) {
-  const dots: Array<[number, number]> = [
-    [12, 4], [12, 7.5], [12, 11], [12, 14.5], [12, 18],
-    [5, 11], [8.5, 11], [15.5, 11], [19, 11],
-    [8.5, 7.5], [15.5, 14.5], [15.5, 7.5], [8.5, 14.5],
-  ];
-
-  return (
-    <div className="pg-gallery-item pg-folder-item">
-      <button
-        type="button"
-        className="pg-folder-btn"
-        onClick={onOpen}
-        aria-label="Open Playground specifications"
-        data-cursor="Specs"
-      >
-        <span className="pg-folder-tab" aria-hidden="true" />
-        <span className="pg-folder-body">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            {dots.map(([cx, cy], i) => (
-              <circle key={i} cx={cx} cy={cy} r="1.25" />
-            ))}
-          </svg>
-        </span>
-      </button>
-      <span className="pg-tile-label">Specs</span>
-    </div>
-  );
-}
-
-/* 6. Right Top-Right: Sleek Minimalist Phone UI Frame */
-function PhoneUiTile() {
-  const [levels, setLevels] = useState([54, 42, 68, 52, 64, 48]);
-  const [activeMode, setActiveMode] = useState(0);
-
-  return (
-    <div className="pg-gallery-item">
-      <div className="pg-phone-frame" role="group" aria-label="Interactive Studio UI phone preview">
-        <div className="pg-phone-screen">
-          <div className="pg-phone-top">
-            <span className="pg-phone-brand">Studio EQ</span>
-            <span className="pg-phone-cam" aria-hidden="true" />
-          </div>
-
-          <div className="pg-phone-curve" aria-hidden="true">
-            <svg viewBox="0 0 100 32" width="100%" height="26" fill="none">
-              <path
-                d="M 2 22 C 20 8, 36 26, 54 12 C 70 4, 84 18, 98 14"
-                stroke="currentColor"
-                strokeOpacity="0.45"
-                strokeWidth="1.25"
-                strokeDasharray="2 2"
-              />
-              <circle cx="54" cy="12" r="2.2" fill="#d71921" />
-            </svg>
-          </div>
-
-          <div className="pg-phone-eq">
-            {levels.map((val, idx) => (
-              <button
-                key={idx}
-                type="button"
-                className="pg-phone-slider-col"
-                onClick={() =>
-                  setLevels((prev) =>
-                    prev.map((v, i) => (i === idx ? ((v + 16) > 86 ? 24 : v + 16) : v)),
-                  )
-                }
-                aria-label={`Adjust studio UI channel ${idx + 1}`}
-              >
-                <span className="pg-phone-track">
-                  <span
-                    className={`pg-phone-knob${idx === 2 ? " is-accent" : ""}`}
-                    style={{ bottom: `${val}%` }}
-                  />
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <div className="pg-phone-pills">
-            {["Quiet", "Raw"].map((m, idx) => (
-              <button
-                key={m}
-                type="button"
-                className={`pg-phone-chip${activeMode === idx ? " is-active" : ""}`}
-                onClick={() => setActiveMode(idx)}
-              >
-                {m}
-              </button>
-            ))}
-          </div>
-        </div>
+      {/* Bottom horizontal millimeter scale bar */}
+      <div className="pg-mat-bottom-ruler">
+        <svg viewBox="0 0 1200 44" preserveAspectRatio="none" className="pg-mat-bottom-svg" fill="none">
+          <line x1="0" y1="14" x2="1200" y2="14" stroke="currentColor" strokeOpacity="0.24" strokeWidth="1" />
+          {HORIZONTAL_RULER_MARKS.map((num, idx) => {
+            const x = 60 + idx * 60;
+            return (
+              <g key={num}>
+                <line x1={x} y1="14" x2={x} y2="26" stroke="currentColor" strokeOpacity="0.34" strokeWidth="1" />
+                <line x1={x - 30} y1="14" x2={x - 30} y2="20" stroke="currentColor" strokeOpacity="0.18" strokeWidth="0.8" />
+                <line x1={x - 15} y1="14" x2={x - 15} y2="18" stroke="currentColor" strokeOpacity="0.12" strokeWidth="0.7" />
+                <line x1={x + 15} y1="14" x2={x + 15} y2="18" stroke="currentColor" strokeOpacity="0.12" strokeWidth="0.7" />
+                <text
+                  x={x}
+                  y="38"
+                  textAnchor="middle"
+                  fill="currentColor"
+                  fillOpacity="0.34"
+                  fontSize="9.5"
+                  fontFamily="var(--ab-mono)"
+                >
+                  {num}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
       </div>
-      <span className="pg-tile-label">Studio UI</span>
-    </div>
-  );
-}
-
-/* 7. Right Bottom-Left: Signal Yellow Hardware Dial Tile */
-function AudioDialTile() {
-  return (
-    <div className="pg-gallery-item">
-      <div className="pg-media-tile pg-media-square pg-media-pure">
-        <img
-          src="/playground/tactile-dial.jpg"
-          alt="Aluminum pocket controller with signal-yellow tactile dial"
-          className="pg-media-cover"
-          decoding="async"
-        />
-      </div>
-      <span className="pg-tile-label">Control tactile</span>
-    </div>
-  );
-}
-
-/* 8. Right Bottom-Right: Translucent Gadget & Companion UI Tile */
-function SystemKitTile() {
-  return (
-    <div className="pg-gallery-item">
-      <div className="pg-media-tile pg-media-square pg-media-pure">
-        <img
-          src="/playground/studio-os.jpg"
-          alt="Translucent pocket hardware next to monochrome dot-matrix UI phone"
-          className="pg-media-cover"
-          decoding="async"
-        />
-      </div>
-      <span className="pg-tile-label">The power of OS</span>
     </div>
   );
 }
 
 export function PlaygroundView({ onOpenContact }: { onOpenContact: () => void }) {
-  const isReduced = useReducedMotion();
-  const [specsOpen, setSpecsOpen] = useState(false);
-
-  useEffect(() => {
-    if (!specsOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSpecsOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [specsOpen]);
-
   return (
     <div className="about-playground pg-fullscreen-root">
       <div className="pg-fullscreen-stage">
-        {/* Left Freely-Placed Editorial Specimens */}
-        <motion.div
-          className="pg-edge-col pg-edge-left"
-          aria-label="Studio visual specimens"
-          initial={isReduced ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.48, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <div className="pg-free-reel">
-            <StudioReelTile />
-          </div>
-          <div className="pg-free-pair-left">
-            <PhosphorTile />
-            <StudioPhotoTile />
-          </div>
-          <div className="pg-free-bottom-left">
-            <ArchitectureTile />
-          </div>
-        </motion.div>
+        <PlaygroundDraftingMat />
 
-        {/* Center Stage: Header + Tactile CardDeck */}
+        {/* Centered Stage: Header + Compact Interactive CardDeck */}
         <div className="pg-fullscreen-center">
           <header className="pg-v2-head">
             <span className="about-v2-label">(PLAYGROUND)</span>
@@ -299,24 +160,6 @@ export function PlaygroundView({ onOpenContact }: { onOpenContact: () => void })
             <CardDeck />
           </div>
         </div>
-
-        {/* Right Freely-Placed Hardware & System Previews */}
-        <motion.div
-          className="pg-edge-col pg-edge-right"
-          aria-label="Hardware and system previews"
-          initial={isReduced ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.48, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <div className="pg-free-split-right">
-            <SpecsFolderTile onOpen={() => setSpecsOpen(true)} />
-            <PhoneUiTile />
-          </div>
-          <div className="pg-free-pair-right">
-            <AudioDialTile />
-            <SystemKitTile />
-          </div>
-        </motion.div>
       </div>
 
       <NextPageBanner
@@ -325,60 +168,6 @@ export function PlaygroundView({ onOpenContact }: { onOpenContact: () => void })
         title="Contact"
         onNavigate={onOpenContact}
       />
-
-      {/* Specs folder modal */}
-      <AnimatePresence>
-        {specsOpen ? (
-          <motion.div
-            key="pg-specs-backdrop"
-            className="pg-specs-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
-            onClick={() => setSpecsOpen(false)}
-          >
-            <motion.div
-              className="pg-specs-modal"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Playground experiment specifications"
-              initial={isReduced ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={isReduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="pg-specs-head">
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <span className="signal-sq" aria-hidden="true" />
-                  <span className="pg-specs-title">PLAYGROUND SPECS</span>
-                </div>
-                <button
-                  type="button"
-                  className="pg-specs-close"
-                  onClick={() => setSpecsOpen(false)}
-                  aria-label="Close specs"
-                >
-                  ×
-                </button>
-              </div>
-              <div className="pg-specs-list">
-                {EXPERIMENTS.map((exp, i) => (
-                  <div key={exp.title} className="pg-specs-row">
-                    <span className="pg-specs-num">0{i + 1}</span>
-                    <div>
-                      <div className="pg-specs-name">{exp.title}</div>
-                      <div className="pg-specs-desc">{exp.body}</div>
-                    </div>
-                    <span className="pg-specs-kind">{exp.kind}</span>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
     </div>
   );
 }

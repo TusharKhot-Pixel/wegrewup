@@ -560,46 +560,46 @@ const RESTING_POSITIONS: Record<
   string,
   { rotation: number; offsetX: number; offsetY: number }
 > = {
-  "1": { rotation: -8, offsetX: -306, offsetY: -10 },
-  "2": { rotation: 4, offsetX: -151, offsetY: 20 },
-  "3": { rotation: -2, offsetX: 0, offsetY: -41 },
-  "4": { rotation: 1, offsetX: 147, offsetY: 16 },
-  "5": { rotation: 5, offsetX: 310, offsetY: -19 },
+  "1": { rotation: -8, offsetX: -248, offsetY: -8 },
+  "2": { rotation: 4, offsetX: -122, offsetY: 16 },
+  "3": { rotation: -2, offsetX: 0, offsetY: -34 },
+  "4": { rotation: 1, offsetX: 120, offsetY: 13 },
+  "5": { rotation: 5, offsetX: 252, offsetY: -15 },
 };
 
 const BOTTOM_HAND_POSITIONS: Record<
   string,
   { offsetX: number; offsetY: number; rotation: number; scale: number }
 > = {
-  "1": { offsetX: 49, offsetY: 48, rotation: -4, scale: 1 },
-  "2": { offsetX: 31, offsetY: 49, rotation: -2, scale: 1 },
-  "3": { offsetX: 0, offsetY: 51, rotation: 0, scale: 1 },
-  "4": { offsetX: -10, offsetY: 53, rotation: 2, scale: 1 },
-  "5": { offsetX: -33, offsetY: 57, rotation: 3, scale: 1 },
+  "1": { offsetX: 40, offsetY: 40, rotation: -4, scale: 1 },
+  "2": { offsetX: 25, offsetY: 41, rotation: -2, scale: 1 },
+  "3": { offsetX: 0, offsetY: 43, rotation: 0, scale: 1 },
+  "4": { offsetX: -8, offsetY: 44, rotation: 2, scale: 1 },
+  "5": { offsetX: -27, offsetY: 48, rotation: 3, scale: 1 },
 };
 
 const COLLAPSED_CARD = {
-  cardW: 228,
-  cardH: 288,
-  padding: 16,
-  graphicW: 196,
-  graphicH: 120,
-  titleSize: 28,
-  titleLineH: 30,
-  titleMaxW: 180,
-  titleH: 60,
+  cardW: 186,
+  cardH: 236,
+  padding: 13,
+  graphicW: 160,
+  graphicH: 98,
+  titleSize: 22,
+  titleLineH: 25,
+  titleMaxW: 152,
+  titleH: 50,
 };
 
 const EXPANDED_CARD = {
-  cardW: 360,
-  cardH: 464,
-  padding: 24,
-  graphicW: 312,
-  graphicH: 192,
-  titleSize: 36,
-  titleLineH: 36,
-  titleMaxW: 280,
-  titleH: 72,
+  cardW: 312,
+  cardH: 404,
+  padding: 20,
+  graphicW: 272,
+  graphicH: 167,
+  titleSize: 30,
+  titleLineH: 32,
+  titleMaxW: 250,
+  titleH: 64,
 };
 
 const SPRING_TRANSITION = {
@@ -640,13 +640,13 @@ export function CardDeck() {
     };
   }, [windowWidth]);
 
-  const bodyFontSize = useMemo(() => (windowWidth <= 768 ? 15 : 16), [windowWidth]);
+  const bodyFontSize = useMemo(() => (windowWidth <= 768 ? 14 : 15), [windowWidth]);
 
   const handConfig = useMemo(
     () => ({
       offsetX: 0,
-      offsetY: 184,
-      spacing: 70,
+      offsetY: 158,
+      spacing: 56,
     }),
     [],
   );
@@ -691,16 +691,16 @@ export function CardDeck() {
     <div
       className="relative w-full flex items-center justify-center select-none"
       style={{
-        minHeight: 640,
-        paddingTop: "1rem",
-        paddingBottom: "4rem",
+        minHeight: 450,
+        paddingTop: "0.75rem",
+        paddingBottom: "2.25rem",
       }}
     >
       <motion.div
         className="relative"
         style={{
-          width: 900,
-          height: 560,
+          width: 740,
+          height: 430,
         }}
         initial={false}
         animate={{
@@ -734,7 +734,7 @@ export function CardDeck() {
 
           if (isSelected) {
             targetX = 0;
-            targetY = -40;
+            targetY = 12;
             targetRotate = 0;
             targetScale = 1;
             zIndex = 50;
@@ -900,7 +900,7 @@ export function CardDeck() {
                       margin: 0,
                       color: card.bodyColor,
                       fontSize: bodyFontSize,
-                      lineHeight: "24px",
+                      lineHeight: "22px",
                       fontFamily:
                         '"New York", "Iowan Old Style", "Palatino Linotype", Palatino, serif',
                     }}
