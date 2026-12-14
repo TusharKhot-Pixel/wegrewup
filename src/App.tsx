@@ -12,7 +12,7 @@ import { BrandIcon } from "./components/brand-icon";
 import { AppStoreShowcase, NextProjectBanner } from "./components/app-store-showcase";
 import { AppsView } from "./components/apps-view";
 import { HomeHero } from "./components/home-hero";
-import { HomePerspectiveDeck } from "./components/home-perspective-deck";
+import { HomeAppsShowcase } from "./components/home-apps-showcase";
 import { MobileHomeSections } from "./components/mobile-home-sections";
 import { ScrollMorphLoader } from "./components/scroll-morph-loader";
 import { PILL_MEDIA, ProjectCapsuleGlyph } from "./components/pill-media";
@@ -2019,17 +2019,13 @@ export function App() {
               }}
             />
 
-            <section id="mobile-home-projects" className="mobile-home-section mobile-home-projects">
-              <h2 className="mobile-section-heading">
-                Apps you can open and feel.
-              </h2>
-
-              <HomePerspectiveDeck
+            <div id="mobile-home-projects">
+              <HomeAppsShowcase
                 variant="compact"
                 onOpenApp={open}
                 onOpenApps={goWork}
               />
-            </section>
+            </div>
 
             <MobileHomeSections
               onOpenNote={(slug) => openNote(slug)}
@@ -2056,7 +2052,7 @@ export function App() {
             />
 
             <div id="desktop-home-apps" className="desktop-home-below">
-              <HomePerspectiveDeck
+              <HomeAppsShowcase
                 variant="desktop"
                 onOpenApp={open}
                 onOpenApps={goWork}

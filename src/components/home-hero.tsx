@@ -21,7 +21,7 @@ export function HomeHero({
     >
       <div className="vw-hero-bg" aria-hidden="true">
         <img
-          src={isCompact ? "/mobile-hero-bg.jpg" : "/home-wallpaper-desktop.jpg"}
+          src={isCompact ? "/home-hero-mobile.jpg" : "/home-hero-desktop.jpg"}
           alt=""
           className="vw-hero-bg-img"
           decoding="sync"
