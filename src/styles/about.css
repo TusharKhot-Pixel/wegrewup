@@ -14230,14 +14230,16 @@ html[data-theme="dark"] .hero2-slab,
 
 
 /* ==========================================================================
-   Monumental Full-Bleed Home Hero + Pixel-Drop Scroll Cue
+   Centered Editorial Home Hero + Cursor-Following Swatch Card Trail
    ========================================================================== */
 
-.about[data-view="home"] {
+.about[data-view="home"],
+.about[data-view="home"] .mobile-home-flow {
   background-color: #f4f4f4;
 }
 
-[data-theme="dark"] .about[data-view="home"] {
+[data-theme="dark"] .about[data-view="home"],
+[data-theme="dark"] .about[data-view="home"] .mobile-home-flow {
   background-color: #000000;
 }
 
@@ -14249,65 +14251,44 @@ html[data-theme="dark"] .hero2-slab,
   margin-top: -64px;
   display: flex;
   align-items: center;
+  justify-content: center;
   overflow: hidden;
   box-sizing: border-box;
+  background-color: #f4f4f4;
+  user-select: none;
+}
+
+[data-theme="dark"] .vw-hero {
+  background-color: #000000;
 }
 
 .vw-hero.is-compact {
   width: calc(100% + 40px);
   max-width: none;
   margin: -64px -20px 0;
-  min-height: 540px;
+  height: 64svh;
+  min-height: 440px;
 }
 
-.vw-hero-bg {
+.zy-hero-canvas {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  background-color: #e8eaef;
-}
-
-[data-theme="dark"] .vw-hero-bg {
-  background-color: #0b0d12;
-}
-
-.vw-hero-bg-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center;
   display: block;
-  opacity: 0.94;
-  filter: saturate(1.04) brightness(1.02);
-  transition: opacity 0.4s ease, filter 0.4s ease;
-}
-
-[data-theme="dark"] .vw-hero-bg-img {
-  opacity: 0.56;
-  filter: saturate(0.92) brightness(0.74) contrast(1.08);
-}
-
-.vw-hero-scrim {
-  position: absolute;
-  inset: 0;
   pointer-events: none;
-  background:
-    linear-gradient(90deg, rgba(244, 244, 244, 0.44) 0%, rgba(244, 244, 244, 0.14) 52%, rgba(244, 244, 244, 0.04) 100%),
-    linear-gradient(180deg, rgba(244, 244, 244, 0.12) 0%, rgba(244, 244, 244, 0) 24%, rgba(244, 244, 244, 0) 84%, #f4f4f4 100%);
-}
-
-[data-theme="dark"] .vw-hero-scrim {
-  background:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.54) 0%, rgba(0, 0, 0, 0.2) 52%, rgba(0, 0, 0, 0.06) 100%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0) 24%, rgba(0, 0, 0, 0) 84%, #000000 100%);
+  z-index: 1;
 }
 
 .vw-hero-inner {
   position: relative;
   z-index: 2;
   width: 100%;
-  padding: 64px clamp(20px, 5vw, 80px) 0;
+  padding: 64px clamp(20px, 4vw, 64px) 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
   box-sizing: border-box;
 }
 
@@ -14317,17 +14298,25 @@ html[data-theme="dark"] .hero2-slab,
 
 .vw-hero-title {
   font-family: var(--ab-sans-display), var(--ab-body);
-  font-size: clamp(44px, 5.65vw, 96px);
+  font-size: clamp(44px, 5.8vw, 98px);
   font-weight: 400;
-  line-height: 1.02;
-  letter-spacing: -0.03em;
-  max-width: 14ch;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-align: center;
+  max-width: min(92vw, 1180px);
   margin: 0;
   color: #0d0e11;
+  text-shadow: 0 2px 18px rgba(244, 244, 244, 0.78);
 }
 
 [data-theme="dark"] .vw-hero-title {
-  color: #f6f7f9;
+  color: #ffffff;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.48);
+}
+
+.vw-hero.is-compact .vw-hero-title {
+  font-size: clamp(40px, 11vw, 56px);
+  max-width: 11ch;
 }
 
 .vw-hero-title .font-serif-italic {
@@ -14335,91 +14324,35 @@ html[data-theme="dark"] .hero2-slab,
   letter-spacing: -0.02em;
 }
 
-.vw-hero-scroll {
+.vw-hero-scroll-text {
   position: absolute;
+  left: 50%;
+  bottom: clamp(86px, 11vh, 108px);
+  transform: translateX(-50%);
   z-index: 3;
-  right: clamp(20px, 3vw, 52px);
-  bottom: clamp(78px, 10vh, 100px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
   background: none;
   border: 0;
-  padding: 0;
+  padding: 6px 12px;
   cursor: pointer;
-  color: rgba(13, 14, 17, 0.72);
+  font-family: var(--ab-body);
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  color: rgba(13, 14, 17, 0.56);
+  transition: color 0.25s ease, transform 0.25s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
-[data-theme="dark"] .vw-hero-scroll {
-  color: rgba(255, 255, 255, 0.78);
+[data-theme="dark"] .vw-hero-scroll-text {
+  color: rgba(255, 255, 255, 0.54);
 }
 
-.vw-hero.is-compact .vw-hero-scroll {
-  right: 20px;
-  bottom: 84px;
-  gap: 8px;
-}
-
-.vw-hero-dots {
-  display: block;
-  overflow: visible;
-}
-
-.vw-hero-dots .dm-dot {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: dm-dot-cascade 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
-
-.vw-hero-tile {
-  width: 52px;
-  height: 75px;
-  border-radius: 5px;
-  background: #ffffff;
+.vw-hero-scroll-text:hover {
   color: #0d0e11;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), inset 0 0 0 1px rgba(15, 23, 42, 0.08);
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  transform: translateX(-50%) translateY(2px);
 }
 
-[data-theme="dark"] .vw-hero-tile {
-  background: #ffffff;
-  color: #0d0e11;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
-}
-
-.vw-hero-scroll:hover .vw-hero-tile {
-  transform: translateY(2px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
-}
-
-.vw-hero-scroll:active .vw-hero-tile {
-  transform: translateY(4px) scale(0.98);
-}
-
-.vw-hero-arrow {
-  animation: vw-arrow-cue 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
-
-@keyframes vw-arrow-cue {
-  0%, 100% {
-    transform: translateY(-2px);
-    opacity: 0.86;
-  }
-  50% {
-    transform: translateY(3px);
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vw-hero-dots .dm-dot,
-  .vw-hero-arrow {
-    animation: none !important;
-  }
+[data-theme="dark"] .vw-hero-scroll-text:hover {
+  color: #ffffff;
 }
 
 /* ==========================================================================

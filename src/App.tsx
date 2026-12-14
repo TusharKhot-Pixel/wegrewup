@@ -16,7 +16,6 @@ import { HomeAppsShowcase } from "./components/home-apps-showcase";
 import { MobileHomeSections } from "./components/mobile-home-sections";
 import { ScrollMorphLoader } from "./components/scroll-morph-loader";
 import { PILL_MEDIA, ProjectCapsuleGlyph } from "./components/pill-media";
-import { useHomeTilt } from "./utils/use-home-tilt";
 import { getVisitorTimeParts, useVisitorLocation } from "./utils/visitor-clock";
 
 const loadAboutView = () => import("./components/about-view");
@@ -503,25 +502,6 @@ const tabReducedVariants = {
   center: { opacity: 1, transition: { duration: 0.1 } },
   exit: { opacity: 0, transition: { duration: 0.08 } },
 };
-
-function TiltPrismField({
-  className,
-  active,
-}: {
-  className: string;
-  active: boolean;
-}) {
-  const prismRef = useRef<HTMLDivElement | null>(null);
-  useHomeTilt(active, prismRef);
-
-  return (
-    <div ref={prismRef} className={className} aria-hidden="true">
-      <span className="tilt-prism-plane tilt-prism-cool" data-prism-plane="a" />
-      <span className="tilt-prism-plane tilt-prism-warm" data-prism-plane="b" />
-      <span className="tilt-prism-plane tilt-prism-violet" data-prism-plane="c" />
-    </div>
-  );
-}
 
 /* --------------------------------------------------------------- the page */
 
@@ -2004,12 +1984,6 @@ export function App() {
           <div className="mobile-home-flow" style={{ viewTransitionName: "home-content" }}>
             <HomeHero
               isCompact
-              prismNode={
-                <TiltPrismField
-                  className="mobile-hero-prism"
-                  active={route.name === "home" && isCompactHome}
-                />
-              }
               onScrollDown={() => {
                 playClick();
                 document.getElementById("mobile-home-projects")?.scrollIntoView({
@@ -2037,12 +2011,6 @@ export function App() {
           <div style={{ viewTransitionName: "home-content" }}>
             <HomeHero
               isCompact={false}
-              prismNode={
-                <TiltPrismField
-                  className="home-tilt-prism"
-                  active={!teamOpen}
-                />
-              }
               onScrollDown={() => {
                 playClick();
                 scrollToHomeApps();
