@@ -9,7 +9,8 @@ import { AppCrtHero } from "./components/app-crt-hero";
 import { StudioFooter } from "./components/studio-footer";
 import { ScrollSectionNav, type SectionItem } from "./components/scroll-section-nav";
 import { BrandIcon } from "./components/brand-icon";
-import { AppStoreShowcase, NextProjectBanner } from "./components/app-store-showcase";
+import { AppStoreShowcase } from "./components/app-store-showcase";
+import { NextPageBanner } from "./components/next-page-banner";
 import { AppsView } from "./components/apps-view";
 import { HomeHero } from "./components/home-hero";
 import { HomeAppsShowcase } from "./components/home-apps-showcase";
@@ -343,6 +344,8 @@ function ProjectsList({
   const focusedProject = activeIndex !== null ? ABOUT_PROJECTS[activeIndex] : null;
   const captionProject = focusedProject ?? ABOUT_PROJECTS[lastActiveIndex] ?? ABOUT_PROJECTS[0];
   const mobileProject = ABOUT_PROJECTS[mobileIndex] ?? ABOUT_PROJECTS[0];
+  const isCaptionLocked = captionProject.slug !== "dote";
+  const isMobileLocked = mobileProject.slug !== "dote";
 
   return (
     <div className="project-dock-wrap">
@@ -363,23 +366,25 @@ function ProjectsList({
               const isActive = activeIndex === idx;
               const isNeighbor = activeIndex !== null && Math.abs(activeIndex - idx) === 1;
               const isMobileSelected = mobileIndex === idx;
+              const isLocked = item.slug !== "dote";
               const media = PILL_MEDIA[item.slug] ?? PILL_MEDIA.wegrewup;
 
               return (
                 <li
                   key={item.slug}
-                  className={`project-dock-item${isActive ? " is-active" : ""}${isNeighbor ? " is-neighbor" : ""}`}
+                  className={`project-dock-item${isActive ? " is-active" : ""}${isNeighbor ? " is-neighbor" : ""}${isLocked ? " is-locked" : ""}`}
                   style={{ ["--k" as string]: idx }}
                 >
                   <span className="project-dock-tooltip" aria-hidden="true">
-                    {item.company}
+                    {isLocked ? "Coming soon" : item.company}
                   </span>
                   <a
-                    href={`#/work/${item.slug}`}
+                    href={isLocked ? "#/apps" : `#/work/${item.slug}`}
                     role="tab"
                     aria-selected={isActive || isMobileSelected}
-                    aria-label={`${item.company} — ${item.title}`}
-                    className={`project-capsule${isActive ? " is-active" : ""}${isMobileSelected ? " is-mobile-active" : ""}`}
+                    aria-disabled={isLocked ? true : undefined}
+                    aria-label={isLocked ? "Coming soon" : `${item.company} — ${item.title}`}
+                    className={`project-capsule${isActive ? " is-active" : ""}${isMobileSelected ? " is-mobile-active" : ""}${isLocked ? " is-locked" : ""}`}
                     onPointerEnter={() => {
                       setActiveIndex(idx);
                       setMobileIndex(idx);
@@ -390,6 +395,7 @@ function ProjectsList({
                     }}
                     onClick={(event) => {
                       event.preventDefault();
+                      if (isLocked) return;
                       const isCompactTouch =
                         typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches;
                       if (isCompactTouch) {
@@ -406,13 +412,15 @@ function ProjectsList({
                     <img
                       src={media.src}
                       alt=""
-                      className="project-capsule-img"
+                      className={`project-capsule-img${isLocked ? " is-locked" : ""}`}
                       style={{ objectPosition: media.pos ?? "center" }}
                       decoding="async"
                     />
-                    <span className="project-capsule-glyph">
-                      <ProjectCapsuleGlyph slug={item.slug} />
-                    </span>
+                    {!isLocked ? (
+                      <span className="project-capsule-glyph">
+                        <ProjectCapsuleGlyph slug={item.slug} />
+                      </span>
+                    ) : null}
                   </a>
                   <span className="project-dock-dot" aria-hidden="true" />
                 </li>
@@ -428,37 +436,51 @@ function ProjectsList({
         <div className="project-mobile-top">
           <div className="project-mobile-kicker">
             <span>{String(mobileIndex + 1).padStart(2, "0")} / {String(ABOUT_PROJECTS.length).padStart(2, "0")}</span>
-            <span>{mobileProject.period || mobileProject.year}</span>
+            <span>{isMobileLocked ? "COMING SOON" : mobileProject.period || mobileProject.year}</span>
           </div>
-          <h3 className="project-mobile-name">{mobileProject.company}</h3>
-          <p className="project-mobile-desc">{mobileProject.title}</p>
+          <h3 className="project-mobile-name">
+            {isMobileLocked ? "Coming soon" : mobileProject.company}
+          </h3>
+          <p className={`project-mobile-desc${isMobileLocked ? " is-locked" : ""}`}>
+            {isMobileLocked ? "Details locked until release" : mobileProject.title}
+          </p>
         </div>
         <div className="project-mobile-foot">
-          <button
-            type="button"
-            className="project-mobile-open"
-            onClick={() => onOpen(mobileProject.slug)}
-            aria-label={`Open ${mobileProject.company}`}
-          >
-            <span>Open {mobileProject.company}</span>
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path
-                d="M4.5 11.5 11.5 4.5m0 0H6m5.5 0V10"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
+          {isMobileLocked ? (
+            <span className="project-mobile-open is-locked" aria-disabled="true">
+              <span>Coming soon</span>
+            </span>
+          ) : (
+            <button
+              type="button"
+              className="project-mobile-open"
+              onClick={() => onOpen(mobileProject.slug)}
+              aria-label={`Open ${mobileProject.company}`}
+            >
+              <span>Open {mobileProject.company}</span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M4.5 11.5 11.5 4.5m0 0H6m5.5 0V10"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          )}
         </div>
       </div>
 
       <div className="project-dock-caption" aria-live="polite">
         <span className={`project-dock-caption-inner${focusedProject ? " is-visible" : ""}`}>
-          <span className="project-dock-company">{captionProject.company}</span>
+          <span className="project-dock-company">
+            {isCaptionLocked ? "Coming soon" : captionProject.company}
+          </span>
           <span className="project-dock-sep" aria-hidden="true" />
-          <span className="project-dock-title">{captionProject.title}</span>
+          <span className={`project-dock-title${isCaptionLocked ? " is-locked" : ""}`}>
+            {isCaptionLocked ? "Details locked until release" : captionProject.title}
+          </span>
         </span>
       </div>
     </div>
@@ -1295,82 +1317,12 @@ export function App() {
     navigateTo({ name: "writing" }, { isBack: true });
   }, [navigateTo]);
 
-  const projectSwitchTimerRef = useRef<number | null>(null);
-  const projectBlurEndTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (projectSwitchTimerRef.current) window.clearTimeout(projectSwitchTimerRef.current);
-      if (projectBlurEndTimerRef.current) window.clearTimeout(projectBlurEndTimerRef.current);
-    };
-  }, []);
-
   const open = useCallback(
-    (slug: string, options?: { replace?: boolean }) =>
-      navigateTo({ name: "work", slug }, options),
-    [navigateTo],
-  );
-
-  // Slow, unhurried Gaussian-blur scroll-up dissolve scoped to project details only
-  const openNextProject = useCallback(
-    (slug: string) => {
-      playClick();
-      const reduced =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduced || typeof window === "undefined") {
-        open(slug, { replace: true });
-        return;
-      }
-
-      if (projectSwitchTimerRef.current) window.clearTimeout(projectSwitchTimerRef.current);
-      if (projectBlurEndTimerRef.current) window.clearTimeout(projectBlurEndTimerRef.current);
-
-      const rootEl = document.documentElement;
-      rootEl.setAttribute("data-project-blur", "out");
-
-      if (lenisRef.current) {
-        lenisRef.current.scrollTo(0, {
-          duration: 1.05,
-          easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
-        });
-      } else {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-
-      projectSwitchTimerRef.current = window.setTimeout(() => {
-        const nextRoute: Route = { name: "work", slug };
-        const hash = getRouteHash(nextRoute);
-        const prevIdx = historyIndexRef.current;
-        scrollByIdxRef.current.set(prevIdx, 0);
-        const nextIdx = prevIdx + 1;
-        for (const k of Array.from(routeByIdxRef.current.keys())) {
-          if (k >= nextIdx) routeByIdxRef.current.delete(k);
-        }
-        for (const k of Array.from(scrollByIdxRef.current.keys())) {
-          if (k >= nextIdx) scrollByIdxRef.current.delete(k);
-        }
-        for (const k of Array.from(workHostByIdxRef.current.keys())) {
-          if (k >= nextIdx) workHostByIdxRef.current.delete(k);
-        }
-        historyIndexRef.current = nextIdx;
-        routeByIdxRef.current.set(nextIdx, nextRoute);
-        workHostByIdxRef.current.set(nextIdx, workHostTabRef.current);
-        scrollByIdxRef.current.set(nextIdx, 0);
-        window.history.pushState({ idx: nextIdx, fromApp: true }, "", hash);
-        workScrollYRef.current = 0;
-
-        rootEl.setAttribute("data-project-blur", "in");
-        setCrtRevealDelay(0);
-        setRoute(nextRoute);
-        currentRouteRef.current = nextRoute;
-
-        projectBlurEndTimerRef.current = window.setTimeout(() => {
-          rootEl.removeAttribute("data-project-blur");
-        }, 980);
-      }, 780);
+    (slug: string, options?: { replace?: boolean }) => {
+      if (slug !== "dote") return;
+      navigateTo({ name: "work", slug }, options);
     },
-    [open],
+    [navigateTo],
   );
   const openNote = useCallback(
     (slug: string, options?: { replace?: boolean }) =>
@@ -1496,11 +1448,6 @@ export function App() {
       window.location.href = `mailto:${ABOUT.email}`;
     }
   };
-
-  const others = useMemo(
-    () => ABOUT_PROJECTS.filter((item) => item.slug !== project?.slug).slice(0, 3),
-    [project],
-  );
 
   const navTabs = [
     {
@@ -1860,7 +1807,7 @@ export function App() {
             style={{ width: "100%", minHeight: "calc(100svh - 72px)" }}
           >
             <Suspense fallback={<div style={{ minHeight: "calc(100svh - 72px)" }} aria-hidden="true" />}>
-            {route.name === "work" && project ? (
+            {route.name === "work" && project && project.slug === "dote" ? (
           <article className="about-article is-project-page" style={{ viewTransitionName: "article-content" }}>
             <ScrollSectionNav sections={sectionItems} />
             <div className="about-article-container">
@@ -1934,14 +1881,31 @@ export function App() {
                 }
               />
 
-              {others[0] ? (
-                <NextProjectBanner
-                  nextProject={others[0]}
-                  onOpen={openNextProject}
-                />
-              ) : null}
+              <NextPageBanner
+                href="#/apps"
+                kicker="APPS INDEX"
+                title="All apps"
+                onNavigate={goBackToProjects}
+              />
             </div>
           </article>
+        ) : route.name === "work" ? (
+          <section className="apps-locked-page" aria-label="Coming soon">
+            <div className="apps-locked-card">
+              <span className="apps-locked-kicker">WEGREWUP · INCOMING</span>
+              <h1 className="apps-locked-title">Coming soon</h1>
+              <p className="apps-locked-copy">
+                This app is currently under wraps. Explore DOTe in the meantime.
+              </p>
+              <button
+                type="button"
+                className="prod-more-btn"
+                onClick={goBackToProjects}
+              >
+                ← Back to Apps
+              </button>
+            </div>
+          </section>
         ) : route.name === "apps" ? (
           <AppsView
             desktopDock={<ProjectsList onOpen={open} initialSlug={returningSlug} />}

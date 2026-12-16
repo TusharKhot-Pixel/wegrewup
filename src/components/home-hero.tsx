@@ -9,8 +9,8 @@ interface CardSwatch {
 
 const CARD_SWATCHES: CardSwatch[] = [
   { word: "DOTe", bg: "#FF3B30", fg: "#FFFFFF" },
-  { word: "NTO", bg: "#FF9F0A", fg: "#0D0E11" },
-  { word: "GUTe", bg: "#34C759", fg: "#0D0E11" },
+  { word: "Objects", bg: "#FF9F0A", fg: "#0D0E11" },
+  { word: "Systems", bg: "#34C759", fg: "#0D0E11" },
   { word: "wegrewup", bg: "#0A84FF", fg: "#FFFFFF" },
   { word: "Quiet", bg: "#BF5AF2", fg: "#FFFFFF" },
   { word: "Craft", bg: "#FFD60A", fg: "#0D0E11" },

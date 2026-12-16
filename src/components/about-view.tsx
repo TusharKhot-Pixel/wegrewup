@@ -15,16 +15,19 @@ interface AboutViewProps {
 }
 
 interface StudioFrame {
+  id: string;
   name: string;
   role: string;
   src: string;
   pos?: string;
   slug?: string;
   isFounder?: boolean;
+  isLocked?: boolean;
 }
 
 const STUDIO_FRAMES: StudioFrame[] = [
   {
+    id: "founder",
     name: "Tushar Khot",
     role: "Founder & Design Engineer",
     src: "/team-studio.jpg",
@@ -32,6 +35,7 @@ const STUDIO_FRAMES: StudioFrame[] = [
     isFounder: true,
   },
   {
+    id: "dote",
     name: "DOTe",
     role: "Monochrome File Craft",
     src: "/pills/dote.jpg",
@@ -39,18 +43,20 @@ const STUDIO_FRAMES: StudioFrame[] = [
     slug: "dote",
   },
   {
-    name: "NTO",
-    role: "Sound & Runtime Shaders",
+    id: "locked-1",
+    name: "Coming soon",
+    role: "In the lab",
     src: "/pills/nto.jpg",
     pos: "center 45%",
-    slug: "nto",
+    isLocked: true,
   },
   {
-    name: "wegrewup",
-    role: "Archive & Interface Lab",
+    id: "locked-2",
+    name: "Coming soon",
+    role: "In the lab",
     src: "/pills/wegrewup.jpg",
     pos: "center 42%",
-    slug: "wegrewup",
+    isLocked: true,
   },
 ];
 
@@ -92,14 +98,15 @@ export function AboutView({
           <div className="about-v2-label">(THE STUDIO)</div>
           <div className="about-v2-strip">
             {STUDIO_FRAMES.map((frame) => {
-              const interactive = Boolean(frame.slug || frame.isFounder);
+              const interactive = Boolean((frame.slug || frame.isFounder) && !frame.isLocked);
               return (
                 <div
-                  key={frame.name}
-                  className={`about-v2-frame${interactive ? " is-link" : ""}${frame.isFounder && founderOpen ? " is-active" : ""}`}
+                  key={frame.id}
+                  className={`about-v2-frame${interactive ? " is-link" : ""}${frame.isFounder && founderOpen ? " is-active" : ""}${frame.isLocked ? " is-locked" : ""}`}
                   role={interactive ? "button" : undefined}
                   tabIndex={interactive ? 0 : undefined}
                   aria-expanded={frame.isFounder ? founderOpen : undefined}
+                  aria-disabled={frame.isLocked ? true : undefined}
                   onClick={() => {
                     if (frame.isFounder) {
                       toggleFounder();

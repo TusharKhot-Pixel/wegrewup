@@ -13,7 +13,9 @@ interface HomeAppEntry {
   num: string;
   slug: string;
   name: string;
+  tabLabel: string;
   subtitle: string;
+  locked: boolean;
   mainKind: "image" | "video";
   mainSrc: string;
   mainPoster?: string;
@@ -26,7 +28,9 @@ const HOME_APPS: HomeAppEntry[] = [
     num: "01",
     slug: "dote",
     name: "DOTe",
+    tabLabel: "DOTe",
     subtitle: "ANDROID · FILE MANAGER",
+    locked: false,
     mainKind: "video",
     mainSrc: "/demos/dote/intro.mp4",
     mainPoster: "/showcase/dote-hardware.jpg",
@@ -57,101 +61,106 @@ const HOME_APPS: HomeAppEntry[] = [
   },
   {
     num: "02",
-    slug: "nto",
-    name: "NTO",
-    subtitle: "ANDROID · AUDIO PLAYER",
+    slug: "coming-soon-2",
+    name: "Coming soon",
+    tabLabel: "Soon",
+    subtitle: "COMING SOON",
+    locked: true,
     mainKind: "image",
     mainSrc: "/pills/nto.jpg",
-    mainAlt: "NTO horizon atmosphere",
+    mainAlt: "",
     slots: [
       {
         slot: 2,
         kind: "image",
         src: "/playground/studio-os.jpg",
-        alt: "NTO Studio EQ sliders",
-        objectPosition: "71% 48%",
+        alt: "",
       },
       {
         slot: 3,
         kind: "image",
         src: "/playground/tactile-dial.jpg",
-        alt: "NTO tactile hardware dial",
+        alt: "",
       },
       {
         slot: 7,
         kind: "image",
         src: "/playground/studio-craft.jpg",
-        alt: "NTO quiet minimalist surface",
+        alt: "",
       },
     ],
   },
   {
     num: "03",
-    slug: "gute",
-    name: "GUTe",
-    subtitle: "ANDROID · WELLNESS",
+    slug: "coming-soon-3",
+    name: "Coming soon",
+    tabLabel: "Soon",
+    subtitle: "COMING SOON",
+    locked: true,
     mainKind: "image",
     mainSrc: "/playground/exploded-hardware.jpg",
-    mainAlt: "GUTe precision calm system",
+    mainAlt: "",
     slots: [
       {
         slot: 1,
         kind: "image",
         src: "/pills/wegrewup.jpg",
-        alt: "GUTe daylight sanctuary aesthetic",
+        alt: "",
       },
       {
         slot: 3,
         kind: "image",
         src: "/pills/dote.jpg",
-        alt: "GUTe architectural concrete texture",
+        alt: "",
       },
       {
         slot: 5,
         kind: "image",
         src: "/playground/studio-craft.jpg",
-        alt: "GUTe serene studio form",
+        alt: "",
       },
       {
         slot: 6,
         kind: "image",
         src: "/showcase/dote-hardware.jpg",
-        alt: "GUTe dark slate hardware surface",
+        alt: "",
       },
     ],
   },
   {
     num: "04",
-    slug: "wegrewup",
-    name: "wegrewup",
-    subtitle: "WEB · STUDIO ARCHIVE",
+    slug: "coming-soon-4",
+    name: "Coming soon",
+    tabLabel: "Soon",
+    subtitle: "COMING SOON",
+    locked: true,
     mainKind: "image",
     mainSrc: "/showcase/wegrewup-desk.jpg",
-    mainAlt: "wegrewup studio workstation and grid system",
+    mainAlt: "",
     slots: [
       {
         slot: 0,
         kind: "image",
         src: "/showcase/wegrewup-crt.jpg",
-        alt: "wegrewup amber CRT calibration specimen",
+        alt: "",
       },
       {
         slot: 2,
         kind: "image",
         src: "/team-studio.jpg",
-        alt: "wegrewup studio room",
+        alt: "",
       },
       {
         slot: 4,
         kind: "image",
         src: "/pills/wegrewup.jpg",
-        alt: "wegrewup sunlit gallery wall",
+        alt: "",
       },
       {
         slot: 7,
         kind: "image",
         src: "/playground/tactile-dial.jpg",
-        alt: "wegrewup physical industrial prototype",
+        alt: "",
       },
     ],
   },
@@ -189,37 +198,33 @@ export function HomeAppsShowcase({
       const maxTravel = Math.max(1, el.offsetHeight - vh);
       const progress = Math.min(1, Math.max(0, -rect.top / maxTravel));
 
-      const isLockedByClick = performance.now() < manualJumpLockUntil.current;
+      if (performance.now() < manualJumpLockUntil.current) return;
 
-      // Phase 0 (0.00 -> 0.14): Intro heading "Apps we build"
-      if (!isLockedByClick) {
-        if (progress < 0.13) {
-          const t = progress / 0.13;
-          setHeadingOpacity(Math.max(0, 1 - t * 1.15));
-          setStageProgress(Math.min(1, Math.max(0, (t - 0.35) / 0.65)));
-        } else {
-          setHeadingOpacity(0);
-          setStageProgress(1);
-        }
-
-        // Phases 1..4 mapped evenly across the pinned runway (0.12 -> 1.00)
-        const appWindowStart = 0.12;
-        const normalized = Math.min(
-          0.9999,
-          Math.max(0, (progress - appWindowStart) / (1 - appWindowStart)),
-        );
-        const rawIdx = normalized * HOME_APPS.length;
-        const idx = Math.min(HOME_APPS.length - 1, Math.floor(rawIdx));
-        const localProgress = rawIdx - idx;
-
-        setActiveAppIdx(idx);
-        const slotCount = HOME_APPS[idx]?.slots.length ?? 3;
-        const revealed = Math.min(
-          slotCount,
-          Math.max(1, Math.floor(localProgress * (slotCount + 1.15)) + 1),
-        );
-        setVisibleCells(revealed);
+      if (progress < 0.13) {
+        const t = progress / 0.13;
+        setHeadingOpacity(Math.max(0, 1 - t * 1.15));
+        setStageProgress(Math.min(1, Math.max(0, (t - 0.35) / 0.65)));
+      } else {
+        setHeadingOpacity(0);
+        setStageProgress(1);
       }
+
+      const appWindowStart = 0.12;
+      const normalized = Math.min(
+        0.9999,
+        Math.max(0, (progress - appWindowStart) / (1 - appWindowStart)),
+      );
+      const rawIdx = normalized * HOME_APPS.length;
+      const idx = Math.min(HOME_APPS.length - 1, Math.floor(rawIdx));
+      const localProgress = rawIdx - idx;
+
+      setActiveAppIdx(idx);
+      const slotCount = HOME_APPS[idx]?.slots.length ?? 3;
+      const revealed = Math.min(
+        slotCount,
+        Math.max(1, Math.floor(localProgress * (slotCount + 1.15)) + 1),
+      );
+      setVisibleCells(revealed);
     };
 
     const onScroll = () => {
@@ -270,20 +275,23 @@ export function HomeAppsShowcase({
           <div className="prod-mobile-list">
             {HOME_APPS.map((app) => {
               const slotMap = new Map(app.slots.map((s) => [s.slot, s]));
-              return (
-                <article key={app.slug} className="prod-m-card">
-                  <button
-                    type="button"
-                    className="prod-m-link"
-                    onClick={() => onOpenApp(app.slug)}
-                  >
-                    <div className="prod-m-head">
-                      <span className="prod-m-num">{app.num}</span>
-                      <h3 className="prod-m-name">{app.name}</h3>
-                      <span className="prod-m-cta">Explore →</span>
-                    </div>
+              const cardContent = (
+                <>
+                  <div className="prod-m-head">
+                    <span className="prod-m-num">{app.num}</span>
+                    <h3 className={`prod-m-name${app.locked ? " is-locked" : ""}`}>
+                      {app.name}
+                    </h3>
+                    <span className="prod-m-cta">
+                      {app.locked ? "Coming soon" : "Explore →"}
+                    </span>
+                  </div>
 
-                    <div className="prod-m-visual" aria-hidden="true">
+                  <div className="prod-m-visual-wrap">
+                    <div
+                      className={`prod-m-visual${app.locked ? " is-locked" : ""}`}
+                      aria-hidden="true"
+                    >
                       <div className="prod-m-main">
                         {app.mainKind === "video" ? (
                           <video
@@ -332,7 +340,33 @@ export function HomeAppsShowcase({
                         })}
                       </div>
                     </div>
-                  </button>
+                    {app.locked ? (
+                      <span className="prod-locked-badge" aria-hidden="true">
+                        Coming soon
+                      </span>
+                    ) : null}
+                  </div>
+                </>
+              );
+
+              return (
+                <article
+                  key={app.slug}
+                  className={`prod-m-card${app.locked ? " is-locked" : ""}`}
+                >
+                  {app.locked ? (
+                    <div className="prod-m-link is-locked" aria-disabled="true">
+                      {cardContent}
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className="prod-m-link"
+                      onClick={() => onOpenApp(app.slug)}
+                    >
+                      {cardContent}
+                    </button>
+                  )}
                 </article>
               );
             })}
@@ -389,17 +423,27 @@ export function HomeAppsShowcase({
                 {activeApp.num} · {activeApp.subtitle}
               </span>
 
-              <button
-                id="prodName"
-                type="button"
-                className="prod-name"
-                onClick={() => onOpenApp(activeApp.slug)}
-              >
-                <span>{activeApp.name}</span>
-                <span className="prod-name-arrow" aria-hidden="true">
-                  ↗
-                </span>
-              </button>
+              {activeApp.locked ? (
+                <div
+                  id="prodName"
+                  className="prod-name is-locked"
+                  aria-label="Coming soon"
+                >
+                  <span>Coming soon</span>
+                </div>
+              ) : (
+                <button
+                  id="prodName"
+                  type="button"
+                  className="prod-name"
+                  onClick={() => onOpenApp(activeApp.slug)}
+                >
+                  <span>{activeApp.name}</span>
+                  <span className="prod-name-arrow" aria-hidden="true">
+                    ↗
+                  </span>
+                </button>
+              )}
 
               <div className="prod-step-nav" role="tablist" aria-label="Select featured app">
                 {HOME_APPS.map((app, idx) => (
@@ -412,83 +456,94 @@ export function HomeAppsShowcase({
                     onClick={() => jumpToApp(idx)}
                   >
                     <span>{app.num}</span>
-                    <span>{app.name}</span>
+                    <span>{app.tabLabel}</span>
                   </button>
                 ))}
               </div>
             </div>
 
-            <button
-              id="prodVisual"
-              type="button"
-              className="prod-visual"
-              onClick={() => onOpenApp(activeApp.slug)}
-              aria-label={`Open ${activeApp.name}`}
-            >
-              <div className="prod-main-img">
-                {HOME_APPS.map((app, idx) =>
-                  app.mainKind === "video" ? (
-                    <video
-                      key={app.slug}
-                      src={app.mainSrc}
-                      poster={app.mainPoster}
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
-                      className={`prod-media-layer${idx === activeAppIdx ? " is-active" : ""}`}
-                    />
-                  ) : (
-                    <img
-                      key={app.slug}
-                      src={app.mainSrc}
-                      alt={app.mainAlt}
-                      className={`prod-media-layer${idx === activeAppIdx ? " is-active" : ""}`}
-                    />
-                  ),
-                )}
-              </div>
+            <div className="prod-visual-wrap">
+              <button
+                id="prodVisual"
+                type="button"
+                disabled={activeApp.locked}
+                aria-disabled={activeApp.locked}
+                className={`prod-visual${activeApp.locked ? " is-locked" : ""}`}
+                onClick={() => {
+                  if (!activeApp.locked) onOpenApp(activeApp.slug);
+                }}
+                aria-label={activeApp.locked ? "Coming soon" : `Open ${activeApp.name}`}
+              >
+                <div className="prod-main-img">
+                  {HOME_APPS.map((app, idx) =>
+                    app.mainKind === "video" ? (
+                      <video
+                        key={app.slug}
+                        src={app.mainSrc}
+                        poster={app.mainPoster}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        className={`prod-media-layer${idx === activeAppIdx ? " is-active" : ""}`}
+                      />
+                    ) : (
+                      <img
+                        key={app.slug}
+                        src={app.mainSrc}
+                        alt={app.mainAlt}
+                        className={`prod-media-layer${idx === activeAppIdx ? " is-active" : ""}`}
+                      />
+                    ),
+                  )}
+                </div>
 
-              <div id="prodSubGrid" className="prod-sub-grid" aria-hidden="true">
-                {Array.from({ length: 9 }, (_, slotIdx) => {
-                  const cell = slotMap.get(slotIdx);
-                  const revealOrder = slotOrderMap.get(slotIdx) ?? 99;
-                  const isCellVisible = Boolean(cell) && revealOrder < visibleCells;
-                  return (
-                    <div
-                      key={slotIdx}
-                      className={`prod-cell${isCellVisible ? " is-visible" : ""}`}
-                      data-slot={slotIdx}
-                    >
-                      {cell ? (
-                        cell.kind === "video" ? (
-                          <video
-                            key={cell.src}
-                            src={cell.src}
-                            poster={cell.poster}
-                            autoPlay
-                            muted
-                            loop
-                            playsInline
-                          />
-                        ) : (
-                          <img
-                            key={cell.src}
-                            src={cell.src}
-                            alt=""
-                            style={
-                              cell.objectPosition
-                                ? { objectPosition: cell.objectPosition }
-                                : undefined
-                            }
-                          />
-                        )
-                      ) : null}
-                    </div>
-                  );
-                })}
-              </div>
-            </button>
+                <div id="prodSubGrid" className="prod-sub-grid" aria-hidden="true">
+                  {Array.from({ length: 9 }, (_, slotIdx) => {
+                    const cell = slotMap.get(slotIdx);
+                    const revealOrder = slotOrderMap.get(slotIdx) ?? 99;
+                    const isCellVisible = Boolean(cell) && revealOrder < visibleCells;
+                    return (
+                      <div
+                        key={slotIdx}
+                        className={`prod-cell${isCellVisible ? " is-visible" : ""}`}
+                        data-slot={slotIdx}
+                      >
+                        {cell ? (
+                          cell.kind === "video" ? (
+                            <video
+                              key={cell.src}
+                              src={cell.src}
+                              poster={cell.poster}
+                              autoPlay
+                              muted
+                              loop
+                              playsInline
+                            />
+                          ) : (
+                            <img
+                              key={cell.src}
+                              src={cell.src}
+                              alt=""
+                              style={
+                                cell.objectPosition
+                                  ? { objectPosition: cell.objectPosition }
+                                  : undefined
+                              }
+                            />
+                          )
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              </button>
+              {activeApp.locked ? (
+                <span className="prod-locked-badge" aria-hidden="true">
+                  Coming soon
+                </span>
+              ) : null}
+            </div>
           </div>
         </div>
       </section>

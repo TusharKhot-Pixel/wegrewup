@@ -38,6 +38,38 @@ export function AppsView({ desktopDock, onOpenApp, onOpenAbout }: AppsViewProps)
         <div className="apps-mobile-list" role="list">
           {ABOUT_PROJECTS.map((project) => {
             const media = PILL_MEDIA[project.slug] ?? PILL_MEDIA.wegrewup;
+            const isLocked = project.slug !== "dote";
+
+            if (isLocked) {
+              return (
+                <div
+                  key={project.slug}
+                  role="listitem"
+                  aria-disabled="true"
+                  className="apps-mobile-card is-locked"
+                >
+                  <div className="apps-mobile-pill is-locked" aria-hidden="true">
+                    <img
+                      src={media.src}
+                      alt=""
+                      style={{ objectPosition: media.pos ?? "center" }}
+                      decoding="async"
+                    />
+                  </div>
+
+                  <div className="apps-mobile-copy">
+                    <div className="apps-mobile-title-row">
+                      <h2 className="apps-mobile-name">Coming soon</h2>
+                      <span className="apps-mobile-status">Locked</span>
+                    </div>
+                    <div className="apps-mobile-redacted" aria-hidden="true">
+                      <span className="apps-redacted-bar is-wide" />
+                      <span className="apps-redacted-bar is-short" />
+                    </div>
+                  </div>
+                </div>
+              );
+            }
 
             return (
               <a
