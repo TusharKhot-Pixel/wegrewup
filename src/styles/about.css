@@ -14964,7 +14964,7 @@ html[data-theme="dark"] .hero2-slab,
   --apps-accent: #395a8f;
   --apps-rule: rgba(15, 23, 42, 0.14);
   --apps-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E");
-  padding-top: clamp(20px, 3vw, 36px);
+  padding-top: 6px;
 }
 
 [data-theme="dark"] .apps-cat-page {
@@ -14978,9 +14978,9 @@ html[data-theme="dark"] .hero2-slab,
 
 .apps-cat-shell {
   width: 100%;
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: clamp(16px, 2.5vw, 32px) clamp(18px, 3vw, 36px) clamp(56px, 7vw, 84px);
+  max-width: none;
+  margin: 0;
+  padding: 6px clamp(16px, 2.2vw, 32px) clamp(48px, 6vw, 72px);
   box-sizing: border-box;
   background-image: radial-gradient(circle, currentColor 0.75px, transparent 1px);
   background-size: 168px 36px;
@@ -14990,8 +14990,11 @@ html[data-theme="dark"] .hero2-slab,
 
 .apps-cat-grid {
   display: grid;
+  width: 100%;
+  height: calc(100svh - 92px);
+  min-height: 540px;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(156px, 198px));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -15208,19 +15211,12 @@ html[data-theme="dark"] .hero2-slab,
   opacity: 1;
 }
 
-.apps-plate-photo {
-  width: clamp(92px, 11vw, 138px);
-  height: clamp(92px, 11vw, 138px);
-  object-fit: cover;
-  border-radius: 14px;
-  box-shadow: 0 10px 26px rgba(24, 34, 52, 0.16);
-}
-
-.apps-plate-badge {
-  width: 58px;
-  height: 58px;
-  border-radius: 14px;
-  box-shadow: 0 10px 24px rgba(24, 34, 52, 0.18);
+.apps-plate-icon-only {
+  width: clamp(86px, 8vw, 126px);
+  height: clamp(86px, 8vw, 126px);
+  border-radius: 22px;
+  box-shadow: 0 12px 30px rgba(24, 34, 52, 0.16);
+  display: block;
 }
 
 /* Blurred Coming Soon Plates */
@@ -15353,6 +15349,8 @@ html[data-theme="dark"] .hero2-slab,
   }
 
   .apps-cat-grid {
+    height: auto;
+    min-height: 0;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto;
     gap: 10px;
@@ -15371,14 +15369,10 @@ html[data-theme="dark"] .hero2-slab,
     aspect-ratio: 1 / 1;
   }
 
-  .apps-plate-photo {
+  .apps-plate-icon-only {
     width: 76px;
     height: 76px;
-  }
-
-  .apps-plate-badge {
-    width: 44px;
-    height: 44px;
+    border-radius: 18px;
   }
 
   .apps-plate:not(.is-locked):hover .apps-plate-art {

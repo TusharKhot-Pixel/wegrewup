@@ -34,8 +34,7 @@ const CATALOGUE_TILES: CatalogueTile[] = [
     title: "DOTe",
     summary:
       "An independent file manager with the soul of a dot-matrix display — local storage, network shares, and cloud drives inside one calm, monochrome interface.",
-    previewSrc: "/showcase/dote-hardware.jpg",
-    badgeSrc: "/icons/dote-icon.svg",
+    previewSrc: "/icons/dote-icon.svg",
     blurColorBg: "#dfe3e8",
   },
   {
@@ -218,31 +217,17 @@ export function AppsView({
                         <img
                           src={tile.previewSrc}
                           alt=""
-                          className="apps-plate-photo"
+                          className="apps-plate-icon-only"
                           decoding="async"
                         />
-                        {tile.badgeSrc ? (
-                          <img
-                            src={tile.badgeSrc}
-                            alt=""
-                            className="apps-plate-badge"
-                          />
-                        ) : null}
                       </span>
                       <span className="apps-plate-layer is-color">
                         <img
                           src={tile.previewSrc}
                           alt=""
-                          className="apps-plate-photo"
+                          className="apps-plate-icon-only"
                           decoding="async"
                         />
-                        {tile.badgeSrc ? (
-                          <img
-                            src={tile.badgeSrc}
-                            alt=""
-                            className="apps-plate-badge"
-                          />
-                        ) : null}
                       </span>
                     </>
                   )}

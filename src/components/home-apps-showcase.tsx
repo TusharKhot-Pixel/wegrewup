@@ -33,7 +33,7 @@ const HOME_APPS: HomeAppEntry[] = [
     locked: false,
     mainKind: "video",
     mainSrc: "/demos/dote/intro.mp4",
-    mainPoster: "/showcase/dote-hardware.jpg",
+    mainPoster: "/pills/dote.jpg",
     mainAlt: "DOTe dot-matrix file manager live interface",
     slots: [
       {
@@ -47,7 +47,7 @@ const HOME_APPS: HomeAppEntry[] = [
         slot: 4,
         kind: "video",
         src: "/demos/dote/insights.mp4",
-        poster: "/showcase/dote-hardware.jpg",
+        poster: "/pills/dote.jpg",
         alt: "DOTe dot-matrix storage ring",
       },
       {
