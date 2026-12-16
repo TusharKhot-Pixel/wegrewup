@@ -16,7 +16,6 @@ import { HomeHero } from "./components/home-hero";
 import { HomeAppsShowcase } from "./components/home-apps-showcase";
 import { MobileHomeSections } from "./components/mobile-home-sections";
 import { ScrollMorphLoader } from "./components/scroll-morph-loader";
-import { PILL_MEDIA, ProjectCapsuleGlyph } from "./components/pill-media";
 import { getVisitorTimeParts, useVisitorLocation } from "./utils/visitor-clock";
 
 const loadAboutView = () => import("./components/about-view");
@@ -302,190 +301,6 @@ function Cover({
 }
 
 /* ------------------------------------------------------------------- rows */
-
-/* ------------------------------------------------------------------- rows */
-
-function ProjectsList({
-  onOpen,
-  initialSlug,
-}: {
-  onOpen: (slug: string) => void;
-  initialSlug?: string | null;
-}) {
-  const isReduced = useReducedMotion();
-  const initialIndex = useMemo(() => {
-    if (!initialSlug) return null;
-    const idx = ABOUT_PROJECTS.findIndex((p) => p.slug === initialSlug);
-    return idx >= 0 ? idx : null;
-  }, [initialSlug]);
-
-  const [activeIndex, setActiveIndex] = useState<number | null>(initialIndex);
-  const [lastActiveIndex, setLastActiveIndex] = useState<number>(initialIndex ?? 0);
-  const [mobileIndex, setMobileIndex] = useState<number>(initialIndex ?? 0);
-
-  useEffect(() => {
-    if (activeIndex !== null) {
-      setLastActiveIndex(activeIndex);
-    }
-  }, [activeIndex]);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 220) {
-        setActiveIndex(null);
-      }
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
-
-  const focusedProject = activeIndex !== null ? ABOUT_PROJECTS[activeIndex] : null;
-  const captionProject = focusedProject ?? ABOUT_PROJECTS[lastActiveIndex] ?? ABOUT_PROJECTS[0];
-  const mobileProject = ABOUT_PROJECTS[mobileIndex] ?? ABOUT_PROJECTS[0];
-  const isCaptionLocked = captionProject.slug !== "dote";
-  const isMobileLocked = mobileProject.slug !== "dote";
-
-  return (
-    <div className="project-dock-wrap">
-      <div className="project-monitor">
-        <div
-          className="project-monitor-screen"
-          data-vt-thumb=""
-          style={{ viewTransitionName: isReduced ? undefined : "project-thumb" }}
-        >
-          <span className="project-monitor-cam" aria-hidden="true" />
-          <ul
-            className="project-dock-row"
-            role="tablist"
-            aria-label="Projects"
-            onPointerLeave={() => setActiveIndex(null)}
-          >
-            {ABOUT_PROJECTS.map((item, idx) => {
-              const isActive = activeIndex === idx;
-              const isNeighbor = activeIndex !== null && Math.abs(activeIndex - idx) === 1;
-              const isMobileSelected = mobileIndex === idx;
-              const isLocked = item.slug !== "dote";
-              const media = PILL_MEDIA[item.slug] ?? PILL_MEDIA.wegrewup;
-
-              return (
-                <li
-                  key={item.slug}
-                  className={`project-dock-item${isActive ? " is-active" : ""}${isNeighbor ? " is-neighbor" : ""}${isLocked ? " is-locked" : ""}`}
-                  style={{ ["--k" as string]: idx }}
-                >
-                  <span className="project-dock-tooltip" aria-hidden="true">
-                    {isLocked ? "Coming soon" : item.company}
-                  </span>
-                  <a
-                    href={isLocked ? "#/apps" : `#/work/${item.slug}`}
-                    role="tab"
-                    aria-selected={isActive || isMobileSelected}
-                    aria-disabled={isLocked ? true : undefined}
-                    aria-label={isLocked ? "Coming soon" : `${item.company} — ${item.title}`}
-                    className={`project-capsule${isActive ? " is-active" : ""}${isMobileSelected ? " is-mobile-active" : ""}${isLocked ? " is-locked" : ""}`}
-                    onPointerEnter={() => {
-                      setActiveIndex(idx);
-                      setMobileIndex(idx);
-                    }}
-                    onFocus={() => {
-                      setActiveIndex(idx);
-                      setMobileIndex(idx);
-                    }}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      if (isLocked) return;
-                      const isCompactTouch =
-                        typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches;
-                      if (isCompactTouch) {
-                        if (mobileIndex !== idx) {
-                          playClick();
-                          setMobileIndex(idx);
-                        }
-                        return;
-                      }
-                      setActiveIndex(idx);
-                      onOpen(item.slug);
-                    }}
-                  >
-                    <img
-                      src={media.src}
-                      alt=""
-                      className={`project-capsule-img${isLocked ? " is-locked" : ""}`}
-                      style={{ objectPosition: media.pos ?? "center" }}
-                      decoding="async"
-                    />
-                    {!isLocked ? (
-                      <span className="project-capsule-glyph">
-                        <ProjectCapsuleGlyph slug={item.slug} />
-                      </span>
-                    ) : null}
-                  </a>
-                  <span className="project-dock-dot" aria-hidden="true" />
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-        <div className="project-monitor-stand" aria-hidden="true" />
-      </div>
-
-      {/* Tablet & Mobile clean app preview */}
-      <div className="project-mobile-card">
-        <div className="project-mobile-top">
-          <div className="project-mobile-kicker">
-            <span>{String(mobileIndex + 1).padStart(2, "0")} / {String(ABOUT_PROJECTS.length).padStart(2, "0")}</span>
-            <span>{isMobileLocked ? "COMING SOON" : mobileProject.period || mobileProject.year}</span>
-          </div>
-          <h3 className="project-mobile-name">
-            {isMobileLocked ? "Coming soon" : mobileProject.company}
-          </h3>
-          <p className={`project-mobile-desc${isMobileLocked ? " is-locked" : ""}`}>
-            {isMobileLocked ? "Details locked until release" : mobileProject.title}
-          </p>
-        </div>
-        <div className="project-mobile-foot">
-          {isMobileLocked ? (
-            <span className="project-mobile-open is-locked" aria-disabled="true">
-              <span>Coming soon</span>
-            </span>
-          ) : (
-            <button
-              type="button"
-              className="project-mobile-open"
-              onClick={() => onOpen(mobileProject.slug)}
-              aria-label={`Open ${mobileProject.company}`}
-            >
-              <span>Open {mobileProject.company}</span>
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path
-                  d="M4.5 11.5 11.5 4.5m0 0H6m5.5 0V10"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div className="project-dock-caption" aria-live="polite">
-        <span className={`project-dock-caption-inner${focusedProject ? " is-visible" : ""}`}>
-          <span className="project-dock-company">
-            {isCaptionLocked ? "Coming soon" : captionProject.company}
-          </span>
-          <span className="project-dock-sep" aria-hidden="true" />
-          <span className={`project-dock-title${isCaptionLocked ? " is-locked" : ""}`}>
-            {isCaptionLocked ? "Details locked until release" : captionProject.title}
-          </span>
-        </span>
-      </div>
-    </div>
-  );
-}
 
 /* ----------------------------------------------------------- motion tokens */
 
@@ -1908,9 +1723,9 @@ export function App() {
           </section>
         ) : route.name === "apps" ? (
           <AppsView
-            desktopDock={<ProjectsList onOpen={open} initialSlug={returningSlug} />}
             onOpenApp={open}
             onOpenAbout={goAbout}
+            initialSlug={returningSlug}
           />
         ) : route.name === "about" ? (
           <AboutView
