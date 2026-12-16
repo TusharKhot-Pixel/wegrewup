@@ -75,13 +75,6 @@ const CATALOGUE_TILES: CatalogueTile[] = [
   },
 ];
 
-const DOTE_NOTES = [
-  { year: "UI", title: "Monochrome dot-matrix storage ring and calm navigation" },
-  { year: "NET", title: "Local storage alongside Google Drive, Dropbox, FTP, SFTP & SMB" },
-  { year: "PRIV", title: "Built-in private vault, app lock, and zero telemetry or ads" },
-  { year: "FAST", title: "Kotlin native with Room caching and baseline-profiled startup" },
-];
-
 export function AppsView({
   onOpenApp,
   onOpenAbout,
@@ -245,19 +238,6 @@ export function AppsView({
               </button>
             );
           })}
-        </div>
-
-        {/* Hairline index list inspired by christina-lu.com/about lower rows (DOTe highlights only) */}
-        <div className="apps-cat-specs">
-          <div className="apps-cat-specs-label">dote index</div>
-          <ul className="apps-cat-specs-list">
-            {DOTE_NOTES.map((row) => (
-              <li key={row.year} className="apps-cat-specs-row">
-                <span className="apps-cat-specs-key">{row.year}</span>
-                <span className="apps-cat-specs-val">{row.title}</span>
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
 
