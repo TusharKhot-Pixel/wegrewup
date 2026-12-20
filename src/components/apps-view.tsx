@@ -15,9 +15,6 @@ interface HubAppCard {
   title: string;
   sideCopy: string;
   detailCopy: string;
-  status: string;
-  platform: string;
-  highlights?: string[];
   iconSrc?: string;
   areaClass: string;
 }
@@ -28,17 +25,9 @@ const HUB_APPS: HubAppCard[] = [
     slug: "dote",
     locked: false,
     title: "DOTe",
-    sideCopy: "A calm, dot-matrix file manager for local, network, and cloud storage.",
+    sideCopy: "Dot-matrix file manager for Android.",
     detailCopy:
-      "Fast, quiet, and local-first. Built with a dot-matrix interface and zero ads or trackers.",
-    status: "In Development",
-    platform: "Android",
-    highlights: [
-      "Local storage, SD card & USB drives",
-      "Google Drive, Dropbox, FTP, SFTP & SMB",
-      "Private vault & built-in app lock",
-      "Native Kotlin · offline-first architecture",
-    ],
+      "Local storage, network shares, and cloud drives inside one calm, monochrome interface.",
     iconSrc: "/icons/dote-icon.svg",
     areaClass: "is-tl",
   },
@@ -46,33 +35,24 @@ const HUB_APPS: HubAppCard[] = [
     id: "locked-b",
     locked: true,
     title: "Coming soon",
-    sideCopy: "Details locked until launch.",
-    detailCopy:
-      "Currently in the studio. Details, previews, and release notes remain locked until launch.",
-    status: "Locked",
-    platform: "TBA",
+    sideCopy: "Details stay private until release.",
+    detailCopy: "Currently in progress. Details stay private until release.",
     areaClass: "is-bl",
   },
   {
     id: "locked-c",
     locked: true,
     title: "Coming soon",
-    sideCopy: "Details locked until launch.",
-    detailCopy:
-      "Currently in the studio. Details, previews, and release notes remain locked until launch.",
-    status: "Locked",
-    platform: "TBA",
+    sideCopy: "Details stay private until release.",
+    detailCopy: "Currently in progress. Details stay private until release.",
     areaClass: "is-tr",
   },
   {
     id: "locked-d",
     locked: true,
     title: "Coming soon",
-    sideCopy: "Details locked until launch.",
-    detailCopy:
-      "Currently in the studio. Details, previews, and release notes remain locked until launch.",
-    status: "Locked",
-    platform: "TBA",
+    sideCopy: "Details stay private until release.",
+    detailCopy: "Currently in progress. Details stay private until release.",
     areaClass: "is-br",
   },
 ];
@@ -100,20 +80,6 @@ function HourglassGlyph({ size = 20 }: { size?: number }) {
         strokeWidth="1.35"
         strokeLinecap="round"
         opacity="0.55"
-      />
-    </svg>
-  );
-}
-
-function CheckGlyph() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="M3.5 8.2L6.6 11.3L12.5 4.8"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
       />
     </svg>
   );
@@ -236,67 +202,35 @@ export function AppsView({
                 {...cardAnim}
               >
                 {!activeApp.locked ? (
-                  <>
-                    <div className="hub-float-head">
-                      <div className="hub-float-brand">
-                        <img
-                          src={activeApp.iconSrc}
-                          alt={`${activeApp.title} icon`}
-                          className="hub-float-icon"
-                          data-vt-thumb={activeApp.slug === "dote" ? "" : undefined}
-                          style={
-                            activeApp.slug === "dote"
-                              ? { viewTransitionName: "project-thumb" }
-                              : undefined
-                          }
-                          decoding="async"
-                        />
-                        <div className="hub-float-titles">
-                          <h2 className="hub-float-title">{activeApp.title}</h2>
-                          <span className="hub-float-sub">{activeApp.platform}</span>
-                        </div>
-                      </div>
-
-                      <span className="hub-float-status">
-                        <span className="hub-live-dot" aria-hidden="true" />
-                        <span>{activeApp.status}</span>
-                      </span>
-                    </div>
-
+                  <div className="hub-float-clean">
+                    <img
+                      src={activeApp.iconSrc}
+                      alt={`${activeApp.title} icon`}
+                      className="hub-float-icon"
+                      data-vt-thumb={activeApp.slug === "dote" ? "" : undefined}
+                      style={
+                        activeApp.slug === "dote"
+                          ? { viewTransitionName: "project-thumb" }
+                          : undefined
+                      }
+                      decoding="async"
+                    />
+                    <h2 className="hub-float-title">{activeApp.title}</h2>
                     <p className="hub-float-desc">{activeApp.detailCopy}</p>
-
-                    {activeApp.highlights ? (
-                      <ul className="hub-float-list">
-                        {activeApp.highlights.map((item) => (
-                          <li key={item} className="hub-float-list-item">
-                            <span className="hub-check" aria-hidden="true">
-                              <CheckGlyph />
-                            </span>
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-
-                    <div className="hub-float-foot">
-                      <button
-                        type="button"
-                        className="hub-float-cta"
-                        onClick={() => activeApp.slug && onOpenApp(activeApp.slug)}
-                      >
-                        <span>Open {activeApp.title}</span>
-                        <span aria-hidden="true">↗</span>
-                      </button>
-                    </div>
-                  </>
+                    <button
+                      type="button"
+                      className="hub-float-cta"
+                      onClick={() => activeApp.slug && onOpenApp(activeApp.slug)}
+                    >
+                      <span>Open {activeApp.title}</span>
+                      <span aria-hidden="true">↗</span>
+                    </button>
+                  </div>
                 ) : (
                   <div className="hub-float-locked">
-                    <span className="hub-float-lock-icon" aria-hidden="true">
-                      <HourglassGlyph size={28} />
-                    </span>
+                    <HourglassGlyph size={28} />
                     <h2 className="hub-float-title">Coming soon</h2>
                     <p className="hub-float-desc">{activeApp.detailCopy}</p>
-                    <span className="hub-float-lock-tag">Locked</span>
                   </div>
                 )}
               </motion.div>

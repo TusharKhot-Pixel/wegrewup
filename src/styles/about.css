@@ -14776,17 +14776,15 @@ html[data-theme="dark"] .hero2-slab,
 }
 
 /* ==========================================================================
-   Apps Page — 4 Surrounding Cards + Center Gradient Showcase Card
+   Apps Page — Borderless 4-Around Cards + Center Gradient Showcase Card
    ========================================================================== */
 
 .hub-page {
   --hub-bg: #f4f3ef;
-  --hub-card: #eae8e2;
+  --hub-card: #e9e7e1;
   --hub-card-active: #ffffff;
   --hub-ink: #171715;
-  --hub-muted: rgba(23, 23, 21, 0.58);
-  --hub-line: rgba(23, 23, 21, 0.1);
-  --hub-line-active: rgba(23, 23, 21, 0.24);
+  --hub-muted: rgba(23, 23, 21, 0.56);
   --hub-top-btn-bg: #171715;
   --hub-top-btn-ink: #f6f6f2;
   width: 100%;
@@ -14800,13 +14798,11 @@ html[data-theme="dark"] .hero2-slab,
 }
 
 [data-theme="dark"] .hub-page {
-  --hub-bg: #1c1b18;
-  --hub-card: #242320;
-  --hub-card-active: #2d2c28;
+  --hub-bg: #1b1a17;
+  --hub-card: #24231f;
+  --hub-card-active: #2e2d28;
   --hub-ink: #f2f1ec;
-  --hub-muted: rgba(242, 241, 236, 0.56);
-  --hub-line: rgba(255, 255, 255, 0.08);
-  --hub-line-active: rgba(255, 255, 255, 0.22);
+  --hub-muted: rgba(242, 241, 236, 0.54);
   --hub-top-btn-bg: #f6f6f2;
   --hub-top-btn-ink: #171715;
 }
@@ -14903,9 +14899,9 @@ html[data-theme="dark"] .hero2-slab,
   flex-direction: column;
   justify-content: space-between;
   gap: 24px;
-  padding: clamp(20px, 2.2vw, 28px);
+  padding: clamp(22px, 2.4vw, 30px);
   border-radius: 8px;
-  border: 1px solid var(--hub-line);
+  border: 0;
   background: var(--hub-card);
   color: var(--hub-ink);
   text-align: left;
@@ -14914,23 +14910,21 @@ html[data-theme="dark"] .hero2-slab,
   outline: none;
   transition:
     background-color 0.24s ease,
-    border-color 0.24s ease,
-    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.24s ease;
 }
 
 .hub-side-card:hover,
 .hub-side-card:focus-visible,
 .hub-side-card.is-active {
   background: var(--hub-card-active);
-  border-color: var(--hub-line-active);
 }
 
 .hub-side-card.is-locked:not(.is-active) {
-  opacity: 0.72;
+  opacity: 0.78;
 }
 
-.hub-side-card:hover.is-locked {
-  opacity: 0.96;
+.hub-side-card.is-locked:hover {
+  opacity: 1;
 }
 
 .hub-side-top {
@@ -14944,14 +14938,9 @@ html[data-theme="dark"] .hero2-slab,
   height: 36px;
   border-radius: 9px;
   display: block;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
 }
 
 .hub-side-icon-box {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  border: 1px dashed var(--hub-line-active);
   color: var(--hub-muted);
   display: inline-flex;
   align-items: center;
@@ -14993,19 +14982,19 @@ html[data-theme="dark"] .hero2-slab,
   color: var(--hub-muted);
 }
 
-/* Center Painterly Gradient Stage */
+/* Center Painterly Gradient Stage (borderless) */
 .hub-center-stage {
   grid-area: center;
   position: relative;
-  border-radius: 10px;
+  border-radius: 8px;
+  border: 0;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(24px, 3vw, 40px);
+  padding: clamp(24px, 3vw, 44px);
   min-height: 440px;
   box-sizing: border-box;
-  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .hub-gradient-bg {
@@ -15026,153 +15015,73 @@ html[data-theme="dark"] .hero2-slab,
   inset: 0;
   background-image:
     radial-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1px),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, transparent 45%, rgba(0, 0, 0, 0.08) 100%);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, transparent 45%, rgba(0, 0, 0, 0.06) 100%);
   background-size: 14px 14px, 100% 100%;
-  opacity: 0.48;
+  opacity: 0.44;
   pointer-events: none;
 }
 
-/* Luminous Crisp White Floating Detail Card (always high-contrast light inside gradient) */
+/* Luminous Borderless White Floating Card */
 .hub-float-card {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 344px;
+  max-width: 312px;
   background: #ffffff;
   color: #161618;
   border-radius: 14px;
-  padding: 22px 22px 20px;
-  box-shadow:
-    0 24px 56px -18px rgba(10, 22, 28, 0.42),
-    0 2px 8px rgba(10, 22, 28, 0.12),
-    inset 0 0 0 1px rgba(16, 16, 18, 0.06);
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  border: 0;
+  padding: 28px 26px 26px;
+  box-shadow: 0 24px 54px -20px rgba(10, 22, 28, 0.36);
   box-sizing: border-box;
 }
 
-.hub-float-head {
+.hub-float-clean,
+.hub-float-locked {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  text-align: center;
+  gap: 14px;
 }
 
-.hub-float-brand {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-width: 0;
+.hub-float-locked {
+  color: rgba(20, 20, 22, 0.56);
+  padding: 18px 6px;
 }
 
 .hub-float-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
   display: block;
-  flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
-}
-
-.hub-float-titles {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
 }
 
 .hub-float-title {
-  margin: 0;
-  font: 600 18px/1.15 var(--ab-sans-display), var(--ab-body);
+  margin: 2px 0 0;
+  font: 500 24px/1.15 var(--ab-sans-display), var(--ab-body);
   letter-spacing: -0.025em;
   color: #141416;
 }
 
-.hub-float-sub {
-  font-family: var(--ab-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(20, 20, 22, 0.5);
-}
-
-.hub-float-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: rgba(20, 20, 22, 0.05);
-  border: 1px solid rgba(20, 20, 22, 0.07);
-  font-family: var(--ab-mono);
-  font-size: 9px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: rgba(20, 20, 22, 0.72);
-  white-space: nowrap;
-}
-
-.hub-live-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #22c55e;
-  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
-}
-
 .hub-float-desc {
   margin: 0;
-  font: 400 13px/1.5 var(--ab-body);
-  color: rgba(20, 20, 22, 0.68);
-}
-
-.hub-float-list {
-  list-style: none;
-  margin: 0;
-  padding: 12px 0;
-  border-top: 1px solid rgba(20, 20, 22, 0.08);
-  border-bottom: 1px solid rgba(20, 20, 22, 0.08);
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.hub-float-list-item {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font: 450 12.5px/1.35 var(--ab-body);
-  color: rgba(20, 20, 22, 0.84);
-}
-
-.hub-check {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: rgba(20, 20, 22, 0.06);
-  color: #141416;
-  flex-shrink: 0;
-}
-
-.hub-float-foot {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
+  max-width: 28ch;
+  font: 400 13.5px/1.52 var(--ab-body);
+  color: rgba(20, 20, 22, 0.62);
 }
 
 .hub-float-cta {
+  margin-top: 6px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 9px 15px;
+  padding: 10px 18px;
   border-radius: 999px;
   border: 0;
   background: #141416;
   color: #ffffff;
-  font: 500 12.5px/1 var(--ab-body);
+  font: 500 13px/1 var(--ab-body);
   cursor: pointer;
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
@@ -15180,40 +15089,6 @@ html[data-theme="dark"] .hero2-slab,
 .hub-float-cta:hover {
   transform: translateY(-1px);
   opacity: 0.9;
-}
-
-/* Locked Floating State */
-.hub-float-locked {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 12px;
-  padding: 20px 8px 10px;
-}
-
-.hub-float-lock-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
-  border: 1px dashed rgba(20, 20, 22, 0.18);
-  color: rgba(20, 20, 22, 0.56);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 4px;
-}
-
-.hub-float-lock-tag {
-  margin-top: 6px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(20, 20, 22, 0.06);
-  font-family: var(--ab-mono);
-  font-size: 10px;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: rgba(20, 20, 22, 0.56);
 }
 
 /* Responsive Mobile Layout */
@@ -15240,12 +15115,12 @@ html[data-theme="dark"] .hero2-slab,
   }
 
   .hub-center-stage {
-    min-height: 340px;
-    padding: 20px 16px;
+    min-height: 320px;
+    padding: 22px 16px;
   }
 
   .hub-float-card {
-    padding: 18px 18px 16px;
+    padding: 24px 20px;
   }
 
   .hub-side-card {
