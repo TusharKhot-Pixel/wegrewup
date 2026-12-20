@@ -11144,84 +11144,12 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
     opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
     height 0.78s cubic-bezier(0.22, 1, 0.36, 1);
-  -webkit-mask-image:
-    radial-gradient(ellipse 9% 38% at 6% 24%, #000 0%, rgba(0, 0, 0, 0.72) 55%, transparent 100%),
-    radial-gradient(ellipse 7.5% 42% at 5% 74%, #000 0%, rgba(0, 0, 0, 0.72) 55%, transparent 100%),
-    radial-gradient(ellipse 9% 40% at 94% 28%, #000 0%, rgba(0, 0, 0, 0.72) 55%, transparent 100%),
-    radial-gradient(ellipse 8% 38% at 95% 76%, #000 0%, rgba(0, 0, 0, 0.72) 55%, transparent 100%),
-    linear-gradient(to right, transparent 0%, transparent 6%, #000 13%, #000 87%, transparent 94%, transparent 100%);
-  -webkit-mask-composite: source-over;
-  mask-image:
-    radial-gradient(ellipse 9% 38% at 6% 24%, #000 0%, rgba(0, 0, 0, 0.72) 55%, transparent 100%),
-    radial-gradient(ellipse 7.5% 42% at 5% 74%, #000 0%, rgba(0, 0, 0, 0.72) 55%, transparent 100%),
-    radial-gradient(ellipse 9% 40% at 94% 28%, #000 0%, rgba(0, 0, 0, 0.72) 55%, transparent 100%),
-    radial-gradient(ellipse 8% 38% at 95% 76%, #000 0%, rgba(0, 0, 0, 0.72) 55%, transparent 100%),
-    linear-gradient(to right, transparent 0%, transparent 6%, #000 13%, #000 87%, transparent 94%, transparent 100%);
-  mask-composite: add;
 }
 
-.about-v2-founder-liquid-bg::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    var(--ab-plate) 0%,
-    color-mix(in srgb, var(--ab-plate) 55%, transparent) 10%,
-    transparent 24%,
-    transparent 100%
-  );
-}
-
-.about-v2-founder-liquid-wash {
-  position: absolute;
-  inset: -14% -8%;
-  background:
-    radial-gradient(28% 72% at 22% 76%, rgba(196, 241, 255, 0.92) 0%, rgba(72, 192, 232, 0.56) 36%, transparent 68%),
-    radial-gradient(24% 66% at 43% 14%, rgba(146, 232, 255, 0.78) 0%, rgba(28, 148, 198, 0.44) 40%, transparent 70%),
-    radial-gradient(24% 68% at 51% 78%, rgba(2, 20, 40, 0.95) 0%, rgba(4, 34, 62, 0.72) 44%, transparent 74%),
-    radial-gradient(26% 72% at 69% 24%, rgba(132, 224, 255, 0.82) 0%, rgba(26, 144, 194, 0.48) 42%, transparent 72%),
-    radial-gradient(28% 70% at 86% 78%, rgba(190, 238, 255, 0.9) 0%, rgba(56, 178, 222, 0.5) 38%, transparent 68%),
-    radial-gradient(20% 58% at 11% 24%, rgba(2, 22, 44, 0.9) 0%, rgba(5, 38, 68, 0.58) 46%, transparent 76%),
-    linear-gradient(122deg, #062a47 0%, #0d6c96 20%, #052c4d 44%, #1078a3 68%, #04213b 100%);
-  transform: translate3d(0, 0, 0);
-}
-
-.about-v2-founder-liquid-fade {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 46%;
-  z-index: 2;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    color-mix(in srgb, var(--ab-plate) 34%, transparent) 42%,
-    color-mix(in srgb, var(--ab-plate) 84%, transparent) 78%,
-    var(--ab-plate) 100%
-  );
-  opacity: 0.9;
-  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), height 0.78s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .about-v2-founder-section.is-hovered .about-v2-founder-liquid-wash,
-  .about-v2-founder-section.is-open .about-v2-founder-liquid-wash {
-    animation: aboutLiquidWashDrift 11s ease-in-out infinite;
-  }
-}
-
-@keyframes aboutLiquidWashDrift {
-  0%, 100% {
-    transform: translate3d(-1.5%, 0, 0) scale(1.03);
-  }
-  50% {
-    transform: translate3d(1.5%, -1.5%, 0) scale(1.06);
-  }
+.about-v2-founder-liquid-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .about-v2-founder-section.is-hovered .about-v2-founder-liquid-bg,
@@ -11232,11 +11160,6 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
 
 .about-v2-founder-section.is-open .about-v2-founder-liquid-bg {
   height: clamp(340px, 34vw, 392px);
-}
-
-.about-v2-founder-section.is-open .about-v2-founder-liquid-fade {
-  height: 44%;
-  opacity: 1;
 }
 .about-v2-founder-toggle-left {
   position: relative;
@@ -11285,17 +11208,14 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
     right: -16px;
     height: 124px;
     transform: translate3d(0, 0, 0);
-    -webkit-mask-image: none;
-    mask-image: none;
   }
 
   .about-v2-founder-section.is-open .about-v2-founder-liquid-bg {
     height: clamp(360px, 98vw, 420px);
   }
 
-  .about-v2-founder-liquid-wash {
-    inset: 0;
-    animation: none !important;
+  .about-v2-founder-liquid-sides {
+    display: none;
   }
 }
 
