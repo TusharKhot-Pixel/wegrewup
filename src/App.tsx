@@ -15,7 +15,6 @@ import { AppsView } from "./components/apps-view";
 import { HomeHero } from "./components/home-hero";
 import { HomeAppsShowcase } from "./components/home-apps-showcase";
 import { MobileHomeSections } from "./components/mobile-home-sections";
-import { ScrollMorphLoader } from "./components/scroll-morph-loader";
 import { getVisitorTimeParts, useVisitorLocation } from "./utils/visitor-clock";
 
 const loadAboutView = () => import("./components/about-view");
@@ -1478,8 +1477,6 @@ export function App() {
           </div>
         </div>
       </header>
-
-      <ScrollMorphLoader enabled={headerVisible} />
 
       {/* Tablet & Mobile Floating Frosted Menu Panel (exact Nothing pure-opacity fade directly below topbar) */}
       <AnimatePresence>
