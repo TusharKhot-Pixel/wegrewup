@@ -9986,7 +9986,9 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
   background-color: var(--ab-ground);
 }
 
-.mobile-process-visual img {
+.mobile-process-visual img,
+.process-art,
+.process-art svg {
   width: 100%;
   height: 100%;
   object-fit: cover;
