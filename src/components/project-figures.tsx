@@ -403,8 +403,8 @@ function LivePhoneBezel({
           aspectRatio: "9 / 20",
           borderRadius: 19.5,
           overflow: "hidden",
-          background: "radial-gradient(circle at 50% 38%, #16171c 0%, #09090b 75%)",
-          boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.05)",
+          background: "#000000",
+          boxShadow: "none",
         }}
       >
         {/* Centered punch-hole selfie cutout */}
@@ -447,7 +447,7 @@ function LivePhoneBezel({
             height: "100%",
             objectFit: "contain",
             objectPosition: "center center",
-            backgroundColor: "transparent",
+            backgroundColor: "#000000",
             opacity: videoReady ? 1 : 0,
             filter: videoReady ? "blur(0px)" : "blur(6px)",
             transform: videoReady ? "scale(1)" : "scale(0.985)",
