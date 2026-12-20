@@ -6,7 +6,7 @@ interface HomeHeroProps {
   onScrollDown: () => void;
 }
 
-const GRID_N = 6; // 6x6 interactive voxel matrix over the center reticle
+const GRID_N = 4; // Bold 4x4 architectural cube blocks matching reference scale
 
 interface VoxelState {
   lift: number;
@@ -14,9 +14,43 @@ interface VoxelState {
   seedCode: string;
 }
 
+// Lookup helper to get continuous field + thermal color (shared between top face & 3D side walls)
+function sampleThermalPalette(val: number, bThreshold: number): [number, number, number] {
+  // Bold stepped thermal false-color palette: deep navy -> cobalt -> electric cyan -> lime -> cadmium yellow -> white -> crimson red
+  const qVal = Math.max(0, Math.min(1, val + (bThreshold - 0.5) * 0.095));
+
+  if (qVal < 0.16) {
+    // Deep violet / dark cobalt eddy core
+    return [24, 28, 128];
+  }
+  if (qVal < 0.3) {
+    // Electric cobalt blue + magenta accent edge
+    return qVal < 0.22 ? [108, 34, 212] : [26, 84, 245];
+  }
+  if (qVal < 0.44) {
+    // Bright neon cyan
+    return [0, 232, 248];
+  }
+  if (qVal < 0.56) {
+    // Vivid green contour ring
+    return [22, 224, 88];
+  }
+  if (qVal < 0.78) {
+    // Bold signal crimson red sweeping mass
+    return [230, 18, 30];
+  }
+  if (qVal < 0.91) {
+    // Saturated cadmium yellow highlight
+    return [255, 228, 0];
+  }
+  // White dithered stipple peaks inside yellow zones
+  return [252, 253, 250];
+}
+
 function createContourTextures(size: number): {
   mono: HTMLCanvasElement;
   thermal: HTMLCanvasElement;
+  gridColors: [number, number, number][];
 } {
   const mono = document.createElement("canvas");
   const thermal = document.createElement("canvas");
@@ -27,14 +61,30 @@ function createContourTextures(size: number): {
 
   const mCtx = mono.getContext("2d");
   const tCtx = thermal.getContext("2d");
-  if (!mCtx || !tCtx) return { mono, thermal };
+  const gridColors: [number, number, number][] = Array.from(
+    { length: GRID_N * GRID_N },
+    () => [212, 24, 34] as [number, number, number],
+  );
+  if (!mCtx || !tCtx) return { mono, thermal, gridColors };
 
-  const mImg = mCtx.createImageData(size, size);
-  const tImg = tCtx.createImageData(size, size);
+  // Render at half-res (256x256) and scale crisp with imageSmoothingEnabled=false for chunky pixel dither look!
+  const res = 192;
+  const offMono = document.createElement("canvas");
+  const offTherm = document.createElement("canvas");
+  offMono.width = res;
+  offMono.height = res;
+  offTherm.width = res;
+  offTherm.height = res;
+  const omCtx = offMono.getContext("2d");
+  const otCtx = offTherm.getContext("2d");
+  if (!omCtx || !otCtx) return { mono, thermal, gridColors };
+
+  const mImg = omCtx.createImageData(res, res);
+  const tImg = otCtx.createImageData(res, res);
   const md = mImg.data;
   const td = tImg.data;
 
-  // Ordered 4x4 Bayer matrix normalized [0..1]
+  // Ordered 4x4 Bayer matrix
   const bayer = [
     0, 8, 2, 10,
     12, 4, 14, 6,
@@ -42,97 +92,85 @@ function createContourTextures(size: number): {
     15, 7, 13, 5,
   ];
 
-  // Smooth multi-lobe swirling topographic field matching false-color CAD contour raster
-  for (let y = 0; y < size; y++) {
-    const ny = (y / size) * 2 - 1;
-    for (let x = 0; x < size; x++) {
-      const nx = (x / size) * 2 - 1;
+  const cellBucketsR = new Array(GRID_N * GRID_N).fill(0);
+  const cellBucketsG = new Array(GRID_N * GRID_N).fill(0);
+  const cellBucketsB = new Array(GRID_N * GRID_N).fill(0);
+  const cellCounts = new Array(GRID_N * GRID_N).fill(0);
 
-      const r = Math.hypot(nx * 0.95, ny * 0.95);
-      const swirl =
-        Math.sin(nx * 3.8 + Math.cos(ny * 3.2) * 1.45) * 0.44 +
-        Math.cos(ny * 4.1 - Math.sin(nx * 2.9) * 1.35) * 0.36 +
-        Math.sin((nx + ny) * 2.7 + r * 3.4) * 0.25 -
-        r * 0.55;
+  for (let y = 0; y < res; y++) {
+    const ny = (y / res) * 2 - 1;
+    const gr = Math.min(GRID_N - 1, Math.floor((y / res) * GRID_N));
+    for (let x = 0; x < res; x++) {
+      const nx = (x / res) * 2 - 1;
+      const gc = Math.min(GRID_N - 1, Math.floor((x / res) * GRID_N));
+      const gIdx = gr * GRID_N + gc;
 
-      // Normalized elevation 0..1 with crisp contour bands
-      const val = Math.max(0, Math.min(1, swirl * 0.48 + 0.52));
+      // Swirling dual-vortex topographic field mirroring reference contour eddies
+      const v1 = Math.sin(nx * 3.1 + Math.cos(ny * 2.8) * 1.6);
+      const v2 = Math.cos(ny * 3.3 - Math.sin(nx * 2.6) * 1.5);
+      const swirlDist = Math.hypot(nx - 0.18, ny + 0.12);
+      const eddyDist = Math.hypot(nx + 0.28, ny - 0.24);
+      const raw =
+        v1 * 0.42 +
+        v2 * 0.34 +
+        Math.sin(swirlDist * 7.2) * 0.28 -
+        eddyDist * 0.38;
+
+      const val = Math.max(0, Math.min(1, raw * 0.52 + 0.54));
       const bThreshold = bayer[(y & 3) * 4 + (x & 3)] / 16;
-      const contourEdge = Math.abs(((val * 12) % 1) - 0.5) < 0.09;
+      const contourEdge = Math.abs(((val * 9) % 1) - 0.5) < 0.085;
 
-      const idx = (y * size + x) * 4;
+      const idx = (y * res + x) * 4;
 
-      // 1) Monochrome blueprint emerald texture (dithered subtle relief + contour linework)
-      const isLitMono = val + (contourEdge ? 0.14 : 0) > bThreshold * 0.85 + 0.18;
-      if (isLitMono) {
-        md[idx] = 176;
+      // Monochrome emerald dithered CAD raster
+      const monoOn = val + (contourEdge ? 0.16 : 0) > bThreshold * 0.82 + 0.22;
+      if (monoOn) {
+        md[idx] = 178;
         md[idx + 1] = 228;
         md[idx + 2] = 196;
-        md[idx + 3] = contourEdge ? 190 : Math.round(52 + val * 86);
+        md[idx + 3] = contourEdge ? 196 : Math.round(48 + val * 84);
       } else {
-        md[idx] = 26;
-        md[idx + 1] = 92;
-        md[idx + 2] = 56;
-        md[idx + 3] = 72;
+        md[idx] = 22;
+        md[idx + 1] = 88;
+        md[idx + 2] = 52;
+        md[idx + 3] = 68;
       }
 
-      // 2) Vibrant false-color iridescent thermal contour map
-      let tr = 0;
-      let tg = 0;
-      let tb = 0;
-      if (val < 0.18) {
-        const k = val / 0.18;
-        tr = Math.round(12 + k * 8);
-        tg = Math.round(36 + k * 74);
-        tb = Math.round(195 + k * 55);
-      } else if (val < 0.36) {
-        const k = (val - 0.18) / 0.18;
-        tr = Math.round(20 * (1 - k));
-        tg = Math.round(110 + k * 135);
-        tb = Math.round(250 - k * 20);
-      } else if (val < 0.52) {
-        const k = (val - 0.36) / 0.16;
-        tr = Math.round(k * 45);
-        tg = Math.round(245 - k * 18);
-        tb = Math.round(230 * (1 - k) + 64 * k);
-      } else if (val < 0.7) {
-        const k = (val - 0.52) / 0.18;
-        tr = Math.round(45 + k * 208);
-        tg = Math.round(227 - k * 195);
-        tb = Math.round(64 * (1 - k) + 28 * k);
-      } else if (val < 0.87) {
-        const k = (val - 0.7) / 0.17;
-        tr = 250;
-        tg = Math.round(32 + k * 198);
-        tb = Math.round(28 * (1 - k) + 12 * k);
-      } else {
-        const k = (val - 0.87) / 0.13;
-        tr = 255;
-        tg = Math.round(230 + k * 25);
-        tb = Math.round(12 + k * 240);
-      }
-
-      // Crisp stippled white/dark halftone dots inside thermal bands
-      const dotMod = (x % 6 === 0 && y % 6 === 0) && bThreshold < 0.35;
-      if (dotMod) {
-        tr = Math.min(255, tr + 55);
-        tg = Math.min(255, tg + 55);
-        tb = Math.min(255, tb + 55);
-      }
-
+      // Stepped chunky false-color thermal shader map
+      const [tr, tg, tb] = sampleThermalPalette(val, bThreshold);
       td[idx] = tr;
       td[idx + 1] = tg;
       td[idx + 2] = tb;
       td[idx + 3] = 255;
+
+      cellBucketsR[gIdx] += tr;
+      cellBucketsG[gIdx] += tg;
+      cellBucketsB[gIdx] += tb;
+      cellCounts[gIdx] += 1;
     }
   }
 
-  mCtx.putImageData(mImg, 0, 0);
-  tCtx.putImageData(tImg, 0, 0);
-  return { mono, thermal };
+  for (let i = 0; i < GRID_N * GRID_N; i++) {
+    const c = Math.max(1, cellCounts[i]);
+    gridColors[i] = [
+      Math.round(cellBucketsR[i] / c),
+      Math.round(cellBucketsG[i] / c),
+      Math.round(cellBucketsB[i] / c),
+    ];
+  }
+
+  omCtx.putImageData(mImg, 0, 0);
+  otCtx.putImageData(tImg, 0, 0);
+
+  mCtx.imageSmoothingEnabled = false;
+  mCtx.drawImage(offMono, 0, 0, size, size);
+
+  tCtx.imageSmoothingEnabled = false;
+  tCtx.drawImage(offTherm, 0, 0, size, size);
+
+  return { mono, thermal, gridColors };
 }
 
-// 9x9 pixel glyphs rendered onto the 4 blueprint corners matching @kaolti
 function CornerPixelIcon({
   variant,
   highlighted,
@@ -142,7 +180,7 @@ function CornerPixelIcon({
 }) {
   if (variant === "ring") {
     return (
-      <svg viewBox="0 0 9 9" width="38" height="38" shapeRendering="crispEdges" aria-hidden="true">
+      <svg viewBox="0 0 9 9" width="40" height="40" shapeRendering="crispEdges" aria-hidden="true">
         <path
           d="M3 0h3v1H3zM2 1h1v1H2zM6 1h1v1H6zM1 2h1v1H1zM0 3h1v3H0zM1 6h1v1H1zM2 7h1v1H2zM3 8h3v1H3zM6 7h1v1H6zM7 6h1v1H7zM8 4h1v2H8zM4 2h1v3H4zM5 4h2v1H5z"
           fill="currentColor"
@@ -151,9 +189,8 @@ function CornerPixelIcon({
     );
   }
   if (variant === "morph") {
-    // Alternates between X cross and Y fork based on highlighted/hover state
     return (
-      <svg viewBox="0 0 9 9" width="38" height="38" shapeRendering="crispEdges" aria-hidden="true">
+      <svg viewBox="0 0 9 9" width="40" height="40" shapeRendering="crispEdges" aria-hidden="true">
         {highlighted ? (
           <path
             d="M1 0h2v1H1zM6 0h2v1H6zM2 1h2v1H2zM5 1h2v1H5zM3 2h3v2H3zM4 4h1v5H4z"
@@ -170,7 +207,7 @@ function CornerPixelIcon({
   }
   if (variant === "plus") {
     return (
-      <svg viewBox="0 0 9 9" width="38" height="38" shapeRendering="crispEdges" aria-hidden="true">
+      <svg viewBox="0 0 9 9" width="40" height="40" shapeRendering="crispEdges" aria-hidden="true">
         <path
           d="M4 0h1v3H4zM4 6h1v3H4zM0 4h3v1H0zM6 4h3v1H6zM3 2h1v1H3zM5 2h1v1H5zM2 3h1v1H2zM6 3h1v1H6zM2 5h1v1H2zM6 5h1v1H6zM3 6h1v1H3zM5 6h1v1H5z"
           fill="currentColor"
@@ -179,7 +216,7 @@ function CornerPixelIcon({
     );
   }
   return (
-    <svg viewBox="0 0 9 9" width="38" height="38" shapeRendering="crispEdges" aria-hidden="true">
+    <svg viewBox="0 0 9 9" width="40" height="40" shapeRendering="crispEdges" aria-hidden="true">
       <path
         d="M3 1h6v1H3zM8 2h1v5H8zM3 6h5v1H3zM3 2h1v4H3zM0 3h5v1H0zM0 4h1v5H0zM0 8h5v1H0zM4 5h1v3H4z"
         fill="currentColor"
@@ -192,7 +229,11 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
   const isReduced = useReducedMotion();
   const blueprintRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const texturesRef = useRef<{ mono: HTMLCanvasElement; thermal: HTMLCanvasElement } | null>(null);
+  const texturesRef = useRef<{
+    mono: HTMLCanvasElement;
+    thermal: HTMLCanvasElement;
+    gridColors: [number, number, number][];
+  } | null>(null);
 
   const [cornerActive, setCornerActive] = useState(false);
 
@@ -200,17 +241,16 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
     Array.from({ length: GRID_N * GRID_N }, (_, idx) => ({
       lift: 0,
       targetLift: 0,
-      seedCode: idx % 3 === 0 ? "F02" : idx % 3 === 1 ? "F05" : "A/01",
+      seedCode: idx % 3 === 0 ? "F02" : idx % 3 === 1 ? "F05" : "F06",
     })),
   );
 
-  // Store normalized pointer position in [0..1] inside blueprint panel; null when idle
   const pointerNormRef = useRef<{ x: number; y: number } | null>(null);
-  const userEngagedRef = useRef<boolean>(false);
+  const lastUserMoveAtRef = useRef<number>(0);
   const rafRef = useRef<number>(0);
   const sizeRef = useRef<{ w: number; h: number; dpr: number }>({
-    w: 600,
-    h: 580,
+    w: 640,
+    h: 720,
     dpr: 1,
   });
 
@@ -262,18 +302,19 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
       const boxTop = (h - boxSize) / 2;
       const cellSize = boxSize / GRID_N;
 
-      // Ambient slow Figure-8 showcase cursor until the visitor interacts directly
+      // Resume gentle ambient tour smoothly if visitor cursor is idle/outside (> 2.2s)
+      const isIdleFallback = now - lastUserMoveAtRef.current > 2200 || !pointerNormRef.current;
       let px = pointerNormRef.current ? pointerNormRef.current.x * w : null;
       let py = pointerNormRef.current ? pointerNormRef.current.y * h : null;
-      if (!userEngagedRef.current && !isReduced) {
-        const t = now * 0.00085;
-        px = boxLeft + boxSize * (0.5 + 0.28 * Math.sin(t));
-        py = boxTop + boxSize * (0.5 + 0.24 * Math.sin(t * 1.65));
+      if (isIdleFallback && !isReduced) {
+        const t = now * 0.00078;
+        px = boxLeft + boxSize * (0.5 + 0.34 * Math.sin(t));
+        py = boxTop + boxSize * (0.5 + 0.28 * Math.sin(t * 1.55));
       }
 
       const voxels = voxelsRef.current;
-      const radius = cellSize * 1.75;
-      const springAlpha = 1 - Math.exp(-12 * dt);
+      const radius = cellSize * 1.65;
+      const springAlpha = 1 - Math.exp(-11 * dt);
 
       for (let r = 0; r < GRID_N; r++) {
         for (let c = 0; c < GRID_N; c++) {
@@ -285,7 +326,7 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
           if (px !== null && py !== null && !isReduced) {
             const dist = Math.hypot(px - cx, py - cy);
             if (dist < radius) {
-              target = Math.pow(1 - dist / radius, 1.3);
+              target = Math.pow(1 - dist / radius, 1.15);
             }
           }
           voxels[i].targetLift = target;
@@ -297,10 +338,9 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
-      // Clip base mono grid cleanly inside square center, but let lifted tiles extrude freely!
       const texCell = textures.mono.width / GRID_N;
 
-      // 1) Draw calm monochrome dithered CAD cells at rest (lift <= 0.04)
+      // 1) Calm monochrome emerald CAD base cells
       for (let r = 0; r < GRID_N; r++) {
         for (let c = 0; c < GRID_N; c++) {
           const i = r * GRID_N + c;
@@ -308,6 +348,7 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
           const x = boxLeft + c * cellSize;
           const y = boxTop + r * cellSize;
 
+          ctx.imageSmoothingEnabled = false;
           ctx.drawImage(
             textures.mono,
             c * texCell,
@@ -320,23 +361,21 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
             cellSize + 0.5,
           );
 
-          // Crisp hairline grid cell dividers matching CAD reticle
           ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
           ctx.lineWidth = 0.75;
           ctx.strokeRect(x, y, cellSize, cellSize);
 
-          if (lift > 0.02) {
-            // Leave dark recessed socket beneath extruded voxel
-            ctx.fillStyle = `rgba(10, 32, 20, ${Math.min(0.45, lift * 0.48)})`;
+          if (lift > 0.04) {
+            ctx.fillStyle = `rgba(10, 32, 20, ${Math.min(0.42, lift * 0.45)})`;
             ctx.fillRect(x, y, cellSize, cellSize);
           }
         }
       }
 
-      // 2) Sort lifted voxels back-to-front by lift height so taller cubes overlap cleanly
+      // 2) Render lifted 3D thermal voxel blocks back-to-front with colored extruded side walls
       const liftedIndices = voxels
         .map((v, idx) => ({ idx, lift: v.lift }))
-        .filter((item) => item.lift > 0.025)
+        .filter((item) => item.lift > 0.035)
         .sort((a, b) => a.lift - b.lift);
 
       const centerStageX = w / 2;
@@ -354,29 +393,32 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
         const baseCx = baseX + cellSize / 2;
         const baseCy = baseY + cellSize / 2;
 
-        // Subtle perspective extrusion pushing outward from blueprint center + up toward viewer
-        const extrudeMax = isCompact ? 18 : 28;
-        const dxCenter = (baseCx - centerStageX) / Math.max(1, w * 0.5);
-        const dyCenter = (baseCy - centerStageY) / Math.max(1, h * 0.5);
+        // Crisp 3D perspective extrusion scaling + directional lift offset
+        const extrudeMax = isCompact ? 22 : 38;
+        const dxCenter = (baseCx - centerStageX) / Math.max(1, boxSize * 0.5);
+        const dyCenter = (baseCy - centerStageY) / Math.max(1, boxSize * 0.5);
 
-        const frontScale = 1 + lift * 0.18;
+        const frontScale = 1 + lift * 0.22;
         const fw = cellSize * frontScale;
         const fh = cellSize * frontScale;
-        const fx = baseX - (fw - cellSize) / 2 + dxCenter * lift * extrudeMax * 0.72;
-        const fy = baseY - (fh - cellSize) / 2 + dyCenter * lift * extrudeMax * 0.72 - lift * 12;
+        const fx = baseX - (fw - cellSize) / 2 + dxCenter * lift * extrudeMax * 0.65;
+        const fy = baseY - (fh - cellSize) / 2 + dyCenter * lift * extrudeMax * 0.65 - lift * 16;
 
-        // Cast soft ambient shadow onto blueprint
+        // Match each cube's 3D side walls directly to its top face's dominant thermal color!
+        const [sr, sg, sb] = textures.gridColors[idx] ?? [216, 24, 34];
+
         ctx.save();
-        ctx.fillStyle = `rgba(6, 20, 12, ${lift * 0.34})`;
-        ctx.fillRect(baseX + 5 * lift, baseY + 10 * lift, cellSize, cellSize);
+        // Ground shadow cast beneath lifted block
+        ctx.fillStyle = `rgba(6, 22, 14, ${lift * 0.36})`;
+        ctx.fillRect(baseX + 7 * lift, baseY + 12 * lift, cellSize, cellSize);
 
-        // Draw 3D extruded side walls connecting base socket -> lifted front face
-        const drawSideQuad = (
+        const drawSideWall = (
           p1x: number, p1y: number,
           p2x: number, p2y: number,
           p3x: number, p3y: number,
           p4x: number, p4y: number,
-          shade: string,
+          shadeMul: number,
+          labelLeft?: string,
         ) => {
           ctx.beginPath();
           ctx.moveTo(p1x, p1y);
@@ -384,44 +426,41 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
           ctx.lineTo(p3x, p3y);
           ctx.lineTo(p4x, p4y);
           ctx.closePath();
-          ctx.fillStyle = shade;
+          const rr = Math.round(sr * shadeMul);
+          const gg = Math.round(sg * shadeMul);
+          const bb = Math.round(sb * shadeMul);
+          ctx.fillStyle = `rgba(${rr}, ${gg}, ${bb}, ${Math.min(0.98, 0.45 + lift * 0.8)})`;
           ctx.fill();
+          ctx.strokeStyle = "rgba(0, 0, 0, 0.22)";
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+
+          if (labelLeft && lift > 0.45) {
+            ctx.font = '500 8px ui-monospace, SFMono-Regular, Menlo, monospace';
+            ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.75, (lift - 0.45) * 1.6)})`;
+            ctx.fillText(labelLeft, (p1x + p4x) * 0.5 + 3, (p1y + p4y) * 0.5 + 3);
+          }
         };
 
-        // Top side face
+        // Top side wall
         if (fy > baseY) {
-          drawSideQuad(
-            baseX, baseY, baseX + cellSize, baseY,
-            fx + fw, fy, fx, fy,
-            `rgba(16, 48, 30, ${0.86 * Math.min(1, lift * 1.4)})`,
-          );
+          drawSideWall(baseX, baseY, baseX + cellSize, baseY, fx + fw, fy, fx, fy, 0.72);
         }
-        // Bottom side face
-        if (fy + fh < baseY + cellSize || lift > 0.15) {
-          drawSideQuad(
-            fx, fy + fh, fx + fw, fy + fh,
-            baseX + cellSize, baseY + cellSize, baseX, baseY + cellSize,
-            `rgba(9, 28, 18, ${0.92 * Math.min(1, lift * 1.4)})`,
-          );
+        // Bottom side wall
+        if (fy + fh < baseY + cellSize || lift > 0.1) {
+          drawSideWall(fx, fy + fh, fx + fw, fy + fh, baseX + cellSize, baseY + cellSize, baseX, baseY + cellSize, 0.42);
         }
-        // Left side face
-        if (fx > baseX) {
-          drawSideQuad(
-            baseX, baseY, fx, fy,
-            fx, fy + fh, baseX, baseY + cellSize,
-            `rgba(18, 58, 36, ${0.88 * Math.min(1, lift * 1.4)})`,
-          );
+        // Left side wall (features architectural micro label like F02/F05)
+        if (fx > baseX || lift > 0.1) {
+          drawSideWall(baseX, baseY, fx, fy, fx, fy + fh, baseX, baseY + cellSize, 0.62, v.seedCode);
         }
-        // Right side face
-        if (fx + fw < baseX + cellSize || lift > 0.15) {
-          drawSideQuad(
-            fx + fw, fy, baseX + cellSize, baseY,
-            baseX + cellSize, baseY + cellSize, fx + fw, fy + fh,
-            `rgba(12, 38, 24, ${0.9 * Math.min(1, lift * 1.4)})`,
-          );
+        // Right side wall
+        if (fx + fw < baseX + cellSize || lift > 0.1) {
+          drawSideWall(fx + fw, fy, baseX + cellSize, baseY, baseX + cellSize, baseY + cellSize, fx + fw, fy + fh, 0.52);
         }
 
-        // Front vibrant false-color thermal face blended smoothly with lift height
+        // Front textured thermal face
+        ctx.imageSmoothingEnabled = false;
         ctx.drawImage(
           textures.mono,
           c * texCell,
@@ -434,7 +473,7 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
           fh,
         );
 
-        ctx.globalAlpha = Math.min(1, lift * 1.35);
+        ctx.globalAlpha = Math.min(1, lift * 1.45);
         ctx.drawImage(
           textures.thermal,
           c * texCell,
@@ -447,18 +486,16 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
           fh,
         );
 
-        // Micro CAD tag badge on top-left corner of tall lifted voxels (F02, F05)
-        if (lift > 0.45) {
-          ctx.globalAlpha = Math.min(0.85, (lift - 0.45) * 2);
-          ctx.font = '500 8.5px ui-monospace, SFMono-Regular, Menlo, monospace';
-          ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
-          ctx.fillText(v.seedCode, fx + 5, fy + 11);
+        if (lift > 0.42) {
+          ctx.globalAlpha = Math.min(0.88, (lift - 0.42) * 1.8);
+          ctx.font = '500 9px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+          ctx.fillText(v.seedCode, fx + 7, fy + 14);
         }
 
-        // Crisp bright edge highlight on front cube rim
-        ctx.globalAlpha = Math.min(0.5, lift * 0.55);
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 0.8;
+        ctx.globalAlpha = Math.min(0.55, lift * 0.65);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+        ctx.lineWidth = 0.85;
         ctx.strokeRect(fx, fy, fw, fh);
         ctx.restore();
       }
@@ -481,12 +518,12 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
     const rect = wrap.getBoundingClientRect();
     const nx = (clientX - rect.left) / Math.max(1, rect.width);
     const ny = (clientY - rect.top) / Math.max(1, rect.height);
-    userEngagedRef.current = true;
+    lastUserMoveAtRef.current = performance.now();
     pointerNormRef.current = {
       x: Math.max(0, Math.min(1, nx)),
       y: Math.max(0, Math.min(1, ny)),
     };
-    setCornerActive(nx > 0.72 && ny < 0.28);
+    setCornerActive(nx > 0.72 && ny < 0.3);
   };
 
   return (
@@ -496,11 +533,11 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
     >
       <motion.div
         className="bp-card"
-        initial={isReduced ? false : { opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        initial={isReduced ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       >
-        {/* Left Editorial Panel (Matte Charcoal) */}
+        {/* Left Full-Height Charcoal Panel */}
         <div className="bp-left">
           <div className="bp-eyebrow-row">
             <svg
@@ -535,7 +572,7 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
           </p>
         </div>
 
-        {/* Right Architectural CAD Blueprint Panel */}
+        {/* Right Full-Height Emerald CAD Blueprint Panel */}
         <div
           ref={blueprintRef}
           className="bp-right"
@@ -546,65 +583,56 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
             setCornerActive(false);
           }}
         >
-          {/* Technical CAD SVG Linework + Registration Crosshairs */}
           <svg
             className="bp-cad-svg"
-            viewBox="0 0 600 580"
+            viewBox="0 0 640 720"
             preserveAspectRatio="xMidYMid slice"
             aria-hidden="true"
           >
-            {/* Square subdivision grid */}
             <defs>
-              <pattern id="bp-grid-pat" width="48" height="48" patternUnits="userSpaceOnUse">
+              <pattern id="bp-grid-pat" width="52" height="52" patternUnits="userSpaceOnUse">
                 <path
-                  d="M 48 0 L 0 0 0 48"
+                  d="M 52 0 L 0 0 0 52"
                   fill="none"
                   stroke="rgba(255,255,255,0.085)"
                   strokeWidth="0.75"
                 />
               </pattern>
             </defs>
-            <rect width="600" height="580" fill="url(#bp-grid-pat)" />
+            <rect width="640" height="720" fill="url(#bp-grid-pat)" />
 
-            {/* Diagonal 45-degree schematic rays */}
-            <line x1="0" y1="0" x2="600" y2="580" stroke="rgba(255,255,255,0.07)" strokeWidth="0.75" />
-            <line x1="600" y1="0" x2="0" y2="580" stroke="rgba(255,255,255,0.07)" strokeWidth="0.75" />
+            <line x1="0" y1="0" x2="640" y2="720" stroke="rgba(255,255,255,0.07)" strokeWidth="0.75" />
+            <line x1="640" y1="0" x2="0" y2="720" stroke="rgba(255,255,255,0.07)" strokeWidth="0.75" />
 
-            {/* Center concentric calibration radar */}
-            <circle cx="300" cy="290" r="142" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="0.75" />
-            <circle cx="300" cy="290" r="96" fill="none" stroke="rgba(255,255,255,0.11)" strokeWidth="0.75" strokeDasharray="3 3" />
-            <line x1="300" y1="40" x2="300" y2="540" stroke="rgba(255,255,255,0.1)" strokeWidth="0.75" />
-            <line x1="40" y1="290" x2="560" y2="290" stroke="rgba(255,255,255,0.1)" strokeWidth="0.75" />
+            <circle cx="320" cy="360" r="168" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="0.75" />
+            <circle cx="320" cy="360" r="114" fill="none" stroke="rgba(255,255,255,0.11)" strokeWidth="0.75" strokeDasharray="3 3" />
+            <line x1="320" y1="50" x2="320" y2="670" stroke="rgba(255,255,255,0.1)" strokeWidth="0.75" />
+            <line x1="50" y1="360" x2="590" y2="360" stroke="rgba(255,255,255,0.1)" strokeWidth="0.75" />
 
-            {/* Dimension bounds framing center raster */}
-            <rect x="132" y="122" width="336" height="336" fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="0.75" />
+            <rect x="136" y="176" width="368" height="368" fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="0.75" />
 
-            {/* Registration crosshairs (+) */}
             <g stroke="rgba(255,255,255,0.38)" strokeWidth="1">
-              <path d="M294 24h12M300 18v12" />
-              <path d="M294 556h12M300 550v12" />
-              <path d="M18 290h12M24 284v12" />
-              <path d="M570 290h12M576 284v12" />
+              <path d="M314 112h12M320 106v12" />
+              <path d="M314 608h12M320 602v12" />
+              <path d="M46 360h12M52 354v12" />
+              <path d="M582 360h12M588 354v12" />
             </g>
 
-            {/* Monospace technical callouts */}
-            <g fill="rgba(255,255,255,0.42)" fontFamily="ui-monospace, monospace" fontSize="9">
-              <text x="292" y="106">0320</text>
-              <text x="108" y="294">0324</text>
-              <text x="418" y="274">45°</text>
-              <text x="480" y="294">R211</text>
-              <text x="290" y="476">B816</text>
+            <g fill="rgba(255,255,255,0.42)" fontFamily="ui-monospace, monospace" fontSize="9.5">
+              <text x="312" y="158">0320</text>
+              <text x="108" y="364">0324</text>
+              <text x="444" y="344">45°</text>
+              <text x="516" y="364">R211</text>
+              <text x="310" y="566">B816</text>
             </g>
           </svg>
 
-          {/* Interactive 3D Thermal/Contour Canvas */}
           <canvas
             ref={canvasRef}
             className="bp-canvas"
             aria-hidden="true"
           />
 
-          {/* 4 Corner Pixel Glyphs */}
           <span className="bp-corner bp-c-tl" aria-hidden="true">
             <CornerPixelIcon variant="ring" />
           </span>

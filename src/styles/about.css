@@ -14235,56 +14235,50 @@ html[data-theme="dark"] .hero2-slab,
 
 .about[data-view="home"],
 .about[data-view="home"] .mobile-home-flow {
-  background-color: #e2e4e6;
+  background-color: #f4f4f4;
 }
 
 [data-theme="dark"] .about[data-view="home"],
 [data-theme="dark"] .about[data-view="home"] .mobile-home-flow {
-  background-color: #07080a;
+  background-color: #000000;
 }
 
 .bp-hero-stage {
   position: relative;
   width: 100%;
-  min-height: calc(100svh - 64px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: clamp(14px, 2.2vw, 28px) clamp(18px, 3vw, 44px) clamp(80px, 10vh, 100px);
+  height: 100svh;
+  min-height: 600px;
+  margin-top: -64px;
+  padding: 0;
+  display: block;
   box-sizing: border-box;
-  background-color: #e2e4e6;
-}
-
-[data-theme="dark"] .bp-hero-stage {
-  background-color: #07080a;
+  background-color: #0d0e0e;
 }
 
 .bp-hero-stage.is-compact {
   width: calc(100% + 40px);
   max-width: none;
-  margin: 0 -20px;
+  margin: -64px -20px 0;
+  height: auto;
   min-height: 0;
-  padding: 12px 16px 24px;
+  padding: 0;
 }
 
 .bp-card {
   width: 100%;
-  max-width: 1180px;
-  min-height: clamp(500px, calc(100svh - 178px), 650px);
+  max-width: none;
+  height: 100%;
+  min-height: 100%;
   display: grid;
   grid-template-columns: 1fr 1fr;
   overflow: visible;
-  box-shadow: 0 28px 60px -28px rgba(0, 0, 0, 0.28);
-}
-
-[data-theme="dark"] .bp-card {
-  box-shadow: 0 32px 68px -24px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow: none;
 }
 
 .bp-left {
   background-color: #0d0e0e;
   color: #ffffff;
-  padding: clamp(28px, 3.8vw, 52px);
+  padding: clamp(92px, 12vh, 124px) clamp(32px, 5vw, 72px) clamp(92px, 12vh, 114px);
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -14295,7 +14289,7 @@ html[data-theme="dark"] .hero2-slab,
   display: flex;
   align-items: center;
   gap: 9px;
-  margin-bottom: clamp(26px, 3.6vw, 44px);
+  margin-bottom: clamp(28px, 3.8vw, 48px);
 }
 
 .bp-sparkle {
@@ -14314,9 +14308,9 @@ html[data-theme="dark"] .hero2-slab,
 .bp-headline {
   margin: 0;
   font-family: var(--ab-sans-display), var(--ab-body);
-  font-size: clamp(40px, 4.7vw, 68px);
+  font-size: clamp(46px, 5.2vw, 78px);
   font-weight: 400;
-  line-height: 1.03;
+  line-height: 1.02;
   letter-spacing: -0.035em;
   color: #ffffff;
 }
@@ -14329,9 +14323,9 @@ html[data-theme="dark"] .hero2-slab,
 .bp-body-copy {
   margin: auto 0 0;
   padding-top: clamp(28px, 4vw, 48px);
-  font-size: clamp(13px, 1.05vw, 14.5px);
+  font-size: clamp(13.5px, 1.08vw, 15px);
   line-height: 1.56;
-  max-width: 42ch;
+  max-width: 44ch;
   color: rgba(214, 218, 222, 0.84);
 }
 
@@ -14339,7 +14333,7 @@ html[data-theme="dark"] .hero2-slab,
   position: relative;
   background-color: #297d4d;
   overflow: visible;
-  min-height: 460px;
+  min-height: 100%;
   user-select: none;
   touch-action: none;
 }
@@ -14372,13 +14366,13 @@ html[data-theme="dark"] .hero2-slab,
 }
 
 .bp-c-tl {
-  top: clamp(18px, 2.5vw, 28px);
-  left: clamp(18px, 2.5vw, 28px);
+  top: clamp(82px, 10vh, 98px);
+  left: clamp(24px, 3vw, 40px);
 }
 
 .bp-c-tr {
-  top: clamp(18px, 2.5vw, 28px);
-  right: clamp(18px, 2.5vw, 28px);
+  top: clamp(82px, 10vh, 98px);
+  right: clamp(24px, 3vw, 40px);
 }
 
 .bp-c-tr.is-active {
@@ -14386,13 +14380,13 @@ html[data-theme="dark"] .hero2-slab,
 }
 
 .bp-c-bl {
-  bottom: clamp(18px, 2.5vw, 28px);
-  left: clamp(18px, 2.5vw, 28px);
+  bottom: clamp(84px, 10vh, 100px);
+  left: clamp(24px, 3vw, 40px);
 }
 
 .bp-c-br {
-  bottom: clamp(18px, 2.5vw, 28px);
-  right: clamp(18px, 2.5vw, 28px);
+  bottom: clamp(84px, 10vh, 100px);
+  right: clamp(24px, 3vw, 40px);
 }
 
 .bp-corner-btn {
@@ -14414,15 +14408,16 @@ html[data-theme="dark"] .hero2-slab,
 @media (max-width: 880px) {
   .bp-card {
     grid-template-columns: 1fr;
+    height: auto;
     min-height: 0;
   }
 
   .bp-left {
-    padding: 24px 20px;
+    padding: 86px 20px 28px;
   }
 
   .bp-eyebrow-row {
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
 
   .bp-headline {
@@ -14430,12 +14425,32 @@ html[data-theme="dark"] .hero2-slab,
   }
 
   .bp-body-copy {
-    padding-top: 28px;
+    padding-top: 26px;
   }
 
   .bp-right {
     min-height: 0;
-    aspect-ratio: 1 / 0.96;
+    aspect-ratio: 1 / 0.94;
+  }
+
+  .bp-c-tl {
+    top: 18px;
+    left: 18px;
+  }
+
+  .bp-c-tr {
+    top: 18px;
+    right: 18px;
+  }
+
+  .bp-c-bl {
+    bottom: 18px;
+    left: 18px;
+  }
+
+  .bp-c-br {
+    bottom: 18px;
+    right: 18px;
   }
 
   .bp-corner svg {
