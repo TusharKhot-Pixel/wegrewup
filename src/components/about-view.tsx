@@ -14,52 +14,6 @@ interface AboutViewProps {
   onPlayClick: () => void;
 }
 
-interface StudioFrame {
-  id: string;
-  name: string;
-  role: string;
-  src: string;
-  pos?: string;
-  slug?: string;
-  isFounder?: boolean;
-  isLocked?: boolean;
-}
-
-const STUDIO_FRAMES: StudioFrame[] = [
-  {
-    id: "founder",
-    name: "Tushar Khot",
-    role: "Founder & Design Engineer",
-    src: "/team-studio.jpg",
-    pos: "center 35%",
-    isFounder: true,
-  },
-  {
-    id: "dote",
-    name: "DOTe",
-    role: "Monochrome File Craft",
-    src: "/pills/dote.jpg",
-    pos: "center 50%",
-    slug: "dote",
-  },
-  {
-    id: "locked-1",
-    name: "Coming soon",
-    role: "In the lab",
-    src: "/pills/nto.jpg",
-    pos: "center 45%",
-    isLocked: true,
-  },
-  {
-    id: "locked-2",
-    name: "Coming soon",
-    role: "In the lab",
-    src: "/pills/wegrewup.jpg",
-    pos: "center 42%",
-    isLocked: true,
-  },
-];
-
 export function AboutView({
   copied,
   onCopyEmail,
@@ -93,59 +47,8 @@ export function AboutView({
           </p>
         </section>
 
-        {/* 3. Tactile 3:4 studio lookbook contact-sheet */}
-        <section className="about-v2-lookbook" aria-label="The studio">
-          <div className="about-v2-label">(THE STUDIO)</div>
-          <div className="about-v2-strip">
-            {STUDIO_FRAMES.map((frame) => {
-              const interactive = Boolean((frame.slug || frame.isFounder) && !frame.isLocked);
-              return (
-                <div
-                  key={frame.id}
-                  className={`about-v2-frame${interactive ? " is-link" : ""}${frame.isFounder && founderOpen ? " is-active" : ""}${frame.isLocked ? " is-locked" : ""}`}
-                  role={interactive ? "button" : undefined}
-                  tabIndex={interactive ? 0 : undefined}
-                  aria-expanded={frame.isFounder ? founderOpen : undefined}
-                  aria-disabled={frame.isLocked ? true : undefined}
-                  onClick={() => {
-                    if (frame.isFounder) {
-                      toggleFounder();
-                    } else if (frame.slug) {
-                      onPlayClick();
-                      onOpenProject(frame.slug);
-                    }
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      if (frame.isFounder) {
-                        e.preventDefault();
-                        toggleFounder();
-                      } else if (frame.slug) {
-                        e.preventDefault();
-                        onPlayClick();
-                        onOpenProject(frame.slug);
-                      }
-                    }
-                  }}
-                >
-                  <img
-                    src={frame.src}
-                    alt={frame.name}
-                    className="about-v2-img"
-                    style={{ objectPosition: frame.pos ?? "center" }}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <div className="about-v2-scrim" aria-hidden="true" />
-                  <div className="about-v2-meta">
-                    <strong className="about-v2-name">{frame.name}</strong>
-                    <span className="about-v2-role">{frame.role}</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
+        {/* 3. Support links & colophon */}
+        <section className="about-v2-lookbook" aria-label="Studio links">
           <div className="about-v2-foot-row">
             <div className="about-v2-support">
               <a
