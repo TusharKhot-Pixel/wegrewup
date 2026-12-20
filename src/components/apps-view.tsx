@@ -206,7 +206,7 @@ export function AppsView({
             );
           })}
 
-          {/* Center Painterly Gradient Stage with Floating Detail Card */}
+          {/* Center Playground Cutting-Mat Stage with Grain Icon & Pencil-Written Notes */}
           <div
             className="hub-center-stage"
             aria-live="polite"
@@ -217,28 +217,80 @@ export function AppsView({
                 : undefined
             }
           >
-            <div className="hub-gradient-bg" aria-hidden="true" />
-            <div className="hub-gradient-matrix" aria-hidden="true" />
+            {/* Drafting-Mat Millimeter Grid + Chalk Grain Filter */}
+            <svg
+              className="hub-mat-svg"
+              width="100%"
+              height="100%"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <defs>
+                <pattern id="hub-subgrid-20" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path
+                    d="M 20 0 L 0 0 0 20"
+                    fill="none"
+                    stroke="rgba(212, 240, 223, 0.9)"
+                    strokeWidth="0.6"
+                    strokeOpacity="0.09"
+                  />
+                </pattern>
+                <pattern id="hub-grid-100" width="100" height="100" patternUnits="userSpaceOnUse">
+                  <rect width="100" height="100" fill="url(#hub-subgrid-20)" />
+                  <path
+                    d="M 100 0 L 0 0 0 100"
+                    fill="none"
+                    stroke="rgba(212, 240, 223, 0.9)"
+                    strokeWidth="0.9"
+                    strokeOpacity="0.18"
+                  />
+                  <path
+                    d="M 96 0 L 104 0 M 100 -4 L 100 4 M -4 0 L 4 0 M 0 -4 L 0 4"
+                    fill="none"
+                    stroke="rgba(212, 240, 223, 0.9)"
+                    strokeWidth="1"
+                    strokeOpacity="0.26"
+                  />
+                </pattern>
+                <filter id="hub-chalk-grain" x="-8%" y="-8%" width="116%" height="116%">
+                  <feTurbulence
+                    type="fractalNoise"
+                    baseFrequency="0.92"
+                    numOctaves="2"
+                    seed="7"
+                    result="noise"
+                  />
+                  <feColorMatrix
+                    type="matrix"
+                    values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.22 0"
+                    in="noise"
+                    result="whiteGrain"
+                  />
+                  <feComposite in="whiteGrain" in2="SourceAlpha" operator="in" result="clippedGrain" />
+                  <feBlend in="SourceGraphic" in2="clippedGrain" mode="overlay" />
+                </filter>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#hub-grid-100)" />
+            </svg>
+            <div className="hub-mat-noise" aria-hidden="true" />
+            <div className="hub-mat-plate" aria-hidden="true" />
 
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeApp.id}
-                className={`hub-float-card${activeApp.locked ? " is-locked" : " is-live"}`}
+                className={`hub-pencil-content${activeApp.locked ? " is-locked" : " is-live"}`}
                 {...cardAnim}
               >
                 {!activeApp.locked ? (
-                  <div className="hub-float-clean">
-                    <img
-                      src={activeApp.iconSrc}
-                      alt={`${activeApp.title} icon`}
-                      className="hub-float-icon"
-                      decoding="async"
-                    />
-                    <h2 className="hub-float-title">{activeApp.title}</h2>
-                    <p className="hub-float-desc">{activeApp.detailCopy}</p>
+                  <div className="hub-pencil-inner">
+                    <span className="hub-grain-icon-wrap" aria-hidden="true">
+                      <DoteMark size={76} className="hub-stage-dote-mark" />
+                    </span>
+                    <h2 className="hub-pencil-title">{activeApp.title}</h2>
+                    <p className="hub-pencil-note">{activeApp.detailCopy}</p>
                     <button
                       type="button"
-                      className="hub-float-cta"
+                      className="hub-pencil-cta"
                       onClick={() => activeApp.slug && onOpenApp(activeApp.slug)}
                     >
                       <span>Open {activeApp.title}</span>
@@ -246,10 +298,12 @@ export function AppsView({
                     </button>
                   </div>
                 ) : (
-                  <div className="hub-float-locked">
-                    <HourglassGlyph size={28} />
-                    <h2 className="hub-float-title">Coming soon</h2>
-                    <p className="hub-float-desc">{activeApp.detailCopy}</p>
+                  <div className="hub-pencil-inner is-locked">
+                    <span className="hub-grain-icon-wrap" aria-hidden="true">
+                      <HourglassGlyph size={44} />
+                    </span>
+                    <h2 className="hub-pencil-title">Coming soon</h2>
+                    <p className="hub-pencil-note">{activeApp.detailCopy}</p>
                   </div>
                 )}
               </motion.div>
