@@ -119,30 +119,22 @@ export function AboutView({
                   <stop offset="100%" stopColor="#08446c" stopOpacity="0" />
                 </radialGradient>
 
-                <linearGradient id="aboutLiquidFadeTop" x1="0%" y1="0%" x2="0%" y2="100%">
+                <linearGradient id="aboutLiquidFadeY" x1="0%" y1="0%" x2="0%" y2="100%">
                   <stop offset="0%" stopColor="var(--ab-plate)" stopOpacity="1" />
-                  <stop offset="45%" stopColor="var(--ab-plate)" stopOpacity="0.48" />
-                  <stop offset="100%" stopColor="var(--ab-plate)" stopOpacity="0" />
-                </linearGradient>
-
-                <linearGradient id="aboutLiquidFadeBottom" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="var(--ab-plate)" stopOpacity="0" />
-                  <stop offset="42%" stopColor="var(--ab-plate)" stopOpacity="0.52" />
-                  <stop offset="84%" stopColor="var(--ab-plate)" stopOpacity="1" />
+                  <stop offset="10%" stopColor="var(--ab-plate)" stopOpacity="0.45" />
+                  <stop offset="22%" stopColor="var(--ab-plate)" stopOpacity="0" />
+                  <stop offset="60%" stopColor="var(--ab-plate)" stopOpacity="0" />
+                  <stop offset="80%" stopColor="var(--ab-plate)" stopOpacity="0.52" />
+                  <stop offset="94%" stopColor="var(--ab-plate)" stopOpacity="0.96" />
                   <stop offset="100%" stopColor="var(--ab-plate)" stopOpacity="1" />
                 </linearGradient>
 
-                <linearGradient id="aboutLiquidFadeLeft" x1="0%" y1="0%" x2="100%" y2="0%">
+                <linearGradient id="aboutLiquidFadeX" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="var(--ab-plate)" stopOpacity="1" />
-                  <stop offset="35%" stopColor="var(--ab-plate)" stopOpacity="0.65" />
-                  <stop offset="72%" stopColor="var(--ab-plate)" stopOpacity="0.2" />
-                  <stop offset="100%" stopColor="var(--ab-plate)" stopOpacity="0" />
-                </linearGradient>
-
-                <linearGradient id="aboutLiquidFadeRight" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="var(--ab-plate)" stopOpacity="0" />
-                  <stop offset="28%" stopColor="var(--ab-plate)" stopOpacity="0.2" />
-                  <stop offset="65%" stopColor="var(--ab-plate)" stopOpacity="0.65" />
+                  <stop offset="5%" stopColor="var(--ab-plate)" stopOpacity="0.58" />
+                  <stop offset="13%" stopColor="var(--ab-plate)" stopOpacity="0" />
+                  <stop offset="87%" stopColor="var(--ab-plate)" stopOpacity="0" />
+                  <stop offset="95%" stopColor="var(--ab-plate)" stopOpacity="0.58" />
                   <stop offset="100%" stopColor="var(--ab-plate)" stopOpacity="1" />
                 </linearGradient>
               </defs>
@@ -198,24 +190,16 @@ export function AboutView({
                 fill="url(#aboutLiquidDeep)"
               />
 
-              {/* Smooth theme-colored top, bottom, and wavy side fades (zero blur filters) */}
-              <rect x="0" y="0" width="1200" height="54" fill="url(#aboutLiquidFadeTop)" />
-              <rect x="0" y="160" width="1200" height="100" fill="url(#aboutLiquidFadeBottom)" />
-
-              <g className="about-v2-founder-liquid-sides">
-                <rect x="0" y="0" width="120" height="260" fill="url(#aboutLiquidFadeLeft)" />
-                <path
-                  fill="var(--ab-plate)"
-                  opacity="0.88"
-                  d="M 0,0 L 52,0 C 98,54 14,122 60,192 C 82,226 42,248 34,260 L 0,260 Z"
-                />
-                <rect x="1080" y="0" width="120" height="260" fill="url(#aboutLiquidFadeRight)" />
-                <path
-                  fill="var(--ab-plate)"
-                  opacity="0.88"
-                  d="M 1200,0 L 1148,0 C 1102,48 1188,128 1138,198 C 1118,226 1158,248 1166,260 L 1200,260 Z"
-                />
-              </g>
+              {/* Single seamless full-canvas fades — zero gradient lines, zero hard cutouts */}
+              <rect x="0" y="0" width="1200" height="260" fill="url(#aboutLiquidFadeY)" />
+              <rect
+                className="about-v2-founder-liquid-sides"
+                x="0"
+                y="0"
+                width="1200"
+                height="260"
+                fill="url(#aboutLiquidFadeX)"
+              />
             </svg>
           </span>
 
