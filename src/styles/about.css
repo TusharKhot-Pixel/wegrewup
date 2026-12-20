@@ -14824,8 +14824,8 @@ html[data-theme="dark"] .hero2-slab,
 
 .hub-page {
   --hub-bg: var(--ab-plate);
-  --hub-card: color-mix(in srgb, var(--ab-ink) 4.5%, var(--ab-plate));
-  --hub-card-active: #ffffff;
+  --hub-card: #ececeb;
+  --hub-card-active: #e0e0de;
   --hub-ink: var(--ab-ink);
   --hub-muted: color-mix(in srgb, var(--ab-ink) 56%, transparent);
   --hub-top-btn-bg: var(--ab-ink);
