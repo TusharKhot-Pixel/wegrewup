@@ -15562,3 +15562,15 @@ html[data-theme="dark"] .hero2-slab,
 .hub-center-stage.is-photo-stage .hub-pencil-cta {
   border-bottom-color: rgba(255, 255, 255, 0.65);
 }
+
+.hub-stage-name {
+  font-family: var(--ab-body);
+  font-size: clamp(2.1rem, 4.2vw, 3.4rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  text-align: center;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.34);
+  user-select: none;
+}

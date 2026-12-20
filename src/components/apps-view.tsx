@@ -419,40 +419,13 @@ export function AppsView({
 
             <div className="hub-stage-overlay">
               <AnimatePresence mode="wait">
-                <motion.div
+                <motion.span
                   key={activeApp.id}
-                  className={`hub-pencil-content${activeApp.locked ? " is-locked" : " is-live"}`}
+                  className="hub-stage-name"
                   {...cardAnim}
                 >
-                  {!activeApp.locked ? (
-                    <div className="hub-pencil-inner">
-                      <span className="hub-grain-icon-wrap" aria-hidden="true">
-                        <DoteMark size={72} className="hub-stage-dote-mark" />
-                      </span>
-                      <h2 className="hub-pencil-title">{activeApp.title}</h2>
-                      <p className="hub-pencil-note">{activeApp.detailCopy}</p>
-                      <button
-                        type="button"
-                        className="hub-pencil-cta"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (activeApp.slug) onOpenApp(activeApp.slug);
-                        }}
-                      >
-                        <span>Open {activeApp.title}</span>
-                        <span aria-hidden="true">↗</span>
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="hub-pencil-inner is-locked">
-                      <span className="hub-grain-icon-wrap" aria-hidden="true">
-                        <HourglassGlyph size={44} />
-                      </span>
-                      <h2 className="hub-pencil-title">Coming soon</h2>
-                      <p className="hub-pencil-note">{activeApp.detailCopy}</p>
-                    </div>
-                  )}
-                </motion.div>
+                  {activeApp.title}
+                </motion.span>
               </AnimatePresence>
             </div>
           </div>
