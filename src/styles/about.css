@@ -2922,24 +2922,24 @@ body,
   overflow: hidden;
   background: radial-gradient(
     ellipse 95% 85% at 50% 50%,
-    #f9f9f9 0%,
-    #ededf0 56%,
-    #e2e5ea 100%
+    #f5faf6 0%,
+    #e5efe8 56%,
+    #d6e4da 100%
   );
   transition: opacity 0.9s ease;
 }
 
 [data-theme="dark"] .about-boot-clip {
-  background-color: #0d0d0d;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  background-color: #0f2217;
+  box-shadow: inset 0 0 0 1px rgba(212, 240, 223, 0.14);
 }
 
 [data-theme="dark"] .about-boot-backdrop {
   background: radial-gradient(
     ellipse 95% 85% at 50% 50%,
-    #1c1e22 0%,
-    #131417 56%,
-    #0b0b0d 100%
+    #1d3c2b 0%,
+    #152e20 58%,
+    #0f2217 100%
   );
 }
 
@@ -2962,8 +2962,8 @@ body,
   --grad-size: clamp(440px, 66vw, 960px);
   background: radial-gradient(
     circle,
-    rgba(63, 142, 247, 0.24) 0%,
-    rgba(63, 142, 247, 0.1) 42%,
+    rgba(29, 60, 43, 0.28) 0%,
+    rgba(29, 60, 43, 0.12) 42%,
     transparent 70%
   );
   animation: about-boot-drift-a 6.5s ease-in-out infinite alternate;
@@ -2975,8 +2975,8 @@ body,
   --grad-size: clamp(480px, 74vw, 1080px);
   background: radial-gradient(
     circle,
-    rgba(141, 148, 162, 0.28) 0%,
-    rgba(187, 190, 198, 0.14) 44%,
+    rgba(41, 92, 62, 0.22) 0%,
+    rgba(74, 130, 96, 0.11) 44%,
     transparent 70%
   );
   animation: about-boot-drift-b 7.8s ease-in-out infinite alternate;
@@ -2988,8 +2988,8 @@ body,
   --grad-size: clamp(420px, 64vw, 920px);
   background: radial-gradient(
     circle,
-    rgba(32, 32, 32, 0.12) 0%,
-    rgba(96, 114, 142, 0.08) 46%,
+    rgba(21, 46, 32, 0.18) 0%,
+    rgba(29, 60, 43, 0.09) 46%,
     transparent 68%
   );
   animation: about-boot-drift-c 5.8s ease-in-out infinite alternate;
@@ -3002,9 +3002,9 @@ body,
 [data-theme="dark"] .about-boot-grad.is-a {
   background: radial-gradient(
     circle,
-    rgba(63, 142, 247, 0.34) 0%,
-    rgba(63, 142, 247, 0.14) 42%,
-    rgba(36, 78, 142, 0.04) 62%,
+    rgba(64, 132, 92, 0.34) 0%,
+    rgba(29, 60, 43, 0.18) 42%,
+    rgba(15, 34, 23, 0.04) 62%,
     transparent 70%
   );
 }
@@ -3012,8 +3012,8 @@ body,
 [data-theme="dark"] .about-boot-grad.is-b {
   background: radial-gradient(
     circle,
-    rgba(238, 238, 238, 0.22) 0%,
-    rgba(180, 180, 180, 0.1) 44%,
+    rgba(212, 240, 223, 0.16) 0%,
+    rgba(124, 178, 145, 0.08) 44%,
     transparent 70%
   );
 }
@@ -3021,8 +3021,8 @@ body,
 [data-theme="dark"] .about-boot-grad.is-c {
   background: radial-gradient(
     circle,
-    rgba(142, 164, 196, 0.18) 0%,
-    rgba(92, 106, 128, 0.08) 46%,
+    rgba(45, 102, 68, 0.26) 0%,
+    rgba(21, 46, 32, 0.1) 46%,
     transparent 68%
   );
 }
