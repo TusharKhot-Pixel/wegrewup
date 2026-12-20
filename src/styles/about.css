@@ -14832,13 +14832,6 @@ html[data-theme="dark"] .hero2-slab,
   color: var(--aidx-ink);
 }
 
-.apps-idx-count {
-  font-family: var(--ab-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  color: var(--aidx-muted);
-}
-
 .apps-idx-list {
   position: relative;
   border-top: 1px solid var(--aidx-line);
@@ -14848,9 +14841,9 @@ html[data-theme="dark"] .hero2-slab,
   position: relative;
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(104px, 140px) minmax(0, 1fr) auto;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
   align-items: center;
-  gap: clamp(16px, 3vw, 40px);
+  gap: clamp(18px, 2.8vw, 34px);
   padding: clamp(28px, 3.8vw, 44px) clamp(8px, 1.4vw, 18px);
   border: 0;
   border-bottom: 1px solid var(--aidx-line);
@@ -14883,20 +14876,7 @@ html[data-theme="dark"] .hero2-slab,
 .apps-idx-left {
   display: inline-flex;
   align-items: center;
-  gap: clamp(16px, 2.2vw, 28px);
-}
-
-.apps-idx-num {
-  font-family: var(--ab-mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: var(--aidx-faint);
-  min-width: 20px;
-}
-
-.apps-idx-row.is-live:hover .apps-idx-num,
-.apps-idx-row.is-live:focus-visible .apps-idx-num {
-  color: var(--aidx-ink);
+  justify-content: center;
 }
 
 .apps-idx-icon-slot {

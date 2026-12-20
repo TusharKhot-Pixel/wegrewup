@@ -9,7 +9,6 @@ interface AppsViewProps {
 }
 
 interface IndexAppRow {
-  index: string;
   id: string;
   slug?: string;
   locked: boolean;
@@ -21,7 +20,6 @@ interface IndexAppRow {
 
 const INDEX_ROWS: IndexAppRow[] = [
   {
-    index: "01",
     id: "dote",
     slug: "dote",
     locked: false,
@@ -31,21 +29,18 @@ const INDEX_ROWS: IndexAppRow[] = [
     previewImage: "/pills/dote.jpg",
   },
   {
-    index: "02",
     id: "locked-02",
     locked: true,
     title: "Coming soon",
     summary: "Details locked until launch.",
   },
   {
-    index: "03",
     id: "locked-03",
     locked: true,
     title: "Coming soon",
     summary: "Details locked until launch.",
   },
   {
-    index: "04",
     id: "locked-04",
     locked: true,
     title: "Coming soon",
@@ -114,7 +109,6 @@ export function AppsView({
       <div className="apps-idx-shell">
         <motion.header className="apps-idx-header" {...reveal}>
           <h1 className="apps-idx-heading">Apps</h1>
-          <span className="apps-idx-count">01 — 04</span>
         </motion.header>
 
         <div
@@ -136,7 +130,6 @@ export function AppsView({
                   aria-disabled="true"
                 >
                   <div className="apps-idx-left">
-                    <span className="apps-idx-num">{row.index}</span>
                     <span className="apps-idx-icon-slot is-locked" aria-hidden="true">
                       <HourglassGlyph />
                     </span>
@@ -171,7 +164,6 @@ export function AppsView({
                 aria-label={`Open ${row.title}`}
               >
                 <div className="apps-idx-left">
-                  <span className="apps-idx-num">{row.index}</span>
                   <span className="apps-idx-icon-slot is-live">
                     <img
                       src={row.iconSrc}
