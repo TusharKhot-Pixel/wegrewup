@@ -121,20 +121,36 @@ export function AboutView({
 
                 <linearGradient id="aboutLiquidFadeY" x1="0%" y1="0%" x2="0%" y2="100%">
                   <stop offset="0%" stopColor="var(--ab-plate)" stopOpacity="1" />
-                  <stop offset="10%" stopColor="var(--ab-plate)" stopOpacity="0.45" />
-                  <stop offset="22%" stopColor="var(--ab-plate)" stopOpacity="0" />
-                  <stop offset="60%" stopColor="var(--ab-plate)" stopOpacity="0" />
-                  <stop offset="80%" stopColor="var(--ab-plate)" stopOpacity="0.52" />
-                  <stop offset="94%" stopColor="var(--ab-plate)" stopOpacity="0.96" />
+                  <stop offset="4%" stopColor="var(--ab-plate)" stopOpacity="0.88" />
+                  <stop offset="9%" stopColor="var(--ab-plate)" stopOpacity="0.62" />
+                  <stop offset="15%" stopColor="var(--ab-plate)" stopOpacity="0.34" />
+                  <stop offset="22%" stopColor="var(--ab-plate)" stopOpacity="0.14" />
+                  <stop offset="30%" stopColor="var(--ab-plate)" stopOpacity="0.04" />
+                  <stop offset="38%" stopColor="var(--ab-plate)" stopOpacity="0" />
+                  <stop offset="52%" stopColor="var(--ab-plate)" stopOpacity="0" />
+                  <stop offset="60%" stopColor="var(--ab-plate)" stopOpacity="0.04" />
+                  <stop offset="68%" stopColor="var(--ab-plate)" stopOpacity="0.14" />
+                  <stop offset="76%" stopColor="var(--ab-plate)" stopOpacity="0.34" />
+                  <stop offset="84%" stopColor="var(--ab-plate)" stopOpacity="0.62" />
+                  <stop offset="91%" stopColor="var(--ab-plate)" stopOpacity="0.86" />
+                  <stop offset="96%" stopColor="var(--ab-plate)" stopOpacity="0.97" />
                   <stop offset="100%" stopColor="var(--ab-plate)" stopOpacity="1" />
                 </linearGradient>
 
                 <linearGradient id="aboutLiquidFadeX" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="var(--ab-plate)" stopOpacity="1" />
-                  <stop offset="5%" stopColor="var(--ab-plate)" stopOpacity="0.58" />
-                  <stop offset="13%" stopColor="var(--ab-plate)" stopOpacity="0" />
-                  <stop offset="87%" stopColor="var(--ab-plate)" stopOpacity="0" />
-                  <stop offset="95%" stopColor="var(--ab-plate)" stopOpacity="0.58" />
+                  <stop offset="2.5%" stopColor="var(--ab-plate)" stopOpacity="0.86" />
+                  <stop offset="5.5%" stopColor="var(--ab-plate)" stopOpacity="0.58" />
+                  <stop offset="9%" stopColor="var(--ab-plate)" stopOpacity="0.28" />
+                  <stop offset="13%" stopColor="var(--ab-plate)" stopOpacity="0.09" />
+                  <stop offset="18%" stopColor="var(--ab-plate)" stopOpacity="0.02" />
+                  <stop offset="23%" stopColor="var(--ab-plate)" stopOpacity="0" />
+                  <stop offset="77%" stopColor="var(--ab-plate)" stopOpacity="0" />
+                  <stop offset="82%" stopColor="var(--ab-plate)" stopOpacity="0.02" />
+                  <stop offset="87%" stopColor="var(--ab-plate)" stopOpacity="0.09" />
+                  <stop offset="91%" stopColor="var(--ab-plate)" stopOpacity="0.28" />
+                  <stop offset="94.5%" stopColor="var(--ab-plate)" stopOpacity="0.58" />
+                  <stop offset="97.5%" stopColor="var(--ab-plate)" stopOpacity="0.86" />
                   <stop offset="100%" stopColor="var(--ab-plate)" stopOpacity="1" />
                 </linearGradient>
               </defs>
