@@ -14288,63 +14288,6 @@ html[data-theme="dark"] .hero2-slab,
   background-color: #000000;
 }
 
-.mapps-section {
-  width: 100%;
-  background-color: #f4f4f4;
-  color: #0d0e11;
-}
-
-[data-theme="dark"] .mapps-section {
-  background-color: #000000;
-  color: #ffffff;
-}
-
-.mapps-container {
-  width: 100%;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: clamp(56px, 7vw, 100px) clamp(20px, 4vw, 48px) clamp(24px, 4vw, 44px);
-  box-sizing: border-box;
-}
-
-.mapps-section.is-compact .mapps-container {
-  padding: 40px 0 12px;
-}
-
-.mapps-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: clamp(24px, 3vw, 36px);
-}
-
-.mapps-kicker {
-  display: block;
-  margin-bottom: 8px;
-  font-family: var(--ab-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(13, 14, 17, 0.5);
-}
-
-[data-theme="dark"] .mapps-kicker {
-  color: rgba(255, 255, 255, 0.5);
-}
-
-.mapps-title {
-  margin: 0;
-  font: 400 clamp(32px, 4.2vw, 54px)/1.04 var(--ab-sans-display), var(--ab-body);
-  letter-spacing: -0.03em;
-  color: #0d0e11;
-}
-
-[data-theme="dark"] .mapps-title {
-  color: #ffffff;
-}
-
-.mapps-all-btn,
 .prod-more-btn {
   display: inline-flex;
   align-items: center;
@@ -14361,404 +14304,348 @@ html[data-theme="dark"] .hero2-slab,
   transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
 }
 
-[data-theme="dark"] .mapps-all-btn,
 [data-theme="dark"] .prod-more-btn {
   border-color: rgba(255, 255, 255, 0.14);
   background: #141519;
   color: #ffffff;
 }
 
-.mapps-all-btn:hover,
 .prod-more-btn:hover {
   transform: translateY(-1px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
 }
 
-/* Main DOTe Spotlight Bento Card */
-.mapps-feature {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: clamp(24px, 3vw, 44px);
-  padding: clamp(24px, 3.4vw, 42px);
-  border-radius: 26px;
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 24px 48px -24px rgba(15, 23, 42, 0.1);
+/* ==========================================================================
+   Dashed App Icon Matrix (Home Section)
+   ========================================================================== */
+
+.dgrid-section {
+  --dgrid-ink: #141412;
+  --dgrid-muted: rgba(20, 20, 18, 0.54);
+  --dgrid-line: rgba(20, 20, 18, 0.16);
+  --dgrid-dot: rgba(20, 20, 18, 0.44);
+  --dgrid-dot-active: rgba(20, 20, 18, 0.85);
+  --dgrid-wash: rgba(20, 20, 18, 0.028);
+  width: 100%;
+  background-color: #f4f4f4;
+  color: var(--dgrid-ink);
+}
+
+[data-theme="dark"] .dgrid-section {
+  --dgrid-ink: #ece7df;
+  --dgrid-muted: rgba(236, 231, 223, 0.52);
+  --dgrid-line: rgba(236, 231, 223, 0.16);
+  --dgrid-dot: rgba(236, 231, 223, 0.42);
+  --dgrid-dot-active: rgba(236, 231, 223, 0.9);
+  --dgrid-wash: rgba(255, 255, 255, 0.036);
+  background-color: #000000;
+  color: var(--dgrid-ink);
+}
+
+.dgrid-container {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: clamp(80px, 10vw, 132px) clamp(20px, 4vw, 32px) clamp(40px, 6vw, 72px);
   box-sizing: border-box;
 }
 
-[data-theme="dark"] .mapps-feature {
-  background: #0f1014;
-  border-color: rgba(255, 255, 255, 0.09);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 52px -24px rgba(0, 0, 0, 0.65);
+.dgrid-section.is-compact .dgrid-container {
+  max-width: none;
+  padding: 52px 0 28px;
 }
 
-.mapps-feature-left {
+.dgrid-header {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 22px;
-}
-
-.mapps-app-top {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.mapps-app-icon {
-  width: 54px;
-  height: 54px;
-  border-radius: 14px;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
-  display: block;
-}
-
-.mapps-status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  font-family: var(--ab-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  background: rgba(15, 23, 42, 0.04);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  color: rgba(13, 14, 17, 0.72);
-}
-
-[data-theme="dark"] .mapps-status-pill {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.78);
-}
-
-.mapps-status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #22c55e;
-  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.16);
-}
-
-.mapps-app-name {
-  margin: 0 0 10px;
-  font: 500 clamp(34px, 3.6vw, 48px)/1.04 var(--ab-sans-display), var(--ab-body);
-  letter-spacing: -0.03em;
-  color: #0d0e11;
-}
-
-[data-theme="dark"] .mapps-app-name {
-  color: #ffffff;
-}
-
-.mapps-app-tagline {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.6;
-  max-width: 42ch;
-  color: rgba(13, 14, 17, 0.68);
-}
-
-[data-theme="dark"] .mapps-app-tagline {
-  color: rgba(255, 255, 255, 0.68);
-}
-
-.mapps-reel-tabs {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.mapps-reel-tab {
-  padding: 7px 13px;
-  border-radius: 999px;
-  border: 1px solid rgba(15, 23, 42, 0.1);
-  background: rgba(15, 23, 42, 0.03);
-  color: rgba(13, 14, 17, 0.66);
-  font-family: var(--ab-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-[data-theme="dark"] .mapps-reel-tab {
-  border-color: rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(255, 255, 255, 0.66);
-}
-
-.mapps-reel-tab.is-active {
-  background: #0d0e11;
-  border-color: #0d0e11;
-  color: #ffffff;
-}
-
-[data-theme="dark"] .mapps-reel-tab.is-active {
-  background: #ffffff;
-  border-color: #ffffff;
-  color: #0d0e11;
-}
-
-.mapps-feature-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 16px;
-  margin-top: 4px;
+  margin-bottom: 28px;
 }
 
-.mapps-primary-cta {
+.dgrid-title {
+  margin: 0;
+  font: 500 14.5px/1.35 var(--ab-body);
+  letter-spacing: -0.02em;
+  color: var(--dgrid-ink);
+}
+
+.dgrid-header-link {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 22px;
-  border-radius: 999px;
+  gap: 5px;
+  padding: 0;
   border: 0;
-  background: #0d0e11;
-  color: #ffffff;
-  font: 500 14px/1 var(--ab-body);
-  letter-spacing: -0.01em;
+  background: transparent;
+  color: var(--dgrid-muted);
+  font: 450 12.5px/1 var(--ab-body);
+  letter-spacing: -0.015em;
   cursor: pointer;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  transition: color 0.2s ease, transform 0.2s ease;
 }
 
-[data-theme="dark"] .mapps-primary-cta {
-  background: #ffffff;
-  color: #0d0e11;
+.dgrid-header-link:hover,
+.dgrid-header-link:focus-visible {
+  color: var(--dgrid-ink);
+  transform: translateX(2px);
+  outline: none;
 }
 
-.mapps-primary-cta:hover {
-  transform: translateY(-2px);
-  opacity: 0.9;
+.dgrid-frame {
+  position: relative;
+  width: 100%;
 }
 
-.mapps-platform-note {
-  font-family: var(--ab-mono);
-  font-size: 11px;
-  letter-spacing: 0.05em;
-  color: rgba(13, 14, 17, 0.48);
+.dgrid-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-[data-theme="dark"] .mapps-platform-note {
-  color: rgba(255, 255, 255, 0.48);
-}
-
-/* Framed Sleek Device Stage */
-.mapps-feature-stage {
+.dgrid-cell {
+  position: relative;
+  aspect-ratio: 5 / 4;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(22px, 3vw, 34px);
-  border-radius: 20px;
-  background: linear-gradient(155deg, #f0f2f6 0%, #e4e7ee 100%);
-  border: 1px solid rgba(15, 23, 42, 0.06);
-  cursor: pointer;
-  overflow: hidden;
+  background-color: transparent;
+  transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-[data-theme="dark"] .mapps-feature-stage {
-  background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.05), transparent 72%), #07080a;
-  border-color: rgba(255, 255, 255, 0.07);
+.dgrid-cell.is-hovered {
+  background-color: var(--dgrid-wash);
 }
 
-.mapps-device-shell {
+.dgrid-slot-inner {
   position: relative;
-  width: min(224px, 100%);
-  aspect-ratio: 9 / 19.2;
-  padding: 7px;
-  border-radius: 30px;
-  background: linear-gradient(145deg, #27282e 0%, #141518 100%);
-  box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.36), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.mapps-feature-stage:hover .mapps-device-shell {
-  transform: translateY(-4px) scale(1.015);
-}
-
-.mapps-device-notch {
-  position: absolute;
-  top: 13px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
-  z-index: 3;
-  pointer-events: none;
-}
-
-.mapps-device-screen {
   width: 100%;
   height: 100%;
-  border-radius: 23px;
-  overflow: hidden;
-  background: #000000;
-}
-
-.mapps-device-screen video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-/* 3-Up Upcoming Releases Bento Grid */
-.mapps-soon-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 16px;
-}
-
-.mapps-soon-card {
-  position: relative;
-  overflow: hidden;
-  min-height: 200px;
-  padding: 22px;
-  border-radius: 22px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  background: #eceef2;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 12px;
+  background: transparent;
+  color: inherit;
   box-sizing: border-box;
-  cursor: default;
+  outline: none;
 }
 
-[data-theme="dark"] .mapps-soon-card {
-  background: #0f1014;
-  border-color: rgba(255, 255, 255, 0.08);
+.dgrid-slot-btn {
+  cursor: pointer;
 }
 
-.mapps-soon-blur {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.mapps-soon-blur img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: blur(28px) saturate(0.65);
-  transform: scale(1.26);
-  opacity: 0.52;
-}
-
-.mapps-soon-scrim {
-  position: absolute;
-  inset: 0;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.72) 100%);
-  pointer-events: none;
-}
-
-[data-theme="dark"] .mapps-soon-scrim {
-  background: linear-gradient(180deg, rgba(15, 16, 20, 0.4) 0%, rgba(15, 16, 20, 0.78) 100%);
-}
-
-.mapps-soon-top,
-.mapps-soon-bottom {
-  position: relative;
-  z-index: 2;
-}
-
-.mapps-soon-top {
+.dgrid-icon-stage {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: center;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.mapps-soon-num {
-  font-family: var(--ab-mono);
-  font-size: 11px;
+.dgrid-app-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  display: block;
+  opacity: 0.56;
+  filter: grayscale(1) contrast(1.08);
+  transition:
+    opacity 0.32s ease,
+    filter 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.36s ease;
+}
+
+[data-theme="dark"] .dgrid-app-icon {
+  opacity: 0.62;
+  filter: grayscale(1) brightness(1.08) contrast(1.06);
+}
+
+.dgrid-cell.is-live.is-hovered .dgrid-icon-stage,
+.dgrid-cell.is-live:focus-within .dgrid-icon-stage {
+  transform: translateY(-8px) scale(1.06);
+}
+
+.dgrid-cell.is-live.is-hovered .dgrid-app-icon,
+.dgrid-cell.is-live:focus-within .dgrid-app-icon {
+  opacity: 1;
+  filter: grayscale(0) brightness(1) contrast(1);
+  box-shadow: 0 10px 22px -6px rgba(0, 0, 0, 0.22);
+}
+
+[data-theme="dark"] .dgrid-cell.is-live.is-hovered .dgrid-app-icon,
+[data-theme="dark"] .dgrid-cell.is-live:focus-within .dgrid-app-icon {
+  box-shadow: 0 10px 26px -6px rgba(0, 0, 0, 0.65);
+}
+
+.dgrid-hourglass {
+  width: 24px;
+  height: 24px;
+  color: var(--dgrid-ink);
+  opacity: 0.32;
+  transition:
+    opacity 0.3s ease,
+    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dgrid-cell.is-locked.is-hovered .dgrid-icon-stage,
+.dgrid-cell.is-locked:focus-within .dgrid-icon-stage {
+  transform: translateY(-7px);
+}
+
+.dgrid-cell.is-locked.is-hovered .dgrid-hourglass,
+.dgrid-cell.is-locked:focus-within .dgrid-hourglass {
+  opacity: 0.78;
+  transform: rotate(180deg);
+}
+
+.dgrid-hover-caption {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font: 450 11.5px/1 var(--ab-body);
+  letter-spacing: -0.015em;
+  color: var(--dgrid-muted);
+  opacity: 0;
+  transform: translateY(5px);
+  pointer-events: none;
+  transition:
+    opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dgrid-hover-caption.is-live {
   font-weight: 500;
-  letter-spacing: 0.08em;
-  color: rgba(13, 14, 17, 0.56);
+  font-size: 12px;
+  color: var(--dgrid-ink);
 }
 
-[data-theme="dark"] .mapps-soon-num {
-  color: rgba(255, 255, 255, 0.56);
+.dgrid-cell.is-hovered .dgrid-hover-caption,
+.dgrid-cell:focus-within .dgrid-hover-caption {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-.mapps-soon-pill {
-  padding: 5px 11px;
-  border-radius: 999px;
-  font-family: var(--ab-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  color: rgba(13, 14, 17, 0.74);
+/* Wide bottom-right CTA cell */
+.dgrid-cta {
+  grid-column: span 3;
+  aspect-ratio: auto;
+  justify-content: flex-start;
 }
 
-[data-theme="dark"] .mapps-soon-pill {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.78);
+.dgrid-cta-btn {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  padding: 18px clamp(20px, 3.2vw, 30px);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  box-sizing: border-box;
+  outline: none;
 }
 
-.mapps-soon-title {
-  margin: 0 0 4px;
-  font: 500 20px/1.15 var(--ab-sans-display), var(--ab-body);
-  letter-spacing: -0.025em;
-  color: #0d0e11;
+.dgrid-cta-title {
+  font: 500 14px/1.35 var(--ab-body);
+  letter-spacing: -0.02em;
+  color: var(--dgrid-ink);
 }
 
-[data-theme="dark"] .mapps-soon-title {
-  color: #ffffff;
+.dgrid-cta-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 450 12px/1.35 var(--ab-body);
+  letter-spacing: -0.015em;
+  color: var(--dgrid-muted);
+  transition: color 0.22s ease;
 }
 
-.mapps-soon-sub {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.45;
-  color: rgba(13, 14, 17, 0.62);
+.dgrid-cta-arrow {
+  display: inline-block;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-[data-theme="dark"] .mapps-soon-sub {
-  color: rgba(255, 255, 255, 0.6);
+.dgrid-cta:hover .dgrid-cta-sub,
+.dgrid-cta:focus-within .dgrid-cta-sub {
+  color: var(--dgrid-ink);
 }
 
-@media (max-width: 840px) {
-  .mapps-header {
-    flex-direction: column;
-    align-items: flex-start;
+.dgrid-cta:hover .dgrid-cta-arrow,
+.dgrid-cta:focus-within .dgrid-cta-arrow {
+  transform: translateX(3px);
+}
+
+/* Crisp SVG dashed lines and registration corner nodes */
+.dgrid-lines {
+  position: absolute;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.dgrid-lines line {
+  stroke: var(--dgrid-line);
+  stroke-width: 1;
+  stroke-dasharray: 5 5;
+}
+
+.dgrid-lines circle {
+  fill: var(--dgrid-dot);
+  transition: fill 0.22s ease, r 0.22s ease;
+}
+
+.dgrid-lines circle.is-active {
+  fill: var(--dgrid-dot-active);
+}
+
+@media (max-width: 767px) {
+  .dgrid-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .mapps-feature {
-    grid-template-columns: 1fr;
-    padding: 20px;
-    border-radius: 22px;
+  .dgrid-cta {
+    grid-column: span 1;
+    aspect-ratio: 5 / 4;
   }
 
-  .mapps-feature-stage {
-    padding: 20px;
-    border-radius: 16px;
+  .dgrid-cta-btn {
+    padding: 16px 18px;
   }
 
-  .mapps-device-shell {
-    width: 196px;
+  .dgrid-app-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dgrid-icon-stage,
+  .dgrid-app-icon,
+  .dgrid-hourglass,
+  .dgrid-hover-caption,
+  .dgrid-cta-arrow {
+    transition: opacity 0.15s ease;
   }
 
-  .mapps-soon-grid {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .mapps-soon-card {
-    min-height: 152px;
-    padding: 18px;
-    border-radius: 18px;
+  .dgrid-cell.is-locked.is-hovered .dgrid-hourglass {
+    transform: none;
   }
 }
 
