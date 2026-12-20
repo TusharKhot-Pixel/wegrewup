@@ -1109,7 +1109,7 @@ export function App() {
     const prevIdx = historyIndexRef.current - 1;
     const prevRoute = prevIdx >= 0 ? routeByIdxRef.current.get(prevIdx) : undefined;
 
-    if (prevIdx >= 0 && prevRoute?.name === "apps") {
+    if (prevIdx >= 0 && (prevRoute?.name === "apps" || prevRoute?.name === "home")) {
       playClick();
       window.history.back();
       return;
