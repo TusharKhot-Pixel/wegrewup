@@ -11099,28 +11099,133 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
 }
 
 .about-v2-founder-toggle {
+  position: relative;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
-  padding: clamp(1.4rem, 3vw, 2.25rem) 0;
+  padding: clamp(1.4rem, 3vw, 2.25rem) clamp(0.75rem, 1.8vw, 1.5rem);
   border: none;
   background: transparent;
   color: var(--ab-ink);
   text-align: left;
   cursor: pointer;
-  transition: opacity 180ms ease;
+  isolation: isolate;
+  transition: color 0.52s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.about-v2-founder-toggle:hover {
-  opacity: 0.78;
+.about-v2-founder-liquid-bg {
+  position: absolute;
+  inset: -1px calc(-1 * clamp(2.25rem, 5vw, 4.75rem));
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transform: scaleX(0.95);
+  filter: blur(8px);
+  will-change: opacity, transform, filter;
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-v2-founder-liquid-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.about-liquid-fold {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform;
+}
+
+@keyframes aboutLiquidDriftA {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(38px, -10px, 0) scale(1.06);
+  }
+}
+
+@keyframes aboutLiquidDriftB {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-34px, 12px, 0) scale(1.08);
+  }
+}
+
+@keyframes aboutLiquidDriftC {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, 8px, 0) scale(0.95);
+  }
+}
+
+.about-v2-founder-toggle:hover .about-v2-founder-liquid-bg,
+.about-v2-founder-toggle:focus-visible .about-v2-founder-liquid-bg {
+  opacity: 1;
+  transform: scaleX(1);
+  filter: blur(0px);
+}
+
+.about-v2-founder-toggle:hover .about-liquid-fold.is-a,
+.about-v2-founder-toggle:hover .about-liquid-fold.is-e,
+.about-v2-founder-toggle:focus-visible .about-liquid-fold.is-a,
+.about-v2-founder-toggle:focus-visible .about-liquid-fold.is-e {
+  animation: aboutLiquidDriftA 7.5s ease-in-out infinite;
+}
+
+.about-v2-founder-toggle:hover .about-liquid-fold.is-b,
+.about-v2-founder-toggle:hover .about-liquid-fold.is-d,
+.about-v2-founder-toggle:focus-visible .about-liquid-fold.is-b,
+.about-v2-founder-toggle:focus-visible .about-liquid-fold.is-d {
+  animation: aboutLiquidDriftB 9s ease-in-out infinite;
+}
+
+.about-v2-founder-toggle:hover .about-liquid-fold.is-c,
+.about-v2-founder-toggle:hover .about-liquid-fold.is-f,
+.about-v2-founder-toggle:focus-visible .about-liquid-fold.is-c,
+.about-v2-founder-toggle:focus-visible .about-liquid-fold.is-f {
+  animation: aboutLiquidDriftC 8.2s ease-in-out infinite;
 }
 
 .about-v2-founder-toggle-left {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
+}
+
+.about-v2-founder-toggle-left .about-v2-label {
+  transition: color 0.52s cubic-bezier(0.22, 1, 0.36, 1), text-shadow 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-v2-founder-toggle:hover .about-v2-founder-toggle-left .about-v2-label,
+.about-v2-founder-toggle:focus-visible .about-v2-founder-toggle-left .about-v2-label {
+  color: #ffffff !important;
+  text-shadow: 0 1px 12px rgba(4, 28, 48, 0.34);
+}
+
+.about-v2-founder-toggle:hover .about-v2-founder-title,
+.about-v2-founder-toggle:focus-visible .about-v2-founder-title {
+  color: #ffffff;
+  text-shadow: 0 1px 14px rgba(4, 28, 48, 0.24);
+}
+
+@media (max-width: 720px) {
+  .about-v2-founder-liquid-bg {
+    inset: -1px 0;
+  }
 }
 
 .about-v2-founder-title-stack {
@@ -11164,6 +11269,14 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .about-v2-founder-liquid-bg {
+    transform: none !important;
+    filter: none !important;
+    transition: opacity 0.24s ease;
+  }
+  .about-liquid-fold {
+    animation: none !important;
+  }
   .about-v2-founder-title {
     filter: none;
     transform: none !important;
@@ -11174,6 +11287,7 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
 
 .about-v2-founder-plus {
   position: relative;
+  z-index: 1;
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -11195,11 +11309,17 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
   opacity: 0;
 }
 
-.about-v2-founder-toggle.is-open .about-v2-founder-plus,
-.about-v2-founder-toggle:hover .about-v2-founder-plus {
+.about-v2-founder-toggle.is-open .about-v2-founder-plus {
   background-color: var(--ab-ink);
   color: var(--ab-plate);
   border-color: var(--ab-ink);
+}
+
+.about-v2-founder-toggle:hover .about-v2-founder-plus,
+.about-v2-founder-toggle:focus-visible .about-v2-founder-plus {
+  background-color: rgba(255, 255, 255, 0.92);
+  color: #062844;
+  border-color: rgba(255, 255, 255, 0.96);
 }
 
 @keyframes aboutFounderUnlock {
