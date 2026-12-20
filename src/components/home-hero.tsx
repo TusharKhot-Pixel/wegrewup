@@ -414,8 +414,8 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
       ctx.fill();
 
       if (isCenter) {
-        // Draw base emerald dither face first, then crossfade vibrant thermal palette cleanly for strong inner tiles
-        ctx.fillStyle = "#297d4d";
+        // Draw base forest cutting-mat dither face first, then crossfade vibrant thermal palette cleanly for strong inner tiles
+        ctx.fillStyle = "#152e20";
         ctx.fillRect(fx, fy, fw, fh);
 
         ctx.imageSmoothingEnabled = false;
@@ -455,8 +455,8 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
           ctx.fillText(st.seedCode, fx + 7, fy + 14);
         }
       } else {
-        // Outer grid corner tiles stay clean emerald CAD squares with diagonal grid hairlines (matching d6e3871b.jpg!)
-        ctx.fillStyle = "#2f8b57";
+        // Outer grid corner tiles stay clean forest-green CAD squares with diagonal grid hairlines
+        ctx.fillStyle = "#1d3c2b";
         ctx.fillRect(fx, fy, fw, fh);
         ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
         ctx.lineWidth = 0.75;

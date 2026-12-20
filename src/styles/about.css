@@ -5821,7 +5821,8 @@ body,
   justify-content: center;
   overflow: hidden;
   box-sizing: border-box;
-  background: radial-gradient(78% 72% at 50% 42%, #eef4ef 0%, #dfe8e1 62%, #d4dfd7 100%);
+  background: radial-gradient(76% 70% at 50% 42%, #1d3c2b 0%, #152e20 58%, #0f2217 100%);
+  color: #f2f5f2;
 }
 
 :root[data-theme="dark"] .pg-fullscreen-stage,
@@ -5835,7 +5836,7 @@ html[data-theme="dark"] .pg-fullscreen-stage,
   position: absolute;
   inset: 0;
   pointer-events: none;
-  color: rgba(20, 56, 36, 0.85);
+  color: rgba(212, 240, 223, 0.9);
   z-index: 0;
 }
 
@@ -5858,12 +5859,12 @@ html[data-theme="dark"] .pg-drafting-mat,
   width: min(680px, 84%);
   height: min(620px, 82%);
   transform: translate(-50%, -50%);
-  border: 0.75px solid rgba(20, 56, 36, 0.12);
+  border: 0.75px solid rgba(212, 240, 223, 0.11);
   background: radial-gradient(
     ellipse at 50% 50%,
-    rgba(238, 244, 239, 0.82) 0%,
-    rgba(238, 244, 239, 0.44) 64%,
-    rgba(238, 244, 239, 0) 100%
+    rgba(26, 56, 39, 0.84) 0%,
+    rgba(24, 51, 35, 0.46) 64%,
+    rgba(21, 46, 32, 0) 100%
   );
 }
 
@@ -5936,6 +5937,18 @@ html[data-theme="dark"] .pg-mat-center-plate,
     width: 92%;
     height: 76%;
   }
+}
+
+.pg-fullscreen-stage .about-v2-label {
+  color: rgba(212, 240, 223, 0.68);
+}
+
+.pg-fullscreen-stage .pg-v2-h1 {
+  color: #f4f7f4;
+}
+
+.pg-fullscreen-stage .pg-v2-lede {
+  color: rgba(212, 240, 223, 0.76);
 }
 
 .pg-fullscreen-center {
@@ -14180,7 +14193,7 @@ html[data-theme="dark"] .hero2-slab,
 
 .bp-right {
   position: relative;
-  background-color: #297d4d;
+  background: radial-gradient(76% 70% at 50% 42%, #1d3c2b 0%, #152e20 58%, #0f2217 100%);
   overflow: visible;
   min-height: 100%;
   user-select: none;
