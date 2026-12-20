@@ -203,34 +203,13 @@ export function ContactView({ onOpenApps }: { onOpenApps: () => void }) {
 
   return (
     <article className="about-v2-page contact-v2-page">
-      <div className="about-v2-shell contact-v2-shell">
-        <header className="about-v2-hero">
-          <h1 className="about-v2-h1">Contact</h1>
-        </header>
+      <div className="contact-split-shell">
+        <div className="contact-split-left">
+          <header className="about-v2-hero contact-split-hero">
+            <h1 className="about-v2-h1">Contact</h1>
+            <span className="about-v2-label">(WORK WITH US)</span>
+          </header>
 
-        <section className="about-v2-two contact-v2-intro" aria-label="Contact overview">
-          <div className="about-v2-label">(WORK WITH US)</div>
-          <div>
-            <p className="about-v2-manifesto">
-              Tell us what you’re <span className="font-serif-italic">building</span>. A few
-              sentences is enough — we reply within two working days.
-            </p>
-            <div className="contact-v2-direct-bar">
-              <button
-                type="button"
-                className="contact-v2-email-btn"
-                onClick={copyAddress}
-                data-cursor="Copy"
-              >
-                <span>{ABOUT.email}</span>
-                <span className="contact-v2-copy-tag">{copied ? "COPIED" : "COPY"}</span>
-              </button>
-              <span className="contact-v2-avail">{ABOUT.status} · {ABOUT.location}</span>
-            </div>
-          </div>
-        </section>
-
-        <section className="intro-page contact-v2-grid" aria-label="Contact wegrewup">
           {/* Creative Open-Canvas Studio Desk & Live Dispatch Ledger */}
           <div className="contact-desk-col">
             {/* 1. Interactive 24h Studio Overlap Dot Matrix */}
@@ -337,6 +316,27 @@ export function ContactView({ onOpenApps }: { onOpenApps: () => void }) {
               </li>
             </ol>
           </div>
+        </div>
+
+        <div className="contact-split-right">
+          <section className="contact-split-intro" aria-label="Contact overview">
+            <p className="about-v2-manifesto">
+              Tell us what you’re <span className="font-serif-italic">building</span>. A few
+              sentences is enough — we reply within two working days.
+            </p>
+            <div className="contact-v2-direct-bar">
+              <button
+                type="button"
+                className="contact-v2-email-btn"
+                onClick={copyAddress}
+                data-cursor="Copy"
+              >
+                <span>{ABOUT.email}</span>
+                <span className="contact-v2-copy-tag">{copied ? "COPIED" : "COPY"}</span>
+              </button>
+              <span className="contact-v2-avail">{ABOUT.status} · {ABOUT.location}</span>
+            </div>
+          </section>
 
           <div className="intro-right">
             <div className="intro-tabs" role="tablist" aria-label="Contact mode">
@@ -597,7 +597,7 @@ export function ContactView({ onOpenApps }: { onOpenApps: () => void }) {
               )}
             </section>
           </div>
-        </section>
+        </div>
       </div>
 
       <NextPageBanner
