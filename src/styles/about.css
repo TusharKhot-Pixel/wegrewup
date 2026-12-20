@@ -14823,13 +14823,13 @@ html[data-theme="dark"] .hero2-slab,
    ========================================================================== */
 
 .hub-page {
-  --hub-bg: #f4f3ef;
-  --hub-card: #e9e7e1;
+  --hub-bg: var(--ab-plate);
+  --hub-card: color-mix(in srgb, var(--ab-ink) 4.5%, var(--ab-plate));
   --hub-card-active: #ffffff;
-  --hub-ink: #171715;
-  --hub-muted: rgba(23, 23, 21, 0.56);
-  --hub-top-btn-bg: #171715;
-  --hub-top-btn-ink: #f6f6f2;
+  --hub-ink: var(--ab-ink);
+  --hub-muted: color-mix(in srgb, var(--ab-ink) 56%, transparent);
+  --hub-top-btn-bg: var(--ab-ink);
+  --hub-top-btn-ink: var(--ab-plate);
   width: 100%;
   min-height: 100svh;
   background: var(--hub-bg);
@@ -14841,13 +14841,13 @@ html[data-theme="dark"] .hero2-slab,
 }
 
 [data-theme="dark"] .hub-page {
-  --hub-bg: #1b1a17;
-  --hub-card: #24231f;
-  --hub-card-active: #2e2d28;
-  --hub-ink: #f2f1ec;
-  --hub-muted: rgba(242, 241, 236, 0.54);
-  --hub-top-btn-bg: #f6f6f2;
-  --hub-top-btn-ink: #171715;
+  --hub-bg: var(--ab-plate);
+  --hub-card: color-mix(in srgb, var(--ab-ink) 5%, var(--ab-plate));
+  --hub-card-active: color-mix(in srgb, var(--ab-ink) 9%, var(--ab-plate));
+  --hub-ink: var(--ab-ink);
+  --hub-muted: color-mix(in srgb, var(--ab-ink) 56%, transparent);
+  --hub-top-btn-bg: var(--ab-ink);
+  --hub-top-btn-ink: var(--ab-plate);
 }
 
 .hub-shell {
@@ -14970,7 +14970,7 @@ html[data-theme="dark"] .hero2-slab,
 }
 
 .hub-dote-dot-bottom {
-  fill: #f4f3ef;
+  fill: var(--hub-card-active);
 }
 
 [data-theme="dark"] .hub-dote-body {
@@ -14982,7 +14982,7 @@ html[data-theme="dark"] .hero2-slab,
 }
 
 [data-theme="dark"] .hub-dote-dot-bottom {
-  fill: #2d2c28;
+  fill: var(--hub-card-active);
 }
 
 .hub-hourglass {
