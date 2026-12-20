@@ -9,6 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/architects-daughter": "^5.3.1",
+    "@fontsource/cabin-sketch": "^5.3.1",
     "@paper-design/shaders-react": "^0.0.84",
     "@tailwindcss/vite": "^4.2.1",
     "clsx": "^2.1.1",

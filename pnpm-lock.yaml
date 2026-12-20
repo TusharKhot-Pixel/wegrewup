@@ -8,6 +8,12 @@ importers:
 
   .:
     dependencies:
+      '@fontsource/architects-daughter':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/cabin-sketch':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@paper-design/shaders-react':
         specifier: ^0.0.84
         version: 0.0.84(@types/react@19.3.0)(react@19.3.1)
@@ -298,6 +304,12 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource/architects-daughter@5.3.1':
+    resolution: {integrity: sha512-MZaRD6W5oQ7r+d9AfR2xQwQLmP+Z67XPYEU/IEJlMGv0UYLqid6LoaBh3WBzMXjF+PfFQDylvskY7U693VBTQA==}
+
+  '@fontsource/cabin-sketch@5.3.1':
+    resolution: {integrity: sha512-E08ScJNLgpoPYvzbaGcOajFRoPzk/+GHecnp+jTypaJA1Cb1+JI+ObCKRqE7mO5ecGHHSwIDMjii7dnz5BHk5w==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -1125,6 +1137,10 @@ snapshots:
 
   '@esbuild/win32-x64@0.25.12':
     optional: true
+
+  '@fontsource/architects-daughter@5.3.1': {}
+
+  '@fontsource/cabin-sketch@5.3.1': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:

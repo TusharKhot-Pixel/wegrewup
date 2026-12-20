@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import "@fontsource/cabin-sketch/400.css";
+import "@fontsource/cabin-sketch/700.css";
+import "@fontsource/architects-daughter/400.css";
 import { NextPageBanner } from "./next-page-banner";
 
 interface AppsViewProps {
