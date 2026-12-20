@@ -14230,129 +14230,218 @@ html[data-theme="dark"] .hero2-slab,
 
 
 /* ==========================================================================
-   Centered Editorial Home Hero + Cursor-Following Swatch Card Trail
+   50/50 Split Architectural Blueprint Home Hero + 3D Thermal Raster Grid
    ========================================================================== */
 
 .about[data-view="home"],
 .about[data-view="home"] .mobile-home-flow {
-  background-color: #f4f4f4;
+  background-color: #e2e4e6;
 }
 
 [data-theme="dark"] .about[data-view="home"],
 [data-theme="dark"] .about[data-view="home"] .mobile-home-flow {
-  background-color: #000000;
+  background-color: #07080a;
 }
 
-.vw-hero {
+.bp-hero-stage {
   position: relative;
   width: 100%;
-  height: 100svh;
-  min-height: 580px;
-  margin-top: -64px;
+  min-height: calc(100svh - 64px);
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  padding: clamp(14px, 2.2vw, 28px) clamp(18px, 3vw, 44px) clamp(80px, 10vh, 100px);
   box-sizing: border-box;
-  background-color: #f4f4f4;
-  user-select: none;
+  background-color: #e2e4e6;
 }
 
-[data-theme="dark"] .vw-hero {
-  background-color: #000000;
+[data-theme="dark"] .bp-hero-stage {
+  background-color: #07080a;
 }
 
-.vw-hero.is-compact {
+.bp-hero-stage.is-compact {
   width: calc(100% + 40px);
   max-width: none;
-  margin: -64px -20px 0;
-  height: 64svh;
-  min-height: 440px;
+  margin: 0 -20px;
+  min-height: 0;
+  padding: 12px 16px 24px;
 }
 
-.zy-hero-canvas {
+.bp-card {
+  width: 100%;
+  max-width: 1180px;
+  min-height: clamp(500px, calc(100svh - 178px), 650px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: visible;
+  box-shadow: 0 28px 60px -28px rgba(0, 0, 0, 0.28);
+}
+
+[data-theme="dark"] .bp-card {
+  box-shadow: 0 32px 68px -24px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.bp-left {
+  background-color: #0d0e0e;
+  color: #ffffff;
+  padding: clamp(28px, 3.8vw, 52px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  box-sizing: border-box;
+}
+
+.bp-eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: clamp(26px, 3.6vw, 44px);
+}
+
+.bp-sparkle {
+  display: block;
+  flex-shrink: 0;
+}
+
+.bp-eyebrow-text {
+  font-family: var(--ab-mono);
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.bp-headline {
+  margin: 0;
+  font-family: var(--ab-sans-display), var(--ab-body);
+  font-size: clamp(40px, 4.7vw, 68px);
+  font-weight: 400;
+  line-height: 1.03;
+  letter-spacing: -0.035em;
+  color: #ffffff;
+}
+
+.bp-headline .font-serif-italic {
+  font-size: 1.04em;
+  letter-spacing: -0.02em;
+}
+
+.bp-body-copy {
+  margin: auto 0 0;
+  padding-top: clamp(28px, 4vw, 48px);
+  font-size: clamp(13px, 1.05vw, 14.5px);
+  line-height: 1.56;
+  max-width: 42ch;
+  color: rgba(214, 218, 222, 0.84);
+}
+
+.bp-right {
+  position: relative;
+  background-color: #297d4d;
+  overflow: visible;
+  min-height: 460px;
+  user-select: none;
+  touch-action: none;
+}
+
+.bp-cad-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bp-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
   pointer-events: none;
-  z-index: 1;
-}
-
-.vw-hero-inner {
-  position: relative;
   z-index: 2;
-  width: 100%;
-  padding: 64px clamp(20px, 4vw, 64px) 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  box-sizing: border-box;
 }
 
-.vw-hero.is-compact .vw-hero-inner {
-  padding: 64px 20px 0;
-}
-
-.vw-hero-title {
-  font-family: var(--ab-sans-display), var(--ab-body);
-  font-size: clamp(44px, 5.8vw, 98px);
-  font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: -0.035em;
-  text-align: center;
-  max-width: min(92vw, 1180px);
-  margin: 0;
-  color: #0d0e11;
-  text-shadow: 0 2px 18px rgba(244, 244, 244, 0.78);
-}
-
-[data-theme="dark"] .vw-hero-title {
-  color: #ffffff;
-  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.48);
-}
-
-.vw-hero.is-compact .vw-hero-title {
-  font-size: clamp(40px, 11vw, 56px);
-  max-width: 11ch;
-}
-
-.vw-hero-title .font-serif-italic {
-  font-size: 1.04em;
-  letter-spacing: -0.02em;
-}
-
-.vw-hero-scroll-text {
+.bp-corner {
   position: absolute;
-  left: 50%;
-  bottom: clamp(86px, 11vh, 108px);
-  transform: translateX(-50%);
   z-index: 3;
+  color: #ffffff;
+  pointer-events: none;
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.bp-c-tl {
+  top: clamp(18px, 2.5vw, 28px);
+  left: clamp(18px, 2.5vw, 28px);
+}
+
+.bp-c-tr {
+  top: clamp(18px, 2.5vw, 28px);
+  right: clamp(18px, 2.5vw, 28px);
+}
+
+.bp-c-tr.is-active {
+  transform: scale(1.06);
+}
+
+.bp-c-bl {
+  bottom: clamp(18px, 2.5vw, 28px);
+  left: clamp(18px, 2.5vw, 28px);
+}
+
+.bp-c-br {
+  bottom: clamp(18px, 2.5vw, 28px);
+  right: clamp(18px, 2.5vw, 28px);
+}
+
+.bp-corner-btn {
+  pointer-events: auto;
   background: none;
   border: 0;
-  padding: 6px 12px;
+  padding: 4px;
+  margin: -4px;
   cursor: pointer;
-  font-family: var(--ab-body);
-  font-size: 13px;
-  letter-spacing: -0.01em;
-  color: rgba(13, 14, 17, 0.56);
-  transition: color 0.25s ease, transform 0.25s ease;
-  -webkit-tap-highlight-color: transparent;
+  opacity: 0.92;
 }
 
-[data-theme="dark"] .vw-hero-scroll-text {
-  color: rgba(255, 255, 255, 0.54);
+.bp-corner-btn:hover {
+  transform: translateY(2px);
+  opacity: 1;
+  color: #b8ff57;
 }
 
-.vw-hero-scroll-text:hover {
-  color: #0d0e11;
-  transform: translateX(-50%) translateY(2px);
-}
+@media (max-width: 880px) {
+  .bp-card {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
 
-[data-theme="dark"] .vw-hero-scroll-text:hover {
-  color: #ffffff;
+  .bp-left {
+    padding: 24px 20px;
+  }
+
+  .bp-eyebrow-row {
+    margin-bottom: 20px;
+  }
+
+  .bp-headline {
+    font-size: clamp(34px, 9.5vw, 48px);
+  }
+
+  .bp-body-copy {
+    padding-top: 28px;
+  }
+
+  .bp-right {
+    min-height: 0;
+    aspect-ratio: 1 / 0.96;
+  }
+
+  .bp-corner svg {
+    width: 28px;
+    height: 28px;
+  }
 }
 
 /* ==========================================================================
