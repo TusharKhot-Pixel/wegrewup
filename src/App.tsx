@@ -1115,7 +1115,10 @@ export function App() {
       return;
     }
 
-    navigateTo({ name: "apps" }, { isBack: true, returningSlug: slug ?? null });
+    navigateTo(
+      { name: "apps" },
+      { isBack: true, replace: true, returningSlug: slug ?? null },
+    );
   }, [navigateTo]);
 
   const goBackToWriting = useCallback(() => {
@@ -1128,7 +1131,7 @@ export function App() {
       return;
     }
 
-    navigateTo({ name: "writing" }, { isBack: true });
+    navigateTo({ name: "writing" }, { isBack: true, replace: true });
   }, [navigateTo]);
 
   const open = useCallback(
@@ -1162,12 +1165,18 @@ export function App() {
       return;
     }
     if (current.name === "work") {
-      playClick();
-      goBackToProjects();
+      const prevIdx = historyIndexRef.current - 1;
+      const prevRoute = prevIdx >= 0 ? routeByIdxRef.current.get(prevIdx) : undefined;
+      if (prevIdx >= 0 && prevRoute?.name === "apps") {
+        playClick();
+        window.history.back();
+        return;
+      }
+      navigateTo({ name: "apps" }, { isBack: true });
       return;
     }
     navigateTo({ name: "apps" });
-  }, [goBackToProjects, navigateTo]);
+  }, [navigateTo]);
 
   const goAbout = useCallback(() => {
     const current = currentRouteRef.current;
