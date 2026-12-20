@@ -15471,3 +15471,94 @@ html[data-theme="dark"] .hero2-slab,
   }
 }
 
+
+/* ==========================================================================
+   Apps Center Photo Stage — Sharp at Rest, Semi-Gaussian Blur + Text on Hover
+   ========================================================================== */
+
+.hub-center-stage.is-photo-stage {
+  background: var(--ab-plate) !important;
+  overflow: hidden;
+  padding: 0 !important;
+}
+
+.hub-stage-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.hub-stage-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: blur(0px) brightness(1);
+  transform: scale(1);
+  will-change: transform, filter, opacity;
+  transition:
+    filter 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hub-center-stage.is-photo-stage.is-blurred .hub-stage-photo {
+  filter: blur(14px) brightness(0.68);
+  transform: scale(1.08);
+}
+
+.hub-stage-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(6, 8, 12, 0.36);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hub-center-stage.is-photo-stage.is-blurred .hub-stage-scrim {
+  opacity: 1;
+}
+
+.hub-stage-overlay {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  box-sizing: border-box;
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  pointer-events: none;
+  transition:
+    opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hub-center-stage.is-photo-stage.is-blurred .hub-stage-overlay {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+.hub-center-stage.is-photo-stage .hub-stage-dote-mark,
+.hub-center-stage.is-photo-stage .hub-hourglass {
+  filter: none;
+}
+
+.hub-center-stage.is-photo-stage .hub-pencil-title,
+.hub-center-stage.is-photo-stage .hub-pencil-note,
+.hub-center-stage.is-photo-stage .hub-pencil-cta {
+  color: #ffffff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.38);
+}
+
+.hub-center-stage.is-photo-stage .hub-pencil-cta {
+  border-bottom-color: rgba(255, 255, 255, 0.65);
+}

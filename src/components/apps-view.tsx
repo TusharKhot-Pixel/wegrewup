@@ -18,6 +18,8 @@ interface HubAppCard {
   title: string;
   sideCopy: string;
   detailCopy: string;
+  stageSrc: string;
+  stageAlt: string;
   iconSrc?: string;
   areaClass: string;
 }
@@ -31,6 +33,8 @@ const HUB_APPS: HubAppCard[] = [
     sideCopy: "Dot-matrix file manager for Android.",
     detailCopy:
       "Local storage, network shares, and cloud drives inside one calm, monochrome interface.",
+    stageSrc: "/apps/stage-dote.jpg",
+    stageAlt: "Chromatic thermal crater lake artwork for DOTe",
     iconSrc: "/icons/dote-icon.svg",
     areaClass: "is-tl",
   },
@@ -40,6 +44,8 @@ const HUB_APPS: HubAppCard[] = [
     title: "Coming soon",
     sideCopy: "Details stay private until release.",
     detailCopy: "Currently in progress. Details stay private until release.",
+    stageSrc: "/apps/stage-slot-2.jpg",
+    stageAlt: "Minimalist halftone arch artwork",
     areaClass: "is-bl",
   },
   {
@@ -48,6 +54,8 @@ const HUB_APPS: HubAppCard[] = [
     title: "Coming soon",
     sideCopy: "Details stay private until release.",
     detailCopy: "Currently in progress. Details stay private until release.",
+    stageSrc: "/apps/stage-slot-3.jpg",
+    stageAlt: "Halftone balancing stone pillars artwork",
     areaClass: "is-tr",
   },
   {
@@ -56,6 +64,8 @@ const HUB_APPS: HubAppCard[] = [
     title: "Coming soon",
     sideCopy: "Details stay private until release.",
     detailCopy: "Currently in progress. Details stay private until release.",
+    stageSrc: "/apps/stage-slot-4.jpg",
+    stageAlt: "Halftone monochrome fern spiral print",
     areaClass: "is-br",
   },
 ];
@@ -270,6 +280,7 @@ export function AppsView({
     initialSlug === "dote" ? "dote" : "dote",
   );
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [stageHovered, setStageHovered] = useState(false);
   const gridRef = useRef<HTMLDivElement | null>(null);
   const [geometry, setGeometry] = useState<HubGridGeometry | null>(null);
 
@@ -304,6 +315,7 @@ export function AppsView({
 
   const activeId = hoveredId ?? selectedId;
   const activeApp = HUB_APPS.find((item) => item.id === activeId) ?? HUB_APPS[0];
+  const isStageBlurred = Boolean(hoveredId) || stageHovered;
 
   const cardAnim = isReduced
     ? {}
@@ -370,109 +382,79 @@ export function AppsView({
             );
           })}
 
-          {/* Center Playground Cutting-Mat Stage with Grain Icon & Pencil-Written Notes */}
+          {/* Center Image Stage — sharp artwork at rest, semi-gaussian blur + text overlay on hover */}
           <div
             data-hub-cell="center"
-            className="hub-center-stage"
+            className={`hub-center-stage is-photo-stage${isStageBlurred ? " is-blurred" : ""}`}
             aria-live="polite"
             data-vt-thumb={!activeApp.locked && activeApp.slug === "dote" ? "" : undefined}
+            onMouseEnter={() => setStageHovered(true)}
+            onMouseLeave={() => setStageHovered(false)}
+            onClick={() => {
+              if (!activeApp.locked && activeApp.slug) {
+                onOpenApp(activeApp.slug);
+              }
+            }}
             style={
               !activeApp.locked && activeApp.slug === "dote"
-                ? { viewTransitionName: "project-thumb" }
+                ? { viewTransitionName: "project-thumb", cursor: "pointer" }
                 : undefined
             }
           >
-            {/* Drafting-Mat Millimeter Grid + Chalk Grain Filter */}
-            <svg
-              className="hub-mat-svg"
-              width="100%"
-              height="100%"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <defs>
-                <pattern id="hub-subgrid-20" width="20" height="20" patternUnits="userSpaceOnUse">
-                  <path
-                    d="M 20 0 L 0 0 0 20"
-                    fill="none"
-                    stroke="rgba(212, 240, 223, 0.9)"
-                    strokeWidth="0.6"
-                    strokeOpacity="0.09"
-                  />
-                </pattern>
-                <pattern id="hub-grid-100" width="100" height="100" patternUnits="userSpaceOnUse">
-                  <rect width="100" height="100" fill="url(#hub-subgrid-20)" />
-                  <path
-                    d="M 100 0 L 0 0 0 100"
-                    fill="none"
-                    stroke="rgba(212, 240, 223, 0.9)"
-                    strokeWidth="0.9"
-                    strokeOpacity="0.18"
-                  />
-                  <path
-                    d="M 96 0 L 104 0 M 100 -4 L 100 4 M -4 0 L 4 0 M 0 -4 L 0 4"
-                    fill="none"
-                    stroke="rgba(212, 240, 223, 0.9)"
-                    strokeWidth="1"
-                    strokeOpacity="0.26"
-                  />
-                </pattern>
-                <filter id="hub-chalk-grain" x="-8%" y="-8%" width="116%" height="116%">
-                  <feTurbulence
-                    type="fractalNoise"
-                    baseFrequency="0.92"
-                    numOctaves="2"
-                    seed="7"
-                    result="noise"
-                  />
-                  <feColorMatrix
-                    type="matrix"
-                    values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.22 0"
-                    in="noise"
-                    result="whiteGrain"
-                  />
-                  <feComposite in="whiteGrain" in2="SourceAlpha" operator="in" result="clippedGrain" />
-                  <feBlend in="SourceGraphic" in2="clippedGrain" mode="overlay" />
-                </filter>
-              </defs>
-              <rect width="100%" height="100%" fill="url(#hub-grid-100)" />
-            </svg>
-            <div className="hub-mat-noise" aria-hidden="true" />
-            <div className="hub-mat-plate" aria-hidden="true" />
+            <div className="hub-stage-media" aria-hidden="true">
+              <AnimatePresence mode="sync">
+                <motion.img
+                  key={activeApp.id}
+                  src={activeApp.stageSrc}
+                  alt={activeApp.stageAlt}
+                  className="hub-stage-photo"
+                  initial={isReduced ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={isReduced ? undefined : { opacity: 0 }}
+                  transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                />
+              </AnimatePresence>
+            </div>
+            <div className="hub-stage-scrim" aria-hidden="true" />
 
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeApp.id}
-                className={`hub-pencil-content${activeApp.locked ? " is-locked" : " is-live"}`}
-                {...cardAnim}
-              >
-                {!activeApp.locked ? (
-                  <div className="hub-pencil-inner">
-                    <span className="hub-grain-icon-wrap" aria-hidden="true">
-                      <DoteMark size={76} className="hub-stage-dote-mark" />
-                    </span>
-                    <h2 className="hub-pencil-title">{activeApp.title}</h2>
-                    <p className="hub-pencil-note">{activeApp.detailCopy}</p>
-                    <button
-                      type="button"
-                      className="hub-pencil-cta"
-                      onClick={() => activeApp.slug && onOpenApp(activeApp.slug)}
-                    >
-                      <span>Open {activeApp.title}</span>
-                      <span aria-hidden="true">↗</span>
-                    </button>
-                  </div>
-                ) : (
-                  <div className="hub-pencil-inner is-locked">
-                    <span className="hub-grain-icon-wrap" aria-hidden="true">
-                      <HourglassGlyph size={44} />
-                    </span>
-                    <h2 className="hub-pencil-title">Coming soon</h2>
-                    <p className="hub-pencil-note">{activeApp.detailCopy}</p>
-                  </div>
-                )}
-              </motion.div>
-            </AnimatePresence>
+            <div className="hub-stage-overlay">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeApp.id}
+                  className={`hub-pencil-content${activeApp.locked ? " is-locked" : " is-live"}`}
+                  {...cardAnim}
+                >
+                  {!activeApp.locked ? (
+                    <div className="hub-pencil-inner">
+                      <span className="hub-grain-icon-wrap" aria-hidden="true">
+                        <DoteMark size={72} className="hub-stage-dote-mark" />
+                      </span>
+                      <h2 className="hub-pencil-title">{activeApp.title}</h2>
+                      <p className="hub-pencil-note">{activeApp.detailCopy}</p>
+                      <button
+                        type="button"
+                        className="hub-pencil-cta"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (activeApp.slug) onOpenApp(activeApp.slug);
+                        }}
+                      >
+                        <span>Open {activeApp.title}</span>
+                        <span aria-hidden="true">↗</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="hub-pencil-inner is-locked">
+                      <span className="hub-grain-icon-wrap" aria-hidden="true">
+                        <HourglassGlyph size={44} />
+                      </span>
+                      <h2 className="hub-pencil-title">Coming soon</h2>
+                      <p className="hub-pencil-note">{activeApp.detailCopy}</p>
+                    </div>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </div>
           </div>
 
           {geometry ? (
