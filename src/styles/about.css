@@ -14896,15 +14896,13 @@ html[data-theme="dark"] .hero2-slab,
 .hub-side-card {
   position: relative;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 24px;
+  align-items: center;
+  justify-content: center;
   padding: clamp(22px, 2.4vw, 30px);
   border-radius: 8px;
   border: 0;
   background: var(--hub-card);
   color: var(--hub-ink);
-  text-align: left;
   cursor: pointer;
   box-sizing: border-box;
   outline: none;
@@ -14919,32 +14917,49 @@ html[data-theme="dark"] .hero2-slab,
   background: var(--hub-card-active);
 }
 
-.hub-side-card.is-locked:not(.is-active) {
-  opacity: 0.78;
+.hub-side-card.is-locked {
+  color: var(--hub-muted);
+  opacity: 0.72;
 }
 
-.hub-side-card.is-locked:hover {
+.hub-side-card.is-locked:hover,
+.hub-side-card.is-locked.is-active {
+  color: var(--hub-ink);
   opacity: 1;
 }
 
-.hub-side-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.hub-side-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
+.hub-side-dote-mark {
   display: block;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.hub-side-icon-box {
-  color: var(--hub-muted);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.hub-side-card.is-live:hover .hub-side-dote-mark,
+.hub-side-card.is-live.is-active .hub-side-dote-mark {
+  transform: scale(1.08);
+}
+
+.hub-dote-body {
+  fill: #191919;
+}
+
+.hub-dote-tile {
+  fill: rgba(25, 25, 25, 0.16);
+}
+
+.hub-dote-dot-bottom {
+  fill: #f4f3ef;
+}
+
+[data-theme="dark"] .hub-dote-body {
+  fill: #f2f1ec;
+}
+
+[data-theme="dark"] .hub-dote-tile {
+  fill: rgba(242, 241, 236, 0.22);
+}
+
+[data-theme="dark"] .hub-dote-dot-bottom {
+  fill: #2d2c28;
 }
 
 .hub-hourglass {
@@ -14955,31 +14970,6 @@ html[data-theme="dark"] .hero2-slab,
 .hub-side-card.is-locked:hover .hub-hourglass,
 .hub-side-card.is-locked.is-active .hub-hourglass {
   transform: rotate(180deg);
-}
-
-.hub-side-body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.hub-side-title {
-  font: 500 clamp(20px, 1.8vw, 26px)/1.12 var(--ab-sans-display), var(--ab-body);
-  letter-spacing: -0.025em;
-  color: var(--hub-ink);
-}
-
-.hub-side-card.is-locked .hub-side-title {
-  color: var(--hub-muted);
-}
-
-.hub-side-card.is-locked.is-active .hub-side-title {
-  color: var(--hub-ink);
-}
-
-.hub-side-copy {
-  font: 400 13.5px/1.45 var(--ab-body);
-  color: var(--hub-muted);
 }
 
 /* Center Painterly Gradient Stage (borderless) */
@@ -15125,15 +15115,7 @@ html[data-theme="dark"] .hero2-slab,
 
   .hub-side-card {
     padding: 16px;
-    gap: 16px;
-  }
-
-  .hub-side-title {
-    font-size: 17px;
-  }
-
-  .hub-side-copy {
-    font-size: 12.5px;
+    min-height: 108px;
   }
 }
 
