@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { NextPageBanner } from "./next-page-banner";
 
 interface AppsViewProps {
@@ -7,65 +8,76 @@ interface AppsViewProps {
   initialSlug?: string | null;
 }
 
-interface CartridgeApp {
+interface HubAppCard {
   id: string;
   slug?: string;
   locked: boolean;
   title: string;
-  subtitle: string;
-  shellClass: string;
-  metaTop: string[];
-  metaBottomLeft: string;
-  metaBottomRight: string;
+  sideCopy: string;
+  detailCopy: string;
+  status: string;
+  platform: string;
+  highlights?: string[];
   iconSrc?: string;
+  areaClass: string;
 }
 
-const CARTRIDGES: CartridgeApp[] = [
+const HUB_APPS: HubAppCard[] = [
   {
     id: "dote",
     slug: "dote",
     locked: false,
     title: "DOTe",
-    subtitle: "File Manager · Android",
-    shellClass: "is-charcoal",
-    metaTop: ["LOCAL / CLOUD / NETWORK", "DOT-MATRIX UI"],
-    metaBottomLeft: "IN DEVELOPMENT",
-    metaBottomRight: "ANDROID",
+    sideCopy: "A calm, dot-matrix file manager for local, network, and cloud storage.",
+    detailCopy:
+      "Fast, quiet, and local-first. Built with a dot-matrix interface and zero ads or trackers.",
+    status: "In Development",
+    platform: "Android",
+    highlights: [
+      "Local storage, SD card & USB drives",
+      "Google Drive, Dropbox, FTP, SFTP & SMB",
+      "Private vault & built-in app lock",
+      "Native Kotlin · offline-first architecture",
+    ],
     iconSrc: "/icons/dote-icon.svg",
-  },
-  {
-    id: "locked-a",
-    locked: true,
-    title: "Coming soon",
-    subtitle: "Locked until launch",
-    shellClass: "is-sage",
-    metaTop: ["STUDIO ARCHIVE", "UNRELEASED"],
-    metaBottomLeft: "LOCKED",
-    metaBottomRight: "SOON",
+    areaClass: "is-tl",
   },
   {
     id: "locked-b",
     locked: true,
     title: "Coming soon",
-    subtitle: "Locked until launch",
-    shellClass: "is-slate",
-    metaTop: ["STUDIO ARCHIVE", "UNRELEASED"],
-    metaBottomLeft: "LOCKED",
-    metaBottomRight: "SOON",
+    sideCopy: "Details locked until launch.",
+    detailCopy:
+      "Currently in the studio. Details, previews, and release notes remain locked until launch.",
+    status: "Locked",
+    platform: "TBA",
+    areaClass: "is-bl",
   },
   {
     id: "locked-c",
     locked: true,
     title: "Coming soon",
-    subtitle: "Locked until launch",
-    shellClass: "is-beige",
-    metaTop: ["STUDIO ARCHIVE", "UNRELEASED"],
-    metaBottomLeft: "LOCKED",
-    metaBottomRight: "SOON",
+    sideCopy: "Details locked until launch.",
+    detailCopy:
+      "Currently in the studio. Details, previews, and release notes remain locked until launch.",
+    status: "Locked",
+    platform: "TBA",
+    areaClass: "is-tr",
+  },
+  {
+    id: "locked-d",
+    locked: true,
+    title: "Coming soon",
+    sideCopy: "Details locked until launch.",
+    detailCopy:
+      "Currently in the studio. Details, previews, and release notes remain locked until launch.",
+    status: "Locked",
+    platform: "TBA",
+    areaClass: "is-br",
   },
 ];
 
-function HourglassGlyph({ size = 28 }: { size?: number }) {
+function HourglassGlyph({ size = 20 }: { size?: number }) {
   return (
     <svg
       width={size}
@@ -73,7 +85,7 @@ function HourglassGlyph({ size = 28 }: { size?: number }) {
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
-      className="cart-hourglass"
+      className="hub-hourglass"
     >
       <path
         d="M6.75 3.75H17.25M6.75 20.25H17.25M8.25 3.75V6.65C8.25 8.1 8.95 9.45 10.12 10.3L12 11.66L13.88 10.3C15.05 9.45 15.75 8.1 15.75 6.65V3.75M8.25 20.25V17.35C8.25 15.9 8.95 14.55 10.12 13.7L12 12.34L13.88 13.7C15.05 14.55 15.75 15.9 15.75 17.35V20.25"
@@ -93,288 +105,203 @@ function HourglassGlyph({ size = 28 }: { size?: number }) {
   );
 }
 
+function CheckGlyph() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M3.5 8.2L6.6 11.3L12.5 4.8"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function AppsView({
   onOpenApp,
   onOpenAbout,
   initialSlug,
 }: AppsViewProps) {
-  const initialIndex = initialSlug === "dote" ? 0 : 0;
-  const [activeIndex, setActiveIndex] = useState<number>(initialIndex);
-  const [shelfMode, setShelfMode] = useState<boolean>(false);
-  const [tilt, setTilt] = useState<{ rx: number; ry: number; px: number; py: number }>({
-    rx: 0,
-    ry: 0,
-    px: 50,
-    py: 50,
-  });
-  const dragStartX = useRef<number | null>(null);
+  const isReduced = useReducedMotion();
+  const [selectedId, setSelectedId] = useState<string>(
+    initialSlug === "dote" ? "dote" : "dote",
+  );
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialSlug === "dote") {
-      setActiveIndex(0);
-      setShelfMode(false);
+      setSelectedId("dote");
     }
   }, [initialSlug]);
 
-  const activeCartridge = CARTRIDGES[activeIndex] ?? CARTRIDGES[0];
+  const activeId = hoveredId ?? selectedId;
+  const activeApp = HUB_APPS.find((item) => item.id === activeId) ?? HUB_APPS[0];
 
-  const handleStep = (delta: number) => {
-    setShelfMode(false);
-    setActiveIndex((prev) => {
-      const next = (prev + delta + CARTRIDGES.length) % CARTRIDGES.length;
-      return next;
-    });
-    setTilt({ rx: 0, ry: 0, px: 50, py: 50 });
-  };
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    dragStartX.current = e.clientX;
-  };
-
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (dragStartX.current === null) return;
-    const dx = e.clientX - dragStartX.current;
-    dragStartX.current = null;
-    if (Math.abs(dx) > 42) {
-      handleStep(dx < 0 ? 1 : -1);
-    }
-  };
-
-  const handleStageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (shelfMode) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({
-      rx: Number((-ny * 11).toFixed(2)),
-      ry: Number((nx * 14).toFixed(2)),
-      px: Math.round((nx + 0.5) * 100),
-      py: Math.round((ny + 0.5) * 100),
-    });
-  };
-
-  const handleStageMouseLeave = () => {
-    setTilt({ rx: 0, ry: 0, px: 50, py: 50 });
-  };
+  const cardAnim = isReduced
+    ? {}
+    : {
+        initial: { opacity: 0, y: 10, scale: 0.985 },
+        animate: { opacity: 1, y: 0, scale: 1 },
+        exit: { opacity: 0, y: -6, scale: 0.99 },
+        transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] as const },
+      };
 
   return (
     <section
-      className="apps-page cart-page"
+      className="apps-page hub-page"
       aria-label="Apps"
       style={{ viewTransitionName: "home-content" }}
     >
-      <div className="cart-shell">
-        <header className="cart-header">
-          <h1 className="cart-heading">Apps</h1>
-          <button
-            type="button"
-            className={`cart-mode-btn${shelfMode ? " is-active" : ""}`}
-            onClick={() => {
-              setShelfMode((prev) => !prev);
-              setTilt({ rx: 0, ry: 0, px: 50, py: 50 });
-            }}
-            aria-pressed={shelfMode}
-          >
-            {shelfMode ? "Focus view" : "Stack view"}
-          </button>
+      <div className="hub-shell">
+        <header className="hub-header">
+          <h1 className="hub-heading">
+            Software built
+            <br />
+            to stay quiet.
+          </h1>
+          <div className="hub-header-aside">
+            <p className="hub-header-copy">
+              Independent, local-first apps engineered without ads, trackers, or unnecessary noise.
+            </p>
+            <button
+              type="button"
+              className="hub-top-btn"
+              onClick={() => onOpenApp("dote")}
+            >
+              <span aria-hidden="true">↗</span>
+              <span>Explore DOTe</span>
+            </button>
+          </div>
         </header>
 
-        {/* Interactive 3D Cartridge Stage */}
+        {/* 4 Outer App Cards + Center Gradient Showcase Stage */}
         <div
-          className={`cart-stage${shelfMode ? " is-shelf" : ""}`}
-          onPointerDown={handlePointerDown}
-          onPointerUp={handlePointerUp}
-          onMouseMove={handleStageMouseMove}
-          onMouseLeave={handleStageMouseLeave}
-          role="region"
-          aria-label="3D app cartridge selector"
+          className="hub-grid"
+          onMouseLeave={() => setHoveredId(null)}
         >
-          <div className="cart-track">
-            {CARTRIDGES.map((item, idx) => {
-              const isSelected = !shelfMode && idx === activeIndex;
-              const offset = idx - activeIndex;
-              const slotClass = shelfMode
-                ? "is-spine"
-                : isSelected
-                  ? "is-focus"
-                  : offset < 0
-                    ? "is-left"
-                    : "is-right";
-
-              const customStyle = isSelected
-                ? ({
-                    "--cart-rx": `${tilt.rx}deg`,
-                    "--cart-ry": `${tilt.ry}deg`,
-                    "--sheen-x": `${tilt.px}%`,
-                    "--sheen-y": `${tilt.py}%`,
-                  } as React.CSSProperties)
-                : ({
-                    "--cart-offset": offset,
-                    "--cart-shelf-order": idx,
-                  } as React.CSSProperties);
-
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`cart-unit ${item.shellClass} ${slotClass}${
-                    item.locked ? " is-locked" : " is-live"
-                  }`}
-                  style={customStyle}
-                  aria-label={
-                    item.locked
-                      ? "Coming soon cartridge"
-                      : isSelected
-                        ? `Open ${item.title}`
-                        : `Inspect ${item.title}`
+          {HUB_APPS.map((app) => {
+            const isActive = activeId === app.id;
+            return (
+              <button
+                key={app.id}
+                type="button"
+                className={`hub-side-card ${app.areaClass}${
+                  isActive ? " is-active" : ""
+                }${app.locked ? " is-locked" : " is-live"}`}
+                onMouseEnter={() => setHoveredId(app.id)}
+                onFocus={() => setSelectedId(app.id)}
+                onClick={() => {
+                  setSelectedId(app.id);
+                  if (!app.locked && app.slug && selectedId === app.id) {
+                    onOpenApp(app.slug);
                   }
-                  onClick={() => {
-                    if (shelfMode) {
-                      setShelfMode(false);
-                      setActiveIndex(idx);
-                      return;
-                    }
-                    if (!isSelected) {
-                      setActiveIndex(idx);
-                      setTilt({ rx: 0, ry: 0, px: 50, py: 50 });
-                      return;
-                    }
-                    if (!item.locked && item.slug) {
-                      onOpenApp(item.slug);
-                    }
-                  }}
-                >
-                  <span className="cart-box" aria-hidden="true">
-                    {/* Front Molded Face */}
-                    <span className="cart-face cart-front">
-                      <span className="cart-top-rib" />
-                      <span className="cart-label">
-                        <span className="cart-label-sheen" />
-                        <span className="cart-label-grid" />
-                        {!item.locked ? (
-                          <span className="cart-label-accent" />
-                        ) : null}
+                }}
+                aria-pressed={isActive}
+                aria-label={app.locked ? "Coming soon" : `Inspect ${app.title}`}
+              >
+                <span className="hub-side-top">
+                  {app.iconSrc ? (
+                    <img
+                      src={app.iconSrc}
+                      alt=""
+                      className="hub-side-icon"
+                      decoding="async"
+                    />
+                  ) : (
+                    <span className="hub-side-icon-box" aria-hidden="true">
+                      <HourglassGlyph size={18} />
+                    </span>
+                  )}
+                </span>
 
-                        <span className="cart-label-top">
-                          <span className="cart-label-mark">
-                            {item.iconSrc ? (
-                              <img
-                                src={item.iconSrc}
-                                alt=""
-                                className="cart-label-icon"
-                                data-vt-thumb={item.slug === "dote" ? "" : undefined}
-                                style={
-                                  item.slug === "dote"
-                                    ? { viewTransitionName: "project-thumb" }
-                                    : undefined
-                                }
-                                decoding="async"
-                              />
-                            ) : (
-                              <span className="cart-label-lock-mark">
-                                <HourglassGlyph size={16} />
-                              </span>
-                            )}
-                          </span>
-                          <span className="cart-label-specs">
-                            <span>{item.metaTop[0]}</span>
-                            <span>{item.metaTop[1]}</span>
-                          </span>
-                        </span>
+                <span className="hub-side-body">
+                  <span className="hub-side-title">{app.title}</span>
+                  <span className="hub-side-copy">{app.sideCopy}</span>
+                </span>
+              </button>
+            );
+          })}
 
-                        {item.locked ? (
-                          <span className="cart-label-center">
-                            <HourglassGlyph size={30} />
-                          </span>
-                        ) : (
-                          <span className="cart-label-center is-dote">
-                            <span className="cart-dote-glow" />
-                            <span className="cart-dote-word">DOTe</span>
-                          </span>
-                        )}
+          {/* Center Painterly Gradient Stage with Floating Detail Card */}
+          <div className="hub-center-stage" aria-live="polite">
+            <div className="hub-gradient-bg" aria-hidden="true" />
+            <div className="hub-gradient-matrix" aria-hidden="true" />
 
-                        <span className="cart-label-bottom">
-                          <span>{item.metaBottomLeft}</span>
-                          <span>{item.metaBottomRight}</span>
-                        </span>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeApp.id}
+                className={`hub-float-card${activeApp.locked ? " is-locked" : " is-live"}`}
+                {...cardAnim}
+              >
+                {!activeApp.locked ? (
+                  <>
+                    <div className="hub-float-head">
+                      <div className="hub-float-brand">
+                        <img
+                          src={activeApp.iconSrc}
+                          alt={`${activeApp.title} icon`}
+                          className="hub-float-icon"
+                          data-vt-thumb={activeApp.slug === "dote" ? "" : undefined}
+                          style={
+                            activeApp.slug === "dote"
+                              ? { viewTransitionName: "project-thumb" }
+                              : undefined
+                          }
+                          decoding="async"
+                        />
+                        <div className="hub-float-titles">
+                          <h2 className="hub-float-title">{activeApp.title}</h2>
+                          <span className="hub-float-sub">{activeApp.platform}</span>
+                        </div>
+                      </div>
+
+                      <span className="hub-float-status">
+                        <span className="hub-live-dot" aria-hidden="true" />
+                        <span>{activeApp.status}</span>
                       </span>
-                      <span className="cart-bottom-lip" />
-                    </span>
+                    </div>
 
-                    {/* Back Molded Face */}
-                    <span className="cart-face cart-back">
-                      <span className="cart-back-inset" />
-                    </span>
+                    <p className="hub-float-desc">{activeApp.detailCopy}</p>
 
-                    {/* Side Spines with Horizontal Grip Ribs */}
-                    <span className="cart-face cart-left">
-                      <span className="cart-spine-grip" />
-                      <span className="cart-spine-notch" />
-                    </span>
-                    <span className="cart-face cart-right">
-                      <span className="cart-spine-grip" />
-                      <span className="cart-spine-notch" />
-                    </span>
+                    {activeApp.highlights ? (
+                      <ul className="hub-float-list">
+                        {activeApp.highlights.map((item) => (
+                          <li key={item} className="hub-float-list-item">
+                            <span className="hub-check" aria-hidden="true">
+                              <CheckGlyph />
+                            </span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
 
-                    {/* Top & Bottom Connector Faces */}
-                    <span className="cart-face cart-top" />
-                    <span className="cart-face cart-bottom">
-                      <span className="cart-pcb-slot" />
-                    </span>
-                  </span>
-
-                  <span className="cart-floor-shadow" aria-hidden="true" />
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Minimal Centered Caption & Controls */}
-        <div className="cart-caption">
-          {!shelfMode ? (
-            <>
-              <div className="cart-caption-text" key={activeCartridge.id}>
-                <h2 className="cart-caption-title">{activeCartridge.title}</h2>
-                <p className="cart-caption-sub">{activeCartridge.subtitle}</p>
-              </div>
-
-              <div className="cart-caption-actions">
-                <button
-                  type="button"
-                  className="cart-nav-btn"
-                  onClick={() => handleStep(-1)}
-                  aria-label="Previous cartridge"
-                >
-                  ←
-                </button>
-
-                {!activeCartridge.locked && activeCartridge.slug ? (
-                  <button
-                    type="button"
-                    className="cart-open-btn"
-                    onClick={() => onOpenApp(activeCartridge.slug!)}
-                  >
-                    <span>Open {activeCartridge.title}</span>
-                    <span aria-hidden="true">↗</span>
-                  </button>
+                    <div className="hub-float-foot">
+                      <button
+                        type="button"
+                        className="hub-float-cta"
+                        onClick={() => activeApp.slug && onOpenApp(activeApp.slug)}
+                      >
+                        <span>Open {activeApp.title}</span>
+                        <span aria-hidden="true">↗</span>
+                      </button>
+                    </div>
+                  </>
                 ) : (
-                  <span className="cart-locked-pill">Locked</span>
+                  <div className="hub-float-locked">
+                    <span className="hub-float-lock-icon" aria-hidden="true">
+                      <HourglassGlyph size={28} />
+                    </span>
+                    <h2 className="hub-float-title">Coming soon</h2>
+                    <p className="hub-float-desc">{activeApp.detailCopy}</p>
+                    <span className="hub-float-lock-tag">Locked</span>
+                  </div>
                 )}
-
-                <button
-                  type="button"
-                  className="cart-nav-btn"
-                  onClick={() => handleStep(1)}
-                  aria-label="Next cartridge"
-                >
-                  →
-                </button>
-              </div>
-            </>
-          ) : (
-            <p className="cart-shelf-hint">Select any cartridge to inspect it.</p>
-          )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
       </div>
 
