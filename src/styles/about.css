@@ -14123,25 +14123,6 @@ html[data-theme="dark"] .hero2-slab,
   box-sizing: border-box;
 }
 
-.bp-eyebrow-row {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: clamp(28px, 3.8vw, 48px);
-}
-
-.bp-sparkle {
-  display: block;
-  flex-shrink: 0;
-}
-
-.bp-eyebrow-text {
-  font-family: var(--ab-mono);
-  font-size: 11px;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.76);
-}
 
 .bp-headline {
   margin: 0;
@@ -14254,9 +14235,6 @@ html[data-theme="dark"] .hero2-slab,
     padding: 86px 20px 28px;
   }
 
-  .bp-eyebrow-row {
-    margin-bottom: 18px;
-  }
 
   .bp-headline {
     font-size: clamp(34px, 9.5vw, 48px);

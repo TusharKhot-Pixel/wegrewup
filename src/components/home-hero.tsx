@@ -558,23 +558,6 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
       >
         {/* Left Full-Height Charcoal Panel */}
         <div className="bp-left">
-          <div className="bp-eyebrow-row">
-            <svg
-              width="12"
-              height="12"
-              viewBox="0 0 12 12"
-              fill="none"
-              aria-hidden="true"
-              className="bp-sparkle"
-            >
-              <path
-                d="M6 0.5L7.4 4.6L11.5 6L7.4 7.4L6 11.5L4.6 7.4L0.5 6L4.6 4.6L6 0.5Z"
-                fill="#7C9BFF"
-              />
-            </svg>
-            <span className="bp-eyebrow-text">WEGREWUP · ONE STUDIO.</span>
-          </div>
-
           <h1 className="bp-headline">
             Software you
             <br />
