@@ -11093,6 +11093,8 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
 }
 
 .about-v2-founder-section {
+  position: relative;
+  isolation: isolate;
   margin-top: clamp(3.5rem, 8vh, 6rem);
   border-top: 1px solid var(--ab-hair);
   border-bottom: 1px solid var(--ab-hair);
@@ -11117,17 +11119,22 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
 
 .about-v2-founder-liquid-bg {
   position: absolute;
-  inset: -1px calc(-1 * clamp(2.25rem, 5vw, 4.75rem));
+  top: 0;
+  left: calc(-1 * clamp(2.25rem, 5vw, 4.75rem));
+  right: calc(-1 * clamp(2.25rem, 5vw, 4.75rem));
+  height: 142px;
+  max-height: 100%;
   pointer-events: none;
   z-index: 0;
   opacity: 0;
   transform: scaleX(0.95);
   filter: blur(8px);
-  will-change: opacity, transform, filter;
+  will-change: opacity, transform, filter, height;
   transition:
     opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    filter 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.92s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .about-v2-founder-liquid-svg {
@@ -11135,6 +11142,22 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
   width: 100%;
   height: 100%;
   overflow: visible;
+}
+
+.about-v2-founder-liquid-bottom-wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 120px;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .about-liquid-fold {
@@ -11170,61 +11193,91 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
   }
 }
 
-.about-v2-founder-toggle:hover .about-v2-founder-liquid-bg,
-.about-v2-founder-toggle:focus-visible .about-v2-founder-liquid-bg {
+.about-v2-founder-section.is-hovered .about-v2-founder-liquid-bg,
+.about-v2-founder-section.is-open .about-v2-founder-liquid-bg {
   opacity: 1;
   transform: scaleX(1);
   filter: blur(0px);
 }
 
-.about-v2-founder-toggle:hover .about-liquid-fold.is-a,
-.about-v2-founder-toggle:hover .about-liquid-fold.is-e,
-.about-v2-founder-toggle:focus-visible .about-liquid-fold.is-a,
-.about-v2-founder-toggle:focus-visible .about-liquid-fold.is-e {
+.about-v2-founder-section.is-open .about-v2-founder-liquid-bg {
+  height: clamp(340px, 34vw, 388px);
+}
+
+.about-v2-founder-section.is-open .about-v2-founder-liquid-bottom-wave {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.about-v2-founder-section.is-hovered .about-liquid-fold.is-a,
+.about-v2-founder-section.is-hovered .about-liquid-fold.is-e,
+.about-v2-founder-section.is-open .about-liquid-fold.is-a,
+.about-v2-founder-section.is-open .about-liquid-fold.is-e {
   animation: aboutLiquidDriftA 7.5s ease-in-out infinite;
 }
 
-.about-v2-founder-toggle:hover .about-liquid-fold.is-b,
-.about-v2-founder-toggle:hover .about-liquid-fold.is-d,
-.about-v2-founder-toggle:focus-visible .about-liquid-fold.is-b,
-.about-v2-founder-toggle:focus-visible .about-liquid-fold.is-d {
+.about-v2-founder-section.is-hovered .about-liquid-fold.is-b,
+.about-v2-founder-section.is-hovered .about-liquid-fold.is-d,
+.about-v2-founder-section.is-open .about-liquid-fold.is-b,
+.about-v2-founder-section.is-open .about-liquid-fold.is-d {
   animation: aboutLiquidDriftB 9s ease-in-out infinite;
 }
 
-.about-v2-founder-toggle:hover .about-liquid-fold.is-c,
-.about-v2-founder-toggle:hover .about-liquid-fold.is-f,
-.about-v2-founder-toggle:focus-visible .about-liquid-fold.is-c,
-.about-v2-founder-toggle:focus-visible .about-liquid-fold.is-f {
+.about-v2-founder-section.is-hovered .about-liquid-fold.is-c,
+.about-v2-founder-section.is-hovered .about-liquid-fold.is-f,
+.about-v2-founder-section.is-open .about-liquid-fold.is-c,
+.about-v2-founder-section.is-open .about-liquid-fold.is-f {
   animation: aboutLiquidDriftC 8.2s ease-in-out infinite;
 }
 
 .about-v2-founder-toggle-left {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
 }
 
-.about-v2-founder-toggle-left .about-v2-label {
+.about-v2-founder-toggle-left .about-v2-label,
+.about-v2-founder-aside .about-v2-label,
+.about-v2-founder-loc {
   transition: color 0.52s cubic-bezier(0.22, 1, 0.36, 1), text-shadow 0.52s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.about-v2-founder-toggle:hover .about-v2-founder-toggle-left .about-v2-label,
-.about-v2-founder-toggle:focus-visible .about-v2-founder-toggle-left .about-v2-label {
+.about-v2-founder-section.is-hovered .about-v2-founder-toggle-left .about-v2-label,
+.about-v2-founder-section.is-open .about-v2-founder-toggle-left .about-v2-label,
+.about-v2-founder-section.is-open .about-v2-founder-aside .about-v2-label {
   color: #ffffff !important;
   text-shadow: 0 1px 12px rgba(4, 28, 48, 0.34);
 }
 
-.about-v2-founder-toggle:hover .about-v2-founder-title,
-.about-v2-founder-toggle:focus-visible .about-v2-founder-title {
+.about-v2-founder-section.is-open .about-v2-founder-loc {
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 10px rgba(4, 28, 48, 0.3);
+}
+
+.about-v2-founder-section.is-hovered .about-v2-founder-title,
+.about-v2-founder-section.is-open .about-v2-founder-title {
   color: #ffffff;
   text-shadow: 0 1px 14px rgba(4, 28, 48, 0.24);
 }
 
+.about-v2-founder-toggle {
+  z-index: 2;
+}
+
+.about-v2-founder-drawer {
+  position: relative;
+  z-index: 1;
+}
+
 @media (max-width: 720px) {
   .about-v2-founder-liquid-bg {
-    inset: -1px 0;
+    left: 0;
+    right: 0;
+  }
+  .about-v2-founder-section.is-open .about-v2-founder-liquid-bg {
+    height: clamp(390px, 105vw, 460px);
   }
 }
 
@@ -11309,10 +11362,11 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
   opacity: 0;
 }
 
+.about-v2-founder-section.is-open .about-v2-founder-plus,
 .about-v2-founder-toggle.is-open .about-v2-founder-plus {
-  background-color: var(--ab-ink);
-  color: var(--ab-plate);
-  border-color: var(--ab-ink);
+  background-color: rgba(255, 255, 255, 0.92);
+  color: #062844;
+  border-color: rgba(255, 255, 255, 0.96);
 }
 
 .about-v2-founder-toggle:hover .about-v2-founder-plus,
