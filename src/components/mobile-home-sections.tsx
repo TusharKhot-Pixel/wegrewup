@@ -5,13 +5,31 @@ import {
   STUDIO_FAQS,
   STUDIO_PROCESS,
 } from "../content/about";
-import { ProcessCardSwap } from "./process-card-swap";
 
 interface MobileHomeSectionsProps {
   onOpenContact: () => void;
   onCopyEmail: () => void;
   copied: boolean;
 }
+
+const PROCESS_MEDIA: Record<string, { src: string; alt: string }> = {
+  "01": {
+    src: "/process/process-01.jpg",
+    alt: "Minimalist monochrome ink botanical bloom on textured paper",
+  },
+  "02": {
+    src: "/process/process-02.jpg",
+    alt: "Alpine mountain peak ridge emerging through cloud mist under blue sky",
+  },
+  "03": {
+    src: "/process/process-03.jpg",
+    alt: "Macro optical glass light ribbons dispersing cerulean, emerald, and magenta",
+  },
+  "04": {
+    src: "/process/process-04.jpg",
+    alt: "Soft sculptural waves in slate blue, warm blush, and pearl mist",
+  },
+};
 
 export function MobileHomeSections({
   onOpenContact,
@@ -32,37 +50,39 @@ export function MobileHomeSections({
 
   return (
     <div className="home-editorial-wrap">
-      {/* (HOW WE BUILD) — Interactive Card Swap deck on mobile/tablet, 4-up grid on desktop */}
+      {/* (HOW WE BUILD) — Visual principle articles on mobile/tablet / 4-up desktop grid */}
       <motion.section className="mobile-home-section mobile-home-chapter" {...revealProps}>
         <h2 className="mobile-section-heading">
           How we build things.
         </h2>
 
-        <div className="mobile-process-swap-only">
-          <ProcessCardSwap items={STUDIO_PROCESS} auto={false} every={4} />
-        </div>
-
-        <div className="mobile-process-track desktop-process-grid-only" role="region" aria-label="How we build">
-          {STUDIO_PROCESS.map((item, idx) => (
-            <motion.article
-              key={item.step}
-              className="mobile-process-card"
-              initial={isReduced ? false : { opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true, amount: 0.04 }}
-              transition={{
-                duration: 0.42,
-                delay: isReduced ? 0 : idx * 0.03,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-            >
-              <div className="mobile-process-head">
-                <span className="mobile-process-num">{item.step}</span>
-                <h3 className="mobile-process-title">{item.title}</h3>
-              </div>
-              <p className="mobile-process-body">{item.body}</p>
-            </motion.article>
-          ))}
+        <div className="mobile-process-track" role="region" aria-label="How we build">
+          {STUDIO_PROCESS.map((item, idx) => {
+            const media = PROCESS_MEDIA[item.step] ?? PROCESS_MEDIA["01"];
+            return (
+              <motion.article
+                key={item.step}
+                className="mobile-process-card"
+                initial={isReduced ? false : { opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true, amount: 0.04 }}
+                transition={{
+                  duration: 0.42,
+                  delay: isReduced ? 0 : idx * 0.03,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              >
+                <div className="mobile-process-head">
+                  <span className="mobile-process-num">{item.step}</span>
+                  <h3 className="mobile-process-title">{item.title}</h3>
+                </div>
+                <div className="mobile-process-visual">
+                  <img src={media.src} alt={media.alt} loading="lazy" decoding="async" />
+                </div>
+                <p className="mobile-process-body">{item.body}</p>
+              </motion.article>
+            );
+          })}
         </div>
       </motion.section>
 
