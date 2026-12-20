@@ -207,7 +207,16 @@ export function AppsView({
           })}
 
           {/* Center Painterly Gradient Stage with Floating Detail Card */}
-          <div className="hub-center-stage" aria-live="polite">
+          <div
+            className="hub-center-stage"
+            aria-live="polite"
+            data-vt-thumb={!activeApp.locked && activeApp.slug === "dote" ? "" : undefined}
+            style={
+              !activeApp.locked && activeApp.slug === "dote"
+                ? { viewTransitionName: "project-thumb" }
+                : undefined
+            }
+          >
             <div className="hub-gradient-bg" aria-hidden="true" />
             <div className="hub-gradient-matrix" aria-hidden="true" />
 
@@ -223,12 +232,6 @@ export function AppsView({
                       src={activeApp.iconSrc}
                       alt={`${activeApp.title} icon`}
                       className="hub-float-icon"
-                      data-vt-thumb={activeApp.slug === "dote" ? "" : undefined}
-                      style={
-                        activeApp.slug === "dote"
-                          ? { viewTransitionName: "project-thumb" }
-                          : undefined
-                      }
                       decoding="async"
                     />
                     <h2 className="hub-float-title">{activeApp.title}</h2>
