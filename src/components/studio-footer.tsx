@@ -147,7 +147,7 @@ export function StudioFooter({ onNavigate }: StudioFooterProps) {
               onClick={() => onNavigate("about")}
               data-cursor="About"
             >
-              <span>STUDIO : MUMBAI, IN</span>
+              <span>STUDIO : INDIA</span>
               <DotIcon kind="pin" />
             </button>
 

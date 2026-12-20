@@ -239,14 +239,14 @@ export function ContactView({ onOpenApps }: { onOpenApps: () => void }) {
                 <span className="about-v2-label">(STUDIO DESK)</span>
                 <span className={`contact-desk-badge${deskOpen ? " is-open" : ""}`}>
                   <span className="contact-desk-dot" aria-hidden="true" />
-                  {deskOpen ? "DESK OPEN · MUMBAI" : "ASYNC · REPLIES NEXT MORNING"}
+                  {deskOpen ? "DESK OPEN · INDIA" : "ASYNC · REPLIES NEXT MORNING"}
                 </span>
               </div>
 
               <div className="contact-clocks-row">
                 <div className="contact-clock-cell">
                   <span className="contact-clock-time">{studioClock.label}</span>
-                  <span className="contact-clock-city">MUMBAI · IST</span>
+                  <span className="contact-clock-city">INDIA · IST</span>
                 </div>
                 <span className="contact-clock-arrow" aria-hidden="true">↔</span>
                 <div className="contact-clock-cell">

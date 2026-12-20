@@ -8,8 +8,8 @@ export const ABOUT = {
   role: "Independent designer",
   tagline: "Software you don’t outgrow.",
   status: "Taking on two projects this quarter",
-  location: "Mumbai, India",
-  city: "Mumbai, India",
+  location: "India",
+  city: "India",
   cityTimeZone: "Asia/Kolkata",
   email: "hello@wegrewup.com",
   socials: [
@@ -437,7 +437,7 @@ export const STUDIO_FAQS: FaqItem[] = [
     category: "Working Together",
     question: "What is your current availability and time zone?",
     answer:
-      "We take on two client projects per quarter out of Mumbai, India (IST), collaborating async and live across US, European, and APAC time zones.",
+      "We take on two client projects per quarter out of India (IST), collaborating async and live across US, European, and APAC time zones.",
   },
   {
     id: "bug-feedback",

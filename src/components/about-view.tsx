@@ -169,7 +169,7 @@ export function AboutView({
             </div>
             <div className="about-v2-colophon">
               <strong>WEGREWUP.</strong>
-              <span>INDEPENDENT STUDIO · MUMBAI</span>
+              <span>INDEPENDENT STUDIO · INDIA</span>
               <span>ZERO ADS · ZERO TRACKERS</span>
             </div>
           </div>
