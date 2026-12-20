@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { NextPageBanner } from "./next-page-banner";
 
 interface AppsViewProps {
@@ -8,69 +8,66 @@ interface AppsViewProps {
   initialSlug?: string | null;
 }
 
-interface IndexAppRow {
+interface StageApp {
   id: string;
   slug?: string;
   locked: boolean;
-  title: string;
-  summary: string;
+  hoverName: string;
   iconSrc?: string;
-  previewImage?: string;
+  orbVariant?: "orb-a" | "orb-b" | "orb-c";
 }
 
-const INDEX_ROWS: IndexAppRow[] = [
+const STAGE_APPS: StageApp[] = [
   {
     id: "dote",
     slug: "dote",
     locked: false,
-    title: "DOTe",
-    summary: "A calm, dot-matrix file manager for local, network, and cloud storage.",
+    hoverName: "DOTe",
     iconSrc: "/icons/dote-icon.svg",
-    previewImage: "/pills/dote.jpg",
   },
   {
-    id: "locked-02",
+    id: "locked-1",
     locked: true,
-    title: "Coming soon",
-    summary: "Details locked until launch.",
+    hoverName: "LOCKED",
+    orbVariant: "orb-a",
   },
   {
-    id: "locked-03",
+    id: "locked-2",
     locked: true,
-    title: "Coming soon",
-    summary: "Details locked until launch.",
+    hoverName: "LOCKED",
+    orbVariant: "orb-b",
   },
   {
-    id: "locked-04",
+    id: "locked-3",
     locked: true,
-    title: "Coming soon",
-    summary: "Details locked until launch.",
+    hoverName: "LOCKED",
+    orbVariant: "orb-c",
   },
 ];
 
-function HourglassGlyph() {
+function LockBadgeIcon() {
   return (
     <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
+      width="10"
+      height="10"
+      viewBox="0 0 16 16"
       fill="none"
       aria-hidden="true"
-      className="apps-idx-hourglass"
     >
       <path
-        d="M6.75 3.75H17.25M6.75 20.25H17.25M8.25 3.75V6.65C8.25 8.1 8.95 9.45 10.12 10.3L12 11.66L13.88 10.3C15.05 9.45 15.75 8.1 15.75 6.65V3.75M8.25 20.25V17.35C8.25 15.9 8.95 14.55 10.12 13.7L12 12.34L13.88 13.7C15.05 14.55 15.75 15.9 15.75 17.35V20.25"
+        d="M4.75 7V5.25C4.75 3.455 6.205 2 8 2C9.795 2 11.25 3.455 11.25 5.25V7"
         stroke="currentColor"
-        strokeWidth="1.45"
+        strokeWidth="1.65"
         strokeLinecap="round"
-        strokeLinejoin="round"
       />
-      <path
-        d="M10.25 7.25H13.75"
+      <rect
+        x="3.25"
+        y="7"
+        width="9.5"
+        height="7"
+        rx="2"
         stroke="currentColor"
-        strokeWidth="1.35"
-        strokeLinecap="round"
-        opacity="0.55"
+        strokeWidth="1.65"
       />
     </svg>
   );
@@ -82,121 +79,130 @@ export function AppsView({
   initialSlug,
 }: AppsViewProps) {
   const isReduced = useReducedMotion();
-  const [hoveredRow, setHoveredRow] = useState<string | null>(
+  const [hoveredId, setHoveredId] = useState<string | null>(
     initialSlug === "dote" ? "dote" : null,
   );
 
   useEffect(() => {
     if (initialSlug === "dote") {
-      setHoveredRow("dote");
+      setHoveredId("dote");
     }
   }, [initialSlug]);
 
-  const reveal = isReduced
-    ? {}
-    : {
-        initial: { opacity: 0, y: 12 },
-        animate: { opacity: 1, y: 0 },
-        transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] as const },
-      };
+  const activeApp = STAGE_APPS.find((item) => item.id === hoveredId) ?? null;
 
   return (
     <section
-      className="apps-page apps-idx-page"
+      className="apps-page apps-dot-page"
       aria-label="Apps"
       style={{ viewTransitionName: "home-content" }}
     >
-      <div className="apps-idx-shell">
-        <motion.header className="apps-idx-header" {...reveal}>
-          <h1 className="apps-idx-heading">Apps</h1>
-        </motion.header>
+      {/* Top ~30% CMF-inspired dotted grid band */}
+      <div className="apps-dot-top">
+        <div className="apps-dot-grid-layer" aria-hidden="true" />
 
         <div
-          className="apps-idx-list"
-          onMouseLeave={() => setHoveredRow(null)}
+          className="apps-dot-row"
+          onMouseLeave={() => setHoveredId(null)}
+          role="list"
+          aria-label="Studio apps"
         >
-          {INDEX_ROWS.map((row) => {
-            const isHovered = hoveredRow === row.id;
+          {STAGE_APPS.map((app) => {
+            const isHovered = hoveredId === app.id;
 
-            if (row.locked) {
+            if (app.locked) {
               return (
                 <div
-                  key={row.id}
-                  className={`apps-idx-row is-locked${isHovered ? " is-hovered" : ""}`}
-                  onMouseEnter={() => setHoveredRow(row.id)}
-                  onMouseLeave={() =>
-                    setHoveredRow((prev) => (prev === row.id ? null : prev))
-                  }
-                  aria-disabled="true"
+                  key={app.id}
+                  role="listitem"
+                  className="apps-dot-slot"
                 >
-                  <div className="apps-idx-left">
-                    <span className="apps-idx-icon-slot is-locked" aria-hidden="true">
-                      <HourglassGlyph />
+                  <button
+                    type="button"
+                    className={`apps-dot-trigger is-locked${
+                      isHovered ? " is-hovered" : ""
+                    }`}
+                    aria-label="Locked upcoming app"
+                    onMouseEnter={() => setHoveredId(app.id)}
+                    onFocus={() => setHoveredId(app.id)}
+                    onBlur={() =>
+                      setHoveredId((prev) => (prev === app.id ? null : prev))
+                    }
+                    onClick={() => setHoveredId(app.id)}
+                  >
+                    <span
+                      className={`apps-marble-orb ${app.orbVariant ?? "orb-a"}`}
+                      aria-hidden="true"
+                    >
+                      <span className="apps-marble-swirl is-primary" />
+                      <span className="apps-marble-swirl is-secondary" />
+                      <span className="apps-marble-gloss" />
                     </span>
-                  </div>
 
-                  <div className="apps-idx-main">
-                    <h2 className="apps-idx-title">{row.title}</h2>
-                    <p className="apps-idx-summary">{row.summary}</p>
-                  </div>
-
-                  <div className="apps-idx-action">
-                    <span className="apps-idx-locked-tag">Locked</span>
-                  </div>
+                    <span className="apps-dot-lock" aria-hidden="true">
+                      <LockBadgeIcon />
+                    </span>
+                  </button>
                 </div>
               );
             }
 
             return (
-              <button
-                key={row.id}
-                type="button"
-                className={`apps-idx-row is-live${isHovered ? " is-hovered" : ""}`}
-                onMouseEnter={() => setHoveredRow(row.id)}
-                onMouseLeave={() =>
-                  setHoveredRow((prev) => (prev === row.id ? null : prev))
-                }
-                onFocus={() => setHoveredRow(row.id)}
-                onBlur={() =>
-                  setHoveredRow((prev) => (prev === row.id ? null : prev))
-                }
-                onClick={() => row.slug && onOpenApp(row.slug)}
-                aria-label={`Open ${row.title}`}
+              <div
+                key={app.id}
+                role="listitem"
+                className="apps-dot-slot"
               >
-                <div className="apps-idx-left">
-                  <span className="apps-idx-icon-slot is-live">
+                <button
+                  type="button"
+                  className={`apps-dot-trigger is-live${
+                    isHovered ? " is-hovered" : ""
+                  }`}
+                  aria-label={`Open ${app.hoverName}`}
+                  onMouseEnter={() => setHoveredId(app.id)}
+                  onFocus={() => setHoveredId(app.id)}
+                  onBlur={() =>
+                    setHoveredId((prev) => (prev === app.id ? null : prev))
+                  }
+                  onClick={() => app.slug && onOpenApp(app.slug)}
+                >
+                  <span className="apps-dote-orb">
                     <img
-                      src={row.iconSrc}
-                      alt=""
-                      className="apps-idx-icon"
-                      data-vt-thumb={row.slug === "dote" ? "" : undefined}
+                      src={app.iconSrc}
+                      alt={`${app.hoverName} app icon`}
+                      className="apps-dote-img"
+                      data-vt-thumb={app.slug === "dote" ? "" : undefined}
                       style={
-                        row.slug === "dote"
+                        app.slug === "dote"
                           ? { viewTransitionName: "project-thumb" }
                           : undefined
                       }
                       decoding="async"
                     />
                   </span>
-                </div>
-
-                <div className="apps-idx-main">
-                  <h2 className="apps-idx-title">{row.title}</h2>
-                  <p className="apps-idx-summary">{row.summary}</p>
-                </div>
-
-                <div className="apps-idx-action">
-                  <span className="apps-idx-open-link">
-                    <span>Open</span>
-                    <span className="apps-idx-arrow" aria-hidden="true">
-                      ↗
-                    </span>
-                  </span>
-                </div>
-              </button>
+                </button>
+              </div>
             );
           })}
         </div>
+      </div>
+
+      {/* Lower ~70% calm empty gray canvas revealing only the hovered app name in dotted font */}
+      <div className="apps-dot-canvas" aria-live="polite">
+        <AnimatePresence mode="wait">
+          {activeApp ? (
+            <motion.span
+              key={activeApp.id}
+              className={`apps-dot-name${activeApp.locked ? " is-locked" : ""}`}
+              initial={isReduced ? { opacity: 1 } : { opacity: 0, y: 10 }}
+              animate={isReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              exit={isReduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {activeApp.hoverName}
+            </motion.span>
+          ) : null}
+        </AnimatePresence>
       </div>
 
       <NextPageBanner
