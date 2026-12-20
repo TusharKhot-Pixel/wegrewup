@@ -169,14 +169,6 @@ export function AppsView({
             <p className="hub-header-copy">
               Independent, local-first apps engineered without ads, trackers, or unnecessary noise.
             </p>
-            <button
-              type="button"
-              className="hub-top-btn"
-              onClick={() => onOpenApp("dote")}
-            >
-              <span aria-hidden="true">↗</span>
-              <span>Explore DOTe</span>
-            </button>
           </div>
         </header>
 

@@ -14845,26 +14845,6 @@ html[data-theme="dark"] .hero2-slab,
   color: var(--hub-muted);
 }
 
-.hub-top-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 15px;
-  border-radius: 7px;
-  border: 0;
-  background: var(--hub-top-btn-bg);
-  color: var(--hub-top-btn-ink);
-  font: 500 13px/1 var(--ab-body);
-  letter-spacing: -0.01em;
-  cursor: pointer;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-}
-
-.hub-top-btn:hover {
-  transform: translateY(-1px);
-  opacity: 0.92;
-}
-
 /* 3-Column Bento Grid: 2 Left + Center Gradient Stage + 2 Right */
 .hub-grid {
   display: grid;
