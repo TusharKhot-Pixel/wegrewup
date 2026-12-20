@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    The About page. Every behaviour of the owner's own portfolio, wearing this
    site's skin: ink, bone, ultramarine, hairlines, sharp corners, and this
    site's three typefaces. Two themes, light and dark, both in that palette.
@@ -10562,15 +10562,31 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
   .desktop-home-below .mobile-process-track {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 4px;
     margin: 0;
     padding: 0;
     overflow: visible;
   }
 
+  .desktop-home-below .mobile-process-card:nth-child(1) {
+    border-radius: 22px 4px 4px 4px;
+  }
+
+  .desktop-home-below .mobile-process-card:nth-child(2) {
+    border-radius: 4px 22px 4px 4px;
+  }
+
+  .desktop-home-below .mobile-process-card:nth-child(3) {
+    border-radius: 4px 4px 4px 22px;
+  }
+
+  .desktop-home-below .mobile-process-card:nth-child(4) {
+    border-radius: 4px 4px 22px 4px;
+  }
+
   .desktop-home-below .mobile-process-card {
     flex: none;
-    border-radius: 22px;
+    border-radius: 4px;
     background-color: color-mix(in srgb, var(--ab-ink) 4.5%, var(--ab-plate));
     padding: 1.75rem 1.6rem;
     min-height: 220px;
@@ -10670,6 +10686,20 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
 @media (min-width: 1080px) {
   .desktop-home-below .mobile-process-track {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .desktop-home-below .mobile-process-card:nth-child(1) {
+    border-radius: 22px 4px 4px 22px;
+  }
+
+  .desktop-home-below .mobile-process-card:nth-child(2),
+  .desktop-home-below .mobile-process-card:nth-child(3) {
+    border-radius: 4px;
+  }
+
+  .desktop-home-below .mobile-process-card:nth-child(4) {
+    border-radius: 4px 22px 22px 4px;
   }
 
   .desktop-home-below .home-ed-split {
