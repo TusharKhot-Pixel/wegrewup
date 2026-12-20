@@ -10169,11 +10169,11 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
 .mobile-faq-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 2px;
 }
 
 .mobile-faq-item {
-  border-radius: 14px;
+  border-radius: 0;
   background-color: color-mix(in srgb, var(--ab-ink) 4.2%, var(--ab-plate));
   padding: 0 1rem;
   transition: background-color 260ms ease;
