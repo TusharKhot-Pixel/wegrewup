@@ -11145,25 +11145,47 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
     transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
     height 0.78s cubic-bezier(0.22, 1, 0.36, 1);
   -webkit-mask-image:
-    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.95) 9%, #000 18%, #000 82%, rgba(0, 0, 0, 0.95) 91%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 18%, #000 76%, transparent 100%);
-  -webkit-mask-composite: source-in;
+    radial-gradient(ellipse 9% 38% at 6% 24%, #000 0%, rgba(0, 0, 0, 0.72) 55%, transparent 100%),
+    radial-gradient(ellipse 7.5% 42% at 5% 74%, #000 0%, rgba(0, 0, 0, 0.72) 55%, transparent 100%),
+    radial-gradient(ellipse 9% 40% at 94% 28%, #000 0%, rgba(0, 0, 0, 0.72) 55%, transparent 100%),
+    radial-gradient(ellipse 8% 38% at 95% 76%, #000 0%, rgba(0, 0, 0, 0.72) 55%, transparent 100%),
+    linear-gradient(to right, transparent 0%, transparent 6%, #000 13%, #000 87%, transparent 94%, transparent 100%);
+  -webkit-mask-composite: source-over;
   mask-image:
-    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.95) 9%, #000 18%, #000 82%, rgba(0, 0, 0, 0.95) 91%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 18%, #000 76%, transparent 100%);
-  mask-composite: intersect;
+    radial-gradient(ellipse 9% 38% at 6% 24%, #000 0%, rgba(0, 0, 0, 0.72) 55%, transparent 100%),
+    radial-gradient(ellipse 7.5% 42% at 5% 74%, #000 0%, rgba(0, 0, 0, 0.72) 55%, transparent 100%),
+    radial-gradient(ellipse 9% 40% at 94% 28%, #000 0%, rgba(0, 0, 0, 0.72) 55%, transparent 100%),
+    radial-gradient(ellipse 8% 38% at 95% 76%, #000 0%, rgba(0, 0, 0, 0.72) 55%, transparent 100%),
+    linear-gradient(to right, transparent 0%, transparent 6%, #000 13%, #000 87%, transparent 94%, transparent 100%);
+  mask-composite: add;
+}
+
+.about-v2-founder-liquid-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    var(--ab-plate) 0%,
+    color-mix(in srgb, var(--ab-plate) 55%, transparent) 10%,
+    transparent 24%,
+    transparent 100%
+  );
 }
 
 .about-v2-founder-liquid-wash {
   position: absolute;
-  inset: -12% -8%;
+  inset: -14% -8%;
   background:
-    radial-gradient(36% 78% at 18% 72%, rgba(168, 236, 255, 0.85) 0%, rgba(64, 190, 232, 0.45) 38%, transparent 74%),
-    radial-gradient(34% 72% at 42% 16%, rgba(132, 226, 255, 0.72) 0%, rgba(34, 158, 206, 0.35) 42%, transparent 76%),
-    radial-gradient(30% 70% at 50% 80%, rgba(3, 30, 56, 0.88) 0%, rgba(6, 52, 88, 0.46) 46%, transparent 78%),
-    radial-gradient(38% 82% at 72% 28%, rgba(110, 214, 252, 0.76) 0%, rgba(28, 148, 196, 0.38) 42%, transparent 76%),
-    radial-gradient(40% 78% at 88% 76%, rgba(154, 230, 255, 0.78) 0%, rgba(42, 164, 208, 0.38) 42%, transparent 74%),
-    linear-gradient(128deg, #062b49 0%, #1483b0 26%, #07395f 52%, #178cb8 76%, #052642 100%);
+    radial-gradient(28% 72% at 22% 76%, rgba(196, 241, 255, 0.92) 0%, rgba(72, 192, 232, 0.56) 36%, transparent 68%),
+    radial-gradient(24% 66% at 43% 14%, rgba(146, 232, 255, 0.78) 0%, rgba(28, 148, 198, 0.44) 40%, transparent 70%),
+    radial-gradient(24% 68% at 51% 78%, rgba(2, 20, 40, 0.95) 0%, rgba(4, 34, 62, 0.72) 44%, transparent 74%),
+    radial-gradient(26% 72% at 69% 24%, rgba(132, 224, 255, 0.82) 0%, rgba(26, 144, 194, 0.48) 42%, transparent 72%),
+    radial-gradient(28% 70% at 86% 78%, rgba(190, 238, 255, 0.9) 0%, rgba(56, 178, 222, 0.5) 38%, transparent 68%),
+    radial-gradient(20% 58% at 11% 24%, rgba(2, 22, 44, 0.9) 0%, rgba(5, 38, 68, 0.58) 46%, transparent 76%),
+    linear-gradient(122deg, #062a47 0%, #0d6c96 20%, #052c4d 44%, #1078a3 68%, #04213b 100%);
   transform: translate3d(0, 0, 0);
 }
 
@@ -11172,17 +11194,18 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
   left: 0;
   right: 0;
   bottom: 0;
-  height: 54%;
+  height: 46%;
+  z-index: 2;
   pointer-events: none;
   background: linear-gradient(
     to bottom,
     transparent 0%,
-    color-mix(in srgb, var(--ab-plate) 32%, transparent) 44%,
-    color-mix(in srgb, var(--ab-plate) 82%, transparent) 78%,
+    color-mix(in srgb, var(--ab-plate) 34%, transparent) 42%,
+    color-mix(in srgb, var(--ab-plate) 84%, transparent) 78%,
     var(--ab-plate) 100%
   );
-  opacity: 0.7;
-  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0.9;
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), height 0.78s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -11209,18 +11232,12 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
 
 .about-v2-founder-section.is-open .about-v2-founder-liquid-bg {
   height: clamp(340px, 34vw, 392px);
-  -webkit-mask-image:
-    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.96) 7%, #000 14%, #000 86%, rgba(0, 0, 0, 0.96) 93%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 10%, #000 68%, transparent 100%);
-  mask-image:
-    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.96) 7%, #000 14%, #000 86%, rgba(0, 0, 0, 0.96) 93%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 10%, #000 68%, transparent 100%);
 }
 
 .about-v2-founder-section.is-open .about-v2-founder-liquid-fade {
+  height: 44%;
   opacity: 1;
 }
-
 .about-v2-founder-toggle-left {
   position: relative;
   z-index: 2;
@@ -11268,16 +11285,12 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
     right: -16px;
     height: 124px;
     transform: translate3d(0, 0, 0);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 72%, transparent 100%);
-    -webkit-mask-composite: source-over;
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 72%, transparent 100%);
-    mask-composite: add;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   .about-v2-founder-section.is-open .about-v2-founder-liquid-bg {
     height: clamp(360px, 98vw, 420px);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 66%, transparent 100%);
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 66%, transparent 100%);
   }
 
   .about-v2-founder-liquid-wash {
