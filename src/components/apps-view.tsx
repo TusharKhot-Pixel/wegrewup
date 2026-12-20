@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { NextPageBanner } from "./next-page-banner";
 
 interface AppsViewProps {
@@ -7,237 +8,388 @@ interface AppsViewProps {
   initialSlug?: string | null;
 }
 
-interface CatalogueTile {
+interface DemoReel {
+  id: string;
+  label: string;
+  src: string;
+}
+
+interface AppEntry {
   index: string;
-  num: number;
   id: string;
   slug?: string;
   locked: boolean;
-  areaClass: string;
-  category: string;
   title: string;
-  summary: string;
-  previewSrc: string;
-  badgeSrc?: string;
-  blurColorBg: string;
+  tagline: string;
+  category: string;
+  platform: string;
+  architecture: string;
+  status: string;
+  iconSrc?: string;
+  reels?: DemoReel[];
 }
 
-const CATALOGUE_TILES: CatalogueTile[] = [
+const APP_ENTRIES: AppEntry[] = [
   {
     index: "01",
-    num: 1,
     id: "dote",
     slug: "dote",
     locked: false,
-    areaClass: "is-tile-1",
-    category: "android",
     title: "DOTe",
-    summary:
-      "An independent file manager with the soul of a dot-matrix display — local storage, network shares, and cloud drives inside one calm, monochrome interface.",
-    previewSrc: "/icons/dote-icon.svg",
-    blurColorBg: "#dfe3e8",
+    tagline:
+      "A file manager with the soul of a dot-matrix display — local storage, network shares, and cloud drives inside one calm, monochrome interface.",
+    category: "File Manager",
+    platform: "Android",
+    architecture: "Local-first · Kotlin",
+    status: "In Development",
+    iconSrc: "/icons/dote-icon.svg",
+    reels: [
+      { id: "intro", label: "Overview", src: "/demos/dote/intro.mp4" },
+      { id: "search", label: "Search", src: "/demos/dote/search-home.mp4" },
+      { id: "insights", label: "Storage", src: "/demos/dote/insights.mp4" },
+      { id: "vault", label: "Vault", src: "/demos/dote/secure-vault.mp4" },
+    ],
   },
   {
     index: "02",
-    num: 2,
     id: "locked-02",
     locked: true,
-    areaClass: "is-tile-2",
-    category: "incoming",
     title: "Coming soon",
-    summary: "Currently in the lab. App details remain locked until release.",
-    previewSrc: "/pills/nto.jpg",
-    blurColorBg: "#cfd8e3",
+    tagline:
+      "Currently in the studio. Details, previews, and release notes remain locked until launch.",
+    category: "TBA",
+    platform: "TBA",
+    architecture: "Local-first",
+    status: "Locked",
   },
   {
     index: "03",
-    num: 3,
     id: "locked-03",
     locked: true,
-    areaClass: "is-tile-3",
-    category: "incoming",
     title: "Coming soon",
-    summary: "Currently in the lab. App details remain locked until release.",
-    previewSrc: "/playground/exploded-hardware.jpg",
-    blurColorBg: "#dcd8d2",
+    tagline:
+      "Currently in the studio. Details, previews, and release notes remain locked until launch.",
+    category: "TBA",
+    platform: "TBA",
+    architecture: "Local-first",
+    status: "Locked",
   },
   {
     index: "04",
-    num: 4,
     id: "locked-04",
     locked: true,
-    areaClass: "is-tile-4",
-    category: "incoming",
     title: "Coming soon",
-    summary: "Currently in the lab. App details remain locked until release.",
-    previewSrc: "/showcase/wegrewup-desk.jpg",
-    blurColorBg: "#d5d8dc",
+    tagline:
+      "Currently in the studio. Details, previews, and release notes remain locked until launch.",
+    category: "TBA",
+    platform: "TBA",
+    architecture: "Local-first",
+    status: "Locked",
   },
 ];
+
+function HourglassGlyph({ size = 18 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className="apps-dir-hourglass"
+    >
+      <path
+        d="M6.75 3.75H17.25M6.75 20.25H17.25M8.25 3.75V6.65C8.25 8.1 8.95 9.45 10.12 10.3L12 11.66L13.88 10.3C15.05 9.45 15.75 8.1 15.75 6.65V3.75M8.25 20.25V17.35C8.25 15.9 8.95 14.55 10.12 13.7L12 12.34L13.88 13.7C15.05 14.55 15.75 15.9 15.75 17.35V20.25"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M10.25 7.25H13.75"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        opacity="0.55"
+      />
+    </svg>
+  );
+}
 
 export function AppsView({
   onOpenApp,
   onOpenAbout,
   initialSlug,
 }: AppsViewProps) {
-  const initialIdx = initialSlug === "dote" ? 0 : null;
-  const [hoveredIdx, setHoveredIdx] = useState<number | null>(initialIdx);
-  const [pinnedIdx, setPinnedIdx] = useState<number | null>(initialIdx);
+  const isReduced = useReducedMotion();
+  const initialIdx =
+    initialSlug === "dote"
+      ? 0
+      : Math.max(
+          0,
+          APP_ENTRIES.findIndex((item) => item.slug === initialSlug),
+        );
+
+  const [selectedIdx, setSelectedIdx] = useState<number>(initialIdx);
+  const [activeReelIdx, setActiveReelIdx] = useState<number>(0);
 
   useEffect(() => {
-    if (initialSlug === "dote") {
-      setPinnedIdx(0);
+    if (initialSlug) {
+      const found = APP_ENTRIES.findIndex((item) => item.slug === initialSlug);
+      if (found >= 0) {
+        setSelectedIdx(found);
+      }
     }
   }, [initialSlug]);
 
-  const activeIdx = hoveredIdx ?? pinnedIdx;
-  const activeTile = activeIdx !== null ? CATALOGUE_TILES[activeIdx] : null;
+  const activeEntry = APP_ENTRIES[selectedIdx] ?? APP_ENTRIES[0];
+  const reels = activeEntry.reels ?? [];
+  const activeReel = reels[activeReelIdx] ?? reels[0] ?? null;
+
+  const panelMotion = isReduced
+    ? {}
+    : {
+        initial: { opacity: 0, y: 8 },
+        animate: { opacity: 1, y: 0 },
+        exit: { opacity: 0, y: -6 },
+        transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] as const },
+      };
 
   return (
     <section
-      className="apps-page apps-cat-page"
+      className="apps-page apps-dir-page"
       aria-label="Apps"
       style={{ viewTransitionName: "home-content" }}
     >
-      {/* Inline SVG silver-emboss filter matching tactile stamped plate aesthetic */}
-      <svg
-        width="0"
-        height="0"
-        aria-hidden="true"
-        style={{ position: "absolute", pointerEvents: "none" }}
-      >
-        <defs>
-          <filter id="apps-silver-emboss" colorInterpolationFilters="sRGB">
-            <feColorMatrix type="saturate" values="0" result="gray" />
-            <feComponentTransfer in="gray" result="bright">
-              <feFuncR type="linear" slope="1.08" intercept="0.06" />
-              <feFuncG type="linear" slope="1.08" intercept="0.06" />
-              <feFuncB type="linear" slope="1.12" intercept="0.08" />
-            </feComponentTransfer>
-            <feDropShadow dx="0" dy="4" stdDeviation="6" floodColor="#182234" floodOpacity="0.14" />
-          </filter>
-        </defs>
-      </svg>
+      <div className="apps-dir-shell">
+        <header className="apps-dir-header">
+          <h1 className="apps-dir-heading">Apps</h1>
+          <span className="apps-dir-summary">01 active · 03 in progress</span>
+        </header>
 
-      <div className="apps-cat-shell">
-        <div className="apps-cat-grid" onMouseLeave={() => setHoveredIdx(null)}>
-          {/* Info Reader Card — pastel sky blue in Light mode, rich slate blue in Dark mode */}
-          <aside className="apps-cat-read" aria-live="polite">
-            <div className="apps-cat-read-top">
-              <span className="apps-cat-read-tag">
-                {activeTile ? activeTile.category : "apps"}
-              </span>
-              <span className="apps-cat-read-count">
-                {activeTile
-                  ? `${activeTile.index} / ${String(CATALOGUE_TILES.length).padStart(2, "0")}`
-                  : `${String(CATALOGUE_TILES.length).padStart(2, "0")} items`}
-              </span>
-            </div>
+        <div className="apps-dir-workspace">
+          {/* Left Studio Index Rail */}
+          <aside className="apps-dir-rail" aria-label="Studio app directory">
+            <span className="apps-dir-rail-label">Studio Index</span>
 
-            <div className="apps-cat-read-body" key={activeTile ? activeTile.id : "rest"}>
-              <h1 className="apps-cat-read-title">
-                {activeTile ? activeTile.title : "wegrewup apps"}
-              </h1>
-              <p className="apps-cat-read-copy">
-                {activeTile
-                  ? activeTile.summary
-                  : "Hover on a tile to inspect it."}
-              </p>
-              {activeTile && !activeTile.locked && activeTile.slug ? (
-                <button
-                  type="button"
-                  className="apps-cat-read-btn"
-                  onClick={() => onOpenApp(activeTile.slug!)}
-                >
-                  Open {activeTile.title} ↗
-                </button>
-              ) : null}
-            </div>
+            <nav className="apps-dir-list" aria-label="Select an app">
+              {APP_ENTRIES.map((entry, idx) => {
+                const isActive = selectedIdx === idx;
+                return (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    aria-current={isActive ? "true" : undefined}
+                    className={`apps-dir-item${isActive ? " is-active" : ""}${
+                      entry.locked ? " is-locked" : " is-live"
+                    }`}
+                    onClick={() => setSelectedIdx(idx)}
+                  >
+                    <span className="apps-dir-item-leading">
+                      {entry.locked ? (
+                        <span className="apps-dir-item-icon is-locked">
+                          <HourglassGlyph size={16} />
+                        </span>
+                      ) : (
+                        <img
+                          src={entry.iconSrc}
+                          alt=""
+                          className="apps-dir-item-icon is-live"
+                          decoding="async"
+                        />
+                      )}
+                      <span className="apps-dir-item-title">{entry.title}</span>
+                    </span>
+
+                    <span className="apps-dir-item-meta">
+                      {!entry.locked ? (
+                        <span className="apps-dir-live-dot" aria-hidden="true" />
+                      ) : null}
+                      <span className="apps-dir-item-num">{entry.index}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
+
+            <p className="apps-dir-rail-note">
+              Independent, local-first software built without ads or unnecessary noise.
+            </p>
           </aside>
 
-          {/* 4 Interactive Bento Plates */}
-          {CATALOGUE_TILES.map((tile, idx) => {
-            const isPicked = activeIdx === idx;
-            return (
-              <button
-                key={tile.id}
-                type="button"
-                className={`apps-plate ${tile.areaClass}${isPicked ? " is-on" : ""}${
-                  tile.locked ? " is-locked" : ""
-                }`}
-                aria-label={tile.locked ? "Coming soon" : `Inspect and open ${tile.title}`}
-                aria-disabled={tile.locked ? undefined : false}
-                data-vt-thumb={tile.slug === "dote" ? "" : undefined}
-                style={
-                  tile.slug === "dote"
-                    ? { viewTransitionName: "project-thumb" }
-                    : undefined
-                }
-                onMouseEnter={() => setHoveredIdx(idx)}
-                onFocus={() => setHoveredIdx(idx)}
-                onBlur={() => setHoveredIdx(null)}
-                onClick={() => {
-                  const isTouch =
-                    typeof window !== "undefined" &&
-                    window.matchMedia("(max-width: 768px), (hover: none)").matches;
-
-                  if (tile.locked) {
-                    setPinnedIdx(idx);
-                    return;
-                  }
-
-                  if (isTouch && pinnedIdx !== idx) {
-                    setPinnedIdx(idx);
-                    return;
-                  }
-
-                  if (tile.slug) {
-                    onOpenApp(tile.slug);
-                  }
-                }}
-              >
-                <span className="apps-plate-art" aria-hidden="true">
-                  {tile.locked ? (
-                    <span
-                      className="apps-plate-locked-blur"
-                      style={{ backgroundColor: tile.blurColorBg }}
-                    >
-                      <img src={tile.previewSrc} alt="" decoding="async" />
+          {/* Right Live Detail Canvas */}
+          <div className="apps-dir-canvas" aria-live="polite">
+            <AnimatePresence mode="wait">
+              {!activeEntry.locked ? (
+                <motion.div
+                  key={activeEntry.id}
+                  className="apps-dir-detail"
+                  {...panelMotion}
+                >
+                  <div className="apps-dir-detail-top">
+                    <span className="apps-dir-counter">
+                      {activeEntry.index} / {String(APP_ENTRIES.length).padStart(2, "0")}
                     </span>
-                  ) : (
-                    <>
-                      <span className="apps-plate-layer is-silver">
-                        <img
-                          src={tile.previewSrc}
-                          alt=""
-                          className="apps-plate-icon-only"
-                          decoding="async"
-                        />
-                      </span>
-                      <span className="apps-plate-layer is-color">
-                        <img
-                          src={tile.previewSrc}
-                          alt=""
-                          className="apps-plate-icon-only"
-                          decoding="async"
-                        />
-                      </span>
-                    </>
-                  )}
-                </span>
+                    <span className="apps-dir-status-badge is-live">
+                      <span className="apps-dir-live-dot" aria-hidden="true" />
+                      {activeEntry.status}
+                    </span>
+                  </div>
 
-                {tile.locked ? (
-                  <span className="apps-plate-soon-pill" aria-hidden="true">
-                    Coming soon
-                  </span>
-                ) : null}
+                  <div className="apps-dir-hero">
+                    <div className="apps-dir-copy-col">
+                      <img
+                        src={activeEntry.iconSrc}
+                        alt={`${activeEntry.title} icon`}
+                        className="apps-dir-hero-icon"
+                        data-vt-thumb={activeEntry.slug === "dote" ? "" : undefined}
+                        style={
+                          activeEntry.slug === "dote"
+                            ? { viewTransitionName: "project-thumb" }
+                            : undefined
+                        }
+                      />
 
-                <span className="apps-plate-num" aria-hidden="true">
-                  {tile.num}
-                </span>
-              </button>
-            );
-          })}
+                      <div className="apps-dir-copy-block">
+                        <h2 className="apps-dir-app-title">{activeEntry.title}</h2>
+                        <p className="apps-dir-app-tagline">{activeEntry.tagline}</p>
+                      </div>
+
+                      <div className="apps-dir-actions">
+                        <button
+                          type="button"
+                          className="apps-dir-primary-btn"
+                          onClick={() => activeEntry.slug && onOpenApp(activeEntry.slug)}
+                        >
+                          <span>Open {activeEntry.title}</span>
+                          <span aria-hidden="true">↗</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {activeReel ? (
+                      <div className="apps-dir-preview-col">
+                        <div
+                          className="apps-dir-stage"
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`Open ${activeEntry.title} case study`}
+                          onClick={() => activeEntry.slug && onOpenApp(activeEntry.slug)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              if (activeEntry.slug) onOpenApp(activeEntry.slug);
+                            }
+                          }}
+                        >
+                          <div className="apps-dir-phone">
+                            <span className="apps-dir-phone-notch" aria-hidden="true" />
+                            <div className="apps-dir-phone-screen">
+                              <video
+                                key={activeReel.id}
+                                src={activeReel.src}
+                                poster="/pills/dote.jpg"
+                                autoPlay
+                                muted
+                                loop
+                                playsInline
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {reels.length > 1 ? (
+                          <div
+                            className="apps-dir-reels"
+                            role="tablist"
+                            aria-label={`${activeEntry.title} preview views`}
+                          >
+                            {reels.map((reel, idx) => (
+                              <button
+                                key={reel.id}
+                                type="button"
+                                role="tab"
+                                aria-selected={idx === activeReelIdx}
+                                className={`apps-dir-reel-btn${
+                                  idx === activeReelIdx ? " is-active" : ""
+                                }`}
+                                onClick={() => setActiveReelIdx(idx)}
+                              >
+                                {reel.label}
+                              </button>
+                            ))}
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <dl className="apps-dir-specs">
+                    <div className="apps-dir-spec">
+                      <dt>Category</dt>
+                      <dd>{activeEntry.category}</dd>
+                    </div>
+                    <div className="apps-dir-spec">
+                      <dt>Platform</dt>
+                      <dd>{activeEntry.platform}</dd>
+                    </div>
+                    <div className="apps-dir-spec">
+                      <dt>Architecture</dt>
+                      <dd>{activeEntry.architecture}</dd>
+                    </div>
+                    <div className="apps-dir-spec">
+                      <dt>Status</dt>
+                      <dd>{activeEntry.status}</dd>
+                    </div>
+                  </dl>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key={activeEntry.id}
+                  className="apps-dir-detail is-locked"
+                  {...panelMotion}
+                >
+                  <div className="apps-dir-detail-top">
+                    <span className="apps-dir-counter">
+                      {activeEntry.index} / {String(APP_ENTRIES.length).padStart(2, "0")}
+                    </span>
+                    <span className="apps-dir-status-badge is-locked">
+                      Locked
+                    </span>
+                  </div>
+
+                  <div className="apps-dir-locked-stage">
+                    <div className="apps-dir-locked-crosshair" aria-hidden="true">
+                      <span className="apps-dir-locked-icon-box">
+                        <HourglassGlyph size={32} />
+                      </span>
+                    </div>
+                    <h2 className="apps-dir-locked-title">Coming soon</h2>
+                    <p className="apps-dir-locked-copy">{activeEntry.tagline}</p>
+                  </div>
+
+                  <dl className="apps-dir-specs">
+                    <div className="apps-dir-spec">
+                      <dt>Category</dt>
+                      <dd>{activeEntry.category}</dd>
+                    </div>
+                    <div className="apps-dir-spec">
+                      <dt>Platform</dt>
+                      <dd>{activeEntry.platform}</dd>
+                    </div>
+                    <div className="apps-dir-spec">
+                      <dt>Architecture</dt>
+                      <dd>{activeEntry.architecture}</dd>
+                    </div>
+                    <div className="apps-dir-spec">
+                      <dt>Status</dt>
+                      <dd>{activeEntry.status}</dd>
+                    </div>
+                  </dl>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </div>
 
