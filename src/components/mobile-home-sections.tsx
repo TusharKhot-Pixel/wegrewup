@@ -15,19 +15,19 @@ interface MobileHomeSectionsProps {
 const PROCESS_MEDIA: Record<string, { src: string; alt: string }> = {
   "01": {
     src: "/process/process-01.jpg",
-    alt: "Minimalist monochrome ink botanical bloom on textured paper",
+    alt: "Halftone monochrome botanical rosette print on textured paper",
   },
   "02": {
     src: "/process/process-02.jpg",
-    alt: "Alpine mountain peak ridge emerging through cloud mist under blue sky",
+    alt: "Minimalist pink and green halftone mesa monolith against clear blue sky",
   },
   "03": {
     src: "/process/process-03.jpg",
-    alt: "Macro optical glass light ribbons dispersing cerulean, emerald, and magenta",
+    alt: "Grainy vibrant orange, magenta, and cyan dune wave against sky blue",
   },
   "04": {
     src: "/process/process-04.jpg",
-    alt: "Soft sculptural waves in slate blue, warm blush, and pearl mist",
+    alt: "Chromatic iceberg and deep water reflection on a dark night horizon",
   },
 };
 
