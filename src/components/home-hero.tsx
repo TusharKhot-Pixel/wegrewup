@@ -14,33 +14,30 @@ interface CellAnim {
 }
 
 function sampleThermalPalette(val: number, bThreshold: number): [number, number, number] {
-  // Bold graphic thermal false-color palette matching @kaolti:
-  // Deep midnight navy silhouette -> magenta/cyan contour rim -> emerald transition -> large crimson red -> cadmium yellow -> white core
-  const d = (bThreshold - 0.5) * 0.065;
+  // Exact @kaolti thermal contour bands:
+  // Deep midnight navy silhouette -> thin iridescent cyan/magenta/acid-green contour -> bold signal crimson red -> cadmium yellow -> white core
+  const d = (bThreshold - 0.5) * 0.055;
   const q = Math.max(0, Math.min(1, val + d));
 
-  if (q < 0.24) {
-    // Deep midnight obsidian-navy shape (dithered subtle navy texture)
-    return bThreshold > 0.52 ? [10, 22, 54] : [16, 40, 92];
+  if (q < 0.25) {
+    return bThreshold > 0.56 ? [11, 22, 58] : [7, 15, 42];
   }
-  if (q < 0.31) {
-    // Thin neon magenta/violet + electric cyan contour rim framing dark zone
-    return q < 0.275 ? [216, 26, 178] : [0, 224, 248];
+  if (q < 0.285) {
+    return [242, 24, 186]; // neon magenta inner contour
   }
-  if (q < 0.38) {
-    // Crisp green transition line
-    return [24, 206, 86];
+  if (q < 0.32) {
+    return [0, 238, 255]; // electric cyan contour
+  }
+  if (q < 0.355) {
+    return [26, 224, 78]; // crisp emerald-lime edge
   }
   if (q < 0.72) {
-    // Expansive bold crimson red field
-    return [226, 16, 26];
+    return [234, 14, 24]; // pure saturated crimson red field
   }
-  if (q < 0.91) {
-    // Saturated cadmium yellow highlight mass
-    return [248, 226, 8];
+  if (q < 0.915) {
+    return [255, 234, 4]; // saturated cadmium yellow lobe
   }
-  // Crisp white peak dot cluster inside yellow
-  return [252, 253, 250];
+  return [253, 254, 251]; // crisp white highlight core
 }
 
 function createContourTextures(size: number): {
@@ -100,14 +97,14 @@ function createContourTextures(size: number): {
       const gc = Math.min(CENTER_N - 1, Math.floor((x / res) * CENTER_N));
       const gIdx = gr * CENTER_N + gc;
 
-      // Topographic asymmetric dual lobe matching @kaolti's dark left lobe + yellow right lobe
-      const leftDip = Math.exp(-((nx + 0.25) ** 2 * 3.4 + (ny + 0.1) ** 2 * 2.1));
-      const rightPeak = Math.exp(-((nx - 0.52) ** 2 * 4.0 + (ny - 0.24) ** 2 * 3.2));
+      // Dual-lobe sculpted thermal contour matching @kaolti's dark left lobe + yellow/red right mass
+      const leftDip = Math.exp(-((nx + 0.36 + Math.sin(ny * 2.6) * 0.12) ** 2 * 4.0 + (ny + 0.08) ** 2 * 1.35));
+      const rightPeak = Math.exp(-((nx - 0.46 + Math.cos(ny * 2.2) * 0.08) ** 2 * 4.2 + (ny + 0.04) ** 2 * 3.4));
       const wave =
-        Math.sin(nx * 2.6 + Math.cos(ny * 2.4) * 1.15) * 0.14 +
-        Math.cos(ny * 2.8 - nx * 1.4) * 0.1;
+        Math.sin(nx * 2.4 + Math.cos(ny * 2.2) * 1.05) * 0.11 +
+        Math.cos(ny * 2.7 - nx * 1.2) * 0.08;
 
-      const raw = 0.52 - leftDip * 0.48 + rightPeak * 0.46 + wave;
+      const raw = 0.55 - leftDip * 0.52 + rightPeak * 0.48 + wave;
       const val = Math.max(0, Math.min(1, raw));
 
       const bThreshold = bayer[(y & 3) * 4 + (x & 3)] / 16;
@@ -272,7 +269,7 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
     const rowEnd = CENTER_N + Math.ceil((h - (centerTop + centerSize)) / cellSize);
 
     const p = pointerPxRef.current;
-    const radius = cellSize * 1.48;
+    const radius = cellSize * 1.72;
     const springAlpha = 1 - Math.exp(-13 * dt);
     const states = cellStatesRef.current;
 
@@ -434,7 +431,7 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
           fh,
         );
 
-        const thermalAlpha = Math.max(0, Math.min(1, (lift - 0.34) / 0.38));
+        const thermalAlpha = Math.max(0, Math.min(1, (lift - 0.18) / 0.26));
         if (thermalAlpha > 0.01) {
           ctx.globalAlpha = thermalAlpha;
           ctx.drawImage(
