@@ -11098,6 +11098,16 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
   margin-top: clamp(3.5rem, 8vh, 6rem);
   border-top: 1px solid var(--ab-hair);
   border-bottom: 1px solid var(--ab-hair);
+  transition: border-color 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-v2-founder-section.is-hovered {
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+}
+
+.about-v2-founder-section.is-open {
+  border-top-color: transparent;
 }
 
 .about-v2-founder-toggle {
@@ -11148,16 +11158,23 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -1px;
+  bottom: -2px;
   width: 100%;
-  height: 120px;
+  height: 44px;
   display: block;
   pointer-events: none;
-  opacity: 0;
-  transform: translateY(14px);
+  opacity: 0.72;
+  transform: translateY(4px);
   transition:
     opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.92s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-v2-founder-section.is-open .about-v2-founder-liquid-bottom-wave {
+  height: 120px;
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .about-liquid-fold {

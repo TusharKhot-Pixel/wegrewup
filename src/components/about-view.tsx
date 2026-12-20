@@ -138,6 +138,13 @@ export function AboutView({
                   <stop offset="100%" stopColor="#000000" />
                 </linearGradient>
 
+                <linearGradient id="aboutLiquidEdgeFadeY" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#000000" />
+                  <stop offset="16%" stopColor="#ffffff" />
+                  <stop offset="82%" stopColor="#ffffff" />
+                  <stop offset="100%" stopColor="#000000" />
+                </linearGradient>
+
                 <mask id="aboutLiquidWaveMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="260">
                   <rect x="0" y="0" width="1200" height="260" fill="#000000" />
                   <path
@@ -167,6 +174,14 @@ export function AboutView({
                     width="1200"
                     height="260"
                     fill="url(#aboutLiquidEdgeFadeX)"
+                    style={{ mixBlendMode: "multiply" }}
+                  />
+                  <rect
+                    x="0"
+                    y="0"
+                    width="1200"
+                    height="260"
+                    fill="url(#aboutLiquidEdgeFadeY)"
                     style={{ mixBlendMode: "multiply" }}
                   />
                 </mask>
