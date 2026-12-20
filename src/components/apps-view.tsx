@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import "@fontsource/cabin-sketch/400.css";
 import "@fontsource/cabin-sketch/700.css";
@@ -126,6 +126,140 @@ function HourglassGlyph({ size = 20 }: { size?: number }) {
   );
 }
 
+interface HLine {
+  y: number;
+  x1: number;
+  x2: number;
+}
+
+interface VLine {
+  x: number;
+  y1: number;
+  y2: number;
+}
+
+interface VertexDot {
+  x: number;
+  y: number;
+  cellIds: string[];
+}
+
+interface HubGridGeometry {
+  width: number;
+  height: number;
+  hLines: HLine[];
+  vLines: VLine[];
+  dots: VertexDot[];
+}
+
+function mergeSegments(intervals: Array<[number, number]>): Array<[number, number]> {
+  if (intervals.length === 0) return [];
+  const sorted = [...intervals].sort((a, b) => a[0] - b[0]);
+  const merged: Array<[number, number]> = [[sorted[0][0], sorted[0][1]]];
+  for (let i = 1; i < sorted.length; i += 1) {
+    const prev = merged[merged.length - 1];
+    const curr = sorted[i];
+    if (curr[0] <= prev[1] + 2) {
+      prev[1] = Math.max(prev[1], curr[1]);
+    } else {
+      merged.push([curr[0], curr[1]]);
+    }
+  }
+  return merged;
+}
+
+function measureHubGrid(gridEl: HTMLElement): HubGridGeometry | null {
+  const rect = gridEl.getBoundingClientRect();
+  if (rect.width < 10 || rect.height < 10) return null;
+
+  const hMap = new Map<number, Array<[number, number]>>();
+  const vMap = new Map<number, Array<[number, number]>>();
+  const dotMap = new Map<string, VertexDot>();
+
+  const addH = (yRaw: number, x1Raw: number, x2Raw: number) => {
+    const y = Math.round(yRaw);
+    let keyY = y;
+    for (const existing of hMap.keys()) {
+      if (Math.abs(existing - y) <= 1.5) {
+        keyY = existing;
+        break;
+      }
+    }
+    const bucket = hMap.get(keyY) ?? [];
+    bucket.push([Math.round(x1Raw), Math.round(x2Raw)]);
+    hMap.set(keyY, bucket);
+  };
+
+  const addV = (xRaw: number, y1Raw: number, y2Raw: number) => {
+    const x = Math.round(xRaw);
+    let keyX = x;
+    for (const existing of vMap.keys()) {
+      if (Math.abs(existing - x) <= 1.5) {
+        keyX = existing;
+        break;
+      }
+    }
+    const bucket = vMap.get(keyX) ?? [];
+    bucket.push([Math.round(y1Raw), Math.round(y2Raw)]);
+    vMap.set(keyX, bucket);
+  };
+
+  const addDot = (xRaw: number, yRaw: number, cellId: string) => {
+    const x = Math.round(xRaw);
+    const y = Math.round(yRaw);
+    for (const dot of dotMap.values()) {
+      if (Math.abs(dot.x - x) <= 2 && Math.abs(dot.y - y) <= 2) {
+        if (!dot.cellIds.includes(cellId)) dot.cellIds.push(cellId);
+        return;
+      }
+    }
+    dotMap.set(`${x}:${y}`, { x, y, cellIds: [cellId] });
+  };
+
+  const items = Array.from(gridEl.querySelectorAll<HTMLElement>("[data-hub-cell]"));
+  items.forEach((el) => {
+    const cellId = el.getAttribute("data-hub-cell") ?? "";
+    const cr = el.getBoundingClientRect();
+    if (cr.width < 1 || cr.height < 1) return;
+    const left = cr.left - rect.left;
+    const right = cr.right - rect.left;
+    const top = cr.top - rect.top;
+    const bottom = cr.bottom - rect.top;
+
+    addH(top, left, right);
+    addH(bottom, left, right);
+    addV(left, top, bottom);
+    addV(right, top, bottom);
+
+    addDot(left, top, cellId);
+    addDot(right, top, cellId);
+    addDot(left, bottom, cellId);
+    addDot(right, bottom, cellId);
+  });
+
+  const hLines: HLine[] = [];
+  for (const [y, segs] of hMap.entries()) {
+    for (const [x1, x2] of mergeSegments(segs)) {
+      hLines.push({ y, x1, x2 });
+    }
+  }
+
+  const vLines: VLine[] = [];
+  for (const [x, segs] of vMap.entries()) {
+    for (const [y1, y2] of mergeSegments(segs)) {
+      vLines.push({ x, y1, y2 });
+    }
+  }
+
+  return {
+    width: Math.round(rect.width),
+    height: Math.round(rect.height),
+    hLines,
+    vLines,
+    dots: Array.from(dotMap.values()),
+  };
+}
+
 export function AppsView({
   onOpenApp,
   onOpenAbout,
@@ -136,12 +270,37 @@ export function AppsView({
     initialSlug === "dote" ? "dote" : "dote",
   );
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const [geometry, setGeometry] = useState<HubGridGeometry | null>(null);
 
   useEffect(() => {
     if (initialSlug === "dote") {
       setSelectedId("dote");
     }
   }, [initialSlug]);
+
+  useEffect(() => {
+    const gridEl = gridRef.current;
+    if (!gridEl) return;
+    let rafId = 0;
+    const sync = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        const next = measureHubGrid(gridEl);
+        if (next) setGeometry(next);
+      });
+    };
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(gridEl);
+    window.addEventListener("resize", sync);
+    document.fonts?.ready.then(sync).catch(() => {});
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+      window.removeEventListener("resize", sync);
+    };
+  }, []);
 
   const activeId = hoveredId ?? selectedId;
   const activeApp = HUB_APPS.find((item) => item.id === activeId) ?? HUB_APPS[0];
@@ -175,8 +334,9 @@ export function AppsView({
           </div>
         </header>
 
-        {/* 4 Outer App Cards + Center Gradient Showcase Stage */}
+        {/* 4 Outer App Cells + Center Cutting-Mat Stage (Dashed Grid Matrix) */}
         <div
+          ref={gridRef}
           className="hub-grid"
           onMouseLeave={() => setHoveredId(null)}
         >
@@ -186,6 +346,7 @@ export function AppsView({
               <button
                 key={app.id}
                 type="button"
+                data-hub-cell={app.id}
                 className={`hub-side-card ${app.areaClass}${
                   isActive ? " is-active" : ""
                 }${app.locked ? " is-locked" : " is-live"}`}
@@ -211,6 +372,7 @@ export function AppsView({
 
           {/* Center Playground Cutting-Mat Stage with Grain Icon & Pencil-Written Notes */}
           <div
+            data-hub-cell="center"
             className="hub-center-stage"
             aria-live="polite"
             data-vt-thumb={!activeApp.locked && activeApp.slug === "dote" ? "" : undefined}
@@ -312,6 +474,49 @@ export function AppsView({
               </motion.div>
             </AnimatePresence>
           </div>
+
+          {geometry ? (
+            <svg
+              className="hub-dgrid-lines"
+              viewBox={`0 0 ${geometry.width} ${geometry.height}`}
+              width={geometry.width}
+              height={geometry.height}
+              aria-hidden="true"
+            >
+              {geometry.hLines.map((line, i) => (
+                <line
+                  key={`h-${i}`}
+                  x1={line.x1}
+                  y1={line.y + 0.5}
+                  x2={line.x2}
+                  y2={line.y + 0.5}
+                  shapeRendering="crispEdges"
+                />
+              ))}
+              {geometry.vLines.map((line, i) => (
+                <line
+                  key={`v-${i}`}
+                  x1={line.x + 0.5}
+                  y1={line.y1}
+                  x2={line.x + 0.5}
+                  y2={line.y2}
+                  shapeRendering="crispEdges"
+                />
+              ))}
+              {geometry.dots.map((dot, i) => {
+                const isDotActive = activeId && dot.cellIds.includes(activeId);
+                return (
+                  <circle
+                    key={`d-${i}`}
+                    cx={dot.x}
+                    cy={dot.y}
+                    r={isDotActive ? 2.5 : 2}
+                    className={isDotActive ? "is-active" : undefined}
+                  />
+                );
+              })}
+            </svg>
+          ) : null}
         </div>
       </div>
 

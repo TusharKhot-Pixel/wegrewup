@@ -14905,16 +14905,51 @@ html[data-theme="dark"] .hero2-slab,
   color: var(--hub-muted);
 }
 
-/* 3-Column Bento Grid: 2 Left + Center Gradient Stage + 2 Right */
+/* 3-Column Dashed Grid Matrix: 2 Left + Center Cutting-Mat + 2 Right */
 .hub-grid {
+  --hub-dgrid-line: rgba(20, 20, 18, 0.16);
+  --hub-dgrid-dot: rgba(20, 20, 18, 0.44);
+  --hub-dgrid-dot-active: rgba(20, 20, 18, 0.88);
+  --hub-wash: rgba(20, 20, 18, 0.03);
+  position: relative;
   display: grid;
   grid-template-columns: minmax(220px, 1fr) minmax(360px, 1.48fr) minmax(220px, 1fr);
   grid-template-rows: minmax(210px, 1fr) minmax(210px, 1fr);
   grid-template-areas:
     "tl center tr"
     "bl center br";
-  gap: 12px;
+  gap: 0;
   align-items: stretch;
+}
+
+[data-theme="dark"] .hub-grid {
+  --hub-dgrid-line: rgba(236, 231, 223, 0.16);
+  --hub-dgrid-dot: rgba(236, 231, 223, 0.42);
+  --hub-dgrid-dot-active: rgba(236, 231, 223, 0.92);
+  --hub-wash: rgba(255, 255, 255, 0.036);
+}
+
+.hub-dgrid-lines {
+  position: absolute;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 4;
+}
+
+.hub-dgrid-lines line {
+  stroke: var(--hub-dgrid-line);
+  stroke-width: 1;
+  stroke-dasharray: 5 5;
+}
+
+.hub-dgrid-lines circle {
+  fill: var(--hub-dgrid-dot);
+  transition: fill 0.22s ease, r 0.22s ease;
+}
+
+.hub-dgrid-lines circle.is-active {
+  fill: var(--hub-dgrid-dot-active);
 }
 
 .hub-side-card.is-tl {
@@ -14939,9 +14974,9 @@ html[data-theme="dark"] .hero2-slab,
   align-items: center;
   justify-content: center;
   padding: clamp(22px, 2.4vw, 30px);
-  border-radius: 8px;
+  border-radius: 0;
   border: 0;
-  background: var(--hub-card);
+  background: transparent;
   color: var(--hub-ink);
   cursor: pointer;
   box-sizing: border-box;
@@ -14954,7 +14989,7 @@ html[data-theme="dark"] .hero2-slab,
 .hub-side-card:hover,
 .hub-side-card:focus-visible,
 .hub-side-card.is-active {
-  background: var(--hub-card-active);
+  background: var(--hub-wash);
 }
 
 .hub-side-card.is-locked {
@@ -14987,7 +15022,7 @@ html[data-theme="dark"] .hero2-slab,
 }
 
 .hub-dote-dot-bottom {
-  fill: var(--hub-card-active);
+  fill: var(--ab-plate);
 }
 
 [data-theme="dark"] .hub-dote-body {
@@ -14999,7 +15034,7 @@ html[data-theme="dark"] .hero2-slab,
 }
 
 [data-theme="dark"] .hub-dote-dot-bottom {
-  fill: var(--hub-card-active);
+  fill: var(--ab-plate);
 }
 
 .hub-hourglass {
@@ -15016,7 +15051,7 @@ html[data-theme="dark"] .hero2-slab,
 .hub-center-stage {
   grid-area: center;
   position: relative;
-  border-radius: 8px;
+  border-radius: 0;
   border: 0;
   overflow: hidden;
   display: flex;
@@ -15172,7 +15207,7 @@ html[data-theme="dark"] .hero2-slab,
       "center center"
       "tl tr"
       "bl br";
-    gap: 10px;
+    gap: 0;
   }
 
   .hub-center-stage {
