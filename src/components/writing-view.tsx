@@ -29,10 +29,9 @@ const NOTE_IMAGES: Record<string, { src: string; alt: string }> = {
 };
 
 export function WritingView({
-  onSelectNote,
   onOpenPlayground,
 }: {
-  onSelectNote: (slug: string) => void;
+  onSelectNote?: (slug: string) => void;
   onOpenPlayground: () => void;
 }) {
   const [openSlug, setOpenSlug] = useState<string | null>(NOTES[0]?.slug ?? null);
@@ -109,16 +108,6 @@ export function WritingView({
                           {note.body.map((paragraph) => (
                             <p key={paragraph}>{paragraph}</p>
                           ))}
-                          <div className="ed-note-drawer-foot">
-                            <button
-                              type="button"
-                              className="ed-note-standalone"
-                              tabIndex={isOpen ? 0 : -1}
-                              onClick={() => onSelectNote(note.slug)}
-                            >
-                              Open standalone view ↗
-                            </button>
-                          </div>
                         </div>
                       </div>
                     </div>
