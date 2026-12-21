@@ -593,6 +593,7 @@ export function App() {
   const routeByIdxRef = useRef<Map<number, Route>>(new Map());
   const scrollByIdxRef = useRef<Map<number, number>>(new Map());
   const vtDrivenRef = useRef(false);
+  const skipExitGhostRef = useRef(false);
   const skipNextWorkScrollResetRef = useRef(false);
   const [booted, setBooted] = useState(() => {
     if (typeof window === "undefined") return true;
@@ -894,6 +895,9 @@ export function App() {
       };
 
       const apply = () => {
+        if (current.name === "home" && target.name === "work") {
+          skipExitGhostRef.current = true;
+        }
         if (target.name === "work") {
           workHostTabRef.current = nextHost;
         } else if (target.name === "home" || target.name === "apps") {
@@ -1060,6 +1064,9 @@ export function App() {
       );
 
       const apply = () => {
+        if (isHomeToApp) {
+          skipExitGhostRef.current = true;
+        }
         workHostTabRef.current = nextHost;
         workScrollYRef.current = 0;
         if (target.name === "work") {
@@ -1091,7 +1098,11 @@ export function App() {
             }
           }
         } else {
-          if (!useViewTransition) {
+          if (isHomeToApp) {
+            pendingScrollTopRef.current = null;
+            lenisRef.current?.scrollTo(0, { immediate: true, force: true });
+            window.scrollTo({ top: 0, behavior: "instant" });
+          } else if (!useViewTransition) {
             pendingScrollTopRef.current = 0;
           } else {
             lenisRef.current?.scrollTo(0, { immediate: true, force: true });
@@ -1615,6 +1626,7 @@ export function App() {
           mode={vtDrivenRef.current ? "sync" : "wait"}
           custom={tabDirNum}
           onExitComplete={() => {
+            skipExitGhostRef.current = false;
             if (pendingScrollTopRef.current !== null) {
               const top = pendingScrollTopRef.current;
               pendingScrollTopRef.current = null;
@@ -1643,7 +1655,7 @@ export function App() {
             }
             animate={route.name === "work" ? { opacity: 1 } : fontsReady ? "center" : "enter"}
             exit={
-              vtDrivenRef.current || (isCompactHome && route.name === "work")
+              vtDrivenRef.current || skipExitGhostRef.current || (isCompactHome && route.name === "work")
                 ? { opacity: 0, display: "none", transition: { duration: 0 } }
                 : route.name === "work"
                   ? { opacity: 0, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }
