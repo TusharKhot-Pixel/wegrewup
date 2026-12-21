@@ -9,6 +9,25 @@ const NOTE_TAGS: Record<string, string> = {
   "reading-the-brief": "STUDIO",
 };
 
+const NOTE_IMAGES: Record<string, { src: string; alt: string }> = {
+  "constraints-ship": {
+    src: "/writing/constraints-ship.jpg",
+    alt: "Halftone monochrome monstera leaf print on textured paper",
+  },
+  "motion-as-grammar": {
+    src: "/writing/motion-as-grammar.jpg",
+    alt: "Cyan and magenta jellyfish illustration on dark ground",
+  },
+  "systems-rot": {
+    src: "/writing/systems-rot.jpg",
+    alt: "Halftone blue, pink, and sage branching river delta artwork",
+  },
+  "reading-the-brief": {
+    src: "/writing/reading-the-brief.jpg",
+    alt: "Vibrant chromatic waterfall artwork",
+  },
+};
+
 export function WritingView({
   onSelectNote,
   onOpenPlayground,
@@ -43,6 +62,7 @@ export function WritingView({
             {NOTES.map((note, idx) => {
               const isOpen = openSlug === note.slug;
               const tag = NOTE_TAGS[note.slug] ?? "NOTE";
+              const cover = NOTE_IMAGES[note.slug];
 
               return (
                 <li key={note.slug} className={`ed-note-item${isOpen ? " is-open" : ""}`}>
@@ -67,6 +87,11 @@ export function WritingView({
                         </div>
                       </div>
                     </div>
+                    {cover ? (
+                      <span className="ed-note-thumb" aria-hidden="true">
+                        <img src={cover.src} alt="" loading="lazy" decoding="async" />
+                      </span>
+                    ) : null}
                     <span className={`ed-note-plus${isOpen ? " is-open" : ""}`} aria-hidden="true">
                       <span className="ed-plus-h" />
                       <span className="ed-plus-v" />
