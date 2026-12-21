@@ -865,9 +865,7 @@ export function App() {
       setCrtRevealDelay(
         current.name === "apps" && target.name === "work" && !isCompact
           ? 400
-          : current.name === "home" && target.name === "work"
-            ? 110
-            : 0,
+          : 0,
       );
 
       const currentMotionKey = getTabKey(current, currentHost);
@@ -876,7 +874,9 @@ export function App() {
       const isHomeWorkPair =
         (current.name === "home" && target.name === "work") ||
         (current.name === "work" && target.name === "home");
-      const useViewTransition = isSameMotionGroup || isHomeWorkPair;
+      // Let Framer Motion run live Material 3 Fade Through for Home <-> App
+      // so the incoming app page content isn't snapshot at opacity: 0 by startViewTransition.
+      const useViewTransition = isSameMotionGroup && !isHomeWorkPair;
 
       setTabDirNum(
         isHistoryBack || getTabOrder(target, phaseRef.current) < getTabOrder(current, phaseRef.current)
@@ -1051,7 +1051,7 @@ export function App() {
       const isCompact =
         typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches;
       const useViewTransition =
-        isSameMotionGroup || isFadeThrough || (current.name === "work" && target.name === "apps");
+        (isSameMotionGroup && !isFadeThrough) || (current.name === "work" && target.name === "apps");
 
       setTabDirNum(
         options?.isBack || getTabOrder(target, targetPhase) < getTabOrder(current, phaseRef.current)
@@ -1067,9 +1067,7 @@ export function App() {
           setCrtRevealDelay(
             current.name === "apps" && !isCompact
               ? 400
-              : isHomeToApp
-                ? 110
-                : 0,
+              : 0,
           );
         } else {
           setReturningSlug(options?.returningSlug ?? null);
@@ -1629,7 +1627,11 @@ export function App() {
           }}
         >
           <motion.div
-            key={getTabKey(route, workHostTabRef.current)}
+            key={
+              route.name === "work"
+                ? `work-${workHostTabRef.current}-${route.slug}`
+                : getTabKey(route, workHostTabRef.current)
+            }
             custom={tabDirNum}
             variants={isReduced ? tabReducedVariants : tabVariants}
             initial={

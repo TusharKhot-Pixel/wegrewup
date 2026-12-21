@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { ABOUT, type AboutProject } from "../content/about";
 import { NextPageBanner } from "./next-page-banner";
+
+const M3_FADE_THROUGH_EASE = [0.05, 0.7, 0.1, 1] as const;
 
 interface AppStoreShowcaseProps {
   project: AboutProject;
@@ -841,6 +844,7 @@ export function AppStoreShowcase({
   onBackAll,
   onOpenContact,
 }: AppStoreShowcaseProps) {
+  const isReduced = useReducedMotion();
   const slides = SLIDES_BY_SLUG[project.slug] ?? SLIDES_BY_SLUG.wegrewup;
   const features = FEATURES_BY_SLUG[project.slug] ?? [];
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -957,12 +961,24 @@ export function AppStoreShowcase({
         </div>
 
         {/* Fullscreen CRT Hero TV Stage (Desktop Top-Left / Tablet & Mobile Top) */}
-        <div className="prod-crt-stage">
+        <motion.div
+          key={`crt-${project.slug}`}
+          className="prod-crt-stage"
+          initial={isReduced ? false : { opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.36, delay: 0.03, ease: M3_FADE_THROUGH_EASE }}
+        >
           <div className="prod-crt-plate">{crtHero}</div>
-        </div>
+        </motion.div>
 
         {/* App Store Preview Posters (Desktop 2x2 Grid / Tablet & Mobile Carousel after CTA) */}
-        <div className="prod-media-wrap">
+        <motion.div
+          key={`media-${project.slug}`}
+          className="prod-media-wrap"
+          initial={isReduced ? false : { opacity: 0, scale: 0.93 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.44, delay: 0.14, ease: M3_FADE_THROUGH_EASE }}
+        >
           <div
             ref={trackRef}
             className={`prod-media-track${dragging ? " is-dragging" : ""}`}
@@ -1032,10 +1048,21 @@ export function AppStoreShowcase({
               />
             ))}
           </div>
-        </div>
+        </motion.div>
 
         {/* Sticky Details Inspector (Desktop Right Column) / Editorial Stack (Tablet & Mobile) */}
-        <aside className="prod-split-details" aria-label={`${project.company} details`}>
+        <motion.aside
+          key={`details-${project.slug}`}
+          className="prod-split-details"
+          aria-label={`${project.company} details`}
+          initial={isReduced ? false : { opacity: 0, scale: 0.94 }}
+          animate={{
+            opacity: 1,
+            scale: 1,
+            transitionEnd: { transform: "none" },
+          }}
+          transition={{ duration: 0.42, delay: 0.08, ease: M3_FADE_THROUGH_EASE }}
+        >
           <div className="prod-inspector-top">
             <button
               type="button"
@@ -1117,10 +1144,20 @@ export function AppStoreShowcase({
               ))}
             </ol>
           ) : null}
-        </aside>
+        </motion.aside>
 
         {/* Engineering Deep-Dive & Live Interactive Figures */}
-        {deepContent ? <div className="prod-deep-sections">{deepContent}</div> : null}
+        {deepContent ? (
+          <motion.div
+            key={`deep-${project.slug}`}
+            className="prod-deep-sections"
+            initial={isReduced ? false : { opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.44, delay: 0.19, ease: M3_FADE_THROUGH_EASE }}
+          >
+            {deepContent}
+          </motion.div>
+        ) : null}
       </div>
 
       {/* Fullscreen Screenshot Lightbox */}
