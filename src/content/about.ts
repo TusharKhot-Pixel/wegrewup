@@ -367,23 +367,23 @@ export type ProcessStep = {
 export const STUDIO_PROCESS: ProcessStep[] = [
   {
     step: "01",
-    title: "Start with a feeling",
-    body: "Every product begins with how it should feel in the hand: calm, responsive, clear, and unmistakably intentional.",
+    title: "Begin with the problem",
+    body: "We spend time living with a workflow before sketching a single screen — finding the friction worth solving and the small details people actually remember.",
   },
   {
     step: "02",
-    title: "Remove until it works",
-    body: "We strip away unnecessary flows, banners, and noise until only what serves the user's real moment remains.",
+    title: "Cut what gets in the way",
+    body: "Every button, drawer, and prompt has to earn its place. We trim extra steps until the main task feels effortless on the very first try.",
   },
   {
     step: "03",
-    title: "Engineer the tactile layer",
-    body: "Type scales, spring timings, micro-haptics, and audio cues are tuned directly in code — never left in static slides.",
+    title: "Build it to feel right",
+    body: "We prototype directly in working code so pacing, motion, sound, and touch feedback are judged on real phones instead of flat mockups.",
   },
   {
     step: "04",
-    title: "Protect by default",
-    body: "Privacy is a baseline constraint: no bloat, no ad SDKs, minimal data footprint, and on-device execution wherever practical.",
+    title: "Keep it yours",
+    body: "Local-first wherever possible, free from ads and tracking scripts, and light on storage — software that respects your device and stays out of your business.",
   },
 ];
 
