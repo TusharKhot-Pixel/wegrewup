@@ -15705,7 +15705,7 @@ html[data-theme="dark"] .hero2-slab,
   overflow: hidden;
   padding-inline: clamp(0.6rem, 1.5vw, 1.25rem);
   margin-inline: calc(-1 * clamp(0.6rem, 1.5vw, 1.25rem));
-  border-radius: 12px;
+  border-radius: 0;
 }
 
 .ed-note-grid-drawer {
