@@ -2,13 +2,6 @@ import { useState } from "react";
 import { NOTES } from "../content/about";
 import { NextPageBanner } from "./next-page-banner";
 
-const NOTE_TAGS: Record<string, string> = {
-  "constraints-ship": "CRAFT",
-  "motion-as-grammar": "MOTION",
-  "systems-rot": "SYSTEMS",
-  "reading-the-brief": "STUDIO",
-};
-
 const NOTE_IMAGES: Record<string, { src: string; alt: string }> = {
   "constraints-ship": {
     src: "/writing/constraints-ship.jpg",
@@ -60,7 +53,6 @@ export function WritingView({
           <ul className="ed-notes-list">
             {NOTES.map((note, idx) => {
               const isOpen = openSlug === note.slug;
-              const tag = NOTE_TAGS[note.slug] ?? "NOTE";
               const cover = NOTE_IMAGES[note.slug];
 
               return (
@@ -84,7 +76,6 @@ export function WritingView({
                     ) : null}
                     <div className="ed-note-main">
                       <div className="ed-note-kicker-row">
-                        <span className="ed-note-tag">{tag}</span>
                         <span className="ed-note-inline-meta">{note.reading}</span>
                       </div>
                       <span className="ed-note-title">{note.title}</span>
