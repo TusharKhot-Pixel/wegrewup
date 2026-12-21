@@ -1635,17 +1635,19 @@ export function App() {
             custom={tabDirNum}
             variants={isReduced ? tabReducedVariants : tabVariants}
             initial={
+              route.name === "work" ||
               vtDrivenRef.current ||
-              !hasNavigatedRef.current ||
-              (isCompactHome && route.name === "work")
+              !hasNavigatedRef.current
                 ? false
                 : "enter"
             }
-            animate={fontsReady ? "center" : "enter"}
+            animate={route.name === "work" ? { opacity: 1 } : fontsReady ? "center" : "enter"}
             exit={
               vtDrivenRef.current || (isCompactHome && route.name === "work")
                 ? { opacity: 0, display: "none", transition: { duration: 0 } }
-                : "exit"
+                : route.name === "work"
+                  ? { opacity: 0, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }
+                  : "exit"
             }
             style={{ width: "100%", minHeight: "calc(100svh - 72px)" }}
           >
