@@ -449,11 +449,12 @@ function runViewTransition(options: {
   isLateral?: boolean;
   isScrolled?: boolean;
   isTab?: boolean;
+  isFadeThrough?: boolean;
   tabDir?: "forward" | "backward";
   onCleanup?: () => void;
   apply: () => void;
 }) {
-  const { isBack, isLateral, isScrolled, isTab, tabDir = "forward", onCleanup, apply } = options;
+  const { isBack, isLateral, isScrolled, isTab, isFadeThrough, tabDir = "forward", onCleanup, apply } = options;
   const start = (
     document as Document & {
       startViewTransition?: (cb: () => void) => { finished: Promise<void> };
@@ -473,7 +474,9 @@ function runViewTransition(options: {
   const isCompact =
     typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches;
 
-  if (isCompact) {
+  if (isFadeThrough) {
+    document.documentElement.setAttribute("data-vt-fade-through", "true");
+  } else if (isCompact) {
     if (isLateral && !isBack) {
       document.documentElement.setAttribute("data-vt-lateral", "true");
     } else {
@@ -493,6 +496,7 @@ function runViewTransition(options: {
   }
 
   const cleanup = () => {
+    document.documentElement.removeAttribute("data-vt-fade-through");
     document.documentElement.removeAttribute("data-vt-mobile");
     document.documentElement.removeAttribute("data-vt-back");
     document.documentElement.removeAttribute("data-vt-back-scrolled");
@@ -859,15 +863,20 @@ export function App() {
         setReturningSlug(null);
       }
       setCrtRevealDelay(
-        (current.name === "apps" || current.name === "home") && target.name === "work" && !isCompact
+        current.name === "apps" && target.name === "work" && !isCompact
           ? 400
-          : 0,
+          : current.name === "home" && target.name === "work"
+            ? 110
+            : 0,
       );
 
       const currentMotionKey = getTabKey(current, currentHost);
       const targetMotionKey = getTabKey(target, nextHost);
       const isSameMotionGroup = currentMotionKey === targetMotionKey;
-      const useViewTransition = isSameMotionGroup;
+      const isHomeWorkPair =
+        (current.name === "home" && target.name === "work") ||
+        (current.name === "work" && target.name === "home");
+      const useViewTransition = isSameMotionGroup || isHomeWorkPair;
 
       setTabDirNum(
         isHistoryBack || getTabOrder(target, phaseRef.current) < getTabOrder(current, phaseRef.current)
@@ -913,6 +922,7 @@ export function App() {
         runViewTransition({
           isBack,
           isLateral: current.name === "work" && target.name === "work",
+          isFadeThrough: isHomeWorkPair,
           isScrolled,
           onCleanup: () => {
             vtDrivenRef.current = false;
@@ -1033,12 +1043,15 @@ export function App() {
       }
 
       const isLateral = target.name === "work" && current.name === "work";
+      const isHomeToApp = current.name === "home" && target.name === "work";
+      const isAppToHome = current.name === "work" && target.name === "home";
+      const isFadeThrough = isHomeToApp || isAppToHome;
       const isSameMotionGroup =
         getTabKey(current, workHostTabRef.current) === getTabKey(target, nextHost);
       const isCompact =
         typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches;
       const useViewTransition =
-        isSameMotionGroup || (current.name === "work" && target.name === "apps");
+        isSameMotionGroup || isFadeThrough || (current.name === "work" && target.name === "apps");
 
       setTabDirNum(
         options?.isBack || getTabOrder(target, targetPhase) < getTabOrder(current, phaseRef.current)
@@ -1051,7 +1064,13 @@ export function App() {
         workScrollYRef.current = 0;
         if (target.name === "work") {
           setReturningSlug(null);
-          setCrtRevealDelay((current.name === "apps" || current.name === "home") && !isCompact ? 400 : 0);
+          setCrtRevealDelay(
+            current.name === "apps" && !isCompact
+              ? 400
+              : isHomeToApp
+                ? 110
+                : 0,
+          );
         } else {
           setReturningSlug(options?.returningSlug ?? null);
           setCrtRevealDelay(0);
@@ -1092,6 +1111,7 @@ export function App() {
         runViewTransition({
           isBack: options?.isBack,
           isLateral,
+          isFadeThrough,
           isScrolled: options?.isBack ? checkIsScrolled(workScrollYRef.current) : false,
           onCleanup: () => {
             vtDrivenRef.current = false;
