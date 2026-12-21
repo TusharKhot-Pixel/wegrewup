@@ -11821,7 +11821,18 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
 }
 
 .ed-note-item.is-open {
-  border-bottom-color: var(--ab-ink);
+  border-bottom-color: transparent;
+}
+
+.ed-note-drawer-inner.is-single-col {
+  grid-template-columns: minmax(0, 1fr);
+  padding-left: calc(3ch + clamp(1rem, 3vw, 2.5rem) + clamp(86px, 9.5vw, 128px) + clamp(1rem, 3vw, 2.5rem));
+}
+
+@media (max-width: 680px) {
+  .ed-note-drawer-inner.is-single-col {
+    padding-left: 0;
+  }
 }
 
 /* Smooth unhurried CSS grid interpolation for teaser excerpt & essay body */

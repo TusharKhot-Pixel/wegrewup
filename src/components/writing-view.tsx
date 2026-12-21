@@ -103,10 +103,7 @@ export function WritingView({
 
                   <div className="ed-note-grid-drawer" aria-hidden={!isOpen}>
                     <div className="ed-note-grid-inner">
-                      <div className="ed-note-drawer-inner">
-                        <div className="ed-note-drawer-aside">
-                          <span className="ed-note-drawer-read">{note.reading} read</span>
-                        </div>
+                      <div className="ed-note-drawer-inner is-single-col">
                         <div className="ed-note-drawer-prose">
                           <p className="ed-note-pull">{note.excerpt}</p>
                           {note.body.map((paragraph) => (
