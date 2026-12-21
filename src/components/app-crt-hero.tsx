@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Dithering, LiquidMetal, MeshGradient, NeuroNoise } from "@paper-design/shaders-react";
+import { LiquidMetal, MeshGradient, NeuroNoise } from "@paper-design/shaders-react";
 import { ProjectCapsuleGlyph } from "./pill-media";
 
 interface AppCrtHeroProps {
@@ -34,16 +34,20 @@ function renderAppShader(slug: string, speedScale: number) {
   switch (slug) {
     case "dote":
       return (
-        <Dithering
-          {...sharedProps}
-          colorBack="#12141a"
-          colorFront="#758cc4"
-          shape="warp"
-          type="4x4"
-          size={2.6}
-          scale={1.06}
-          speed={0.28 * speedScale}
-        />
+        <div className="app-crt-wave-stage" aria-hidden="true">
+          <img
+            src="/apps/stage-dote.jpg"
+            alt=""
+            className="app-crt-wave-img is-base"
+            decoding="async"
+          />
+          <img
+            src="/apps/stage-dote.jpg"
+            alt=""
+            className="app-crt-wave-img is-wave"
+            decoding="async"
+          />
+        </div>
       );
     case "nto":
       return (
