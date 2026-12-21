@@ -257,16 +257,26 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
     prevTimeRef.current = now;
 
     const { w, h, dpr } = sizeRef.current;
-    const centerSize = Math.min(w, h) * 0.52;
-    const cellSize = centerSize / CENTER_N;
+    const targetCenterSize = Math.min(w, h) * 0.52;
+    const targetCell = targetCenterSize / CENTER_N;
+    // Choose an exact integer number of extra rows above and below the 4x4 center
+    // so every row top-to-bottom is a complete uncropped cube inside [0, h].
+    const extraRows = Math.max(1, Math.round((h / targetCell - CENTER_N) / 2));
+    const totalRows = CENTER_N + extraRows * 2;
+    const cellSize = h / totalRows;
+    const centerSize = cellSize * CENTER_N;
+    const centerTop = extraRows * cellSize;
     const centerLeft = (w - centerSize) / 2;
-    const centerTop = (h - centerSize) / 2;
 
-    // Align outer full-panel blueprint grid directly to centerLeft / centerTop
-    const colStart = -Math.ceil(centerLeft / cellSize) - 1;
-    const colEnd = CENTER_N + Math.ceil((w - (centerLeft + centerSize)) / cellSize);
-    const rowStart = -Math.ceil(centerTop / cellSize) - 1;
-    const rowEnd = CENTER_N + Math.ceil((h - (centerTop + centerSize)) / cellSize);
+    const rowStart = -extraRows;
+    const rowEnd = CENTER_N + extraRows - 1;
+    // Restrict interactive outer cubes to full uncropped columns inside [0, w]
+    const extraColsLeft = Math.max(0, Math.floor(centerLeft / cellSize));
+    const extraColsRight = Math.max(0, Math.floor((w - (centerLeft + centerSize)) / cellSize));
+    const colStart = -extraColsLeft;
+    const colEnd = CENTER_N + extraColsRight - 1;
+    const gridColStart = -Math.ceil(centerLeft / cellSize);
+    const gridColEnd = CENTER_N + Math.ceil((w - (centerLeft + centerSize)) / cellSize);
 
     const p = pointerPxRef.current;
     const radius = cellSize * 1.72;
@@ -333,10 +343,10 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
       }
     }
 
-    // Fine square blueprint grid matching the exact cellScale across entire right panel
+    // Fine square blueprint grid matching the exact cellSize across entire right panel
     ctx.strokeStyle = "rgba(255, 255, 255, 0.09)";
     ctx.lineWidth = 0.75;
-    for (let c = colStart; c <= colEnd + 1; c++) {
+    for (let c = gridColStart; c <= gridColEnd; c++) {
       const gx = centerLeft + c * cellSize;
       ctx.beginPath();
       ctx.moveTo(gx, 0);
@@ -367,56 +377,131 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
 
     for (const { r, c, st } of activeTiles) {
       const lift = st.lift;
+      const easedLift = 1 - Math.pow(1 - lift, 1.35);
       const baseX = centerLeft + c * cellSize;
       const baseY = centerTop + r * cellSize;
 
       const isCenter = r >= 0 && r < CENTER_N && c >= 0 && c < CENTER_N;
-      const scale = 1 + lift * 0.14;
+      const scale = 1 + easedLift * 0.16;
       const fw = cellSize * scale;
       const fh = cellSize * scale;
-      // Subtle clean directional upward-right pop with proportional depth bevel (matching c279e575 & d6e3871b!)
-      const fx = baseX - (fw - cellSize) * 0.5 + lift * 6;
-      const fy = baseY - (fh - cellSize) * 0.5 - lift * 10;
+      // Distinct 3D upward-right lift clamped inside canvas bounds so no cube is cropped
+      const rawFx = baseX - (fw - cellSize) * 0.5 + easedLift * 9;
+      const rawFy = baseY - (fh - cellSize) * 0.5 - easedLift * 16;
+      const edgePad = 3;
+      const fx = Math.max(edgePad, Math.min(w - fw - edgePad, rawFx));
+      const fy = Math.max(edgePad, Math.min(h - fh - edgePad, rawFy));
+
+      const idx = isCenter ? r * CENTER_N + c : 0;
+      const [baseR, baseG, baseB] = isCenter
+        ? textures.cellRgb[idx]
+        : [58, 198, 122];
+
+      // Subtle lifted glow color (soft gaussian-like aura tinted to each tile's color)
+      const glowR = isCenter ? Math.min(255, Math.round(baseR * 1.12)) : 68;
+      const glowG = isCenter ? Math.min(255, Math.round(baseG * 1.12)) : 212;
+      const glowB = isCenter ? Math.min(255, Math.round(baseB * 1.12)) : 132;
 
       ctx.save();
-      // Ambient drop shadow on panel
-      ctx.fillStyle = `rgba(6, 22, 14, ${lift * 0.34})`;
-      ctx.fillRect(baseX + 3 * lift, baseY + 6 * lift, cellSize, cellSize);
 
-      // Subtle shaded bevel side wall beneath bottom/left edges of popped square
-      const idx = isCenter ? r * CENTER_N + c : 0;
-      const [sr, sg, sb] = isCenter
-        ? textures.cellRgb[idx]
-        : [36, 118, 72];
-      const bevelMix = isCenter ? Math.max(0, (lift - 0.35) / 0.65) : 0;
-      const sideR = Math.round(32 * (1 - bevelMix) + sr * 0.55 * bevelMix);
-      const sideG = Math.round(108 * (1 - bevelMix) + sg * 0.55 * bevelMix);
-      const sideB = Math.round(66 * (1 - bevelMix) + sb * 0.55 * bevelMix);
+      // A) Soft gaussian-blur-style radial color bloom behind the lifted cube
+      const bloomCx = fx + fw * 0.5;
+      const bloomCy = fy + fh * 0.5;
+      const bloomRadius = Math.max(fw, fh) * (0.85 + easedLift * 0.45);
+      const bloomAlpha = isCenter ? easedLift * 0.42 : easedLift * 0.24;
+      const bloom = ctx.createRadialGradient(
+        bloomCx,
+        bloomCy,
+        fw * 0.12,
+        bloomCx,
+        bloomCy,
+        bloomRadius,
+      );
+      bloom.addColorStop(0, `rgba(${glowR}, ${glowG}, ${glowB}, ${bloomAlpha.toFixed(3)})`);
+      bloom.addColorStop(0.52, `rgba(${glowR}, ${glowG}, ${glowB}, ${(bloomAlpha * 0.42).toFixed(3)})`);
+      bloom.addColorStop(1, `rgba(${glowR}, ${glowG}, ${glowB}, 0)`);
+      ctx.fillStyle = bloom;
+      ctx.fillRect(
+        bloomCx - bloomRadius,
+        bloomCy - bloomRadius,
+        bloomRadius * 2,
+        bloomRadius * 2,
+      );
 
-      // Left side bevel
-      ctx.beginPath();
-      ctx.moveTo(baseX, baseY);
-      ctx.lineTo(fx, fy);
-      ctx.lineTo(fx, fy + fh);
-      ctx.lineTo(baseX, baseY + cellSize);
-      ctx.closePath();
-      ctx.fillStyle = `rgba(${sideR}, ${sideG}, ${sideB}, ${Math.min(0.92, lift * 1.15)})`;
-      ctx.fill();
+      // B) Ambient drop shadow anchored in the socket beneath the lifted cube
+      ctx.fillStyle = `rgba(4, 16, 10, ${(easedLift * 0.48).toFixed(3)})`;
+      ctx.fillRect(
+        baseX - 2 * easedLift,
+        baseY + 4 * easedLift,
+        cellSize + 2 * easedLift,
+        cellSize + 4 * easedLift,
+      );
 
-      // Bottom side bevel
-      ctx.beginPath();
-      ctx.moveTo(fx, fy + fh);
-      ctx.lineTo(fx + fw, fy + fh);
-      ctx.lineTo(baseX + cellSize, baseY + cellSize);
-      ctx.lineTo(baseX, baseY + cellSize);
-      ctx.closePath();
-      ctx.fillStyle = `rgba(${Math.round(sideR * 0.72)}, ${Math.round(sideG * 0.72)}, ${Math.round(sideB * 0.72)}, ${Math.min(0.96, lift * 1.15)})`;
-      ctx.fill();
+      // C) Sculpted 3D extruded bevel walls connecting socket corners to raised face
+      const bevelMix = isCenter ? Math.max(0, (easedLift - 0.2) / 0.8) : 0;
+      const leftR = Math.round(38 * (1 - bevelMix) + baseR * 0.72 * bevelMix);
+      const leftG = Math.round(118 * (1 - bevelMix) + baseG * 0.72 * bevelMix);
+      const leftB = Math.round(74 * (1 - bevelMix) + baseB * 0.72 * bevelMix);
+      const botR = Math.round(20 * (1 - bevelMix) + baseR * 0.44 * bevelMix);
+      const botG = Math.round(72 * (1 - bevelMix) + baseG * 0.44 * bevelMix);
+      const botB = Math.round(44 * (1 - bevelMix) + baseB * 0.44 * bevelMix);
+
+      // Left extruded face (catches subtle side light)
+      if (fx > baseX) {
+        ctx.beginPath();
+        ctx.moveTo(baseX, baseY);
+        ctx.lineTo(fx, fy);
+        ctx.lineTo(fx, fy + fh);
+        ctx.lineTo(baseX, baseY + cellSize);
+        ctx.closePath();
+        ctx.fillStyle = `rgba(${leftR}, ${leftG}, ${leftB}, ${Math.min(0.96, easedLift * 1.15).toFixed(3)})`;
+        ctx.fill();
+      } else {
+        // Right extruded face when clamped at left edge
+        ctx.beginPath();
+        ctx.moveTo(baseX + cellSize, baseY);
+        ctx.lineTo(fx + fw, fy);
+        ctx.lineTo(fx + fw, fy + fh);
+        ctx.lineTo(baseX + cellSize, baseY + cellSize);
+        ctx.closePath();
+        ctx.fillStyle = `rgba(${leftR}, ${leftG}, ${leftB}, ${Math.min(0.96, easedLift * 1.15).toFixed(3)})`;
+        ctx.fill();
+      }
+
+      // Bottom extruded face (deeper shadow)
+      if (fy + fh <= baseY + cellSize + 2) {
+        ctx.beginPath();
+        ctx.moveTo(fx, fy + fh);
+        ctx.lineTo(fx + fw, fy + fh);
+        ctx.lineTo(baseX + cellSize, baseY + cellSize);
+        ctx.lineTo(baseX, baseY + cellSize);
+        ctx.closePath();
+        ctx.fillStyle = `rgba(${botR}, ${botG}, ${botB}, ${Math.min(0.98, easedLift * 1.2).toFixed(3)})`;
+        ctx.fill();
+      } else {
+        // Top extruded face when lifted in the very bottom row
+        ctx.beginPath();
+        ctx.moveTo(baseX, baseY);
+        ctx.lineTo(baseX + cellSize, baseY);
+        ctx.lineTo(fx + fw, fy);
+        ctx.lineTo(fx, fy);
+        ctx.closePath();
+        ctx.fillStyle = `rgba(${Math.min(255, leftR + 18)}, ${Math.min(255, leftG + 18)}, ${Math.min(255, leftB + 18)}, ${Math.min(0.96, easedLift * 1.15).toFixed(3)})`;
+        ctx.fill();
+      }
+
+      // Soft colored drop-glow directly around the raised top face
+      ctx.shadowColor = `rgba(${glowR}, ${glowG}, ${glowB}, ${(isCenter ? easedLift * 0.65 : easedLift * 0.36).toFixed(3)})`;
+      ctx.shadowBlur = (isCenter ? 22 : 14) * easedLift;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 2 * easedLift;
 
       if (isCenter) {
-        // Draw base forest cutting-mat dither face first, then crossfade vibrant thermal palette cleanly for strong inner tiles
+        // Draw base forest cutting-mat dither face first, then crossfade vibrant thermal palette cleanly
         ctx.fillStyle = "#152e20";
         ctx.fillRect(fx, fy, fw, fh);
+        ctx.shadowBlur = 0;
+        ctx.shadowColor = "transparent";
 
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(
@@ -431,7 +516,7 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
           fh,
         );
 
-        const thermalAlpha = Math.max(0, Math.min(1, (lift - 0.18) / 0.26));
+        const thermalAlpha = Math.max(0, Math.min(1, (lift - 0.14) / 0.28));
         if (thermalAlpha > 0.01) {
           ctx.globalAlpha = thermalAlpha;
           ctx.drawImage(
@@ -447,27 +532,44 @@ export function HomeHero({ isCompact, onScrollDown }: HomeHeroProps) {
           );
         }
 
-        // Micro CAD tag on tall vibrant tiles (G05, F02) matching c279e575.jpg
+        // Micro CAD tag on tall vibrant tiles
         if (lift > 0.56) {
-          ctx.globalAlpha = Math.min(0.85, (lift - 0.56) * 2.2);
+          ctx.globalAlpha = Math.min(0.88, (lift - 0.56) * 2.2);
           ctx.font = '500 9px ui-monospace, SFMono-Regular, Menlo, monospace';
-          ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+          ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
           ctx.fillText(st.seedCode, fx + 7, fy + 14);
         }
       } else {
-        // Outer grid corner tiles stay clean forest-green CAD squares with diagonal grid hairlines
-        ctx.fillStyle = "#1d3c2b";
+        // Outer grid cubes keep forest-green CAD surface with soft emerald lift glow
+        ctx.fillStyle = "#1f4230";
         ctx.fillRect(fx, fy, fw, fh);
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
-        ctx.lineWidth = 0.75;
-        ctx.strokeRect(fx, fy, fw, fh);
+        ctx.shadowBlur = 0;
+        ctx.shadowColor = "transparent";
+
+        // Subtle inner sheen on lifted outer cube
+        const sheen = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+        sheen.addColorStop(0, `rgba(142, 240, 178, ${(easedLift * 0.14).toFixed(3)})`);
+        sheen.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = sheen;
+        ctx.fillRect(fx, fy, fw, fh);
       }
 
-      // Crisp highlight rim around popped tile
-      ctx.globalAlpha = Math.min(0.6, lift * 0.65);
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
-      ctx.lineWidth = 0.85;
+      // Crisp bevel specular rim around lifted cube face
+      ctx.globalAlpha = Math.min(0.75, easedLift * 0.8);
+      ctx.strokeStyle = isCenter
+        ? "rgba(255, 255, 255, 0.82)"
+        : "rgba(182, 246, 206, 0.55)";
+      ctx.lineWidth = 0.9;
       ctx.strokeRect(fx, fy, fw, fh);
+
+      // Extra bright top-edge highlight line for sharper 3D depth perception
+      ctx.beginPath();
+      ctx.moveTo(fx + 0.5, fy + 0.5);
+      ctx.lineTo(fx + fw - 0.5, fy + 0.5);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.92)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
       ctx.restore();
     }
 
