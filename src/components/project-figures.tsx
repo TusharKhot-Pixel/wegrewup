@@ -331,6 +331,10 @@ function LivePhoneBezel({
     }
   };
 
+  const isSettingsClip = videoSrc.includes("privacy-storage.mp4");
+  const readyTransform = isSettingsClip ? "translateX(1.5%) scale(1)" : "scale(1)";
+  const loadingTransform = isSettingsClip ? "translateX(1.5%) scale(0.985)" : "scale(0.985)";
+
   return (
     <div
       style={{
@@ -450,7 +454,7 @@ function LivePhoneBezel({
             backgroundColor: "#000000",
             opacity: videoReady ? 1 : 0,
             filter: videoReady ? "blur(0px)" : "blur(6px)",
-            transform: videoReady ? "scale(1)" : "scale(0.985)",
+            transform: videoReady ? readyTransform : loadingTransform,
             transition:
               "opacity 620ms cubic-bezier(0.22, 1, 0.36, 1), filter 620ms cubic-bezier(0.22, 1, 0.36, 1), transform 620ms cubic-bezier(0.22, 1, 0.36, 1)",
             willChange: "opacity, filter, transform",
