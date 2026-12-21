@@ -7841,7 +7841,7 @@ html[data-theme="dark"] .mobile-drawer,
 .appstore-phone-video.is-ready {
   opacity: 1;
   filter: blur(0px);
-  transform: scale(1);
+  transform: translateX(1.5%) scale(1);
 }
 
 .appstore-video-rewind {

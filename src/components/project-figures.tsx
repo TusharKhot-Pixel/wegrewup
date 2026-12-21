@@ -331,9 +331,8 @@ function LivePhoneBezel({
     }
   };
 
-  const isSettingsClip = videoSrc.includes("privacy-storage.mp4");
-  const readyTransform = isSettingsClip ? "translateX(1.5%) scale(1)" : "scale(1)";
-  const loadingTransform = isSettingsClip ? "translateX(1.5%) scale(0.985)" : "scale(0.985)";
+  const readyTransform = "translateX(1.5%) scale(1)";
+  const loadingTransform = "translateX(1.5%) scale(0.985)";
 
   return (
     <div
