@@ -331,8 +331,8 @@ function LivePhoneBezel({
     }
   };
 
-  const readyTransform = "translateX(1.5%) scale(1)";
-  const loadingTransform = "translateX(1.5%) scale(0.985)";
+  const readyTransform = "translateX(0.75%) scale(1)";
+  const loadingTransform = "translateX(0.75%) scale(0.985)";
 
   return (
     <div
