@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export type NextPageBannerProps = {
   href: string;
-  kicker: string;
+  kicker?: string;
   title: string;
   iconSlot?: ReactNode;
   onNavigate: () => void;
@@ -10,7 +10,6 @@ export type NextPageBannerProps = {
 
 export function NextPageBanner({
   href,
-  kicker,
   title,
   iconSlot,
   onNavigate,
@@ -27,7 +26,6 @@ export function NextPageBanner({
     >
       <div className="about-v2-next-inner">
         <div className="about-v2-next-left">
-          <span className="about-v2-label">{kicker}</span>
           <div className="about-v2-next-title-row">
             <span className="about-v2-next-title">{title}</span>
             {iconSlot ? <span className="about-v2-next-icon">{iconSlot}</span> : null}
