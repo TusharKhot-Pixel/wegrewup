@@ -66,6 +66,11 @@ export function WritingView({
 
               return (
                 <li key={note.slug} className={`ed-note-item${isOpen ? " is-open" : ""}`}>
+                  {cover ? (
+                    <span className="ed-note-ambient-bg" aria-hidden="true">
+                      <img src={cover.src} alt="" loading="lazy" decoding="async" />
+                    </span>
+                  ) : null}
                   <button
                     type="button"
                     className="ed-note-row ed-note-trigger"
@@ -73,12 +78,15 @@ export function WritingView({
                     onClick={() => toggleNote(note.slug)}
                   >
                     <span className="ed-note-num">{String(idx + 1).padStart(2, "0")}</span>
+                    {cover ? (
+                      <span className="ed-note-thumb" aria-hidden="true">
+                        <img src={cover.src} alt="" loading="lazy" decoding="async" />
+                      </span>
+                    ) : null}
                     <div className="ed-note-main">
                       <div className="ed-note-kicker-row">
                         <span className="ed-note-tag">{tag}</span>
-                        <span className="ed-note-inline-meta">
-                          {note.date} · {note.reading}
-                        </span>
+                        <span className="ed-note-inline-meta">{note.reading}</span>
                       </div>
                       <span className="ed-note-title">{note.title}</span>
                       <div className="ed-note-excerpt-wrap" aria-hidden={isOpen}>
@@ -87,11 +95,6 @@ export function WritingView({
                         </div>
                       </div>
                     </div>
-                    {cover ? (
-                      <span className="ed-note-thumb" aria-hidden="true">
-                        <img src={cover.src} alt="" loading="lazy" decoding="async" />
-                      </span>
-                    ) : null}
                     <span className={`ed-note-plus${isOpen ? " is-open" : ""}`} aria-hidden="true">
                       <span className="ed-plus-h" />
                       <span className="ed-plus-v" />
@@ -102,7 +105,6 @@ export function WritingView({
                     <div className="ed-note-grid-inner">
                       <div className="ed-note-drawer-inner">
                         <div className="ed-note-drawer-aside">
-                          <span className="about-v2-label">{note.date}</span>
                           <span className="ed-note-drawer-read">{note.reading} read</span>
                         </div>
                         <div className="ed-note-drawer-prose">

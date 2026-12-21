@@ -11730,12 +11730,14 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
    ========================================================================== */
 
 .ed-note-trigger {
+  position: relative;
+  z-index: 1;
   width: 100%;
   border: none;
   background: transparent;
   text-align: left;
   cursor: pointer;
-  grid-template-columns: 3ch minmax(0, 1fr) auto auto;
+  grid-template-columns: 3ch auto minmax(0, 1fr) auto;
   align-items: center;
 }
 
@@ -15687,10 +15689,57 @@ html[data-theme="dark"] .hero2-slab,
   transform: scale(1.06);
 }
 
+.ed-note-item {
+  position: relative;
+  overflow: hidden;
+  padding-inline: clamp(0.6rem, 1.5vw, 1.25rem);
+  margin-inline: calc(-1 * clamp(0.6rem, 1.5vw, 1.25rem));
+  border-radius: 12px;
+}
+
+.ed-note-grid-drawer {
+  position: relative;
+  z-index: 1;
+}
+
+.ed-note-ambient-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ed-note-ambient-bg img {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  object-fit: cover;
+  display: block;
+  filter: blur(8px) saturate(0.82);
+  transform: scale(1.04);
+}
+
+.ed-note-item.is-open .ed-note-ambient-bg {
+  opacity: 0.14;
+}
+
+[data-theme="dark"] .ed-note-item.is-open .ed-note-ambient-bg {
+  opacity: 0.18;
+}
+
 @media (max-width: 680px) {
+  .ed-note-item {
+    padding-inline: 0.65rem;
+    margin-inline: -0.65rem;
+  }
+
   .ed-note-trigger {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.75rem 1rem;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem 0.9rem;
   }
 
   .ed-note-trigger .ed-note-num {
