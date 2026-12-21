@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ABOUT, type AboutProject } from "../content/about";
 import { NextPageBanner } from "./next-page-banner";
 
-const M3_FADE_THROUGH_EASE = [0.05, 0.7, 0.1, 1] as const;
+const M3_FADE_THROUGH_EASE = [0.22, 1, 0.36, 1] as const;
 
 interface AppStoreShowcaseProps {
   project: AboutProject;
@@ -964,9 +964,9 @@ export function AppStoreShowcase({
         <motion.div
           key={`crt-${project.slug}`}
           className="prod-crt-stage"
-          initial={isReduced ? false : { opacity: 0, scale: 0.92 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.36, delay: 0.03, ease: M3_FADE_THROUGH_EASE }}
+          initial={isReduced ? false : { opacity: 0, scale: 0.965, y: 8 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.56, delay: 0.04, ease: M3_FADE_THROUGH_EASE }}
         >
           <div className="prod-crt-plate">{crtHero}</div>
         </motion.div>
@@ -975,9 +975,9 @@ export function AppStoreShowcase({
         <motion.div
           key={`media-${project.slug}`}
           className="prod-media-wrap"
-          initial={isReduced ? false : { opacity: 0, scale: 0.93 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.44, delay: 0.14, ease: M3_FADE_THROUGH_EASE }}
+          initial={isReduced ? false : { opacity: 0, scale: 0.965, y: 12 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.62, delay: 0.14, ease: M3_FADE_THROUGH_EASE }}
         >
           <div
             ref={trackRef}
@@ -1055,13 +1055,14 @@ export function AppStoreShowcase({
           key={`details-${project.slug}`}
           className="prod-split-details"
           aria-label={`${project.company} details`}
-          initial={isReduced ? false : { opacity: 0, scale: 0.94 }}
+          initial={isReduced ? false : { opacity: 0, scale: 0.97, y: 10 }}
           animate={{
             opacity: 1,
             scale: 1,
+            y: 0,
             transitionEnd: { transform: "none" },
           }}
-          transition={{ duration: 0.42, delay: 0.08, ease: M3_FADE_THROUGH_EASE }}
+          transition={{ duration: 0.6, delay: 0.09, ease: M3_FADE_THROUGH_EASE }}
         >
           <div className="prod-inspector-top">
             <button
@@ -1151,9 +1152,9 @@ export function AppStoreShowcase({
           <motion.div
             key={`deep-${project.slug}`}
             className="prod-deep-sections"
-            initial={isReduced ? false : { opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.44, delay: 0.19, ease: M3_FADE_THROUGH_EASE }}
+            initial={isReduced ? false : { opacity: 0, scale: 0.975, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.62, delay: 0.18, ease: M3_FADE_THROUGH_EASE }}
           >
             {deepContent}
           </motion.div>
