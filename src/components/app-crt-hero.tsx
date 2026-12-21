@@ -38,15 +38,11 @@ function renderAppShader(slug: string, speedScale: number) {
           <img
             src="/apps/stage-dote.jpg"
             alt=""
-            className="app-crt-wave-img is-base"
+            className="app-crt-still-img"
             decoding="async"
           />
-          <img
-            src="/apps/stage-dote.jpg"
-            alt=""
-            className="app-crt-wave-img is-wave"
-            decoding="async"
-          />
+          <span className="app-crt-blur-band is-primary" />
+          <span className="app-crt-blur-band is-secondary" />
         </div>
       );
     case "nto":

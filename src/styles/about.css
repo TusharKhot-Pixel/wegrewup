@@ -15576,7 +15576,7 @@ html[data-theme="dark"] .hero2-slab,
 }
 
 /* ==========================================================================
-   CRT Screen Moving Gaussian-Blur Wave Background (DOTe)
+   CRT Screen Still Artwork + Moving Soft Gaussian-Blur Glass Band (DOTe)
    ========================================================================== */
 
 .app-crt-wave-stage {
@@ -15587,52 +15587,77 @@ html[data-theme="dark"] .hero2-slab,
   pointer-events: none;
 }
 
-.app-crt-wave-img {
+.app-crt-still-img {
   position: absolute;
-  inset: -16%;
-  width: 132%;
-  height: 132%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  object-position: center center;
   display: block;
+}
+
+.app-crt-blur-band {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  width: 56%;
+  left: 22%;
+  pointer-events: none;
   will-change: transform;
-  transform-origin: center;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.35) 22%,
+    rgba(0, 0, 0, 0.92) 50%,
+    rgba(0, 0, 0, 0.35) 78%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.35) 22%,
+    rgba(0, 0, 0, 0.92) 50%,
+    rgba(0, 0, 0, 0.35) 78%,
+    transparent 100%
+  );
 }
 
-.app-crt-wave-img.is-base {
-  filter: blur(7px) saturate(1.12) brightness(0.92);
-  animation: crtWaveDriftA 16s ease-in-out infinite;
+.app-crt-blur-band.is-primary {
+  animation: crtBlurSweepA 9.5s ease-in-out infinite;
 }
 
-.app-crt-wave-img.is-wave {
-  filter: blur(14px) saturate(1.18) brightness(0.96);
-  opacity: 0.34;
-  animation: crtWaveDriftB 21s ease-in-out infinite;
+.app-crt-blur-band.is-secondary {
+  width: 44%;
+  left: 28%;
+  -webkit-backdrop-filter: blur(3.5px);
+  backdrop-filter: blur(3.5px);
+  animation: crtBlurSweepB 13.5s ease-in-out infinite;
 }
 
-@keyframes crtWaveDriftA {
+@keyframes crtBlurSweepA {
   0%, 100% {
-    transform: translate3d(-2%, -1.5%, 0) scale(1.22) rotate(0deg);
-  }
-  33% {
-    transform: translate3d(2%, -1%, 0) scale(1.26) rotate(2deg);
-  }
-  66% {
-    transform: translate3d(1.5%, 2%, 0) scale(1.24) rotate(-1.5deg);
-  }
-}
-
-@keyframes crtWaveDriftB {
-  0%, 100% {
-    transform: translate3d(2%, 1.5%, 0) scale(1.28) rotate(-2.5deg);
+    transform: translate3d(-85%, 0, 0) skewX(-10deg);
   }
   50% {
-    transform: translate3d(-2%, -1.5%, 0) scale(1.24) rotate(2.5deg);
+    transform: translate3d(85%, 0, 0) skewX(-10deg);
+  }
+}
+
+@keyframes crtBlurSweepB {
+  0%, 100% {
+    transform: translate3d(90%, 0, 0) skewX(8deg);
+  }
+  50% {
+    transform: translate3d(-90%, 0, 0) skewX(8deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-crt-wave-img.is-base,
-  .app-crt-wave-img.is-wave {
+  .app-crt-blur-band.is-primary,
+  .app-crt-blur-band.is-secondary {
     animation: none;
   }
 }
