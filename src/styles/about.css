@@ -10180,7 +10180,18 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
 }
 
 .mobile-faq-item.is-open {
-  background-color: color-mix(in srgb, var(--ab-ink) 6.5%, var(--ab-plate));
+  background-color: #f6e57f;
+  color: #141414;
+  border-bottom-color: transparent;
+}
+
+.mobile-faq-item.is-open .mobile-faq-q,
+.mobile-faq-item.is-open .mobile-faq-num {
+  color: #141414;
+}
+
+.mobile-faq-item.is-open .mobile-faq-a {
+  color: rgba(20, 20, 20, 0.84);
 }
 
 .mobile-faq-trigger {
@@ -10232,7 +10243,7 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
 }
 
 .mobile-faq-item.is-open .mobile-faq-icon {
-  color: var(--ab-ink);
+  color: #141414;
 }
 
 .mobile-faq-item.is-open .mobile-faq-icon .ed-plus-v {
@@ -10630,8 +10641,9 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
   }
 
   .desktop-home-below .mobile-faq-item.is-open {
-    background-color: transparent;
-    border-bottom-color: var(--ab-ink);
+    background-color: #f6e57f;
+    border-bottom-color: transparent;
+    padding: 0 1.25rem;
   }
 
   .desktop-home-below .mobile-ticker {
