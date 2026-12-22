@@ -8,9 +8,9 @@ type IntroTab = "call" | "write";
 const INQUIRY_TOPICS = [
   "Mobile App",
   "Web Product",
-  "AI Feature",
-  "Design System",
-  "Collaboration",
+  // "AI Feature",
+  // "Design System",
+  // "Collaboration",
   "Bug / Feedback",
 ] as const;
 
