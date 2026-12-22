@@ -63,6 +63,16 @@ export function DeveloperProfileCard({
           type="button"
           className="about-curious"
           aria-expanded={curious}
+          onMouseEnter={() => setCurious(true)}
+          onMouseLeave={() => setCurious(false)}
+          onPointerEnter={(e) => {
+            if (e.pointerType === "mouse") setCurious(true);
+          }}
+          onPointerLeave={(e) => {
+            if (e.pointerType === "mouse") setCurious(false);
+          }}
+          onFocus={() => setCurious(true)}
+          onBlur={() => setCurious(false)}
           onClick={() => setCurious((value) => !value)}
         >
           {ABOUT.intro.curious}
