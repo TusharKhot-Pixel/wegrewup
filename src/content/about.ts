@@ -409,7 +409,7 @@ export const STUDIO_FAQS: FaqItem[] = [
     category: "Platforms & AI",
     question: "Which platforms do you support?",
     answer:
-      "We design and ship across Android, iOS, and modern Web — including React/TypeScript web apps, mobile product systems, interactive hardware companions, and Play Store / App Store ready builds.",
+      "We design and ship across Android, iOS, and modern Web — including React/TypeScript web apps, mobile product systems, and Play Store / App Store ready builds.",
   },
   {
     id: "ai-privacy",
