@@ -289,6 +289,7 @@ export function ContactView({ onOpenApps }: { onOpenApps: () => void }) {
 
             {/* 3. Studio Cadence & Direct Links */}
             <ol className="contact-notes-ol">
+              {/* Hidden for now: restore when offering scheduled engagements
               <li className="contact-notes-li">
                 <span className="contact-notes-num">01</span>
                 <span className="contact-notes-key">CADENCE</span>
@@ -299,8 +300,9 @@ export function ContactView({ onOpenApps }: { onOpenApps: () => void }) {
                 <span className="contact-notes-key">REPLY</span>
                 <span className="contact-notes-val">Within two working days</span>
               </li>
+              */}
               <li className="contact-notes-li">
-                <span className="contact-notes-num">03</span>
+                <span className="contact-notes-num">01</span>
                 <span className="contact-notes-key">ELSEWHERE</span>
                 <span className="contact-notes-links">
                   <a href="https://x.com/tusharkhot" target="_blank" rel="noreferrer">
