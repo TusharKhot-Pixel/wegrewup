@@ -15945,3 +15945,111 @@ html[data-theme="dark"] .hero2-slab,
     0 0 14px rgba(255, 72, 72, 0.68),
     0 0 28px rgba(255, 42, 58, 0.36);
 }
+/* Modern custom dropdown (Contact form) */
+.modern-select {
+  position: relative;
+  width: 100%;
+}
+
+.modern-select-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  text-align: left;
+  cursor: pointer;
+  background-image: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.modern-select.is-single .modern-select-trigger {
+  cursor: default;
+}
+
+.modern-select.is-open .modern-select-trigger {
+  border-color: var(--ab-ink);
+  box-shadow: 0 0 0 3px rgba(20, 20, 20, 0.06);
+}
+
+[data-theme="dark"] .modern-select.is-open .modern-select-trigger {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+}
+
+.modern-select-chevron {
+  flex-shrink: 0;
+  opacity: 0.65;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.modern-select.is-open .modern-select-chevron {
+  transform: rotate(180deg);
+  opacity: 1;
+}
+
+.modern-select-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 12px;
+  border: 1px solid rgba(20, 20, 20, 0.1);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.1),
+    0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme="dark"] .modern-select-menu {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(24, 24, 24, 0.94);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.45),
+    0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+.modern-select-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ab-ink);
+  font-family: var(--ab-body);
+  font-size: 0.92rem;
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.modern-select-option:hover,
+.modern-select-option:focus-visible {
+  background: rgba(20, 20, 20, 0.06);
+  outline: none;
+}
+
+[data-theme="dark"] .modern-select-option:hover,
+[data-theme="dark"] .modern-select-option:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.modern-select-option.is-selected {
+  font-weight: 500;
+  background: rgba(20, 20, 20, 0.07);
+}
+
+[data-theme="dark"] .modern-select-option.is-selected {
+  background: rgba(255, 255, 255, 0.11);
+}

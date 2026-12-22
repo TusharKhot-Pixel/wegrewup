@@ -1,6 +1,119 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ABOUT } from "../content/about";
 import { NextPageBanner } from "./next-page-banner";
+
+function ModernSelect<T extends string>({
+  id,
+  value,
+  options,
+  onChange,
+}: {
+  id: string;
+  value: T;
+  options: readonly T[];
+  onChange: (next: T) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  const singleOption = options.length <= 1;
+
+  return (
+    <div ref={wrapRef} className={`modern-select${open ? " is-open" : ""}${singleOption ? " is-single" : ""}`}>
+      <button
+        id={id}
+        type="button"
+        className="intro-input modern-select-trigger"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => {
+          if (!singleOption) setOpen((v) => !v);
+        }}
+      >
+        <span>{value}</span>
+        {!singleOption ? (
+          <svg
+            className="modern-select-chevron"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M4 6l4 4 4-4"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        ) : null}
+      </button>
+
+      <AnimatePresence>
+        {open && !singleOption ? (
+          <motion.ul
+            role="listbox"
+            className="modern-select-menu"
+            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.98 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {options.map((item) => {
+              const selected = item === value;
+              return (
+                <li key={item} role="option" aria-selected={selected}>
+                  <button
+                    type="button"
+                    className={`modern-select-option${selected ? " is-selected" : ""}`}
+                    onClick={() => {
+                      onChange(item);
+                      setOpen(false);
+                    }}
+                  >
+                    <span>{item}</span>
+                    {selected ? (
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path
+                          d="M3.5 8.5 6.5 11.5 12.5 5"
+                          stroke="currentColor"
+                          strokeWidth="1.75"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    ) : null}
+                  </button>
+                </li>
+              );
+            })}
+          </motion.ul>
+        ) : null}
+      </AnimatePresence>
+    </div>
+  );
+}
 
 type IntroTab = "call" | "write";
 
@@ -260,38 +373,22 @@ export function ContactView({ onOpenApps }: { onOpenApps: () => void }) {
                   <label className="intro-label" htmlFor="f-topic">
                     What is this about?
                   </label>
-                  <div className="intro-select-wrap">
-                    <select
-                      id="f-topic"
-                      className="intro-input intro-select"
-                      value={topic}
-                      onChange={(e) => setTopic(e.target.value as (typeof INQUIRY_TOPICS)[number])}
-                    >
-                      {INQUIRY_TOPICS.map((item) => (
-                        <option key={item} value={item}>
-                          {item}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <ModernSelect
+                    id="f-topic"
+                    value={topic}
+                    options={INQUIRY_TOPICS}
+                    onChange={(next) => setTopic(next)}
+                  />
 
                   <label className="intro-label" htmlFor="f-scope">
                     Engagement scope
                   </label>
-                  <div className="intro-select-wrap">
-                    <select
-                      id="f-scope"
-                      className="intro-input intro-select"
-                      value={scope}
-                      onChange={(e) => setScope(e.target.value as (typeof INQUIRY_SCOPES)[number])}
-                    >
-                      {INQUIRY_SCOPES.map((item) => (
-                        <option key={item} value={item}>
-                          {item}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <ModernSelect
+                    id="f-scope"
+                    value={scope}
+                    options={INQUIRY_SCOPES}
+                    onChange={(next) => setScope(next)}
+                  />
 
                   <label className="intro-label" htmlFor="f-name">
                     Your name
