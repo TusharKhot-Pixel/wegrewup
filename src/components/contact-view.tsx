@@ -5,6 +5,8 @@ import { NextPageBanner } from "./next-page-banner";
 
 type IntroTab = "call" | "write";
 
+const SHOW_BOOK_A_CALL = false;
+
 const INQUIRY_TOPICS = [
   "Mobile App",
   "Web Product",
@@ -338,30 +340,32 @@ export function ContactView({ onOpenApps }: { onOpenApps: () => void }) {
           </section>
 
           <div className="intro-right">
-            <div className="intro-tabs" role="tablist" aria-label="Contact mode">
-              <button
-                id="tab-call"
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "call"}
-                aria-controls="panel-call"
-                className={`intro-tab${activeTab === "call" ? " is-active" : ""}`}
-                onClick={() => setActiveTab("call")}
-              >
-                Book a call
-              </button>
-              <button
-                id="tab-write"
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "write"}
-                aria-controls="panel-write"
-                className={`intro-tab${activeTab === "write" ? " is-active" : ""}`}
-                onClick={() => setActiveTab("write")}
-              >
-                Write to us
-              </button>
-            </div>
+            {SHOW_BOOK_A_CALL ? (
+              <div className="intro-tabs" role="tablist" aria-label="Contact mode">
+                <button
+                  id="tab-call"
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === "call"}
+                  aria-controls="panel-call"
+                  className={`intro-tab${activeTab === "call" ? " is-active" : ""}`}
+                  onClick={() => setActiveTab("call")}
+                >
+                  Book a call
+                </button>
+                <button
+                  id="tab-write"
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === "write"}
+                  aria-controls="panel-write"
+                  className={`intro-tab${activeTab === "write" ? " is-active" : ""}`}
+                  onClick={() => setActiveTab("write")}
+                >
+                  Write to us
+                </button>
+              </div>
+            ) : null}
 
             <section
               id="panel-write"
