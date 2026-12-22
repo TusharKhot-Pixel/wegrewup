@@ -634,6 +634,7 @@ export function App() {
   }, []);
 
   const pendingScrollTopRef = useRef<number | null>(null);
+  const [settledView, setSettledView] = useState<Route["name"]>(route.name);
   const hasNavigatedRef = useRef(false);
   const [tabDirNum, setTabDirNum] = useState<number>(1);
 
@@ -656,10 +657,11 @@ export function App() {
     }
   }, [route.name, phase]);
 
-  // Reset scroll to exact top (0) when opening a project directly (skip if soft Next App blur or Back/Forward scroll restoration)
+  // Reset scroll to exact top (0) when opening a project directly (skip if soft Next App blur, Back/Forward, or AnimatePresence exit wait)
   useLayoutEffect(() => {
     if (route.name !== "work") return;
     if (document.documentElement.hasAttribute("data-project-blur")) return;
+    if (pendingScrollTopRef.current !== null) return;
     if (skipNextWorkScrollResetRef.current) {
       skipNextWorkScrollResetRef.current = false;
       return;
@@ -895,6 +897,9 @@ export function App() {
         } else if (target.name === "home" || target.name === "apps") {
           workHostTabRef.current = target.name;
         }
+        if (useViewTransition) {
+          setSettledView(target.name);
+        }
         setRoute(target);
         currentRouteRef.current = target;
         if (target.name === "home") {
@@ -905,6 +910,7 @@ export function App() {
           }
         }
         if (useViewTransition) {
+          setSettledView(target.name);
           pendingScrollTopRef.current = null;
           restoreTargetScroll();
         } else {
@@ -1087,6 +1093,9 @@ export function App() {
             lenisRef.current?.scrollTo(0, { immediate: true, force: true });
             window.scrollTo({ top: 0, behavior: "instant" });
           }
+        }
+        if (useViewTransition) {
+          setSettledView(target.name);
         }
         setRoute(target);
         currentRouteRef.current = target;
@@ -1321,7 +1330,7 @@ export function App() {
     <div
       className="about"
       data-theme={theme}
-      data-view={route.name}
+      data-view={settledView}
       data-boot={bootRevealing ? "in" : undefined}
     >
       {!booted && route.name === "home" ? <BootReveal onDone={handleBooted} /> : null}
@@ -1604,6 +1613,7 @@ export function App() {
           mode={vtDrivenRef.current ? "sync" : "wait"}
           custom={tabDirNum}
           onExitComplete={() => {
+            setSettledView(currentRouteRef.current.name);
             if (pendingScrollTopRef.current !== null) {
               const top = pendingScrollTopRef.current;
               pendingScrollTopRef.current = null;
