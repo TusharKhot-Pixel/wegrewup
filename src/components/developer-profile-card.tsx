@@ -33,110 +33,24 @@ export function DeveloperProfileCard({
 
       <p>
         I&apos;m an independent designer. I build{" "}
-        <span
-          className="about-keyword-wrap"
-          onMouseEnter={() => setHoverCard("products")}
-          onMouseLeave={() => setHoverCard(null)}
-          onPointerEnter={() => setHoverCard("products")}
-          onPointerLeave={() => setHoverCard(null)}
-        >
+        <span className="about-keyword-wrap">
           <button
             type="button"
-            className="about-curious"
-            onFocus={() => setHoverCard("products")}
-            onBlur={() => setHoverCard(null)}
+            className="about-curious about-sketch-red"
             onClick={() => onOpenProject("dote")}
-            data-cursor="Preview"
           >
             products
           </button>
-          <AnimatePresence>
-            {hoverCard === "products" ? (
-              <motion.span
-                className="about-hover-card is-products"
-                initial={
-                  isReduced
-                    ? { opacity: 0 }
-                    : { opacity: 0, y: 10, scale: 0.94, rotate: -6 }
-                }
-                animate={
-                  isReduced
-                    ? { opacity: 1 }
-                    : { opacity: 1, y: 0, scale: 1, rotate: -3 }
-                }
-                exit={
-                  isReduced
-                    ? { opacity: 0 }
-                    : { opacity: 0, y: 8, scale: 0.95, rotate: -5 }
-                }
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                aria-hidden="true"
-              >
-                <span className="about-hover-card-media">
-                  <img
-                    src="/showcase/dote-hardware.jpg"
-                    alt=""
-                    loading="eager"
-                    decoding="async"
-                  />
-                </span>
-                <span className="about-hover-card-caption">DOTe · Hardware &amp; Files</span>
-              </motion.span>
-            ) : null}
-          </AnimatePresence>
         </span>{" "}
         and{" "}
-        <span
-          className="about-keyword-wrap"
-          onMouseEnter={() => setHoverCard("interfaces")}
-          onMouseLeave={() => setHoverCard(null)}
-          onPointerEnter={() => setHoverCard("interfaces")}
-          onPointerLeave={() => setHoverCard(null)}
-        >
+        <span className="about-keyword-wrap">
           <button
             type="button"
-            className="about-curious"
-            onFocus={() => setHoverCard("interfaces")}
-            onBlur={() => setHoverCard(null)}
+            className="about-curious about-sketch-red"
             onClick={() => onOpenProject("wegrewup")}
-            data-cursor="Preview"
           >
             interfaces
           </button>
-          <AnimatePresence>
-            {hoverCard === "interfaces" ? (
-              <motion.span
-                className="about-hover-card is-interfaces"
-                initial={
-                  isReduced
-                    ? { opacity: 0 }
-                    : { opacity: 0, y: 10, scale: 0.94, rotate: 6 }
-                }
-                animate={
-                  isReduced
-                    ? { opacity: 1 }
-                    : { opacity: 1, y: 0, scale: 1, rotate: 3 }
-                }
-                exit={
-                  isReduced
-                    ? { opacity: 0 }
-                    : { opacity: 0, y: 8, scale: 0.95, rotate: 5 }
-                }
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                aria-hidden="true"
-              >
-                <span className="about-hover-card-media">
-                  <img
-                    src="/showcase/wegrewup-crt.jpg"
-                    alt=""
-                    loading="eager"
-                    decoding="async"
-                  />
-                </span>
-                <span className="about-hover-card-caption">wegrewup · Interface Lab</span>
-              </motion.span>
-            ) : null}
-          </AnimatePresence>
         </span>{" "}
         with curiosity and a healthy obsession.
       </p>
