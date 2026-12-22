@@ -309,7 +309,8 @@ export function ContactView({ onOpenApps }: { onOpenApps: () => void }) {
                 <span>{ABOUT.email}</span>
                 <span className="contact-v2-copy-tag">{copied ? "COPIED" : "COPY"}</span>
               </button>
-              <span className="contact-v2-avail">{ABOUT.status} · {ABOUT.location}</span>
+              {/* Hidden for now: restore when taking client projects */}
+              {/* <span className="contact-v2-avail">{ABOUT.status} · {ABOUT.location}</span> */}
             </div>
           </section>
 
