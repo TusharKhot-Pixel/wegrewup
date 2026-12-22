@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { ABOUT } from "../content/about";
-import { getVisitorTimeParts, useVisitorLocation } from "../utils/visitor-clock";
 import { NextPageBanner } from "./next-page-banner";
 
 type IntroTab = "call" | "write";
@@ -50,55 +49,8 @@ function getUpcomingWeekdays(count: number) {
   return days;
 }
 
-function getMumbaiClockParts(): { h: number; m: number; label: string } {
-  try {
-    const parts = new Intl.DateTimeFormat("en-GB", {
-      timeZone: ABOUT.cityTimeZone,
-      hourCycle: "h23",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).formatToParts(new Date());
-    const hStr = parts.find((p) => p.type === "hour")?.value ?? "10";
-    const mStr = parts.find((p) => p.type === "minute")?.value ?? "00";
-    const h = Number(hStr);
-    const m = Number(mStr);
-    return {
-      h: Number.isNaN(h) ? 10 : h,
-      m: Number.isNaN(m) ? 0 : m,
-      label: `${hStr.padStart(2, "0")}:${mStr.padStart(2, "0")}`,
-    };
-  } catch {
-    return { h: 10, m: 0, label: "10:00" };
-  }
-}
-
-function formatHourDiffLabel(studioHour: number, currentStudioHour: number): string {
-  const delta = studioHour - currentStudioHour;
-  const target = new Date(Date.now() + delta * 3600000);
-  const localH = String(target.getHours()).padStart(2, "0");
-  const studioH = String(studioHour).padStart(2, "0");
-  return `${studioH}:00 IST → ${localH}:00 YOUR TIME`;
-}
-
 export function ContactView({ onOpenApps }: { onOpenApps: () => void }) {
   const [activeTab, setActiveTab] = useState<IntroTab>("write");
-
-  // Studio & visitor live clocks for the interactive 24h overlap matrix
-  const [studioClock, setStudioClock] = useState(() => getMumbaiClockParts());
-  const [visitorClock, setVisitorClock] = useState(() =>
-    typeof window !== "undefined" ? getVisitorTimeParts() : { h: "00", m: "00", tz: "" },
-  );
-  const [inspectHour, setInspectHour] = useState<number | null>(null);
-  const visitorLocation = useVisitorLocation();
-
-  useEffect(() => {
-    const tick = () => {
-      setStudioClock(getMumbaiClockParts());
-      setVisitorClock(getVisitorTimeParts());
-    };
-    const id = window.setInterval(tick, 15000);
-    return () => window.clearInterval(id);
-  }, []);
 
   // Original wegrewup form state
   const [topic, setTopic] = useState<(typeof INQUIRY_TOPICS)[number]>("Mobile App");
@@ -121,8 +73,6 @@ export function ContactView({ onOpenApps }: { onOpenApps: () => void }) {
   const [callSent, setCallSent] = useState(false);
 
   const selectedDayObj = upcomingDays.find((d) => d.id === selectedDay);
-  const deskOpen = studioClock.h >= 10 && studioClock.h < 21;
-  const activeHour = inspectHour ?? studioClock.h;
 
   const buildBriefText = () =>
     [
@@ -190,16 +140,6 @@ export function ContactView({ onOpenApps }: { onOpenApps: () => void }) {
     setCallSent(true);
   };
 
-  const liveSubject =
-    activeTab === "write"
-      ? `[wegrewup] ${topic} — ${scope}`
-      : `[wegrewup] Intro call — ${selectedDayObj?.dayName ?? ""} ${selectedDayObj?.dateLabel ?? ""}, ${selectedTime}`;
-
-  const liveSender =
-    activeTab === "write"
-      ? name.trim() || senderEmail.trim() || "Waiting for your details"
-      : callName.trim() || callEmail.trim() || "Waiting for your details";
-
   return (
     <article className="about-v2-page contact-v2-page">
       <div className="contact-split-shell">
@@ -209,87 +149,8 @@ export function ContactView({ onOpenApps }: { onOpenApps: () => void }) {
             <span className="about-v2-label">(WORK WITH US)</span>
           </header>
 
-          {/* Creative Open-Canvas Studio Desk & Live Dispatch Ledger */}
+          {/* Direct Links */}
           <div className="contact-desk-col">
-            {/* 1. Interactive 24h Studio Overlap Dot Matrix */}
-            <div className="contact-desk-block">
-              <div className="contact-desk-head">
-                <span className="about-v2-label">(STUDIO DESK)</span>
-                <span className={`contact-desk-badge${deskOpen ? " is-open" : ""}`}>
-                  <span className="contact-desk-dot" aria-hidden="true" />
-                  {deskOpen ? "DESK OPEN · INDIA" : "ASYNC · REPLIES NEXT MORNING"}
-                </span>
-              </div>
-
-              <div className="contact-clocks-row">
-                <div className="contact-clock-cell">
-                  <span className="contact-clock-time">{studioClock.label}</span>
-                  <span className="contact-clock-city">INDIA · IST</span>
-                </div>
-                <span className="contact-clock-arrow" aria-hidden="true">↔</span>
-                <div className="contact-clock-cell">
-                  <span className="contact-clock-time">
-                    {visitorClock.h}:{visitorClock.m}
-                  </span>
-                  <span className="contact-clock-city">{visitorLocation.toUpperCase()}</span>
-                </div>
-              </div>
-
-              <div
-                className="contact-hour-matrix"
-                role="group"
-                aria-label="24-hour studio availability overlap"
-                onMouseLeave={() => setInspectHour(null)}
-              >
-                {Array.from({ length: 24 }).map((_, hour) => {
-                  const isWorking = hour >= 10 && hour <= 20;
-                  const isCurrent = hour === studioClock.h;
-                  const isInspected = hour === inspectHour;
-                  return (
-                    <button
-                      key={hour}
-                      type="button"
-                      className={`contact-hour-pip${isWorking ? " is-work" : ""}${isCurrent ? " is-now" : ""}${isInspected ? " is-focus" : ""}`}
-                      onMouseEnter={() => setInspectHour(hour)}
-                      onFocus={() => setInspectHour(hour)}
-                      onClick={() => setInspectHour((h) => (h === hour ? null : hour))}
-                      aria-label={formatHourDiffLabel(hour, studioClock.h)}
-                    />
-                  );
-                })}
-              </div>
-              <p className="contact-hour-readout">
-                {formatHourDiffLabel(activeHour, studioClock.h)}
-              </p>
-            </div>
-
-            {/* 2. Live Architectural Dispatch Ledger (mirrors composer state in real time) */}
-            <div className="contact-desk-block contact-dispatch-block">
-              <div className="contact-desk-head">
-                <span className="about-v2-label">(LIVE DISPATCH)</span>
-                <span className="contact-dispatch-mode">
-                  {activeTab === "write" ? "BRIEF" : "CALL REQUEST"}
-                </span>
-              </div>
-              <dl className="contact-ledger">
-                <div className="contact-ledger-row">
-                  <dt>TO</dt>
-                  <dd>{ABOUT.email}</dd>
-                </div>
-                <div className="contact-ledger-row">
-                  <dt>SUBJECT</dt>
-                  <dd>{liveSubject}</dd>
-                </div>
-                <div className="contact-ledger-row">
-                  <dt>FROM</dt>
-                  <dd className={liveSender.startsWith("Waiting") ? "is-muted" : undefined}>
-                    {liveSender}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-
-            {/* 3. Studio Cadence & Direct Links */}
             <ol className="contact-notes-ol">
               {/* Hidden for now: restore when offering scheduled engagements
               <li className="contact-notes-li">
