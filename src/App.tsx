@@ -306,24 +306,28 @@ function Cover({
 const tabVariants = {
   enter: (dir: number) => ({
     opacity: 0,
-    y: dir >= 0 ? 18 : -14,
+    y: dir >= 0 ? 14 : -12,
+    filter: "blur(5px)",
   }),
   center: {
     opacity: 1,
     y: 0,
+    filter: "blur(0px)",
     transition: {
-      opacity: { duration: 0.46, ease: [0.16, 1, 0.3, 1] as const },
-      y: { duration: 0.52, ease: [0.16, 1, 0.3, 1] as const },
+      duration: 0.44,
+      ease: [0.16, 1, 0.3, 1] as const,
     },
     transitionEnd: {
+      filter: "none",
       transform: "none",
     },
   },
   exit: (dir: number) => ({
     opacity: 0,
-    y: dir >= 0 ? -10 : 10,
+    y: dir >= 0 ? -8 : 8,
+    filter: "blur(4px)",
     transition: {
-      duration: 0.22,
+      duration: 0.18,
       ease: [0.4, 0, 1, 1] as const,
     },
   }),
