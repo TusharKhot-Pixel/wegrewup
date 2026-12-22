@@ -11513,13 +11513,16 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
   grid-template-rows: 0fr;
   opacity: 0;
   transition:
-    grid-template-rows 0.62s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    grid-template-rows 0.78s cubic-bezier(0.32, 0.08, 0.24, 1),
+    opacity 0.68s cubic-bezier(0.32, 0.08, 0.24, 1);
 }
 
 .about-curious-grid.is-open {
   grid-template-rows: 1fr;
   opacity: 1;
+  transition:
+    grid-template-rows 0.88s cubic-bezier(0.22, 0.61, 0.36, 1),
+    opacity 0.82s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 .about-curious-grid-inner {
@@ -11529,17 +11532,20 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
 
 .about-curious-grid .about-curious-note {
   margin-top: 0;
-  padding-top: 0.65rem;
+  padding-top: 0.75rem;
   opacity: 0;
-  transform: translate3d(0, -6px, 0);
+  transform: translate3d(0, -10px, 0);
   transition:
-    opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
-    transform 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.04s;
+    opacity 0.62s cubic-bezier(0.32, 0.08, 0.24, 1),
+    transform 0.74s cubic-bezier(0.32, 0.08, 0.24, 1);
 }
 
 .about-curious-grid.is-open .about-curious-note {
   opacity: 1;
   transform: translate3d(0, 0, 0);
+  transition:
+    opacity 0.82s cubic-bezier(0.22, 0.61, 0.36, 1) 0.1s,
+    transform 0.86s cubic-bezier(0.22, 0.61, 0.36, 1) 0.04s;
 }
 
 .about-v2-founder-aside {
