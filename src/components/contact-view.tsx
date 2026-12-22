@@ -274,7 +274,7 @@ export function ContactView({ onOpenApps }: { onOpenApps: () => void }) {
               <li className="contact-notes-li">
                 <span className="contact-notes-num">02</span>
                 <span className="contact-notes-key">REPLY</span>
-                <span className="contact-notes-val">Within two working days</span>
+                <span className="contact-notes-val">Within four working days</span>
               </li>
               */}
               <li className="contact-notes-li">
@@ -297,7 +297,7 @@ export function ContactView({ onOpenApps }: { onOpenApps: () => void }) {
           <section className="contact-split-intro" aria-label="Contact overview">
             <p className="about-v2-manifesto">
               Tell us what you’re <span className="font-serif-italic">building</span>. A few
-              sentences is enough — we reply within two working days.
+              sentences is enough — we reply within four working days.
             </p>
             <div className="contact-v2-direct-bar">
               <button
@@ -354,7 +354,7 @@ export function ContactView({ onOpenApps }: { onOpenApps: () => void }) {
                   <p className="intro-thanks-1">Your email draft is ready.</p>
                   <p className="intro-thanks-2">
                     Send it straight to <strong>{ABOUT.email}</strong> — if it’s a fit, we reply
-                    within two working days.
+                    within four working days.
                   </p>
                   <div className="intro-thanks-actions">
                     <button
