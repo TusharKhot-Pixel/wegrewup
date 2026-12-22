@@ -448,21 +448,22 @@ export type LegalSection = {
 };
 
 export const PRIVACY_POLICY: { updated: string; lede: string; sections: LegalSection[] } = {
-  updated: "Updated 2026",
+  updated: "Updated December 2026",
   lede: "wegrewup builds software that respects your attention and device. This page outlines what minimal information is handled when you browse our site or use apps released by the studio.",
   sections: [
     {
       num: "01",
       heading: "Local-first & minimal collection",
       body: [
-        "This website does not load third-party ad networks, behavioral tracking pixels, or cross-site analytics beacons. Theme preference (light or dark) is stored strictly inside your browser's localStorage.",
+        "This website does not load third-party ad networks, behavioral tracking pixels, cross-site analytics beacons, or IP-based geolocation lookups. Theme preference (light or dark) is stored strictly inside your browser's localStorage, and your local clock region is derived on-device from your browser timezone.",
+        "Webfonts are loaded from Fontshare and Google Fonts (api.fontshare.com, fonts.googleapis.com, and fonts.gstatic.com), which receive standard HTTP request metadata such as your IP address and browser user agent when serving font files.",
       ],
     },
     {
       num: "02",
       heading: "Information you choose to send",
       body: [
-        "When you email us or submit an inquiry via the Contact page, we only receive the name, email address, project topic, and message you intentionally send.",
+        "The Contact page does not store form submissions on a wegrewup server. Submitting the form opens a pre-filled draft in your own email app addressed to hello@wegrewup.com, so we only receive the name, email address, topic, and message you intentionally choose to send.",
       ],
     },
     {
@@ -476,7 +477,7 @@ export const PRIVACY_POLICY: { updated: string; lede: string; sections: LegalSec
       num: "04",
       heading: "AI & assistant features",
       body: [
-        "Where an app includes optional AI assistance, prompts are transmitted over encrypted channels solely to fulfill your request. We do not sell user prompts or use private content to train studio-owned models without explicit disclosure and consent.",
+        "If an app includes optional AI assistance, prompts are transmitted over encrypted channels solely to fulfill your request. We do not sell user prompts or use private content to train studio-owned models without explicit disclosure and consent.",
       ],
     },
     {
@@ -490,7 +491,7 @@ export const PRIVACY_POLICY: { updated: string; lede: string; sections: LegalSec
       num: "06",
       heading: "Access, corrections & deletion",
       body: [
-        "You may request access to, correction of, or deletion of any correspondence or account record held by wegrewup at any time by writing to hello@wegrewup.com.",
+        "You may request access to, correction of, or deletion of any email correspondence held by wegrewup at any time by writing to hello@wegrewup.com.",
       ],
     },
   ],

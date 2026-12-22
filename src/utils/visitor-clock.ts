@@ -1,9 +1,4 @@
-import { useEffect, useState } from "react";
-
-const STORAGE_KEY = "wegrewup_visitor_location";
-
-let memoryLocation: string | null = null;
-let inflightLookup: Promise<string | null> | null = null;
+import { useState } from "react";
 
 export interface VisitorTimeParts {
   h: string;
@@ -65,106 +60,7 @@ export function getFallbackLocationFromTimezone(): string {
   }
 }
 
-function readCachedLocation(): string | null {
-  if (memoryLocation) return memoryLocation;
-  if (typeof window === "undefined") return null;
-  try {
-    const stored = window.sessionStorage.getItem(STORAGE_KEY);
-    if (stored && stored.trim()) {
-      memoryLocation = stored.trim();
-      return memoryLocation;
-    }
-  } catch {
-    // Ignore storage access errors
-  }
-  return null;
-}
-
-function saveCachedLocation(value: string) {
-  memoryLocation = value;
-  if (typeof window === "undefined") return;
-  try {
-    window.sessionStorage.setItem(STORAGE_KEY, value);
-  } catch {
-    // Ignore storage access errors
-  }
-}
-
-async function fetchJsonWithTimeout(url: string, timeoutMs = 3500): Promise<Record<string, unknown> | null> {
-  const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, {
-      signal: controller.signal,
-      headers: { Accept: "application/json" },
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as Record<string, unknown>;
-    return data && typeof data === "object" ? data : null;
-  } catch {
-    return null;
-  } finally {
-    window.clearTimeout(timer);
-  }
-}
-
-function formatLocation(city: unknown, country: unknown): string | null {
-  const c = typeof city === "string" ? city.trim() : "";
-  const co = typeof country === "string" ? country.trim() : "";
-  if (c && co) return `${c}, ${co}`;
-  if (c) return c;
-  if (co) return co;
-  return null;
-}
-
-async function resolveVisitorLocation(): Promise<string | null> {
-  const cached = readCachedLocation();
-  if (cached) return cached;
-
-  if (!inflightLookup) {
-    inflightLookup = (async () => {
-      const primary = await fetchJsonWithTimeout("https://ipapi.co/json/");
-      if (primary && !primary.error) {
-        const formatted = formatLocation(primary.city, primary.country_name ?? primary.country);
-        if (formatted) {
-          saveCachedLocation(formatted);
-          return formatted;
-        }
-      }
-
-      const fallback = await fetchJsonWithTimeout("https://ipwho.is/");
-      if (fallback && fallback.success !== false) {
-        const formatted = formatLocation(fallback.city, fallback.country);
-        if (formatted) {
-          saveCachedLocation(formatted);
-          return formatted;
-        }
-      }
-
-      return null;
-    })();
-  }
-
-  return inflightLookup;
-}
-
 export function useVisitorLocation(): string {
-  const [location, setLocation] = useState<string>(() => {
-    const cached = readCachedLocation();
-    return cached ?? getFallbackLocationFromTimezone();
-  });
-
-  useEffect(() => {
-    let active = true;
-    resolveVisitorLocation().then((resolved) => {
-      if (active && resolved) {
-        setLocation(resolved);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
+  const [location] = useState<string>(() => getFallbackLocationFromTimezone());
   return location;
 }
