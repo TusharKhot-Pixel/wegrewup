@@ -11513,8 +11513,8 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
   grid-template-rows: 0fr;
   opacity: 0;
   transition:
-    grid-template-rows 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.42s ease;
+    grid-template-rows 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .about-curious-grid.is-open {
@@ -11525,6 +11525,21 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
 .about-curious-grid-inner {
   overflow: hidden;
   min-height: 0;
+}
+
+.about-curious-grid .about-curious-note {
+  margin-top: 0;
+  padding-top: 0.65rem;
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  transition:
+    opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
+    transform 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.04s;
+}
+
+.about-curious-grid.is-open .about-curious-note {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
 .about-v2-founder-aside {
