@@ -25,9 +25,9 @@ export const ABOUT = {
     heading: "Hi, I'm Tushar.",
     avatar: "TK",
     paragraphs: [
-      "I'm an independent designer. I build products and interfaces with curiosity and a healthy obsession.",
-      "Lately I've been building wegrewup and working with early-stage teams on product and design, and before that I spent a few years shipping consumer apps at scale.",
-      "I'm into tech, a bit of everything else, and lately markets (I know). Off-screen: I run, I travel, and I try to",
+      "I'm an independent designer & developer. I design and build products and interfaces with curiosity and a healthy obsession.",
+      "",
+      "I'm into tech and a bit of everything else. Off-screen: I run, I travel, and I try to",
     ],
     curious: "stay curious.",
     curiousNote: "that's the whole plan, honestly.",

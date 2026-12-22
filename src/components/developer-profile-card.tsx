@@ -32,7 +32,7 @@ export function DeveloperProfileCard({
       </h2>
 
       <p>
-        I&apos;m an independent designer. I build{" "}
+        I&apos;m an independent designer &amp; developer. I design and build{" "}
         <span className="about-keyword-wrap">
           <button
             type="button"
@@ -54,8 +54,6 @@ export function DeveloperProfileCard({
         </span>{" "}
         with curiosity and a healthy obsession.
       </p>
-
-      <p>{ABOUT.intro.paragraphs[1]}</p>
 
       <p>
         {ABOUT.intro.paragraphs[2]}{" "}
