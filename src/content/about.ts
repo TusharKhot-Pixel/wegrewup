@@ -402,7 +402,7 @@ export const STUDIO_FAQS: FaqItem[] = [
     category: "Studio",
     question: "What does wegrewup build?",
     answer:
-      "wegrewup is an independent product and app studio led by Tushar Khot. We ship our own thoughtful mobile and web software while partnering with early-stage founders and product teams on zero-to-one apps and design systems.",
+      "wegrewup is an independent product and app studio led by Tushar Khot. We ship our own thoughtful mobile and web software.",
   },
   {
     id: "which-platforms",
