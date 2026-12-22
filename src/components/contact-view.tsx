@@ -15,9 +15,6 @@ const INQUIRY_TOPICS = [
 ] as const;
 
 const INQUIRY_SCOPES = [
-  "MVP · 4–6 wks",
-  "Full Build · 8–12 wks",
-  "Advisory Sprint",
   "General Note",
 ] as const;
 
@@ -103,7 +100,7 @@ export function ContactView({ onOpenApps }: { onOpenApps: () => void }) {
 
   // Original wegrewup form state
   const [topic, setTopic] = useState<(typeof INQUIRY_TOPICS)[number]>("Mobile App");
-  const [scope, setScope] = useState<(typeof INQUIRY_SCOPES)[number]>("Full Build · 8–12 wks");
+  const [scope, setScope] = useState<(typeof INQUIRY_SCOPES)[number]>("General Note");
   const [name, setName] = useState("");
   const [senderEmail, setSenderEmail] = useState("");
   const [message, setMessage] = useState("");
