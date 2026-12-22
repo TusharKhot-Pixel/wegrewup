@@ -862,21 +862,17 @@ export function App() {
       } else {
         setReturningSlug(null);
       }
-      setCrtRevealDelay(
-        current.name === "apps" && target.name === "work" && !isCompact
-          ? 400
-          : 0,
-      );
+      setCrtRevealDelay(0);
 
       const currentMotionKey = getTabKey(current, currentHost);
       const targetMotionKey = getTabKey(target, nextHost);
       const isSameMotionGroup = currentMotionKey === targetMotionKey;
-      const isHomeWorkPair =
-        (current.name === "home" && target.name === "work") ||
-        (current.name === "work" && target.name === "home");
-      // Let Framer Motion run live Material 3 Fade Through for Home <-> App
-      // so the incoming app page content isn't snapshot at opacity: 0 by startViewTransition.
-      const useViewTransition = isSameMotionGroup && !isHomeWorkPair;
+      const isWorkBoundary =
+        (current.name === "work" && target.name !== "work") ||
+        (current.name !== "work" && target.name === "work");
+      // Always use Framer Motion tabVariants across work boundaries so Home, Apps,
+      // and NextPageBanner share the exact same transition with zero duplicate view-transition-names.
+      const useViewTransition = isSameMotionGroup && !isWorkBoundary;
 
       setTabDirNum(
         isHistoryBack || getTabOrder(target, phaseRef.current) < getTabOrder(current, phaseRef.current)
@@ -922,7 +918,6 @@ export function App() {
         runViewTransition({
           isBack,
           isLateral: current.name === "work" && target.name === "work",
-          isFadeThrough: isHomeWorkPair,
           isScrolled,
           onCleanup: () => {
             vtDrivenRef.current = false;
@@ -1043,15 +1038,14 @@ export function App() {
       }
 
       const isLateral = target.name === "work" && current.name === "work";
-      const isHomeToApp = current.name === "home" && target.name === "work";
-      const isAppToHome = current.name === "work" && target.name === "home";
-      const isFadeThrough = isHomeToApp || isAppToHome;
+      const isWorkBoundary =
+        (current.name === "work" && target.name !== "work") ||
+        (current.name !== "work" && target.name === "work");
       const isSameMotionGroup =
         getTabKey(current, workHostTabRef.current) === getTabKey(target, nextHost);
       const isCompact =
         typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches;
-      const useViewTransition =
-        (isSameMotionGroup && !isFadeThrough) || (current.name === "work" && target.name === "apps");
+      const useViewTransition = isSameMotionGroup && !isWorkBoundary;
 
       setTabDirNum(
         options?.isBack || getTabOrder(target, targetPhase) < getTabOrder(current, phaseRef.current)
@@ -1064,11 +1058,7 @@ export function App() {
         workScrollYRef.current = 0;
         if (target.name === "work") {
           setReturningSlug(null);
-          setCrtRevealDelay(
-            current.name === "apps" && !isCompact
-              ? 400
-              : 0,
-          );
+          setCrtRevealDelay(0);
         } else {
           setReturningSlug(options?.returningSlug ?? null);
           setCrtRevealDelay(0);
@@ -1109,7 +1099,6 @@ export function App() {
         runViewTransition({
           isBack: options?.isBack,
           isLateral,
-          isFadeThrough,
           isScrolled: options?.isBack ? checkIsScrolled(workScrollYRef.current) : false,
           onCleanup: () => {
             vtDrivenRef.current = false;
