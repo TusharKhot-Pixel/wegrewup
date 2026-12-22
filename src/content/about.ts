@@ -419,20 +419,6 @@ export const STUDIO_FAQS: FaqItem[] = [
       "We design privacy-first by default: minimal data collection, zero ad SDKs, local-first storage where possible, and transparent handling of prompts so user inputs are never silently harvested to train models.",
   },
   {
-    id: "client-engagements",
-    category: "Working Together",
-    question: "Can startups or teams hire wegrewup?",
-    answer:
-      "Yes. We take on focused 4 to 12 week engagements — either solo embedded or leading product design and frontend engineering for MVPs, redesigns, and interaction systems.",
-  },
-  {
-    id: "turnaround",
-    category: "Working Together",
-    question: "How quickly can an MVP or redesign ship?",
-    answer:
-      "Focused design systems or prototype sprints usually run 2 to 4 weeks; full zero-to-one app design and frontend builds run 4 to 12 weeks depending on platform scope and integrations.",
-  },
-  {
     id: "availability",
     category: "Working Together",
     question: "What is your current availability and time zone?",
