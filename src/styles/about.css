@@ -6415,9 +6415,9 @@ html[data-theme="dark"] .project-dock-caption-inner,
 }
 
 .project-dock-hint {
-  font-family: var(--ab-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
+  font-family: 'Silkscreen', var(--ab-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ab-faint);
 }
@@ -6561,9 +6561,9 @@ html[data-theme="dark"] .mobile-drawer,
   align-items: center;
   justify-content: center;
   gap: 0.65rem;
-  font-family: var(--ab-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
+  font-family: 'Silkscreen', var(--ab-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ab-muted);
 }
@@ -7471,9 +7471,9 @@ html[data-theme="dark"] .mobile-drawer,
   padding: 0 0.9rem;
   border-radius: 999px;
   border: 0.5px solid var(--ab-hair);
-  font-family: var(--ab-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
+  font-family: 'Silkscreen', var(--ab-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ab-ink);
 }
@@ -10089,9 +10089,9 @@ html[data-theme="dark"] .mosaic-cell.is-empty,
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
   border: 0.5px solid var(--ab-hair);
-  font-family: var(--ab-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
+  font-family: 'Silkscreen', var(--ab-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.04em;
   color: var(--ab-ink);
 }
 
@@ -13892,9 +13892,9 @@ html[data-theme="dark"] .hero2-cursor-glow,
   display: inline-flex;
   align-items: center;
   gap: 0.48rem;
-  font-family: var(--ab-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
+  font-family: 'Silkscreen', var(--ab-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ab-ink);
   opacity: 0.72;
@@ -16128,9 +16128,9 @@ html[data-theme="dark"] .hero2-slab,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-family: var(--ab-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
+  font-family: 'Silkscreen', var(--ab-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.04em;
   color: var(--ab-muted);
 }
 
@@ -16629,9 +16629,9 @@ html[data-theme="dark"] .hero2-slab,
   cursor: pointer;
   z-index: 5;
   color: #204c24;
-  font-family: var(--ab-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
+  font-family: 'Silkscreen', var(--ab-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.04em;
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
