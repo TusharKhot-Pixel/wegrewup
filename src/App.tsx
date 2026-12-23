@@ -351,9 +351,22 @@ type Route =
   | { name: "playground" }
   | { name: "contact" }
   | { name: "privacy" }
-  | { name: "terms" };
+  | { name: "terms" }
+  | { name: "refunds" };
 
 function parseHash(hash?: string): Route {
+  if (!hash && typeof window !== "undefined") {
+    const rawHash = window.location.hash;
+    if (!rawHash || rawHash === "#" || rawHash === "#/") {
+      const p = window.location.pathname.replace(/\/+$/, "").toLowerCase();
+      if (p === "/privacy" || p === "/privacy-policy") return { name: "privacy" };
+      if (p === "/terms" || p === "/terms-of-service") return { name: "terms" };
+      if (p === "/refunds" || p === "/refund" || p === "/refund-policy" || p === "/cancellation") {
+        return { name: "refunds" };
+      }
+      if (p === "/contact") return { name: "contact" };
+    }
+  }
   const h = hash || (typeof window !== "undefined" ? window.location.hash : "") || "#/";
   const appsMatch = /^#\/(?:apps|work)\/(.+)$/.exec(h);
   if (appsMatch) return { name: "work", slug: appsMatch[1] };
@@ -366,6 +379,7 @@ function parseHash(hash?: string): Route {
   if (h === "#/contact" || h.startsWith("#/contact")) return { name: "contact" };
   if (h === "#/privacy" || h.startsWith("#/privacy")) return { name: "privacy" };
   if (h === "#/terms" || h.startsWith("#/terms")) return { name: "terms" };
+  if (h === "#/refunds" || h.startsWith("#/refunds") || h.startsWith("#/refund")) return { name: "refunds" };
   return { name: "home" };
 }
 
@@ -379,6 +393,7 @@ function getRouteHash(route: Route): string {
   if (route.name === "contact") return "#/contact";
   if (route.name === "privacy") return "#/privacy";
   if (route.name === "terms") return "#/terms";
+  if (route.name === "refunds") return "#/refunds";
   if (route.name === "home" && route.initialPhase === "projects") return "#/apps";
   return "#/";
 }
@@ -418,7 +433,7 @@ function getPageKey(route: Route): string {
 function getTabKey(
   route: Route,
   workHostTab: "home" | "apps" = "apps",
-): "home" | "apps" | "about" | "writing" | "playground" | "contact" | "privacy" | "terms" {
+): "home" | "apps" | "about" | "writing" | "playground" | "contact" | "privacy" | "terms" | "refunds" {
   if (route.name === "home") return "home";
   if (route.name === "apps") return "apps";
   if (route.name === "work") return workHostTab;
@@ -427,6 +442,7 @@ function getTabKey(
   if (route.name === "playground") return "playground";
   if (route.name === "privacy") return "privacy";
   if (route.name === "terms") return "terms";
+  if (route.name === "refunds") return "refunds";
   return "contact";
 }
 
@@ -441,6 +457,7 @@ function getTabOrder(route: Route, phaseState?: "intro" | "projects"): number {
   if (route.name === "contact") return 4;
   if (route.name === "privacy") return 5;
   if (route.name === "terms") return 6;
+  if (route.name === "refunds") return 7;
   return 0;
 }
 
@@ -1239,7 +1256,18 @@ export function App() {
   }, [navigateTo]);
 
   const handleFooterNavigate = useCallback(
-    (target: "home" | "work" | "about" | "writing" | "playground" | "contact" | "privacy" | "terms") => {
+    (
+      target:
+        | "home"
+        | "work"
+        | "about"
+        | "writing"
+        | "playground"
+        | "contact"
+        | "privacy"
+        | "terms"
+        | "refunds",
+    ) => {
       if (target === "home") {
         playClick();
         goHome();
@@ -1602,6 +1630,16 @@ export function App() {
                   >
                     Terms
                   </button>
+                  <span aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      handleFooterNavigate("refunds");
+                    }}
+                  >
+                    Refunds
+                  </button>
                 </div>
               </div>
             </motion.aside>
@@ -1775,7 +1813,7 @@ export function App() {
           <PlaygroundView onOpenContact={goContact} />
         ) : route.name === "contact" ? (
           <ContactView onOpenApps={goWork} />
-        ) : route.name === "privacy" || route.name === "terms" ? (
+        ) : route.name === "privacy" || route.name === "terms" || route.name === "refunds" ? (
           <LegalView
             mode={route.name}
             onBackHome={() => {

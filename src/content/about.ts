@@ -449,7 +449,7 @@ export type LegalSection = {
 
 export const PRIVACY_POLICY: { updated: string; lede: string; sections: LegalSection[] } = {
   updated: "Updated December 2026",
-  lede: "wegrewup builds software that respects your attention and device. This page outlines what minimal information is handled when you browse our site or use apps released by the studio.",
+  lede: "wegrewup (operated by Tushar Anil Khot, India) builds software that respects your attention and device. This page outlines what minimal information is handled when you browse our site or use apps released by the studio, including DOTe.",
   sections: [
     {
       num: "01",
@@ -470,36 +470,44 @@ export const PRIVACY_POLICY: { updated: string; lede: string; sections: LegalSec
       num: "03",
       heading: "Apps & on-device processing",
       body: [
-        "Studio apps built under wegrewup are engineered to process user state on-device wherever possible. Any network permission is scoped strictly to the core feature requested by the user.",
+        "Studio apps built under wegrewup — including DOTe — are engineered to process local files, vaults, and media on-device wherever possible. Optional Google Drive or Dropbox connections only access files you explicitly open, and every network permission is scoped strictly to the feature you request.",
       ],
     },
     {
       num: "04",
+      heading: "Optional Support sign-in & payments",
+      body: [
+        "If you voluntarily sign in with Google on DOTe's optional Support screen, we store only your Google user ID, verified email address, display name, and verified payment or subscription receipts in Cloudflare D1 so your support history restores across devices and reinstalls.",
+        "Payment details (UPI PINs, card numbers, and bank credentials) are handled exclusively by Razorpay, PayPal, or Ko-fi and never touch wegrewup servers.",
+      ],
+    },
+    {
+      num: "05",
       heading: "AI & assistant features",
       body: [
         "If an app includes optional AI assistance, prompts are transmitted over encrypted channels solely to fulfill your request. We do not sell user prompts or use private content to train studio-owned models without explicit disclosure and consent.",
       ],
     },
     {
-      num: "05",
+      num: "06",
       heading: "No sale of data",
       body: [
         "wegrewup never sells, rents, or trades user information with data brokers, advertisers, or third-party marketing platforms.",
       ],
     },
     {
-      num: "06",
+      num: "07",
       heading: "Access, corrections & deletion",
       body: [
-        "You may request access to, correction of, or deletion of any email correspondence held by wegrewup at any time by writing to hello@wegrewup.com.",
+        "You may request access to, correction of, or deletion of any email correspondence or DOTe Support account record (Google account link and stored receipts) at any time by writing to hello@wegrewup.com. Requests are answered within 2 business days.",
       ],
     },
   ],
 };
 
 export const TERMS_OF_SERVICE: { updated: string; lede: string; sections: LegalSection[] } = {
-  updated: "Updated 2026",
-  lede: "These terms govern access to the wegrewup website, experimental playground tools, and software published by wegrewup Studio.",
+  updated: "Updated December 2026",
+  lede: "These terms govern access to the wegrewup website, experimental playground tools, and software published by Tushar Anil Khot (wegrewup Studio).",
   sections: [
     {
       num: "01",
@@ -512,35 +520,82 @@ export const TERMS_OF_SERVICE: { updated: string; lede: string; sections: LegalS
       num: "02",
       heading: "Intellectual property & craft",
       body: [
-        "All visual systems, code-drawn WebGL/Canvas specimens, copy, case studies, and brand marks presented on this site remain the intellectual property of wegrewup Studio and respective clients unless explicitly noted.",
+        "All visual systems, code-drawn WebGL/Canvas specimens, copy, case studies, and brand marks presented on this site remain the intellectual property of Tushar Anil Khot (wegrewup Studio) and respective clients unless explicitly noted.",
       ],
     },
     {
       num: "03",
+      heading: "Optional voluntary tips & support",
+      body: [
+        "Optional one-time and monthly payments on DOTe's Support screen (via Razorpay / UPI, PayPal, or Ko-fi) are purely voluntary tips to support independent Android development. They are not charitable or 80G tax-deductible donations and do not unlock extra app features, subscriptions, or digital goods.",
+        "See the Refund & Cancellation Policy for cancellation instructions and duplicate-charge refunds.",
+      ],
+    },
+    {
+      num: "04",
       heading: "Client work & engagements",
       body: [
         "Scope, deliverables, timelines, and IP assignment for product design or software engineering engagements are governed separately by signed project statements of work.",
       ],
     },
     {
-      num: "04",
+      num: "05",
       heading: "Pre-release & experimental builds",
       body: [
         "Playground experiments and early beta app builds are shared on an as-is basis to test interaction mechanics and may evolve or be retired without prior notice.",
       ],
     },
     {
-      num: "05",
+      num: "06",
       heading: "Limitation of liability",
       body: [
         "While every release is engineered with care, wegrewup provides public web tools and software without warranties of uninterrupted availability and is not liable for indirect or consequential damages.",
       ],
     },
     {
-      num: "06",
+      num: "07",
       heading: "Contact",
       body: [
-        "Questions regarding these terms or licensing inquiries can be directed to hello@wegrewup.com.",
+        "Questions regarding these terms or licensing inquiries can be directed to Tushar Anil Khot (wegrewup) at hello@wegrewup.com.",
+      ],
+    },
+  ],
+};
+
+export const REFUND_POLICY: { updated: string; lede: string; sections: LegalSection[] } = {
+  updated: "Updated December 2026",
+  lede: "Clear cancellation and refund rules for optional one-time and monthly support payments made to Tushar Anil Khot (wegrewup) for DOTe and studio software.",
+  sections: [
+    {
+      num: "01",
+      heading: "Voluntary tips, no goods shipped",
+      body: [
+        "All payments on DOTe's Support screen (UPI / Razorpay, PayPal, and Ko-fi) are purely voluntary tips supporting independent software development. No physical goods are shipped, and no extra app features or digital perks are locked behind payment.",
+        "Voluntary support payments are not charitable or 80G tax-deductible donations.",
+      ],
+    },
+    {
+      num: "02",
+      heading: "Cancelling monthly support",
+      body: [
+        "Monthly Razorpay UPI AutoPay and PayPal plans can be cancelled anytime directly inside DOTe (Support → Cancel monthly support). Razorpay cancels at the end of the current paid billing cycle so you are not charged again; PayPal stops future billing immediately.",
+        "Ko-fi memberships are managed directly through Ko-fi (Account & Billing).",
+      ],
+    },
+    {
+      num: "03",
+      heading: "Refund eligibility & timelines",
+      body: [
+        "Because tips are voluntary and deliver no physical goods, completed payments are generally non-refundable.",
+        "However, duplicate, unauthorized, or accidental charges reported within 7 days of the transaction date will be reviewed and, once approved, refunded to the original payment method within 5–7 business days.",
+      ],
+    },
+    {
+      num: "04",
+      heading: "Operator & grievance contact",
+      body: [
+        "Operator: Tushar Anil Khot (wegrewup), India.",
+        "Email hello@wegrewup.com (or wegrewwup@gmail.com for DOTe Support receipt and Google Sign-In inquiries) with your transaction ID and date. All payment, cancellation, and refund inquiries receive a response within 2 business days.",
       ],
     },
   ],

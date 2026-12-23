@@ -4,7 +4,16 @@ import { getVisitorTimeParts, useVisitorLocation } from "../utils/visitor-clock"
 
 interface StudioFooterProps {
   onNavigate: (
-    target: "home" | "work" | "about" | "writing" | "playground" | "contact" | "privacy" | "terms",
+    target:
+      | "home"
+      | "work"
+      | "about"
+      | "writing"
+      | "playground"
+      | "contact"
+      | "privacy"
+      | "terms"
+      | "refunds",
   ) => void;
 }
 
@@ -173,6 +182,16 @@ export function StudioFooter({ onNavigate }: StudioFooterProps) {
                 }}
               >
                 TERMS
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href="#/refunds"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate("refunds");
+                }}
+              >
+                REFUNDS
               </a>
               <span aria-hidden="true">·</span>
               <span className="studio-footer-clock">{clockLabel}</span>

@@ -1,21 +1,31 @@
-import { PRIVACY_POLICY, TERMS_OF_SERVICE } from "../content/about";
+import { PRIVACY_POLICY, REFUND_POLICY, TERMS_OF_SERVICE } from "../content/about";
 import { PageHead } from "./page-head";
 
 interface LegalViewProps {
-  mode: "privacy" | "terms";
+  mode: "privacy" | "terms" | "refunds";
   onBackHome: () => void;
   onOpenContact: () => void;
 }
 
 export function LegalView({ mode, onBackHome, onOpenContact }: LegalViewProps) {
-  const isPrivacy = mode === "privacy";
-  const doc = isPrivacy ? PRIVACY_POLICY : TERMS_OF_SERVICE;
+  const doc =
+    mode === "privacy"
+      ? PRIVACY_POLICY
+      : mode === "terms"
+        ? TERMS_OF_SERVICE
+        : REFUND_POLICY;
+  const title =
+    mode === "privacy"
+      ? "Privacy Policy"
+      : mode === "terms"
+        ? "Terms of Service"
+        : "Refund & Cancellation";
 
   return (
     <div className="about-shell page-shell">
       <PageHead
         eyebrow={`Legal · ${doc.updated}`}
-        title={isPrivacy ? "Privacy Policy" : "Terms of Service"}
+        title={title}
         lede={doc.lede}
       />
 
