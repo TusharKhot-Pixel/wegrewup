@@ -16053,3 +16053,512 @@ html[data-theme="dark"] .hero2-slab,
 [data-theme="dark"] .modern-select-option.is-selected {
   background: rgba(255, 255, 255, 0.11);
 }
+/* ==========================================================================
+   Interactive Playground Feed (Sticky Left Rail + Dotted Tactile Boards)
+   ========================================================================== */
+
+.pgx-hero-compact {
+  min-height: clamp(320px, 44svh, 430px) !important;
+  padding-top: clamp(5rem, 10svh, 7rem) !important;
+  padding-bottom: clamp(2.5rem, 5svh, 3.75rem) !important;
+}
+
+.pgx-jump-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.pgx-jump-row button {
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 240, 223, 0.24);
+  background: rgba(15, 34, 23, 0.45);
+  color: #e6f4ea;
+  font-family: var(--ab-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.pgx-jump-row button:hover {
+  background: rgba(200, 255, 90, 0.18);
+  border-color: rgba(200, 255, 90, 0.55);
+  transform: translateY(-1px);
+}
+
+.pgx-feed {
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 4.5rem) clamp(1rem, 3vw, 2.5rem) clamp(3rem, 6vw, 5rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.75rem, 6vw, 5rem);
+}
+
+.pgx-row {
+  display: grid;
+  grid-template-columns: minmax(250px, 310px) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  align-items: start;
+  scroll-margin-top: 84px;
+}
+
+.pgx-rail {
+  position: sticky;
+  top: 88px;
+}
+
+.pgx-rail-card {
+  padding: 1.35rem;
+  border-radius: 16px;
+  border: 1px solid var(--ab-hair);
+  background: var(--ab-plate);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.pgx-rail-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--ab-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--ab-muted);
+}
+
+.pgx-num {
+  font-weight: 600;
+  color: var(--ab-ink);
+}
+
+.pgx-title {
+  margin: 0;
+  font-family: var(--ab-body);
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ab-ink);
+}
+
+.pgx-summary {
+  margin: 0;
+  font-family: var(--ab-body);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ab-muted);
+}
+
+.pgx-more {
+  margin-top: 0.25rem;
+}
+
+.pgx-more summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--ab-body);
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--ab-ink);
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline wavy rgba(120, 120, 120, 0.45);
+  text-underline-offset: 4px;
+}
+
+.pgx-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.pgx-more .pgx-more-close {
+  display: none;
+}
+
+.pgx-more[open] .pgx-more-open {
+  display: none;
+}
+
+.pgx-more[open] .pgx-more-close {
+  display: inline;
+}
+
+.pgx-more summary svg {
+  transition: transform 0.2s ease;
+}
+
+.pgx-more[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.pgx-more-body {
+  margin: 0.6rem 0 0;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--ab-muted);
+}
+
+/* Tactile dotted showcase board */
+.pgx-board {
+  position: relative;
+  min-width: 0;
+  border-radius: 20px;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  overflow: hidden;
+  border: 1px solid rgba(20, 20, 20, 0.08);
+}
+
+.pgx-board.is-sand {
+  background: radial-gradient(rgba(20, 20, 20, 0.14) 1px, transparent 1px), #e6decc;
+  background-size: 16px 16px;
+}
+
+[data-theme="dark"] .pgx-board.is-sand {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px), #22211c;
+  background-size: 16px 16px;
+}
+
+.pgx-board.is-mat {
+  border-color: rgba(200, 255, 90, 0.16);
+  background: radial-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1px), #174627;
+  background-size: 16px 16px;
+  color: #f4f7f4;
+}
+
+.pgx-board.is-sky {
+  background: radial-gradient(rgba(20, 40, 70, 0.16) 1px, transparent 1px), #c7d9ec;
+  background-size: 16px 16px;
+}
+
+[data-theme="dark"] .pgx-board.is-sky {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px), #162230;
+  background-size: 16px 16px;
+}
+
+.pgx-board.is-charcoal {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px), #13161b;
+  background-size: 16px 16px;
+  color: #f0f2f5;
+}
+
+.pgx-deck-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 360px;
+}
+
+/* Scribble Lab */
+.pgx-scribble-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.pgx-scribble-stage {
+  min-height: 290px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pgx-scribble-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.pgx-scribble-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.85rem 0.5rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(12, 34, 20, 0.4);
+  color: #e9f5ec;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.pgx-scribble-cell:hover {
+  transform: translateY(-2px) rotate(-1deg);
+  border-color: rgba(200, 255, 90, 0.55);
+  background: rgba(12, 34, 20, 0.7);
+}
+
+.pgx-scribble-name {
+  font-family: var(--ab-mono);
+  font-size: 0.65rem;
+  opacity: 0.75;
+}
+
+.pgx-draw-stage,
+.pgx-wobble-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  width: 100%;
+}
+
+.pgx-draw-canvas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  border: none;
+  background: transparent;
+  color: #e9f5ec;
+  cursor: pointer;
+}
+
+.pgx-draw-hint {
+  font-family: var(--ab-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+
+.pgx-chapters {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.pgx-chapter-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.35rem 0;
+  border: none;
+  background: transparent;
+  color: rgba(233, 245, 236, 0.62);
+  font-family: var(--ab-mono);
+  font-size: 0.72rem;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.pgx-chapter-bar {
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  transition: background-color 0.2s ease;
+}
+
+.pgx-chapter-btn.is-active {
+  color: #f4f8f5;
+}
+
+.pgx-chapter-btn.is-active .pgx-chapter-bar {
+  background: #c8ff5a;
+}
+
+.pgx-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.pgx-slider-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 145px;
+  font-family: var(--ab-mono);
+  font-size: 0.7rem;
+  color: #e9f5ec;
+}
+
+.pgx-slider-label.is-dark {
+  color: #162230;
+}
+
+[data-theme="dark"] .pgx-slider-label.is-dark {
+  color: #dbe8f6;
+}
+
+.pgx-chip-btn {
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.1);
+  color: #f4f7f4;
+  font-family: var(--ab-mono);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.pgx-chip-btn:hover,
+.pgx-chip-btn.is-active {
+  background: #c8ff5a;
+  border-color: #c8ff5a;
+  color: #102415;
+}
+
+.pgx-chip-btn.is-light {
+  border-color: rgba(22, 34, 48, 0.22);
+  background: rgba(255, 255, 255, 0.72);
+  color: #162230;
+}
+
+[data-theme="dark"] .pgx-chip-btn.is-light {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #e5eff9;
+}
+
+/* Spring Tuner */
+.pgx-spring-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.pgx-spring-arena {
+  position: relative;
+  height: 250px;
+  border-radius: 14px;
+  border: 1px solid rgba(22, 34, 48, 0.14);
+  background: rgba(255, 255, 255, 0.56);
+  cursor: crosshair;
+  overflow: hidden;
+}
+
+[data-theme="dark"] .pgx-spring-arena {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(10, 16, 24, 0.55);
+}
+
+.pgx-spring-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  font-family: var(--ab-mono);
+  font-size: 0.68rem;
+  color: rgba(22, 34, 48, 0.55);
+  pointer-events: none;
+}
+
+[data-theme="dark"] .pgx-spring-hint {
+  color: rgba(219, 232, 246, 0.55);
+}
+
+.pgx-spring-puck {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  border-radius: 50%;
+  background: #1a50d6;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ab-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  box-shadow: 0 10px 24px rgba(26, 80, 214, 0.35);
+  pointer-events: none;
+}
+
+.pgx-spring-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.pgx-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pgx-slider-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+/* Thermal Pixel Pad */
+.pgx-thermal-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.pgx-thermal-grid {
+  display: grid;
+  grid-template-columns: repeat(18, minmax(0, 1fr));
+  gap: 3px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.45);
+  touch-action: none;
+}
+
+.pgx-thermal-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 3px;
+  transition: background-color 0.08s linear;
+}
+
+.pgx-thermal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.pgx-thermal-hint {
+  font-family: var(--ab-mono);
+  font-size: 0.7rem;
+  color: rgba(240, 242, 245, 0.65);
+}
+
+.pgx-thermal-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+@media (max-width: 900px) {
+  .pgx-row {
+    grid-template-columns: 1fr;
+  }
+
+  .pgx-rail {
+    position: static;
+  }
+
+  .pgx-scribble-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pgx-slider-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pgx-thermal-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
