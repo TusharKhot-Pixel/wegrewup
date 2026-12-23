@@ -149,21 +149,21 @@ function drawCrossStitchHero(canvas: HTMLCanvasElement, w: number, h: number) {
 
   // Layer height functions (normalized 0..1 across width)
   const backY = (nx: number) =>
-    h * (0.28 - 0.04 * Math.sin(nx * Math.PI * 5.2) - 0.03 * Math.cos(nx * Math.PI * 11.4));
+    h * (0.26 - 0.032 * Math.sin(nx * Math.PI * 5.2) - 0.025 * Math.cos(nx * Math.PI * 11.4));
 
   const midY = (nx: number) =>
-    h * (0.37 - 0.055 * Math.sin(nx * Math.PI * 4.4 + 0.8) - 0.035 * Math.abs(Math.sin(nx * Math.PI * 9.5)));
+    h * (0.35 - 0.042 * Math.sin(nx * Math.PI * 4.4 + 0.8) - 0.028 * Math.abs(Math.sin(nx * Math.PI * 9.5)));
 
-  // Foreground billowing cloud circles
+  // Foreground billowing cloud circles — kept above y ≈ 0.62*h so subtitle & callouts sit cleanly in open lime below
   const clouds: [number, number, number][] = [
-    [0.06, 0.56, Math.min(w * 0.095, h * 0.22)],
-    [0.16, 0.62, Math.min(w * 0.06, h * 0.14)],
-    [0.29, 0.55, Math.min(w * 0.11, h * 0.24)],
-    [0.43, 0.56, Math.min(w * 0.12, h * 0.25)],
-    [0.57, 0.54, Math.min(w * 0.13, h * 0.27)],
-    [0.72, 0.58, Math.min(w * 0.1, h * 0.22)],
-    [0.86, 0.57, Math.min(w * 0.11, h * 0.23)],
-    [0.95, 0.62, Math.min(w * 0.07, h * 0.16)],
+    [0.055, 0.48, Math.min(w * 0.088, h * 0.165)],
+    [0.145, 0.54, Math.min(w * 0.052, h * 0.105)],
+    [0.27, 0.49, Math.min(w * 0.095, h * 0.155)],
+    [0.41, 0.47, Math.min(w * 0.11, h * 0.168)],
+    [0.56, 0.455, Math.min(w * 0.118, h * 0.175)],
+    [0.71, 0.49, Math.min(w * 0.096, h * 0.152)],
+    [0.85, 0.48, Math.min(w * 0.1, h * 0.158)],
+    [0.95, 0.53, Math.min(w * 0.062, h * 0.115)],
   ];
 
   const isInCloud = (px: number, py: number) => {
@@ -174,15 +174,15 @@ function drawCrossStitchHero(canvas: HTMLCanvasElement, w: number, h: number) {
     return false;
   };
 
-  // Precompute pixel mask for "playground" lettering
+  // Precompute pixel mask for "playground" lettering anchored neatly near lower edge of foreground clouds
   const word = "playground";
-  const textScale = w < 640 ? 1 : w < 980 ? 2 : 2;
+  const textScale = w < 640 ? 1 : 2;
   const letterCols = word
     .split("")
     .reduce((acc, ch) => acc + (PIXEL_FONT[ch]?.[0].length ?? 4) + 1, -1);
   const glyphW = letterCols * textScale;
   const glyphStartC = Math.round((cols - glyphW) / 2);
-  const glyphStartR = Math.round((h * 0.54) / cell) - (w < 640 ? 3 : 6);
+  const glyphStartR = Math.round((h * 0.5) / cell) - (w < 640 ? 5 : 9);
 
   const textMask = new Set<string>();
   let cursorC = glyphStartC;
@@ -207,7 +207,7 @@ function drawCrossStitchHero(canvas: HTMLCanvasElement, w: number, h: number) {
     cursorC += (bmp[0].length + 1) * textScale;
   }
 
-  // Render all 3 stitched layers + crisp outlines + stitched white word
+  // Render all 3 stitched layers + crisp continuous dark outlines + opaque cream-white stitched word
   for (let r = 0; r < rows; r++) {
     const py = r * cell + cell * 0.5;
     for (let c = 0; c < cols; c++) {
@@ -215,7 +215,9 @@ function drawCrossStitchHero(canvas: HTMLCanvasElement, w: number, h: number) {
       const nx = px / w;
 
       if (textMask.has(`${r},${c}`)) {
-        drawStitchX(ctx, c * cell, r * cell, cell, "#f8fcf5", w < 640 ? 1.25 : 1.55);
+        ctx.fillStyle = "#f9fcf6";
+        ctx.fillRect(c * cell + 0.35, r * cell + 0.35, cell - 0.7, cell - 0.7);
+        drawStitchX(ctx, c * cell, r * cell, cell, "rgba(72, 132, 58, 0.16)", 0.7);
         continue;
       }
 
@@ -227,30 +229,32 @@ function drawCrossStitchHero(canvas: HTMLCanvasElement, w: number, h: number) {
           !isInCloud(px, py - cell) ||
           !isInCloud(px, py + cell);
         if (edge) {
-          drawStitchX(ctx, c * cell, r * cell, cell, "#153d18", 1.25);
+          ctx.fillStyle = "rgba(19, 56, 22, 0.35)";
+          ctx.fillRect(c * cell, r * cell, cell, cell);
+          drawStitchX(ctx, c * cell, r * cell, cell, "#113314", 1.45);
         } else {
-          const shade = (r + c) % 2 === 0 ? "#479942" : "#5cac52";
-          drawStitchX(ctx, c * cell, r * cell, cell, shade, 1.0);
+          const shade = (r + c) % 2 === 0 ? "#3c8a36" : "#4f9f47";
+          drawStitchX(ctx, c * cell, r * cell, cell, shade, 1.15);
         }
         continue;
       }
 
       const my = midY(nx);
-      if (py >= my && py < h * 0.72) {
+      if (py >= my && py < h * 0.58) {
         const edge = py - cell < my;
         if (edge) {
-          drawStitchX(ctx, c * cell, r * cell, cell, "#1a4a1f", 1.2);
+          drawStitchX(ctx, c * cell, r * cell, cell, "#17421b", 1.35);
         } else {
-          const shade = (r + c) % 2 === 0 ? "#7fc468" : "#8fd076";
-          drawStitchX(ctx, c * cell, r * cell, cell, shade, 0.95);
+          const shade = (r + c) % 2 === 0 ? "#77be60" : "#89cb6f";
+          drawStitchX(ctx, c * cell, r * cell, cell, shade, 1.0);
         }
         continue;
       }
 
       const by = backY(nx);
-      if (py >= by && py < h * 0.62) {
+      if (py >= by && py < h * 0.52) {
         const edge = py - cell < by;
-        const shade = edge ? "#93cf79" : (r + c) % 2 === 0 ? "#a9dc8d" : "#b4e298";
+        const shade = edge ? "#8bc871" : (r + c) % 2 === 0 ? "#a4d988" : "#b0e094";
         drawStitchX(ctx, c * cell, r * cell, cell, shade, 0.9);
       }
     }

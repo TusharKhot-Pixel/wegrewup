@@ -16583,7 +16583,7 @@ html[data-theme="dark"] .hero2-slab,
 .pgx-stitch-copy {
   position: absolute;
   left: 50%;
-  bottom: clamp(4.25rem, 11svh, 7rem);
+  bottom: clamp(3.2rem, 10svh, 5.25rem);
   transform: translateX(-50%);
   width: min(560px, 84%);
   text-align: center;
@@ -16598,8 +16598,8 @@ html[data-theme="dark"] .hero2-slab,
   font-weight: 500;
   line-height: 1.48;
   letter-spacing: -0.01em;
-  color: #1e4220;
-  text-shadow: 0 1px 16px rgba(210, 239, 154, 0.9);
+  color: #193b1b;
+  text-shadow: 0 0 22px rgba(218, 244, 168, 0.95);
 }
 
 .pgx-stitch-fade {
@@ -16667,8 +16667,9 @@ html[data-theme="dark"] .hero2-slab,
 }
 
 .pgx-callout.is-left-a {
-  left: 3.5%;
-  bottom: 24%;
+  left: 3%;
+  bottom: 22%;
+  color: #7c6f2e;
 }
 
 .pgx-callout.is-left-a .pgx-callout-pin {
@@ -16693,8 +16694,9 @@ html[data-theme="dark"] .hero2-slab,
 }
 
 .pgx-callout.is-left-b {
-  left: 12.5%;
-  bottom: 29%;
+  left: 12%;
+  bottom: 28%;
+  color: #4f6d92;
 }
 
 .pgx-callout.is-left-b .pgx-callout-pin {
@@ -16719,9 +16721,10 @@ html[data-theme="dark"] .hero2-slab,
 }
 
 .pgx-callout.is-right-a {
-  right: 7%;
-  bottom: 26%;
+  right: 6.5%;
+  bottom: 24%;
   flex-direction: row-reverse;
+  color: #845959;
 }
 
 .pgx-callout.is-right-a .pgx-callout-pin {
