@@ -109,15 +109,29 @@ function drawStitchX(
   ctx.stroke();
 }
 
-function drawCrossStitchHero(canvas: HTMLCanvasElement, w: number, h: number) {
+function drawCrossStitchHero(
+  canvas: HTMLCanvasElement,
+  w: number,
+  h: number,
+  progress = 1,
+) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.max(1, Math.round(w * dpr));
-  canvas.height = Math.max(1, Math.round(h * dpr));
+  if (canvas.width !== Math.max(1, Math.round(w * dpr)) || canvas.height !== Math.max(1, Math.round(h * dpr))) {
+    canvas.width = Math.max(1, Math.round(w * dpr));
+    canvas.height = Math.max(1, Math.round(h * dpr));
+  }
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
   ctx.save();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  // Smooth eased progress phases for the landing stitch-in reveal
+  const pBack = Math.max(0, Math.min(1, progress / 0.52));
+  const pMid = Math.max(0, Math.min(1, (progress - 0.12) / 0.55));
+  const pFront = Math.max(0, Math.min(1, (progress - 0.24) / 0.58));
+  const pText = Math.max(0, Math.min(1, (progress - 0.42) / 0.52));
+  const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
   // Soft pastel lime sky gradient
   const sky = ctx.createLinearGradient(0, 0, 0, h);
@@ -135,14 +149,14 @@ function drawCrossStitchHero(canvas: HTMLCanvasElement, w: number, h: number) {
   // Background faint stipple cross-stitch across sky
   ctx.lineCap = "round";
   for (let r = 2; r < rows - 2; r += 2) {
-    const offset = (r % 4 === 0 ? 1 : 0);
+    const offset = r % 4 === 0 ? 1 : 0;
     for (let c = offset; c < cols; c += 2) {
       const n = Math.sin(c * 0.71 + r * 1.13) * Math.cos(c * 0.29 - r * 0.47);
       if (n > 0.28) {
         const px = c * cell;
         const py = r * cell;
-        const alpha = r > rows * 0.78 ? 0.08 : 0.22;
-        drawStitchX(ctx, px, py, cell * 0.85, `rgba(98, 156, 52, ${alpha})`, 0.9);
+        const alpha = (r > rows * 0.78 ? 0.08 : 0.22) * easeOut(Math.min(1, progress * 1.6));
+        drawStitchX(ctx, px, py, cell * 0.85, `rgba(98, 156, 52, ${alpha.toFixed(3)})`, 0.9);
       }
     }
   }
@@ -154,16 +168,18 @@ function drawCrossStitchHero(canvas: HTMLCanvasElement, w: number, h: number) {
   const midY = (nx: number) =>
     h * (0.35 - 0.042 * Math.sin(nx * Math.PI * 4.4 + 0.8) - 0.028 * Math.abs(Math.sin(nx * Math.PI * 9.5)));
 
-  // Foreground billowing cloud circles — kept above y ≈ 0.62*h so subtitle & callouts sit cleanly in open lime below
+  // Foreground billowing cloud circles spanning edge-to-edge
   const clouds: [number, number, number][] = [
-    [0.055, 0.48, Math.min(w * 0.088, h * 0.165)],
-    [0.145, 0.54, Math.min(w * 0.052, h * 0.105)],
-    [0.27, 0.49, Math.min(w * 0.095, h * 0.155)],
-    [0.41, 0.47, Math.min(w * 0.11, h * 0.168)],
-    [0.56, 0.455, Math.min(w * 0.118, h * 0.175)],
-    [0.71, 0.49, Math.min(w * 0.096, h * 0.152)],
-    [0.85, 0.48, Math.min(w * 0.1, h * 0.158)],
-    [0.95, 0.53, Math.min(w * 0.062, h * 0.115)],
+    [-0.01, 0.5, Math.min(w * 0.09, h * 0.165)],
+    [0.08, 0.5, Math.min(w * 0.088, h * 0.16)],
+    [0.18, 0.54, Math.min(w * 0.056, h * 0.11)],
+    [0.29, 0.49, Math.min(w * 0.098, h * 0.16)],
+    [0.425, 0.47, Math.min(w * 0.112, h * 0.172)],
+    [0.57, 0.46, Math.min(w * 0.118, h * 0.178)],
+    [0.715, 0.49, Math.min(w * 0.098, h * 0.156)],
+    [0.85, 0.485, Math.min(w * 0.1, h * 0.16)],
+    [0.95, 0.515, Math.min(w * 0.082, h * 0.145)],
+    [1.02, 0.52, Math.min(w * 0.078, h * 0.14)],
   ];
 
   const isInCloud = (px: number, py: number) => {
@@ -207,6 +223,12 @@ function drawCrossStitchHero(canvas: HTMLCanvasElement, w: number, h: number) {
     cursorC += (bmp[0].length + 1) * textScale;
   }
 
+  // Horizontal wave reveal threshold per layer
+  const backCut = easeOut(pBack) * (cols + 18);
+  const midCut = easeOut(pMid) * (cols + 18);
+  const frontCut = easeOut(pFront) * (cols + 18);
+  const textCut = easeOut(pText) * (glyphW + 10);
+
   // Render all 3 stitched layers + crisp continuous dark outlines + opaque cream-white stitched word
   for (let r = 0; r < rows; r++) {
     const py = r * cell + cell * 0.5;
@@ -215,14 +237,16 @@ function drawCrossStitchHero(canvas: HTMLCanvasElement, w: number, h: number) {
       const nx = px / w;
 
       if (textMask.has(`${r},${c}`)) {
-        ctx.fillStyle = "#f9fcf6";
-        ctx.fillRect(c * cell + 0.35, r * cell + 0.35, cell - 0.7, cell - 0.7);
-        drawStitchX(ctx, c * cell, r * cell, cell, "rgba(72, 132, 58, 0.16)", 0.7);
+        if (c - glyphStartC <= textCut) {
+          ctx.fillStyle = "#f9fcf6";
+          ctx.fillRect(c * cell + 0.35, r * cell + 0.35, cell - 0.7, cell - 0.7);
+          drawStitchX(ctx, c * cell, r * cell, cell, "rgba(72, 132, 58, 0.16)", 0.7);
+        }
         continue;
       }
 
       const inFront = isInCloud(px, py);
-      if (inFront) {
+      if (inFront && c <= frontCut) {
         const edge =
           !isInCloud(px - cell, py) ||
           !isInCloud(px + cell, py) ||
@@ -240,7 +264,7 @@ function drawCrossStitchHero(canvas: HTMLCanvasElement, w: number, h: number) {
       }
 
       const my = midY(nx);
-      if (py >= my && py < h * 0.58) {
+      if (py >= my && py < h * 0.58 && c <= midCut) {
         const edge = py - cell < my;
         if (edge) {
           drawStitchX(ctx, c * cell, r * cell, cell, "#17421b", 1.35);
@@ -252,7 +276,7 @@ function drawCrossStitchHero(canvas: HTMLCanvasElement, w: number, h: number) {
       }
 
       const by = backY(nx);
-      if (py >= by && py < h * 0.52) {
+      if (py >= by && py < h * 0.52 && c <= backCut) {
         const edge = py - cell < by;
         const shade = edge ? "#8bc871" : (r + c) % 2 === 0 ? "#a4d988" : "#b0e094";
         drawStitchX(ctx, c * cell, r * cell, cell, shade, 0.9);
@@ -268,17 +292,50 @@ function CrossStitchHero({ onScrollTo }: { onScrollTo: (id: string) => void }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
-    const draw = () => {
-      const wrap = wrapRef.current;
-      const canvas = canvasRef.current;
-      if (!wrap || !canvas) return;
+    const wrap = wrapRef.current;
+    const canvas = canvasRef.current;
+    if (!wrap || !canvas) return;
+
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let rafId = 0;
+    let startTime = performance.now();
+    const duration = 1150;
+    let done = reduced;
+
+    const paint = (progress: number) => {
       const rect = wrap.getBoundingClientRect();
-      drawCrossStitchHero(canvas, Math.max(1, rect.width), Math.max(1, rect.height));
+      drawCrossStitchHero(canvas, Math.max(1, rect.width), Math.max(1, rect.height), progress);
     };
-    draw();
-    const ro = new ResizeObserver(draw);
-    if (wrapRef.current) ro.observe(wrapRef.current);
-    return () => ro.disconnect();
+
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - startTime) / duration);
+      paint(p);
+      if (p < 1) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        done = true;
+      }
+    };
+
+    if (reduced) {
+      paint(1);
+    } else {
+      startTime = performance.now();
+      rafId = window.requestAnimationFrame(tick);
+    }
+
+    const ro = new ResizeObserver(() => {
+      if (done) paint(1);
+    });
+    ro.observe(wrap);
+
+    return () => {
+      ro.disconnect();
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   return (

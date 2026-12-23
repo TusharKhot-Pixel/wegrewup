@@ -16762,3 +16762,56 @@ html[data-theme="dark"] .hero2-slab,
     width: 90%;
   }
 }
+/* Landing stitch-in entrance animations & lime subtitle cushion */
+@keyframes pgx-copy-rise {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@keyframes pgx-callout-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pgx-stitch-copy {
+  padding: 0.95rem 1.75rem;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(214, 240, 160, 0.94) 48%,
+    rgba(214, 240, 160, 0.65) 74%,
+    rgba(214, 240, 160, 0) 100%
+  );
+  animation: pgx-copy-rise 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.48s both;
+}
+
+.pgx-callout.is-left-a {
+  animation: pgx-callout-in 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.68s both;
+}
+
+.pgx-callout.is-left-b {
+  animation: pgx-callout-in 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.78s both;
+}
+
+.pgx-callout.is-right-a {
+  animation: pgx-callout-in 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.86s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pgx-stitch-copy,
+  .pgx-callout {
+    animation: none !important;
+  }
+}
