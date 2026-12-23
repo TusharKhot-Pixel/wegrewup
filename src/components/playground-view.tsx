@@ -3,130 +3,329 @@ import { motion } from "framer-motion";
 import { CardDeck } from "./card-deck";
 import { NextPageBanner } from "./next-page-banner";
 
-const VERTICAL_RULER_MARKS = Array.from({ length: 14 }, (_, i) => i + 1);
-const HORIZONTAL_RULER_MARKS = Array.from({ length: 19 }, (_, i) => i + 1);
+const PIXEL_FONT: Record<string, string[]> = {
+  p: [
+    "11110",
+    "10001",
+    "10001",
+    "11110",
+    "10000",
+    "10000",
+    "10000",
+  ],
+  l: [
+    "110",
+    "010",
+    "010",
+    "010",
+    "010",
+    "010",
+    "111",
+  ],
+  a: [
+    "01110",
+    "00001",
+    "01111",
+    "10001",
+    "10011",
+    "01101",
+  ],
+  y: [
+    "10001",
+    "10001",
+    "10001",
+    "01111",
+    "00001",
+    "00001",
+    "01110",
+  ],
+  g: [
+    "01111",
+    "10001",
+    "10001",
+    "01111",
+    "00001",
+    "10001",
+    "01110",
+  ],
+  r: [
+    "10110",
+    "11001",
+    "10000",
+    "10000",
+    "10000",
+    "10000",
+  ],
+  o: [
+    "01110",
+    "10001",
+    "10001",
+    "10001",
+    "10001",
+    "01110",
+  ],
+  u: [
+    "10001",
+    "10001",
+    "10001",
+    "10001",
+    "10011",
+    "01101",
+  ],
+  n: [
+    "10110",
+    "11001",
+    "10001",
+    "10001",
+    "10001",
+    "10001",
+  ],
+  d: [
+    "00001",
+    "00001",
+    "01111",
+    "10001",
+    "10001",
+    "10001",
+    "01111",
+  ],
+};
 
-function PlaygroundDraftingMat() {
+function drawStitchX(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  s: number,
+  color: string,
+  lineWidth = 1.05,
+) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lineWidth;
+  ctx.beginPath();
+  ctx.moveTo(x + 0.6, y + 0.6);
+  ctx.lineTo(x + s - 0.6, y + s - 0.6);
+  ctx.moveTo(x + s - 0.6, y + 0.6);
+  ctx.lineTo(x + 0.6, y + s - 0.6);
+  ctx.stroke();
+}
+
+function drawCrossStitchHero(canvas: HTMLCanvasElement, w: number, h: number) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.max(1, Math.round(w * dpr));
+  canvas.height = Math.max(1, Math.round(h * dpr));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  // Soft pastel lime sky gradient
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, "#d2ef9a");
+  sky.addColorStop(0.58, "#cce992");
+  sky.addColorStop(0.84, "#ddf2b8");
+  sky.addColorStop(1, "rgba(244, 244, 244, 0)");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+
+  const cell = w < 640 ? 5.2 : 6;
+  const cols = Math.ceil(w / cell);
+  const rows = Math.ceil(h / cell);
+
+  // Background faint stipple cross-stitch across sky
+  ctx.lineCap = "round";
+  for (let r = 2; r < rows - 2; r += 2) {
+    const offset = (r % 4 === 0 ? 1 : 0);
+    for (let c = offset; c < cols; c += 2) {
+      const n = Math.sin(c * 0.71 + r * 1.13) * Math.cos(c * 0.29 - r * 0.47);
+      if (n > 0.28) {
+        const px = c * cell;
+        const py = r * cell;
+        const alpha = r > rows * 0.78 ? 0.08 : 0.22;
+        drawStitchX(ctx, px, py, cell * 0.85, `rgba(98, 156, 52, ${alpha})`, 0.9);
+      }
+    }
+  }
+
+  // Layer height functions (normalized 0..1 across width)
+  const backY = (nx: number) =>
+    h * (0.28 - 0.04 * Math.sin(nx * Math.PI * 5.2) - 0.03 * Math.cos(nx * Math.PI * 11.4));
+
+  const midY = (nx: number) =>
+    h * (0.37 - 0.055 * Math.sin(nx * Math.PI * 4.4 + 0.8) - 0.035 * Math.abs(Math.sin(nx * Math.PI * 9.5)));
+
+  // Foreground billowing cloud circles
+  const clouds: [number, number, number][] = [
+    [0.06, 0.56, Math.min(w * 0.095, h * 0.22)],
+    [0.16, 0.62, Math.min(w * 0.06, h * 0.14)],
+    [0.29, 0.55, Math.min(w * 0.11, h * 0.24)],
+    [0.43, 0.56, Math.min(w * 0.12, h * 0.25)],
+    [0.57, 0.54, Math.min(w * 0.13, h * 0.27)],
+    [0.72, 0.58, Math.min(w * 0.1, h * 0.22)],
+    [0.86, 0.57, Math.min(w * 0.11, h * 0.23)],
+    [0.95, 0.62, Math.min(w * 0.07, h * 0.16)],
+  ];
+
+  const isInCloud = (px: number, py: number) => {
+    for (let i = 0; i < clouds.length; i++) {
+      const [cx, cy, rad] = clouds[i];
+      if (Math.hypot(px - cx * w, py - cy * h) <= rad) return true;
+    }
+    return false;
+  };
+
+  // Precompute pixel mask for "playground" lettering
+  const word = "playground";
+  const textScale = w < 640 ? 1 : w < 980 ? 2 : 2;
+  const letterCols = word
+    .split("")
+    .reduce((acc, ch) => acc + (PIXEL_FONT[ch]?.[0].length ?? 4) + 1, -1);
+  const glyphW = letterCols * textScale;
+  const glyphStartC = Math.round((cols - glyphW) / 2);
+  const glyphStartR = Math.round((h * 0.54) / cell) - (w < 640 ? 3 : 6);
+
+  const textMask = new Set<string>();
+  let cursorC = glyphStartC;
+  for (const ch of word) {
+    const bmp = PIXEL_FONT[ch];
+    if (!bmp) continue;
+    const isDescender = ch === "p" || ch === "y" || ch === "g";
+    const rowOff = bmp.length === 6 ? 1 : isDescender ? 1 : 0;
+    for (let br = 0; br < bmp.length; br++) {
+      for (let bc = 0; bc < bmp[br].length; bc++) {
+        if (bmp[br][bc] === "1") {
+          for (let sy = 0; sy < textScale; sy++) {
+            for (let sx = 0; sx < textScale; sx++) {
+              const tc = cursorC + bc * textScale + sx;
+              const tr = glyphStartR + (br + rowOff) * textScale + sy;
+              textMask.add(`${tr},${tc}`);
+            }
+          }
+        }
+      }
+    }
+    cursorC += (bmp[0].length + 1) * textScale;
+  }
+
+  // Render all 3 stitched layers + crisp outlines + stitched white word
+  for (let r = 0; r < rows; r++) {
+    const py = r * cell + cell * 0.5;
+    for (let c = 0; c < cols; c++) {
+      const px = c * cell + cell * 0.5;
+      const nx = px / w;
+
+      if (textMask.has(`${r},${c}`)) {
+        drawStitchX(ctx, c * cell, r * cell, cell, "#f8fcf5", w < 640 ? 1.25 : 1.55);
+        continue;
+      }
+
+      const inFront = isInCloud(px, py);
+      if (inFront) {
+        const edge =
+          !isInCloud(px - cell, py) ||
+          !isInCloud(px + cell, py) ||
+          !isInCloud(px, py - cell) ||
+          !isInCloud(px, py + cell);
+        if (edge) {
+          drawStitchX(ctx, c * cell, r * cell, cell, "#153d18", 1.25);
+        } else {
+          const shade = (r + c) % 2 === 0 ? "#479942" : "#5cac52";
+          drawStitchX(ctx, c * cell, r * cell, cell, shade, 1.0);
+        }
+        continue;
+      }
+
+      const my = midY(nx);
+      if (py >= my && py < h * 0.72) {
+        const edge = py - cell < my;
+        if (edge) {
+          drawStitchX(ctx, c * cell, r * cell, cell, "#1a4a1f", 1.2);
+        } else {
+          const shade = (r + c) % 2 === 0 ? "#7fc468" : "#8fd076";
+          drawStitchX(ctx, c * cell, r * cell, cell, shade, 0.95);
+        }
+        continue;
+      }
+
+      const by = backY(nx);
+      if (py >= by && py < h * 0.62) {
+        const edge = py - cell < by;
+        const shade = edge ? "#93cf79" : (r + c) % 2 === 0 ? "#a9dc8d" : "#b4e298";
+        drawStitchX(ctx, c * cell, r * cell, cell, shade, 0.9);
+      }
+    }
+  }
+
+  ctx.restore();
+}
+
+function CrossStitchHero({ onScrollTo }: { onScrollTo: (id: string) => void }) {
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const draw = () => {
+      const wrap = wrapRef.current;
+      const canvas = canvasRef.current;
+      if (!wrap || !canvas) return;
+      const rect = wrap.getBoundingClientRect();
+      drawCrossStitchHero(canvas, Math.max(1, rect.width), Math.max(1, rect.height));
+    };
+    draw();
+    const ro = new ResizeObserver(draw);
+    if (wrapRef.current) ro.observe(wrapRef.current);
+    return () => ro.disconnect();
+  }, []);
+
   return (
-    <div className="pg-drafting-mat" aria-hidden="true">
-      <svg className="pg-mat-grid-svg" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <pattern id="pg-subgrid-20" width="20" height="20" patternUnits="userSpaceOnUse">
-            <path
-              d="M 20 0 L 0 0 0 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="0.6"
-              strokeOpacity="0.08"
-            />
-          </pattern>
-          <pattern id="pg-grid-100" width="100" height="100" patternUnits="userSpaceOnUse">
-            <rect width="100" height="100" fill="url(#pg-subgrid-20)" />
-            <path
-              d="M 100 0 L 0 0 0 100"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="0.9"
-              strokeOpacity="0.16"
-            />
-            <path
-              d="M 96 0 L 104 0 M 100 -4 L 100 4 M -4 0 L 4 0 M 0 -4 L 0 4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1"
-              strokeOpacity="0.24"
-            />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#pg-grid-100)" />
-      </svg>
+    <div ref={wrapRef} className="pgx-stitch-hero">
+      <canvas ref={canvasRef} className="pgx-stitch-canvas" aria-hidden="true" />
 
-      <div className="pg-mat-center-plate" />
+      {/* Technical L-shaped leader callouts */}
+      <button
+        type="button"
+        className="pgx-callout is-left-a"
+        onClick={() => onScrollTo("exp-deck")}
+      >
+        <span className="pgx-callout-pin" aria-hidden="true" />
+        <span className="pgx-callout-line-v" aria-hidden="true" />
+        <span className="pgx-callout-line-h" aria-hidden="true" />
+        <span className="pgx-callout-sq" aria-hidden="true" />
+        <span className="pgx-callout-text">MOTION DESIGN</span>
+      </button>
 
-      <div className="pg-mat-rail pg-mat-rail-left">
-        <svg viewBox="0 0 180 640" className="pg-mat-rail-svg" fill="none">
-          <line x1="88" y1="0" x2="88" y2="640" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1" />
-          {VERTICAL_RULER_MARKS.map((num, idx) => {
-            const y = 36 + idx * 42;
-            return (
-              <g key={num}>
-                <line x1="74" y1={y} x2="88" y2={y} stroke="currentColor" strokeOpacity="0.34" strokeWidth="1" />
-                <line x1="81" y1={y + 21} x2="88" y2={y + 21} stroke="currentColor" strokeOpacity="0.2" strokeWidth="0.8" />
-                <text
-                  x="67"
-                  y={y + 3}
-                  textAnchor="end"
-                  fill="currentColor"
-                  fillOpacity="0.34"
-                  fontSize="9"
-                  fontFamily="var(--ab-mono)"
-                >
-                  {num}
-                </text>
-              </g>
-            );
-          })}
-          <circle cx="88" cy="552" r="96" stroke="currentColor" strokeOpacity="0.16" strokeWidth="1" />
-          <circle cx="88" cy="552" r="56" stroke="currentColor" strokeOpacity="0.12" strokeWidth="0.85" strokeDasharray="3 4" />
-          <line x1="20" y1="620" x2="174" y2="466" stroke="currentColor" strokeOpacity="0.14" strokeWidth="0.85" />
-        </svg>
+      <button
+        type="button"
+        className="pgx-callout is-left-b"
+        onClick={() => onScrollTo("exp-scribble")}
+      >
+        <span className="pgx-callout-pin" aria-hidden="true" />
+        <span className="pgx-callout-line-v" aria-hidden="true" />
+        <span className="pgx-callout-line-h" aria-hidden="true" />
+        <span className="pgx-callout-sq" aria-hidden="true" />
+        <span className="pgx-callout-text">PROTOTYPES</span>
+      </button>
+
+      <button
+        type="button"
+        className="pgx-callout is-right-a"
+        onClick={() => onScrollTo("exp-thermal")}
+      >
+        <span className="pgx-callout-pin" aria-hidden="true" />
+        <span className="pgx-callout-line-v" aria-hidden="true" />
+        <span className="pgx-callout-line-h" aria-hidden="true" />
+        <span className="pgx-callout-sq" aria-hidden="true" />
+        <span className="pgx-callout-text">INTERACTIVE</span>
+      </button>
+
+      <div className="pgx-stitch-copy">
+        <p className="pgx-stitch-sub">
+          Interactive sketches, tactile controls, and live motion studies I&apos;m building right
+          now — running live in code directly on the page.
+        </p>
       </div>
 
-      <div className="pg-mat-rail pg-mat-rail-right">
-        <svg viewBox="0 0 180 640" className="pg-mat-rail-svg" fill="none">
-          <line x1="92" y1="0" x2="92" y2="640" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1" />
-          {VERTICAL_RULER_MARKS.map((num, idx) => {
-            const y = 36 + idx * 42;
-            return (
-              <g key={num}>
-                <line x1="92" y1={y} x2="106" y2={y} stroke="currentColor" strokeOpacity="0.34" strokeWidth="1" />
-                <line x1="92" y1={y + 21} x2="99" y2={y + 21} stroke="currentColor" strokeOpacity="0.2" strokeWidth="0.8" />
-                <text
-                  x="113"
-                  y={y + 3}
-                  textAnchor="start"
-                  fill="currentColor"
-                  fillOpacity="0.34"
-                  fontSize="9"
-                  fontFamily="var(--ab-mono)"
-                >
-                  {num}
-                </text>
-              </g>
-            );
-          })}
-          <path d="M 14 552 A 78 78 0 0 1 92 474" stroke="currentColor" strokeOpacity="0.18" strokeWidth="1" />
-          <line x1="12" y1="628" x2="160" y2="480" stroke="currentColor" strokeOpacity="0.12" strokeWidth="0.85" />
-        </svg>
-      </div>
-
-      <div className="pg-mat-bottom-ruler">
-        <svg viewBox="0 0 1200 44" preserveAspectRatio="none" className="pg-mat-bottom-svg" fill="none">
-          <line x1="0" y1="14" x2="1200" y2="14" stroke="currentColor" strokeOpacity="0.24" strokeWidth="1" />
-          {HORIZONTAL_RULER_MARKS.map((num, idx) => {
-            const x = 60 + idx * 60;
-            return (
-              <g key={num}>
-                <line x1={x} y1="14" x2={x} y2="26" stroke="currentColor" strokeOpacity="0.34" strokeWidth="1" />
-                <line x1={x - 30} y1="14" x2={x - 30} y2="20" stroke="currentColor" strokeOpacity="0.18" strokeWidth="0.8" />
-                <line x1={x - 15} y1="14" x2={x - 15} y2="18" stroke="currentColor" strokeOpacity="0.12" strokeWidth="0.7" />
-                <line x1={x + 15} y1="14" x2={x + 15} y2="18" stroke="currentColor" strokeOpacity="0.12" strokeWidth="0.7" />
-                <text
-                  x={x}
-                  y="38"
-                  textAnchor="middle"
-                  fill="currentColor"
-                  fillOpacity="0.34"
-                  fontSize="9.5"
-                  fontFamily="var(--ab-mono)"
-                >
-                  {num}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-      </div>
+      <div className="pgx-stitch-fade" aria-hidden="true" />
     </div>
   );
 }
@@ -547,29 +746,8 @@ export function PlaygroundView({ onOpenContact }: { onOpenContact: () => void })
 
   return (
     <div className="about-playground pg-fullscreen-root">
-      {/* Signature Emerald Cutting-Mat Hero */}
-      <div className="pg-fullscreen-stage pgx-hero-compact">
-        <PlaygroundDraftingMat />
-
-        <div className="pg-fullscreen-center">
-          <header className="pg-v2-head">
-            <span className="about-v2-label">(PLAYGROUND)</span>
-            <h1 className="pg-v2-h1">
-              Things built to find out{" "}
-              <span className="font-serif-italic">what happens</span>.
-            </h1>
-            <p className="pg-v2-lede">
-              Interactive sketches, tactile controls, and live motion studies built directly in code.
-            </p>
-            <div className="pgx-jump-row" role="navigation" aria-label="Jump to experiment">
-              <button type="button" onClick={() => scrollTo("exp-deck")}>01 Card Deck</button>
-              <button type="button" onClick={() => scrollTo("exp-scribble")}>02 Scribble Lab</button>
-              <button type="button" onClick={() => scrollTo("exp-spring")}>03 Spring Tuner</button>
-              <button type="button" onClick={() => scrollTo("exp-thermal")}>04 Thermal Pad</button>
-            </div>
-          </header>
-        </div>
-      </div>
+      {/* Pastel Lime Cross-Stitch Cloud Hero */}
+      <CrossStitchHero onScrollTo={scrollTo} />
 
       {/* Two-Column Sticky Rail + Dotted Board Experiments */}
       <div className="pgx-feed">
