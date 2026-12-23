@@ -3,394 +3,587 @@ import { motion } from "framer-motion";
 import { CardDeck } from "./card-deck";
 import { NextPageBanner } from "./next-page-banner";
 
-const PIXEL_FONT: Record<string, string[]> = {
-  p: [
-    "111110",
-    "110011",
-    "110011",
-    "111110",
-    "110000",
-    "110000",
-    "110000",
-  ],
-  l: [
-    "110",
-    "110",
-    "110",
-    "110",
-    "110",
-    "110",
-    "011",
-  ],
-  a: [
-    "011110",
-    "000011",
-    "011111",
-    "110011",
-    "110111",
-    "011011",
-  ],
-  y: [
-    "110011",
-    "110011",
-    "110011",
-    "011111",
-    "000011",
-    "110011",
-    "011110",
-  ],
-  g: [
-    "011111",
-    "110011",
-    "110011",
-    "011111",
-    "000011",
-    "110011",
-    "011110",
-  ],
-  r: [
-    "110111",
-    "111100",
-    "110000",
-    "110000",
-    "110000",
-    "110000",
-  ],
-  o: [
-    "011110",
-    "110011",
-    "110011",
-    "110011",
-    "110011",
-    "011110",
-  ],
-  u: [
-    "110011",
-    "110011",
-    "110011",
-    "110011",
-    "110111",
-    "011011",
-  ],
-  n: [
-    "110110",
-    "111011",
-    "110011",
-    "110011",
-    "110011",
-    "110011",
-  ],
-  d: [
-    "000011",
-    "000011",
-    "011111",
-    "110011",
-    "110011",
-    "110011",
-    "011111",
-  ],
-};
+/* ---------------------------------------- Cross-Stitch Cloud Hero Engine */
 
-function drawStitchX(
+const STITCH = 7;
+const SKY_BG = "#CFEC93";
+const SKY_DOT = "#A9CF6E";
+const CLOUD_BACK = "#9CCB73";
+const CLOUD_MID = "#5FA65C";
+const CLOUD_FRONT = "#2F8A43";
+const CLOUD_FRONT_DEEP = "#1A5E29";
+const RIM_LIME = "#78BD5E";
+const INK = "#0A3C14";
+const LETTER_FILL = "#F2F8E4";
+
+function cellHash(c: number, r: number, salt = 0): number {
+  let n = Math.imul(c, 374761393) + Math.imul(r, 668265263) + Math.imul(salt, 1442695041);
+  n = (n ^ (n >>> 13)) >>> 0;
+  n = Math.imul(n, 1274126177) >>> 0;
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+}
+
+function smoothstep(t: number): number {
+  const x = Math.max(0, Math.min(1, t));
+  return x * x * (3 - 2 * x);
+}
+
+function drawX(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
   s: number,
   color: string,
-  lineWidth = 1.05,
+  lw = 1.15,
 ) {
   ctx.strokeStyle = color;
-  ctx.lineWidth = lineWidth;
+  ctx.lineWidth = lw;
   ctx.beginPath();
-  ctx.moveTo(x + 0.6, y + 0.6);
-  ctx.lineTo(x + s - 0.6, y + s - 0.6);
-  ctx.moveTo(x + s - 0.6, y + 0.6);
-  ctx.lineTo(x + 0.6, y + s - 0.6);
+  ctx.moveTo(x + 1.0, y + 1.0);
+  ctx.lineTo(x + s - 1.0, y + s - 1.0);
+  ctx.moveTo(x + s - 1.0, y + 1.0);
+  ctx.lineTo(x + 1.0, y + s - 1.0);
   ctx.stroke();
 }
 
-function drawCrossStitchHero(
-  canvas: HTMLCanvasElement,
+interface CloudLobe {
+  cx: number;
+  cy: number;
+  rx: number;
+  ry: number;
+}
+
+function buildCloudLayers(w: number, h: number): {
+  back: CloudLobe[];
+  mid: CloudLobe[];
+  front: CloudLobe[];
+  backBaseY: number;
+  midBaseY: number;
+  frontBaseY: number;
+} {
+  const scale = Math.max(0.7, Math.min(1.18, w / 1280));
+  // Subtle organic horizontal bank spanning full width edge-to-edge
+  const back: CloudLobe[] = [
+    { cx: 0.04, cy: 0.25, rx: 145 * scale, ry: 72 * scale },
+    { cx: 0.16, cy: 0.23, rx: 135 * scale, ry: 68 * scale },
+    { cx: 0.30, cy: 0.24, rx: 165 * scale, ry: 78 * scale },
+    { cx: 0.44, cy: 0.22, rx: 140 * scale, ry: 74 * scale },
+    { cx: 0.56, cy: 0.24, rx: 170 * scale, ry: 82 * scale },
+    { cx: 0.72, cy: 0.22, rx: 155 * scale, ry: 76 * scale },
+    { cx: 0.87, cy: 0.25, rx: 165 * scale, ry: 74 * scale },
+    { cx: 0.99, cy: 0.23, rx: 145 * scale, ry: 70 * scale },
+  ];
+
+  const mid: CloudLobe[] = [
+    { cx: 0.01, cy: 0.35, rx: 120 * scale, ry: 78 * scale },
+    { cx: 0.12, cy: 0.39, rx: 145 * scale, ry: 72 * scale },
+    { cx: 0.25, cy: 0.34, rx: 130 * scale, ry: 82 * scale },
+    { cx: 0.38, cy: 0.38, rx: 150 * scale, ry: 76 * scale },
+    { cx: 0.52, cy: 0.33, rx: 155 * scale, ry: 88 * scale },
+    { cx: 0.66, cy: 0.37, rx: 140 * scale, ry: 78 * scale },
+    { cx: 0.79, cy: 0.34, rx: 150 * scale, ry: 80 * scale },
+    { cx: 0.93, cy: 0.37, rx: 155 * scale, ry: 82 * scale },
+    { cx: 1.03, cy: 0.35, rx: 125 * scale, ry: 76 * scale },
+  ];
+
+  // Asymmetric overlapping foreground puffs (varied sizes, organic heights)
+  const front: CloudLobe[] = [
+    { cx: 0.02, cy: 0.56, rx: 108 * scale, ry: 86 * scale },
+    { cx: 0.10, cy: 0.59, rx: 74 * scale, ry: 66 * scale },
+    { cx: 0.20, cy: 0.56, rx: 106 * scale, ry: 82 * scale },
+    { cx: 0.28, cy: 0.51, rx: 88 * scale, ry: 78 * scale },
+    { cx: 0.37, cy: 0.56, rx: 112 * scale, ry: 84 * scale },
+    { cx: 0.48, cy: 0.52, rx: 108 * scale, ry: 90 * scale },
+    { cx: 0.60, cy: 0.57, rx: 98 * scale, ry: 80 * scale },
+    { cx: 0.71, cy: 0.54, rx: 96 * scale, ry: 78 * scale },
+    { cx: 0.82, cy: 0.57, rx: 108 * scale, ry: 82 * scale },
+    { cx: 0.94, cy: 0.58, rx: 102 * scale, ry: 78 * scale },
+    { cx: 1.02, cy: 0.56, rx: 92 * scale, ry: 76 * scale },
+  ];
+
+  return {
+    back,
+    mid,
+    front,
+    backBaseY: h * 0.47,
+    midBaseY: h * 0.60,
+    frontBaseY: h * 0.70,
+  };
+}
+
+function insideLobes(px: number, py: number, lobes: CloudLobe[], w: number, h: number): boolean {
+  for (let i = 0; i < lobes.length; i++) {
+    const l = lobes[i];
+    const dx = (px - l.cx * w) / l.rx;
+    const dy = (py - l.cy * h) / l.ry;
+    if (dx * dx + dy * dy <= 1) return true;
+  }
+  return false;
+}
+
+interface StitchGridData {
+  cols: number;
+  rows: number;
+  w: number;
+  h: number;
+  backMask: Uint8Array;
+  midMask: Uint8Array;
+  frontMask: Uint8Array;
+  letterMask: Uint8Array;
+  letterBorderMask: Uint8Array;
+  backTop: number;
+  backBot: number;
+  midTop: number;
+  midBot: number;
+  frontTop: number;
+  frontBot: number;
+  anchors: {
+    ax: number;
+    ay: number;
+    ex: number;
+    ey: number;
+    lx: number;
+    ly: number;
+    label: string;
+    color: string;
+    align: "left" | "right";
+  }[];
+}
+
+function buildStitchGrid(
   w: number,
   h: number,
-  progress = 1,
-) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  if (canvas.width !== Math.max(1, Math.round(w * dpr)) || canvas.height !== Math.max(1, Math.round(h * dpr))) {
-    canvas.width = Math.max(1, Math.round(w * dpr));
-    canvas.height = Math.max(1, Math.round(h * dpr));
-  }
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+  titleEl: HTMLElement | null,
+  canvasEl: HTMLElement,
+): StitchGridData {
+  const cols = Math.ceil(w / STITCH);
+  const rows = Math.ceil(h / STITCH);
+  const total = cols * rows;
 
+  const backMask = new Uint8Array(total);
+  const midMask = new Uint8Array(total);
+  const frontMask = new Uint8Array(total);
+  const letterMask = new Uint8Array(total);
+  const letterBorderMask = new Uint8Array(total);
+
+  const { back, mid, front, backBaseY, midBaseY, frontBaseY } = buildCloudLayers(w, h);
+
+  let backTop = rows, backBot = 0;
+  let midTop = rows, midBot = 0;
+  let frontTop = rows, frontBot = 0;
+
+  for (let r = 0; r < rows; r++) {
+    const py = r * STITCH + STITCH * 0.5;
+    for (let c = 0; c < cols; c++) {
+      const px = c * STITCH + STITCH * 0.5;
+      const idx = r * cols + c;
+
+      const inBack = (py >= h * 0.24 && py <= backBaseY) || insideLobes(px, py, back, w, h);
+      if (inBack && py <= backBaseY + 24) {
+        backMask[idx] = 1;
+        if (r < backTop) backTop = r;
+        if (r > backBot) backBot = r;
+      }
+
+      const inMid = (py >= h * 0.36 && py <= midBaseY) || insideLobes(px, py, mid, w, h);
+      if (inMid && py <= midBaseY + 24) {
+        midMask[idx] = 1;
+        if (r < midTop) midTop = r;
+        if (r > midBot) midBot = r;
+      }
+
+      const inFront = insideLobes(px, py, front, w, h);
+      if (inFront && py <= frontBaseY + 34) {
+        frontMask[idx] = 1;
+        if (r < frontTop) frontTop = r;
+        if (r > frontBot) frontBot = r;
+      }
+    }
+  }
+
+  // Rasterize the real semantic <h1> "playground" typography directly onto an offscreen grid
+  const off = document.createElement("canvas");
+  off.width = w;
+  off.height = h;
+  const oCtx = off.getContext("2d");
+  if (oCtx && titleEl) {
+    const tRect = titleEl.getBoundingClientRect();
+    const cRect = canvasEl.getBoundingClientRect();
+    const cs = window.getComputedStyle(titleEl);
+    const fontSize = parseFloat(cs.fontSize) || 120;
+    const fontFamily = cs.fontFamily || "Satoshi, sans-serif";
+    const fontWeight = cs.fontWeight || "700";
+
+    oCtx.fillStyle = "#000000";
+    oCtx.textAlign = "center";
+    oCtx.textBaseline = "middle";
+    oCtx.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
+
+    const cx = tRect.left - cRect.left + tRect.width / 2;
+    const cy = tRect.top - cRect.top + tRect.height / 2;
+    oCtx.fillText("playground", cx, cy);
+
+    const img = oCtx.getImageData(0, 0, w, h).data;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        // Sample center cluster of each 7×7 stitch cell
+        const sx = Math.min(w - 1, Math.floor(c * STITCH + STITCH * 0.5));
+        const sy = Math.min(h - 1, Math.floor(r * STITCH + STITCH * 0.5));
+        if (img[(sy * w + sx) * 4 + 3] > 96) {
+          letterMask[r * cols + c] = 1;
+        }
+      }
+    }
+
+    // Crisp 1-cell border ring (#0A3C14) around every punched letter stroke
+    for (let r = 1; r < rows - 1; r++) {
+      for (let c = 1; c < cols - 1; c++) {
+        const idx = r * cols + c;
+        if (letterMask[idx]) continue;
+        if (
+          letterMask[idx - 1] ||
+          letterMask[idx + 1] ||
+          letterMask[idx - cols] ||
+          letterMask[idx + cols]
+        ) {
+          letterBorderMask[idx] = 1;
+        }
+      }
+    }
+  }
+
+  // Locate clean underside anchor points along foreground cloud bank for callout wires
+  const findBottomAt = (nx: number) => {
+    const col = Math.max(2, Math.min(cols - 3, Math.round(nx * cols)));
+    for (let r = rows - 2; r >= 0; r--) {
+      if (frontMask[r * cols + col]) return { ax: col * STITCH + STITCH / 2, ay: (r + 1) * STITCH };
+    }
+    return { ax: col * STITCH, ay: Math.round(h * 0.68) };
+  };
+
+  const p1 = findBottomAt(0.085);
+  const p2 = findBottomAt(0.16);
+  const p3 = findBottomAt(0.845);
+
+  const anchors: StitchGridData["anchors"] = [
+    {
+      ax: p1.ax,
+      ay: p1.ay,
+      ex: p1.ax,
+      ey: p1.ay + 54,
+      lx: p1.ax + 26,
+      ly: p1.ay + 54,
+      label: "MOTION DESIGN",
+      color: "#7A5A0E",
+      align: "left",
+    },
+    {
+      ax: p2.ax,
+      ay: p2.ay,
+      ex: p2.ax,
+      ey: p2.ay + 24,
+      lx: p2.ax + 30,
+      ly: p2.ay + 24,
+      label: "PROTOTYPES",
+      color: "#5B49C8",
+      align: "left",
+    },
+    {
+      ax: p3.ax,
+      ay: p3.ay,
+      ex: p3.ax,
+      ey: p3.ay + 42,
+      lx: p3.ax - 28,
+      ly: p3.ay + 42,
+      label: "INTERACTIVE",
+      color: "#A2397F",
+      align: "right",
+    },
+  ];
+
+  return {
+    cols,
+    rows,
+    w,
+    h,
+    backMask,
+    midMask,
+    frontMask,
+    letterMask,
+    letterBorderMask,
+    backTop,
+    backBot,
+    midTop,
+    midBot,
+    frontTop,
+    frontBot,
+    anchors,
+  };
+}
+
+function paintStitchFrame(
+  ctx: CanvasRenderingContext2D,
+  grid: StitchGridData,
+  dpr: number,
+  elapsedMs: number,
+  beat: number,
+) {
+  const { cols, rows, w, h, backMask, midMask, frontMask, letterMask, letterBorderMask } = grid;
   ctx.save();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  // Smooth eased progress phases for the landing stitch-in reveal
-  const pBack = Math.max(0, Math.min(1, progress / 0.52));
-  const pMid = Math.max(0, Math.min(1, (progress - 0.12) / 0.55));
-  const pFront = Math.max(0, Math.min(1, (progress - 0.24) / 0.58));
-  const pText = Math.max(0, Math.min(1, (progress - 0.42) / 0.52));
-  const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
-
-  // Soft pastel lime sky gradient
-  const sky = ctx.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, "#d2ef9a");
-  sky.addColorStop(0.58, "#cce992");
-  sky.addColorStop(0.84, "#ddf2b8");
-  sky.addColorStop(1, "rgba(244, 244, 244, 0)");
-  ctx.fillStyle = sky;
+  // Clean pastel lime sky backdrop
+  ctx.fillStyle = SKY_BG;
   ctx.fillRect(0, 0, w, h);
 
-  const cell = w < 640 ? 5.2 : 6;
-  const cols = Math.ceil(w / cell);
-  const rows = Math.ceil(h / cell);
-
-  // Background faint stipple cross-stitch across sky
-  ctx.lineCap = "round";
-  for (let r = 2; r < rows - 2; r += 2) {
-    const offset = r % 4 === 0 ? 1 : 0;
-    for (let c = offset; c < cols; c += 2) {
-      const n = Math.sin(c * 0.71 + r * 1.13) * Math.cos(c * 0.29 - r * 0.47);
-      if (n > 0.28) {
-        const px = c * cell;
-        const py = r * cell;
-        const alpha = (r > rows * 0.78 ? 0.08 : 0.22) * easeOut(Math.min(1, progress * 1.6));
-        drawStitchX(ctx, px, py, cell * 0.85, `rgba(98, 156, 52, ${alpha.toFixed(3)})`, 0.9);
+  // Subtle 1.4×1.4px square stipple dots across sky
+  ctx.fillStyle = SKY_DOT;
+  for (let r = 1; r < rows - 1; r += 2) {
+    const off = (r & 2) ? 1 : 0;
+    for (let c = off; c < cols; c += 2) {
+      if (cellHash(c, r, 11) > 0.62) {
+        ctx.fillRect(c * STITCH + 2.8, r * STITCH + 2.8, 1.4, 1.4);
       }
     }
   }
 
-  // Layer height functions (normalized 0..1 across width)
-  const backY = (nx: number) =>
-    h * (0.26 - 0.032 * Math.sin(nx * Math.PI * 5.2) - 0.025 * Math.cos(nx * Math.PI * 11.4));
+  // Bottom-to-top staggered rise progress per cloud layer (0→1000, 380→1380, 760→1760ms)
+  const pBack = smoothstep(elapsedMs / 1000);
+  const pMid = smoothstep((elapsedMs - 380) / 1000);
+  const pFront = smoothstep((elapsedMs - 760) / 1000);
 
-  const midY = (nx: number) =>
-    h * (0.35 - 0.042 * Math.sin(nx * Math.PI * 4.4 + 0.8) - 0.028 * Math.abs(Math.sin(nx * Math.PI * 9.5)));
-
-  // Foreground billowing cloud circles spanning edge-to-edge
-  const clouds: [number, number, number][] = [
-    [-0.01, 0.5, Math.min(w * 0.09, h * 0.165)],
-    [0.08, 0.5, Math.min(w * 0.088, h * 0.16)],
-    [0.18, 0.54, Math.min(w * 0.056, h * 0.11)],
-    [0.29, 0.49, Math.min(w * 0.098, h * 0.16)],
-    [0.425, 0.47, Math.min(w * 0.112, h * 0.172)],
-    [0.57, 0.46, Math.min(w * 0.118, h * 0.178)],
-    [0.715, 0.49, Math.min(w * 0.098, h * 0.156)],
-    [0.85, 0.485, Math.min(w * 0.1, h * 0.16)],
-    [0.95, 0.515, Math.min(w * 0.082, h * 0.145)],
-    [1.02, 0.52, Math.min(w * 0.078, h * 0.14)],
-  ];
-
-  const isInCloud = (px: number, py: number) => {
-    for (let i = 0; i < clouds.length; i++) {
-      const [cx, cy, rad] = clouds[i];
-      if (Math.hypot(px - cx * w, py - cy * h) <= rad) return true;
-    }
-    return false;
+  const isVisible = (r: number, c: number, top: number, bot: number, prog: number) => {
+    if (prog >= 1) return true;
+    if (prog <= 0) return false;
+    const jitter = (cellHash(c, 7, 3) - 0.5) * 4.5;
+    const threshold = bot - prog * (bot - top + 6) + jitter;
+    return r >= threshold;
   };
 
-  // Precompute pixel mask for "playground" lettering anchored neatly near lower edge of foreground clouds
-  const word = "playground";
-  const textScale = w < 640 ? 1 : 2;
-  const letterCols = word
-    .split("")
-    .reduce((acc, ch) => acc + (PIXEL_FONT[ch]?.[0].length ?? 4) + 1, -1);
-  const glyphW = letterCols * textScale;
-  const glyphStartC = Math.round((cols - glyphW) / 2);
-  const glyphStartR = Math.round((h * 0.5) / cell) - (w < 640 ? 5 : 9);
+  ctx.lineCap = "round";
 
-  const textMask = new Set<string>();
-  let cursorC = glyphStartC;
-  for (const ch of word) {
-    const bmp = PIXEL_FONT[ch];
-    if (!bmp) continue;
-    const isDescender = ch === "p" || ch === "y" || ch === "g";
-    const rowOff = bmp.length === 6 ? 1 : isDescender ? 1 : 0;
-    for (let br = 0; br < bmp.length; br++) {
-      for (let bc = 0; bc < bmp[br].length; bc++) {
-        if (bmp[br][bc] === "1") {
-          for (let sy = 0; sy < textScale; sy++) {
-            for (let sx = 0; sx < textScale; sx++) {
-              const tc = cursorC + bc * textScale + sx;
-              const tr = glyphStartR + (br + rowOff) * textScale + sy;
-              textMask.add(`${tr},${tc}`);
-            }
-          }
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const idx = r * cols + c;
+      const x = c * STITCH;
+      const y = r * STITCH;
+
+      const fVis = frontMask[idx] === 1 && isVisible(r, c, grid.frontTop, grid.frontBot, pFront);
+      const mVis = midMask[idx] === 1 && isVisible(r, c, grid.midTop, grid.midBot, pMid);
+      const bVis = backMask[idx] === 1 && isVisible(r, c, grid.backTop, grid.backBot, pBack);
+
+      // Subtle living idle twinkle on ~4% of cells per beat
+      const twinkleHash = cellHash(c, r, 23 + (cellHash(c, r, 5) > 0.96 ? beat : 0));
+
+      // Punched wordmark fills solid cream-white #F2F8E4 once front cloud rolls over it
+      if (letterMask[idx] === 1 && pFront > 0.08 && isVisible(r, c, grid.frontTop, grid.frontBot, pFront)) {
+        ctx.fillStyle = LETTER_FILL;
+        ctx.fillRect(x, y, STITCH, STITCH);
+        drawX(ctx, x, y, STITCH, "rgba(10, 60, 20, 0.08)", 0.7);
+        continue;
+      }
+
+      // Crisp #0A3C14 1-cell border ring hugging punched letterform inside front cloud
+      if (
+        letterBorderMask[idx] === 1 &&
+        (fVis || mVis) &&
+        isVisible(r, c, grid.frontTop, grid.frontBot, pFront)
+      ) {
+        drawX(ctx, x, y, STITCH, INK, 1.35);
+        continue;
+      }
+
+      if (fVis) {
+        const upEmpty = r > 0 && frontMask[idx - cols] === 0;
+        const downEmpty = r < rows - 1 && frontMask[idx + cols] === 0;
+        const leftEmpty = c > 0 && frontMask[idx - 1] === 0;
+        const rightEmpty = c < cols - 1 && frontMask[idx + 1] === 0;
+        const isEdge = upEmpty || downEmpty || leftEmpty || rightEmpty;
+
+        const baseT = Math.max(0, Math.min(1, (r - grid.frontTop) / Math.max(1, grid.frontBot - grid.frontTop)));
+        if (upEmpty && ((c + r) & 1) === 0) {
+          drawX(ctx, x, y, STITCH, twinkleHash > 0.5 ? RIM_LIME : "#86CC6B", 1.2);
+        } else if (isEdge && (downEmpty || (mVis && upEmpty))) {
+          drawX(ctx, x, y, STITCH, INK, 1.25);
+        } else if (baseT > 0.74 && twinkleHash > 0.42) {
+          drawX(ctx, x, y, STITCH, CLOUD_FRONT_DEEP, 1.15);
+        } else {
+          drawX(ctx, x, y, STITCH, CLOUD_FRONT, 1.12);
         }
+        continue;
+      }
+
+      if (mVis) {
+        const upEmpty = r > 0 && midMask[idx - cols] === 0;
+        if (upEmpty && bVis) {
+          drawX(ctx, x, y, STITCH, INK, 1.18);
+        } else if (upEmpty && ((c + r) & 1) === 0) {
+          drawX(ctx, x, y, STITCH, RIM_LIME, 1.1);
+        } else {
+          drawX(ctx, x, y, STITCH, CLOUD_MID, 1.05);
+        }
+        continue;
+      }
+
+      if (bVis) {
+        const upEmpty = r > 0 && backMask[idx - cols] === 0;
+        drawX(ctx, x, y, STITCH, upEmpty ? RIM_LIME : CLOUD_BACK, 0.98);
       }
     }
-    cursorC += (bmp[0].length + 1) * textScale;
   }
 
-  // Horizontal wave reveal threshold per layer
-  const backCut = easeOut(pBack) * (cols + 18);
-  const midCut = easeOut(pMid) * (cols + 18);
-  const frontCut = easeOut(pFront) * (cols + 18);
-  const textCut = easeOut(pText) * (glyphW + 10);
+  // Animated elbow callout wires + monospace labels (hide on very narrow phones)
+  if (w >= 720) {
+    ctx.font = '500 11px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+    ctx.textBaseline = "middle";
 
-  // Render all 3 stitched layers + crisp continuous dark outlines + opaque cream-white stitched word
-  for (let r = 0; r < rows; r++) {
-    const py = r * cell + cell * 0.5;
-    for (let c = 0; c < cols; c++) {
-      const px = c * cell + cell * 0.5;
-      const nx = px / w;
+    grid.anchors.forEach((a, i) => {
+      const wireProg = smoothstep((elapsedMs - (1680 + i * 220)) / 800);
+      const labelProg = smoothstep((elapsedMs - (2520 + i * 220)) / 300);
+      if (wireProg <= 0) return;
 
-      if (textMask.has(`${r},${c}`)) {
-        if (c - glyphStartC <= textCut) {
-          ctx.fillStyle = "#f9fcf6";
-          ctx.fillRect(c * cell + 0.35, r * cell + 0.35, cell - 0.7, cell - 0.7);
-          drawStitchX(ctx, c * cell, r * cell, cell, "rgba(72, 132, 58, 0.16)", 0.7);
-        }
-        continue;
+      const totalV = Math.abs(a.ey - a.ay);
+      const totalH = Math.abs(a.lx - a.ex);
+      const dist = wireProg * (totalV + totalH);
+
+      // Anchor pin (#0A3C14 filled square) on cloud underside
+      ctx.fillStyle = INK;
+      ctx.fillRect(a.ax - 3.5, a.ay - 3.5, 7, 7);
+
+      ctx.strokeStyle = "rgba(10, 60, 20, 0.62)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(a.ax, a.ay);
+
+      if (dist <= totalV) {
+        ctx.lineTo(a.ax, a.ay + dist);
+      } else {
+        ctx.lineTo(a.ex, a.ey);
+        const hx = a.ex + Math.sign(a.lx - a.ex) * (dist - totalV);
+        ctx.lineTo(hx, a.ly);
+      }
+      ctx.stroke();
+
+      if (wireProg >= 0.98) {
+        // Open square endpoint (#F4F9E6 fill with #0A3C14 stroke)
+        ctx.fillStyle = "#F4F9E6";
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1;
+        ctx.fillRect(a.lx - 3.5, a.ly - 3.5, 7, 7);
+        ctx.strokeRect(a.lx - 3.5, a.ly - 3.5, 7, 7);
       }
 
-      const inFront = isInCloud(px, py);
-      if (inFront && c <= frontCut) {
-        const edge =
-          !isInCloud(px - cell, py) ||
-          !isInCloud(px + cell, py) ||
-          !isInCloud(px, py - cell) ||
-          !isInCloud(px, py + cell);
-        if (edge) {
-          ctx.fillStyle = "rgba(19, 56, 22, 0.35)";
-          ctx.fillRect(c * cell, r * cell, cell, cell);
-          drawStitchX(ctx, c * cell, r * cell, cell, "#113314", 1.45);
-        } else {
-          const shade = (r + c) % 2 === 0 ? "#3c8a36" : "#4f9f47";
-          drawStitchX(ctx, c * cell, r * cell, cell, shade, 1.15);
-        }
-        continue;
+      if (labelProg > 0) {
+        ctx.save();
+        ctx.globalAlpha = labelProg;
+        ctx.fillStyle = a.color;
+        ctx.textAlign = a.align;
+        const tx = a.align === "left" ? a.lx + 10 : a.lx - 10;
+        ctx.fillText(a.label, tx, a.ly + 0.5);
+        ctx.restore();
       }
-
-      const my = midY(nx);
-      if (py >= my && py < h * 0.58 && c <= midCut) {
-        const edge = py - cell < my;
-        if (edge) {
-          drawStitchX(ctx, c * cell, r * cell, cell, "#17421b", 1.35);
-        } else {
-          const shade = (r + c) % 2 === 0 ? "#77be60" : "#89cb6f";
-          drawStitchX(ctx, c * cell, r * cell, cell, shade, 1.0);
-        }
-        continue;
-      }
-
-      const by = backY(nx);
-      if (py >= by && py < h * 0.52 && c <= backCut) {
-        const edge = py - cell < by;
-        const shade = edge ? "#8bc871" : (r + c) % 2 === 0 ? "#a4d988" : "#b0e094";
-        drawStitchX(ctx, c * cell, r * cell, cell, shade, 0.9);
-      }
-    }
+    });
   }
 
   ctx.restore();
 }
 
 function CrossStitchHero({ onScrollTo }: { onScrollTo: (id: string) => void }) {
-  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const groundRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const titleRef = useRef<HTMLHeadingElement | null>(null);
 
   useEffect(() => {
-    const wrap = wrapRef.current;
+    const ground = groundRef.current;
     const canvas = canvasRef.current;
-    if (!wrap || !canvas) return;
+    if (!ground || !canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    let grid: StitchGridData | null = null;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
     let rafId = 0;
+    let beatTimer = 0;
     let startTime = performance.now();
-    const duration = 1150;
-    let done = reduced;
+    let beat = 0;
+    let introDone = reduced;
 
-    const paint = (progress: number) => {
-      const rect = wrap.getBoundingClientRect();
-      drawCrossStitchHero(canvas, Math.max(1, rect.width), Math.max(1, rect.height), progress);
+    const rebuild = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(1, Math.round(rect.width));
+      const h = Math.max(1, Math.round(rect.height));
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      grid = buildStitchGrid(w, h, titleRef.current, canvas);
+      paintStitchFrame(ctx, grid, dpr, introDone ? 4000 : performance.now() - startTime, beat);
     };
 
     const tick = (now: number) => {
-      const p = Math.min(1, (now - startTime) / duration);
-      paint(p);
-      if (p < 1) {
+      const elapsed = now - startTime;
+      if (grid) paintStitchFrame(ctx, grid, dpr, elapsed, beat);
+      if (elapsed < 2900) {
         rafId = window.requestAnimationFrame(tick);
       } else {
-        done = true;
+        introDone = true;
       }
     };
 
-    if (reduced) {
-      paint(1);
-    } else {
-      startTime = performance.now();
-      rafId = window.requestAnimationFrame(tick);
-    }
+    // Wait one frame for font metrics so rasterized <h1> matches layout exactly
+    const initTimer = window.setTimeout(() => {
+      rebuild();
+      if (!reduced) {
+        startTime = performance.now();
+        rafId = window.requestAnimationFrame(tick);
+        beatTimer = window.setInterval(() => {
+          beat = (beat + 1) % 1000;
+          if (introDone && grid) {
+            paintStitchFrame(ctx, grid, dpr, 4000, beat);
+          }
+        }, 1250);
+      }
+    }, 30);
 
-    const ro = new ResizeObserver(() => {
-      if (done) paint(1);
-    });
-    ro.observe(wrap);
+    const ro = new ResizeObserver(rebuild);
+    ro.observe(ground);
 
     return () => {
-      ro.disconnect();
+      window.clearTimeout(initTimer);
+      window.clearInterval(beatTimer);
       if (rafId) window.cancelAnimationFrame(rafId);
+      ro.disconnect();
     };
   }, []);
 
   return (
-    <div ref={wrapRef} className="pgx-stitch-hero">
-      <canvas ref={canvasRef} className="pgx-stitch-canvas" aria-hidden="true" />
+    <section className="pgx-stitch-hero" aria-label="Playground">
+      <div ref={groundRef} className="pgx-stitch-ground" aria-hidden="true">
+        <canvas ref={canvasRef} className="pgx-stitch-canvas" />
+      </div>
 
-      {/* Technical L-shaped leader callouts */}
-      <button
-        type="button"
-        className="pgx-callout is-left-a"
-        onClick={() => onScrollTo("exp-deck")}
-      >
-        <span className="pgx-callout-pin" aria-hidden="true" />
-        <span className="pgx-callout-line-v" aria-hidden="true" />
-        <span className="pgx-callout-line-h" aria-hidden="true" />
-        <span className="pgx-callout-sq" aria-hidden="true" />
-        <span className="pgx-callout-text">MOTION DESIGN</span>
-      </button>
-
-      <button
-        type="button"
-        className="pgx-callout is-left-b"
-        onClick={() => onScrollTo("exp-scribble")}
-      >
-        <span className="pgx-callout-pin" aria-hidden="true" />
-        <span className="pgx-callout-line-v" aria-hidden="true" />
-        <span className="pgx-callout-line-h" aria-hidden="true" />
-        <span className="pgx-callout-sq" aria-hidden="true" />
-        <span className="pgx-callout-text">PROTOTYPES</span>
-      </button>
-
-      <button
-        type="button"
-        className="pgx-callout is-right-a"
-        onClick={() => onScrollTo("exp-thermal")}
-      >
-        <span className="pgx-callout-pin" aria-hidden="true" />
-        <span className="pgx-callout-line-v" aria-hidden="true" />
-        <span className="pgx-callout-line-h" aria-hidden="true" />
-        <span className="pgx-callout-sq" aria-hidden="true" />
-        <span className="pgx-callout-text">INTERACTIVE</span>
-      </button>
-
-      <div className="pgx-stitch-copy">
+      <div className="pgx-stitch-inner">
+        <h1 ref={titleRef} className="pgx-stitch-title">
+          playground
+        </h1>
         <p className="pgx-stitch-sub">
           Interactive sketches, tactile controls, and live motion studies I&apos;m building right
           now — running live in code directly on the page.
         </p>
-      </div>
 
-      <div className="pgx-stitch-fade" aria-hidden="true" />
-    </div>
+        <div className="pgx-stitch-jumps" role="navigation" aria-label="Jump to experiment">
+          <button type="button" onClick={() => onScrollTo("exp-deck")}>01 Card Deck</button>
+          <button type="button" onClick={() => onScrollTo("exp-scribble")}>02 Scribble Lab</button>
+          <button type="button" onClick={() => onScrollTo("exp-spring")}>03 Spring Tuner</button>
+          <button type="button" onClick={() => onScrollTo("exp-thermal")}>04 Thermal Pad</button>
+        </div>
+      </div>
+    </section>
   );
 }
-
 /* ----------------------------------------------------- Experiment Wrapper */
 
 function PlaygroundRow({

@@ -16566,252 +16566,122 @@ html[data-theme="dark"] .hero2-slab,
 .pgx-stitch-hero {
   position: relative;
   width: 100%;
-  height: clamp(410px, 66svh, 620px);
+  min-height: clamp(470px, 68svh, 660px);
   margin-top: -64px;
+  padding: clamp(110px, 16vw, 180px) 1.25rem 3.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
-  background: #d2ef9a;
+  box-sizing: border-box;
 }
 
-.pgx-stitch-canvas {
+.pgx-stitch-ground {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  display: block;
+  background: #CFEC93;
+  -webkit-mask-image: linear-gradient(to bottom, #000 76%, rgba(0, 0, 0, 0.45) 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 76%, rgba(0, 0, 0, 0.45) 88%, transparent 100%);
+  pointer-events: none;
 }
 
-.pgx-stitch-copy {
+.pgx-stitch-canvas {
   position: absolute;
-  left: 50%;
-  bottom: clamp(3.2rem, 10svh, 5.25rem);
-  transform: translateX(-50%);
-  width: min(560px, 84%);
+  top: 72px;
+  left: 0;
+  width: 100%;
+  height: calc(100% - 72px);
+  display: block;
+  -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 84%, transparent 100%);
+}
+
+.pgx-stitch-inner {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  z-index: 4;
+  width: 100%;
+  max-width: 1040px;
+  margin-top: clamp(2rem, 8svh, 4.75rem);
+}
+
+.pgx-stitch-title {
+  margin: 0;
+  font-family: "Satoshi", "Cabinet Grotesk", var(--ab-body), system-ui, sans-serif;
+  font-size: clamp(54px, 11.2vw, 144px);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: transparent;
+  user-select: none;
   pointer-events: none;
 }
 
 .pgx-stitch-sub {
-  margin: 0;
-  font-family: var(--ab-body);
-  font-size: clamp(0.95rem, 1.55vw, 1.15rem);
-  font-weight: 500;
-  line-height: 1.48;
-  letter-spacing: -0.01em;
-  color: #193b1b;
-  text-shadow: 0 0 22px rgba(218, 244, 168, 0.95);
+  position: relative;
+  z-index: 1;
+  margin: clamp(1.35rem, 3.2vw, 2.25rem) 0 0;
+  max-width: 44ch;
+  font-family: "Satoshi", var(--ab-body), system-ui, sans-serif;
+  font-size: clamp(15px, 1.55vw, 18px);
+  font-weight: 400;
+  line-height: 1.5;
+  color: rgba(10, 60, 20, 0.8);
 }
 
-.pgx-stitch-fade {
+.pgx-stitch-sub::before {
+  content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: clamp(72px, 14svh, 130px);
-  background: linear-gradient(180deg, rgba(244, 244, 244, 0) 0%, #f4f4f4 100%);
+  inset: -16px -28px;
+  background: #CFEC93;
+  filter: blur(16px);
+  z-index: -1;
   pointer-events: none;
-  z-index: 3;
 }
 
-[data-theme="dark"] .pgx-stitch-fade {
-  background: linear-gradient(180deg, rgba(20, 20, 20, 0) 0%, #141414 100%);
+.pgx-stitch-jumps {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 1.35rem;
 }
 
-/* Technical L-shaped leader callouts */
-.pgx-callout {
-  position: absolute;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  border: none;
-  background: transparent;
-  padding: 0;
-  cursor: pointer;
-  z-index: 5;
-  color: #204c24;
-  font-family: 'Silkscreen', var(--ab-mono);
-  font-size: 0.56rem;
-  letter-spacing: 0.04em;
-  transition: transform 0.2s ease, opacity 0.2s ease;
-}
-
-.pgx-callout:hover {
-  transform: translateY(-2px);
-}
-
-.pgx-callout-pin {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  background: #143d18;
-}
-
-.pgx-callout-sq {
-  width: 7px;
-  height: 7px;
-  border: 1.25px solid #143d18;
-  background: #d2ef9a;
-  flex-shrink: 0;
-}
-
-.pgx-callout-line-v {
-  position: absolute;
-  width: 1px;
-  background: #235828;
-}
-
-.pgx-callout-line-h {
-  position: absolute;
-  height: 1px;
-  background: #235828;
-}
-
-.pgx-callout.is-left-a {
-  left: 3%;
-  bottom: 22%;
-  color: #7c6f2e;
-}
-
-.pgx-callout.is-left-a .pgx-callout-pin {
-  top: -36px;
-  left: -3px;
-}
-
-.pgx-callout.is-left-a .pgx-callout-line-v {
-  top: -30px;
-  left: 0;
-  height: 38px;
-}
-
-.pgx-callout.is-left-a .pgx-callout-line-h {
-  top: 8px;
-  left: 0;
-  width: 18px;
-}
-
-.pgx-callout.is-left-a .pgx-callout-sq {
-  margin-left: 18px;
-}
-
-.pgx-callout.is-left-b {
-  left: 12%;
-  bottom: 28%;
-  color: #4f6d92;
-}
-
-.pgx-callout.is-left-b .pgx-callout-pin {
-  top: -26px;
-  left: -3px;
-}
-
-.pgx-callout.is-left-b .pgx-callout-line-v {
-  top: -20px;
-  left: 0;
-  height: 28px;
-}
-
-.pgx-callout.is-left-b .pgx-callout-line-h {
-  top: 8px;
-  left: 0;
-  width: 24px;
-}
-
-.pgx-callout.is-left-b .pgx-callout-sq {
-  margin-left: 24px;
-}
-
-.pgx-callout.is-right-a {
-  right: 6.5%;
-  bottom: 24%;
-  flex-direction: row-reverse;
-  color: #845959;
-}
-
-.pgx-callout.is-right-a .pgx-callout-pin {
-  top: -32px;
-  right: -3px;
-}
-
-.pgx-callout.is-right-a .pgx-callout-line-v {
-  top: -26px;
-  right: 0;
-  height: 34px;
-}
-
-.pgx-callout.is-right-a .pgx-callout-line-h {
-  top: 8px;
-  right: 0;
-  width: 24px;
-}
-
-.pgx-callout.is-right-a .pgx-callout-sq {
-  margin-right: 24px;
-}
-
-@media (max-width: 768px) {
-  .pgx-stitch-hero {
-    height: 410px;
-  }
-
-  .pgx-callout {
-    display: none;
-  }
-
-  .pgx-stitch-copy {
-    bottom: 2.75rem;
-    width: 90%;
-  }
-}
-/* Landing stitch-in entrance animations & lime subtitle cushion */
-@keyframes pgx-copy-rise {
-  from {
-    opacity: 0;
-    transform: translateX(-50%) translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-}
-
-@keyframes pgx-callout-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.pgx-stitch-copy {
-  padding: 0.95rem 1.75rem;
+.pgx-stitch-jumps button {
+  padding: 0.36rem 0.78rem;
   border-radius: 999px;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(214, 240, 160, 0.94) 48%,
-    rgba(214, 240, 160, 0.65) 74%,
-    rgba(214, 240, 160, 0) 100%
-  );
-  animation: pgx-copy-rise 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.48s both;
+  border: 1px solid rgba(10, 60, 20, 0.16);
+  background: rgba(242, 248, 228, 0.72);
+  color: #0A3C14;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
 }
 
-.pgx-callout.is-left-a {
-  animation: pgx-callout-in 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.68s both;
+.pgx-stitch-jumps button:hover {
+  background: #0A3C14;
+  border-color: #0A3C14;
+  color: #F2F8E4;
+  transform: translateY(-1px);
 }
 
-.pgx-callout.is-left-b {
-  animation: pgx-callout-in 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.78s both;
-}
+@media (max-width: 720px) {
+  .pgx-stitch-hero {
+    min-height: 440px;
+    padding: 96px 1rem 2.5rem;
+  }
 
-.pgx-callout.is-right-a {
-  animation: pgx-callout-in 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.86s both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pgx-stitch-copy,
-  .pgx-callout {
-    animation: none !important;
+  .pgx-stitch-inner {
+    margin-top: 2rem;
   }
 }
