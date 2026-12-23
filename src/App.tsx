@@ -376,10 +376,18 @@ function parseHash(hash?: string): Route {
   if (h === "#/about" || h.startsWith("#/about")) return { name: "about" };
   if (h === "#/writing" || h.startsWith("#/writing")) return { name: "writing" };
   if (h === "#/playground" || h.startsWith("#/playground")) return { name: "playground" };
-  if (h === "#/contact" || h.startsWith("#/contact")) return { name: "contact" };
-  if (h === "#/privacy" || h.startsWith("#/privacy")) return { name: "privacy" };
-  if (h === "#/terms" || h.startsWith("#/terms")) return { name: "terms" };
-  if (h === "#/refunds" || h.startsWith("#/refunds") || h.startsWith("#/refund")) return { name: "refunds" };
+  if (h === "#/contact" || h.startsWith("#/contact") || h === "#contact") return { name: "contact" };
+  if (h === "#/privacy" || h.startsWith("#/privacy") || h === "#privacy") return { name: "privacy" };
+  if (h === "#/terms" || h.startsWith("#/terms") || h === "#terms") return { name: "terms" };
+  if (
+    h === "#/refunds" ||
+    h.startsWith("#/refunds") ||
+    h.startsWith("#/refund") ||
+    h === "#refunds" ||
+    h === "#refund"
+  ) {
+    return { name: "refunds" };
+  }
   return { name: "home" };
 }
 
