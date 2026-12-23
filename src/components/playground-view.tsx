@@ -6,15 +6,57 @@ import { NextPageBanner } from "./next-page-banner";
 /* ---------------------------------------- Cross-Stitch Cloud Hero Engine */
 
 const STITCH = 7;
-const SKY_BG = "#CFEC93";
-const SKY_DOT = "#A9CF6E";
-const CLOUD_BACK = "#9CCB73";
-const CLOUD_MID = "#5FA65C";
-const CLOUD_FRONT = "#2F8A43";
-const CLOUD_FRONT_DEEP = "#1A5E29";
-const RIM_LIME = "#78BD5E";
-const INK = "#0A3C14";
-const LETTER_FILL = "#F2F8E4";
+
+interface StitchPalette {
+  skyBg: string;
+  skyDot: string;
+  cloudBack: string;
+  cloudMid: string;
+  cloudFront: string;
+  cloudFrontDeep: string;
+  rim: string;
+  rimAlt: string;
+  ink: string;
+  letterFill: string;
+  letterInner: string;
+  wire: string;
+  endpointFill: string;
+  calloutColors: [string, string, string];
+}
+
+const LIGHT_PALETTE: StitchPalette = {
+  skyBg: "#CFEC93",
+  skyDot: "#A9CF6E",
+  cloudBack: "#9CCB73",
+  cloudMid: "#5FA65C",
+  cloudFront: "#2F8A43",
+  cloudFrontDeep: "#1A5E29",
+  rim: "#78BD5E",
+  rimAlt: "#86CC6B",
+  ink: "#0A3C14",
+  letterFill: "#F2F8E4",
+  letterInner: "rgba(10, 60, 20, 0.04)",
+  wire: "rgba(10, 60, 20, 0.62)",
+  endpointFill: "#F4F9E6",
+  calloutColors: ["#7A5A0E", "#5B49C8", "#A2397F"],
+};
+
+const DARK_PALETTE: StitchPalette = {
+  skyBg: "#122116",
+  skyDot: "#213B28",
+  cloudBack: "#1A3321",
+  cloudMid: "#244D2E",
+  cloudFront: "#2E6D3B",
+  cloudFrontDeep: "#173D20",
+  rim: "#54AE60",
+  rimAlt: "#68C473",
+  ink: "#07140A",
+  letterFill: "#E8F6D5",
+  letterInner: "rgba(7, 20, 10, 0.06)",
+  wire: "rgba(196, 232, 200, 0.55)",
+  endpointFill: "#122116",
+  calloutColors: ["#E6C86E", "#A79CF6", "#EA8EC6"],
+};
 
 function cellHash(c: number, r: number, salt = 0): number {
   let n = Math.imul(c, 374761393) + Math.imul(r, 668265263) + Math.imul(salt, 1442695041);
@@ -281,9 +323,9 @@ function buildStitchGrid(
       ax: p2.ax,
       ay: p2.ay,
       ex: p2.ax,
-      ey: p2.ay + 24,
-      lx: p2.ax + 30,
-      ly: p2.ay + 24,
+      ey: p2.ay + 42,
+      lx: p2.ax + 32,
+      ly: p2.ay + 42,
       label: "PROTOTYPES",
       color: "#5B49C8",
       align: "left",
@@ -327,17 +369,18 @@ function paintStitchFrame(
   dpr: number,
   elapsedMs: number,
   beat: number,
+  pal: StitchPalette,
 ) {
   const { cols, rows, w, h, backMask, midMask, frontMask, letterMask, letterBorderMask } = grid;
   ctx.save();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   // Clean pastel lime sky backdrop
-  ctx.fillStyle = SKY_BG;
+  ctx.fillStyle = pal.skyBg;
   ctx.fillRect(0, 0, w, h);
 
   // Subtle 1.4×1.4px square stipple dots across sky
-  ctx.fillStyle = SKY_DOT;
+  ctx.fillStyle = pal.skyDot;
   for (let r = 1; r < rows - 1; r += 2) {
     const off = (r & 2) ? 1 : 0;
     for (let c = off; c < cols; c += 2) {
@@ -377,9 +420,9 @@ function paintStitchFrame(
 
       // Punched wordmark fills solid cream-white #F2F8E4 once front cloud rolls over it
       if (letterMask[idx] === 1 && pFront > 0.08 && isVisible(r, c, grid.frontTop, grid.frontBot, pFront)) {
-        ctx.fillStyle = LETTER_FILL;
+        ctx.fillStyle = pal.letterFill;
         ctx.fillRect(x, y, STITCH, STITCH);
-        drawX(ctx, x, y, STITCH, "rgba(10, 60, 20, 0.04)", 0.6);
+        drawX(ctx, x, y, STITCH, pal.letterInner, 0.6);
         continue;
       }
 
@@ -389,7 +432,7 @@ function paintStitchFrame(
         (fVis || mVis) &&
         isVisible(r, c, grid.frontTop, grid.frontBot, pFront)
       ) {
-        drawX(ctx, x, y, STITCH, INK, 1.42);
+        drawX(ctx, x, y, STITCH, pal.ink, 1.42);
         continue;
       }
 
@@ -402,13 +445,13 @@ function paintStitchFrame(
 
         const baseT = Math.max(0, Math.min(1, (r - grid.frontTop) / Math.max(1, grid.frontBot - grid.frontTop)));
         if (upEmpty && ((c + r) & 1) === 0) {
-          drawX(ctx, x, y, STITCH, twinkleHash > 0.5 ? RIM_LIME : "#86CC6B", 1.2);
+          drawX(ctx, x, y, STITCH, twinkleHash > 0.5 ? pal.rim : pal.rimAlt, 1.2);
         } else if (isEdge && (downEmpty || (mVis && upEmpty))) {
-          drawX(ctx, x, y, STITCH, INK, 1.25);
+          drawX(ctx, x, y, STITCH, pal.ink, 1.25);
         } else if (baseT > 0.74 && twinkleHash > 0.42) {
-          drawX(ctx, x, y, STITCH, CLOUD_FRONT_DEEP, 1.15);
+          drawX(ctx, x, y, STITCH, pal.cloudFrontDeep, 1.15);
         } else {
-          drawX(ctx, x, y, STITCH, CLOUD_FRONT, 1.12);
+          drawX(ctx, x, y, STITCH, pal.cloudFront, 1.12);
         }
         continue;
       }
@@ -416,18 +459,18 @@ function paintStitchFrame(
       if (mVis) {
         const upEmpty = r > 0 && midMask[idx - cols] === 0;
         if (upEmpty && bVis) {
-          drawX(ctx, x, y, STITCH, INK, 1.18);
+          drawX(ctx, x, y, STITCH, pal.ink, 1.18);
         } else if (upEmpty && ((c + r) & 1) === 0) {
-          drawX(ctx, x, y, STITCH, RIM_LIME, 1.1);
+          drawX(ctx, x, y, STITCH, pal.rim, 1.1);
         } else {
-          drawX(ctx, x, y, STITCH, CLOUD_MID, 1.05);
+          drawX(ctx, x, y, STITCH, pal.cloudMid, 1.05);
         }
         continue;
       }
 
       if (bVis) {
         const upEmpty = r > 0 && backMask[idx - cols] === 0;
-        drawX(ctx, x, y, STITCH, upEmpty ? RIM_LIME : CLOUD_BACK, 0.98);
+        drawX(ctx, x, y, STITCH, upEmpty ? pal.rim : pal.cloudBack, 0.98);
       }
     }
   }
@@ -447,10 +490,10 @@ function paintStitchFrame(
       const dist = wireProg * (totalV + totalH);
 
       // Anchor pin (#0A3C14 filled square) on cloud underside
-      ctx.fillStyle = INK;
+      ctx.fillStyle = pal.ink;
       ctx.fillRect(a.ax - 3.5, a.ay - 3.5, 7, 7);
 
-      ctx.strokeStyle = "rgba(10, 60, 20, 0.62)";
+      ctx.strokeStyle = pal.wire;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(a.ax, a.ay);
@@ -466,8 +509,8 @@ function paintStitchFrame(
 
       if (wireProg >= 0.98) {
         // Open square endpoint (#F4F9E6 fill with #0A3C14 stroke)
-        ctx.fillStyle = "#F4F9E6";
-        ctx.strokeStyle = INK;
+        ctx.fillStyle = pal.endpointFill;
+        ctx.strokeStyle = pal.ink;
         ctx.lineWidth = 1;
         ctx.fillRect(a.lx - 3.5, a.ly - 3.5, 7, 7);
         ctx.strokeRect(a.lx - 3.5, a.ly - 3.5, 7, 7);
@@ -476,7 +519,7 @@ function paintStitchFrame(
       if (labelProg > 0) {
         ctx.save();
         ctx.globalAlpha = labelProg;
-        ctx.fillStyle = a.color;
+        ctx.fillStyle = pal.calloutColors[i] ?? a.color;
         ctx.textAlign = a.align;
         const tx = a.align === "left" ? a.lx + 10 : a.lx - 10;
         ctx.fillText(a.label, tx, a.ly + 0.5);
@@ -512,6 +555,11 @@ function CrossStitchHero({ onScrollTo }: { onScrollTo: (id: string) => void }) {
     let beat = 0;
     let introDone = reduced;
 
+    const getPalette = (): StitchPalette =>
+      document.documentElement.getAttribute("data-theme") === "dark"
+        ? DARK_PALETTE
+        : LIGHT_PALETTE;
+
     const rebuild = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
@@ -520,12 +568,19 @@ function CrossStitchHero({ onScrollTo }: { onScrollTo: (id: string) => void }) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       grid = buildStitchGrid(w, h, titleRef.current, canvas);
-      paintStitchFrame(ctx, grid, dpr, introDone ? 4000 : performance.now() - startTime, beat);
+      paintStitchFrame(
+        ctx,
+        grid,
+        dpr,
+        introDone ? 4000 : performance.now() - startTime,
+        beat,
+        getPalette(),
+      );
     };
 
     const tick = (now: number) => {
       const elapsed = now - startTime;
-      if (grid) paintStitchFrame(ctx, grid, dpr, elapsed, beat);
+      if (grid) paintStitchFrame(ctx, grid, dpr, elapsed, beat, getPalette());
       if (elapsed < 2900) {
         rafId = window.requestAnimationFrame(tick);
       } else {
@@ -533,7 +588,6 @@ function CrossStitchHero({ onScrollTo }: { onScrollTo: (id: string) => void }) {
       }
     };
 
-    // Wait one frame for font metrics so rasterized <h1> matches layout exactly
     const initTimer = window.setTimeout(() => {
       rebuild();
       if (!reduced) {
@@ -542,7 +596,7 @@ function CrossStitchHero({ onScrollTo }: { onScrollTo: (id: string) => void }) {
         beatTimer = window.setInterval(() => {
           beat = (beat + 1) % 1000;
           if (introDone && grid) {
-            paintStitchFrame(ctx, grid, dpr, 4000, beat);
+            paintStitchFrame(ctx, grid, dpr, 4000, beat, getPalette());
           }
         }, 1250);
       }
@@ -551,11 +605,26 @@ function CrossStitchHero({ onScrollTo }: { onScrollTo: (id: string) => void }) {
     const ro = new ResizeObserver(rebuild);
     ro.observe(ground);
 
+    const mo = new MutationObserver(() => {
+      if (grid) {
+        paintStitchFrame(
+          ctx,
+          grid,
+          dpr,
+          introDone ? 4000 : performance.now() - startTime,
+          beat,
+          getPalette(),
+        );
+      }
+    });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
     return () => {
       window.clearTimeout(initTimer);
       window.clearInterval(beatTimer);
       if (rafId) window.cancelAnimationFrame(rafId);
       ro.disconnect();
+      mo.disconnect();
     };
   }, []);
 

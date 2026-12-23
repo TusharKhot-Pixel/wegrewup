@@ -16685,3 +16685,27 @@ html[data-theme="dark"] .hero2-slab,
     margin-top: 2rem;
   }
 }
+/* Dark Theme overrides — deep emerald cutting-mat cross-stitch */
+[data-theme="dark"] .pgx-stitch-ground {
+  background: #122116;
+}
+
+[data-theme="dark"] .pgx-stitch-sub {
+  color: rgba(214, 240, 217, 0.84);
+}
+
+[data-theme="dark"] .pgx-stitch-sub::before {
+  background: #122116;
+}
+
+[data-theme="dark"] .pgx-stitch-jumps button {
+  border-color: rgba(134, 204, 139, 0.24);
+  background: rgba(18, 33, 22, 0.78);
+  color: #dcf2df;
+}
+
+[data-theme="dark"] .pgx-stitch-jumps button:hover {
+  background: #c8ff5a;
+  border-color: #c8ff5a;
+  color: #0b1c0e;
+}
