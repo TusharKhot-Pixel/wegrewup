@@ -88,17 +88,17 @@ function buildCloudLayers(w: number, h: number): {
 
   // Asymmetric overlapping foreground puffs (varied sizes, organic heights)
   const front: CloudLobe[] = [
-    { cx: 0.02, cy: 0.56, rx: 108 * scale, ry: 86 * scale },
-    { cx: 0.10, cy: 0.59, rx: 74 * scale, ry: 66 * scale },
-    { cx: 0.20, cy: 0.56, rx: 106 * scale, ry: 82 * scale },
-    { cx: 0.28, cy: 0.51, rx: 88 * scale, ry: 78 * scale },
-    { cx: 0.37, cy: 0.56, rx: 112 * scale, ry: 84 * scale },
-    { cx: 0.48, cy: 0.52, rx: 108 * scale, ry: 90 * scale },
-    { cx: 0.60, cy: 0.57, rx: 98 * scale, ry: 80 * scale },
-    { cx: 0.71, cy: 0.54, rx: 96 * scale, ry: 78 * scale },
-    { cx: 0.82, cy: 0.57, rx: 108 * scale, ry: 82 * scale },
-    { cx: 0.94, cy: 0.58, rx: 102 * scale, ry: 78 * scale },
-    { cx: 1.02, cy: 0.56, rx: 92 * scale, ry: 76 * scale },
+    { cx: 0.02, cy: 0.56, rx: 108 * scale, ry: 104 * scale },
+    { cx: 0.11, cy: 0.61, rx: 68 * scale, ry: 72 * scale },
+    { cx: 0.21, cy: 0.57, rx: 108 * scale, ry: 106 * scale },
+    { cx: 0.29, cy: 0.49, rx: 86 * scale, ry: 96 * scale },
+    { cx: 0.39, cy: 0.56, rx: 112 * scale, ry: 100 * scale },
+    { cx: 0.50, cy: 0.50, rx: 104 * scale, ry: 110 * scale },
+    { cx: 0.62, cy: 0.57, rx: 94 * scale, ry: 94 * scale },
+    { cx: 0.72, cy: 0.53, rx: 96 * scale, ry: 96 * scale },
+    { cx: 0.84, cy: 0.57, rx: 108 * scale, ry: 98 * scale },
+    { cx: 0.95, cy: 0.58, rx: 102 * scale, ry: 94 * scale },
+    { cx: 1.03, cy: 0.56, rx: 92 * scale, ry: 90 * scale },
   ];
 
   return {
@@ -379,7 +379,7 @@ function paintStitchFrame(
       if (letterMask[idx] === 1 && pFront > 0.08 && isVisible(r, c, grid.frontTop, grid.frontBot, pFront)) {
         ctx.fillStyle = LETTER_FILL;
         ctx.fillRect(x, y, STITCH, STITCH);
-        drawX(ctx, x, y, STITCH, "rgba(10, 60, 20, 0.08)", 0.7);
+        drawX(ctx, x, y, STITCH, "rgba(10, 60, 20, 0.04)", 0.6);
         continue;
       }
 
@@ -389,7 +389,7 @@ function paintStitchFrame(
         (fVis || mVis) &&
         isVisible(r, c, grid.frontTop, grid.frontBot, pFront)
       ) {
-        drawX(ctx, x, y, STITCH, INK, 1.35);
+        drawX(ctx, x, y, STITCH, INK, 1.42);
         continue;
       }
 
@@ -570,8 +570,8 @@ function CrossStitchHero({ onScrollTo }: { onScrollTo: (id: string) => void }) {
           playground
         </h1>
         <p className="pgx-stitch-sub">
-          Interactive sketches, tactile controls, and live motion studies I&apos;m building right
-          now — running live in code directly on the page.
+          Interactive sketches, tactile controls, and live motion studies
+          running directly in code on the page.
         </p>
 
         <div className="pgx-stitch-jumps" role="navigation" aria-label="Jump to experiment">
